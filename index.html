@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>싸과게임 - 10의 배수 에디션</title>
+  <title>싸과게임 - 10의 배수 & 썩싸 에디션</title>
   <style>
     :root {
       --bg-main: #eef7e6;
@@ -17,6 +17,8 @@
       --blue-apple-dark: #0d47a1;
       --gold-apple: #f9a825;
       --gold-apple-dark: #e65100;
+      --rotten-apple: #6b21a8;
+      --rotten-apple-dark: #3b0764;
       --text-main: #1f2937;
       --text-sub: #52606d;
       --cell: 36px;
@@ -25,6 +27,7 @@
       --px-apple-red: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB4PSI5IiB5PSIwIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iNiIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjgiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI5IiB5PSIxIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjODRjYzE2Ii8+PHJlY3QgeD0iMTIiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMyMmM1NWUiLz48cmVjdCB4PSIxMyIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjYiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI3IiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNzk1NTQ4Ii8+PHJlY3QgeD0iOCIgeT0iMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjkiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMyMmM1NWUiLz48cmVjdCB4PSIxMCIgeT0iMiIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzg0Y2MxNiIvPjxyZWN0IHg9IjEyIiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjUiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM3OTU1NDgiLz48cmVjdCB4PSI5IiB5PSIzIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNlZjIzM2MiLz48cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjZmY2YjZiIi8+PHJlY3QgeD0iNyIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2VmMjMzYyIvPjxyZWN0IHg9IjgiIHk9IjQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIxMCIgeT0iNCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2VmMjMzYyIvPjxyZWN0IHg9IjEzIiB5PSI0IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjIiIHk9IjUiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNlZjIzM2MiLz48cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmY2YjZiIi8+PHJlY3QgeD0iNSIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjYiIHk9IjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiNlZjIzM2MiLz48cmVjdCB4PSIxNCIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZWYyMzNjIi8+PHJlY3QgeD0iMyIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2ZmNmI2YiIvPjxyZWN0IHg9IjQiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iNyIgaGVpZ2h0PSIxIiBmaWxsPSIjZWYyMzNjIi8+PHJlY3QgeD0iMTMiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNiOTFjMWMiLz48cmVjdCB4PSIxNCIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSI3IiB3aWR0aD0iMTEiIGhlaWdodD0iMSIgZmlsbD0iI2VmMjMzYyIvPjxyZWN0IHg9IjEzIiB5PSI3IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjYjkxYzFjIi8+PHJlY3QgeD0iMTQiIHk9IjciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIxIiB5PSI4IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iOCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEiIGZpbGw9IiNlZjIzM2MiLz48cmVjdCB4PSIxMyIgeT0iOCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2I5MWMxYyIvPjxyZWN0IHg9IjE0IiB5PSI4IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iOSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjIiIHk9IjkiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZWYyMzNjIi8+PHJlY3QgeD0iMTMiIHk9IjkiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNiOTFjMWMiLz48cmVjdCB4PSIxNCIgeT0iOSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZWYyMzNjIi8+PHJlY3QgeD0iMTMiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjYjkxYzFjIi8+PHJlY3QgeD0iMTQiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSIxMSIgd2lkdGg9IjExIiBoZWlnaHQ9IjEiIGZpbGw9IiNlZjIzM2MiLz48cmVjdCB4PSIxMyIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNiOTFjMWMiLz48cmVjdCB4PSIxNCIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjMiIHk9IjEyIiB3aWR0aD0iOSIgaGVpZ2h0PSIxIiBmaWxsPSIjZWYyMzNjIi8+PHJlY3QgeD0iMTIiIHk9IjEyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjYjkxYzFjIi8+PHJlY3QgeD0iMTMiIHk9IjEyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iMTMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiNiOTFjMWMiLz48cmVjdCB4PSIxMyIgeT0iMTMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIzIiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjUiIHk9IjE0IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjYjkxYzFjIi8+PHJlY3QgeD0iNyIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI5IiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2I5MWMxYyIvPjxyZWN0IHg9IjExIiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjUiIHk9IjE1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iOSIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48L3N2Zz4=");
       --px-apple-blue: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB4PSI5IiB5PSIwIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iNiIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjgiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI5IiB5PSIxIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjODRjYzE2Ii8+PHJlY3QgeD0iMTIiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMyMmM1NWUiLz48cmVjdCB4PSIxMyIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjYiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI3IiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNzk1NTQ4Ii8+PHJlY3QgeD0iOCIgeT0iMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjkiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMyMmM1NWUiLz48cmVjdCB4PSIxMCIgeT0iMiIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzg0Y2MxNiIvPjxyZWN0IHg9IjEyIiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjUiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM3OTU1NDgiLz48cmVjdCB4PSI5IiB5PSIzIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMGI0ZDgiLz48cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjNjdlOGY5Ii8+PHJlY3QgeD0iNyIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzAwYjRkOCIvPjxyZWN0IHg9IjgiIHk9IjQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIxMCIgeT0iNCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzAwYjRkOCIvPjxyZWN0IHg9IjEzIiB5PSI0IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjIiIHk9IjUiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMGI0ZDgiLz48cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjNjdlOGY5Ii8+PHJlY3QgeD0iNSIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjYiIHk9IjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiMwMGI0ZDgiLz48cmVjdCB4PSIxNCIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMDBiNGQ4Ii8+PHJlY3QgeD0iMyIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzY3ZThmOSIvPjxyZWN0IHg9IjQiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iNyIgaGVpZ2h0PSIxIiBmaWxsPSIjMDBiNGQ4Ii8+PHJlY3QgeD0iMTMiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMjg0YzciLz48cmVjdCB4PSIxNCIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSI3IiB3aWR0aD0iMTEiIGhlaWdodD0iMSIgZmlsbD0iIzAwYjRkOCIvPjxyZWN0IHg9IjEzIiB5PSI3IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMDI4NGM3Ii8+PHJlY3QgeD0iMTQiIHk9IjciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIxIiB5PSI4IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iOCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMGI0ZDgiLz48cmVjdCB4PSIxMyIgeT0iOCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzAyODRjNyIvPjxyZWN0IHg9IjE0IiB5PSI4IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iOSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjIiIHk9IjkiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMDBiNGQ4Ii8+PHJlY3QgeD0iMTMiIHk9IjkiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMjg0YzciLz48cmVjdCB4PSIxNCIgeT0iOSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMDBiNGQ4Ii8+PHJlY3QgeD0iMTMiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMDI4NGM3Ii8+PHJlY3QgeD0iMTQiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSIxMSIgd2lkdGg9IjExIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMGI0ZDgiLz48cmVjdCB4PSIxMyIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMjg0YzciLz48cmVjdCB4PSIxNCIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjMiIHk9IjEyIiB3aWR0aD0iOSIgaGVpZ2h0PSIxIiBmaWxsPSIjMDBiNGQ4Ii8+PHJlY3QgeD0iMTIiIHk9IjEyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMDI4NGM3Ii8+PHJlY3QgeD0iMTMiIHk9IjEyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iMTMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiMwMjg0YzciLz48cmVjdCB4PSIxMyIgeT0iMTMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIzIiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjUiIHk9IjE0IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjMDI4NGM3Ii8+PHJlY3QgeD0iNyIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI5IiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzAyODRjNyIvPjxyZWN0IHg9IjExIiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjUiIHk9IjE1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iOSIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48L3N2Zz4=");
       --px-apple-gold: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB4PSI5IiB5PSIwIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iNiIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjgiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI5IiB5PSIxIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjODRjYzE2Ii8+PHJlY3QgeD0iMTIiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMyMmM1NWUiLz48cmVjdCB4PSIxMyIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjYiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI3IiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNzk1NTQ4Ii8+PHJlY3QgeD0iOCIgeT0iMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjkiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMyMmM1NWUiLz48cmVjdCB4PSIxMCIgeT0iMiIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzg0Y2MxNiIvPjxyZWN0IHg9IjEyIiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjUiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM3OTU1NDgiLz48cmVjdCB4PSI5IiB5PSIzIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNmYWNjMTUiLz48cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjZmVmMDhhIi8+PHJlY3QgeD0iNyIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2ZhY2MxNSIvPjxyZWN0IHg9IjgiIHk9IjQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIxMCIgeT0iNCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iI2ZhY2MxNSIvPjxyZWN0IHg9IjEzIiB5PSI0IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjIiIHk9IjUiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNmYWNjMTUiLz48cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZmVmMDhhIi8+PHJlY3QgeD0iNSIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjYiIHk9IjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiNmYWNjMTUiLz48cmVjdCB4PSIxNCIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZmFjYzE1Ii8+PHJlY3QgeD0iMyIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2ZlZjA4YSIvPjxyZWN0IHg9IjQiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNmZmZmZmYiLz48cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iNyIgaGVpZ2h0PSIxIiBmaWxsPSIjZmFjYzE1Ii8+PHJlY3QgeD0iMTMiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNkOTc3MDYiLz48cmVjdCB4PSIxNCIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSI3IiB3aWR0aD0iMTEiIGhlaWdodD0iMSIgZmlsbD0iI2ZhY2MxNSIvPjxyZWN0IHg9IjEzIiB5PSI3IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZDk3NzA2Ii8+PHJlY3QgeD0iMTQiIHk9IjciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIxIiB5PSI4IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iOCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEiIGZpbGw9IiNmYWNjMTUiLz48cmVjdCB4PSIxMyIgeT0iOCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2Q5NzcwNiIvPjxyZWN0IHg9IjE0IiB5PSI4IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iOSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjIiIHk9IjkiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZmFjYzE1Ii8+PHJlY3QgeD0iMTMiIHk9IjkiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNkOTc3MDYiLz48cmVjdCB4PSIxNCIgeT0iOSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZmFjYzE1Ii8+PHJlY3QgeD0iMTMiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZDk3NzA2Ii8+PHJlY3QgeD0iMTQiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSIxMSIgd2lkdGg9IjExIiBoZWlnaHQ9IjEiIGZpbGw9IiNmYWNjMTUiLz48cmVjdCB4PSIxMyIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiNkOTc3MDYiLz48cmVjdCB4PSIxNCIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjMiIHk9IjEyIiB3aWR0aD0iOSIgaGVpZ2h0PSIxIiBmaWxsPSIjZmFjYzE1Ii8+PHJlY3QgeD0iMTIiIHk9IjEyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjZDk3NzA2Ii8+PHJlY3QgeD0iMTMiIHk9IjEyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iMTMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiNkOTc3MDYiLz48cmVjdCB4PSIxMyIgeT0iMTMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIzIiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjUiIHk9IjE0IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjZDk3NzA2Ii8+PHJlY3QgeD0iNyIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI5IiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iI2Q5NzcwNiIvPjxyZWN0IHg9IjExIiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjUiIHk9IjE1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iOSIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48L3N2Zz4=");
+      --px-apple-rotten: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB4PSI5IiB5PSIwIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iNiIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjgiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI5IiB5PSIxIiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjODRjYzE2Ii8+PHJlY3QgeD0iMTIiIHk9IjEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMyMmM1NWUiLz48cmVjdCB4PSIxMyIgeT0iMSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjYiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI3IiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNzk1NTQ4Ii8+PHJlY3QgeD0iOCIgeT0iMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjkiIHk9IjIiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMyMmM1NWUiLz48cmVjdCB4PSIxMCIgeT0iMiIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzg0Y2MxNiIvPjxyZWN0IHg9IjEyIiB5PSIyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjUiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM3OTU1NDgiLz48cmVjdCB4PSI5IiB5PSIzIiB3aWR0aD0iNCIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjMiIHk9IjQiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM2YjIxYTgiLz48cmVjdCB4PSI0IiB5PSI0IiB3aWR0aD0iMyIgaGVpZ2h0PSIxIiBmaWxsPSIjYTg1NWY3Ii8+PHJlY3QgeD0iNyIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzZiMjFhOCIvPjxyZWN0IHg9IjgiIHk9IjQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIxMCIgeT0iNCIgd2lkdGg9IjMiIGhlaWdodD0iMSIgZmlsbD0iIzZiMjFhOCIvPjxyZWN0IHg9IjEzIiB5PSI0IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjIiIHk9IjUiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiM2YjIxYTgiLz48cmVjdCB4PSIzIiB5PSI1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjYTg1NWY3Ii8+PHJlY3QgeD0iNSIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2Q4YjRmZSIvPjxyZWN0IHg9IjYiIHk9IjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjEiIGZpbGw9IiM2YjIxYTgiLz48cmVjdCB4PSIxNCIgeT0iNSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSI2IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNmIyMWE4Ii8+PHJlY3QgeD0iMyIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iI2E4NTVmNyIvPjxyZWN0IHg9IjQiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiNkOGI0ZmUiLz48cmVjdCB4PSI2IiB5PSI2IiB3aWR0aD0iNyIgaGVpZ2h0PSIxIiBmaWxsPSIjNmIyMWE4Ii8+PHJlY3QgeD0iMTMiIHk9IjYiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMzYjA3NjQiLz48cmVjdCB4PSIxNCIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSI3IiB3aWR0aD0iMTEiIGhlaWdodD0iMSIgZmlsbD0iIzZiMjFhOCIvPjxyZWN0IHg9IjEzIiB5PSI3IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjM2IwNzY0Ii8+PHJlY3QgeD0iMTQiIHk9IjciIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIxIiB5PSI4IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iOCIgd2lkdGg9IjExIiBoZWlnaHQ9IjEiIGZpbGw9IiM2YjIxYTgiLz48cmVjdCB4PSIxMyIgeT0iOCIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzNiMDc2NCIvPjxyZWN0IHg9IjE0IiB5PSI4IiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iOSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjIiIHk9IjkiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNmIyMWE4Ii8+PHJlY3QgeD0iMTMiIHk9IjkiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMzYjA3NjQiLz48cmVjdCB4PSIxNCIgeT0iOSIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjEiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iMTAiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxIiBmaWxsPSIjNmIyMWE4Ii8+PHJlY3QgeD0iMTMiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjM2IwNzY0Ii8+PHJlY3QgeD0iMTQiIHk9IjEwIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMSIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSIxMSIgd2lkdGg9IjExIiBoZWlnaHQ9IjEiIGZpbGw9IiM2YjIxYTgiLz48cmVjdCB4PSIxMyIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMzYjA3NjQiLz48cmVjdCB4PSIxNCIgeT0iMTEiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIyIiB5PSIxMiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjMiIHk9IjEyIiB3aWR0aD0iOSIgaGVpZ2h0PSIxIiBmaWxsPSIjNmIyMWE4Ii8+PHJlY3QgeD0iMTIiIHk9IjEyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjM2IwNzY0Ii8+PHJlY3QgeD0iMTMiIHk9IjEyIiB3aWR0aD0iMSIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iMiIgeT0iMTMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEiIGZpbGw9IiMzYjA3NjQiLz48cmVjdCB4PSIxMyIgeT0iMTMiIHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSIzIiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjUiIHk9IjE0IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjM2IwNzY0Ii8+PHJlY3QgeD0iNyIgeT0iMTQiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48cmVjdCB4PSI5IiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzNiMDc2NCIvPjxyZWN0IHg9IjExIiB5PSIxNCIgd2lkdGg9IjIiIGhlaWdodD0iMSIgZmlsbD0iIzBiMTAyMCIvPjxyZWN0IHg9IjUiIHk9IjE1IiB3aWR0aD0iMiIgaGVpZ2h0PSIxIiBmaWxsPSIjMGIxMDIwIi8+PHJlY3QgeD0iOSIgeT0iMTUiIHdpZHRoPSIyIiBoZWlnaHQ9IjEiIGZpbGw9IiMwYjEwMjAiLz48L3N2Zz4=");
     }
 
     * {
@@ -59,7 +62,7 @@
       display: none !important;
     }
 
-    /* ===== 앱 셸 (가상 전체화면 & 모바일 자동 가로회전 지원) ===== */
+    /* ===== 앱 셸 ===== */
     #app-shell {
       position: relative;
       width: 100%;
@@ -88,7 +91,34 @@
       z-index: 9500;
     }
 
-    /* ===== 오락실(8비트 레트로) 테마 배경 & CRT 오버레이 ===== */
+    /* 연속 오답 쿨타임 화면 흔들림 & 빨간 테두리 */
+    #app-shell.cooldown-shake {
+      animation: screenShake 0.38s ease-in-out;
+      box-shadow: inset 0 0 36px 10px rgba(239, 68, 68, 0.85);
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-8px, 3px); }
+      30% { transform: translate(8px, -3px); }
+      45% { transform: translate(-6px, -2px); }
+      60% { transform: translate(6px, 2px); }
+      75% { transform: translate(-4px, 0); }
+    }
+
+    #app-shell.force-landscape.cooldown-shake {
+      animation: screenShakeLandscape 0.38s ease-in-out;
+    }
+
+    @keyframes screenShakeLandscape {
+      0%, 100% { transform: translate(-50%, -50%) rotate(90deg); }
+      20% { transform: translate(calc(-50% - 7px), calc(-50% + 4px)) rotate(90deg); }
+      40% { transform: translate(calc(-50% + 7px), calc(-50% - 4px)) rotate(90deg); }
+      60% { transform: translate(calc(-50% - 5px), calc(-50% - 2px)) rotate(90deg); }
+      80% { transform: translate(calc(-50% + 5px), calc(-50% + 2px)) rotate(90deg); }
+    }
+
+    /* ===== 오락실 테마 배경 & CRT ===== */
     body[data-theme="arcade"] #app-shell {
       background-color: #0b0720;
       background-image:
@@ -209,28 +239,45 @@
       font-family: inherit;
     }
     .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
     .btn-primary { background: linear-gradient(180deg, #5cb837, #3d8b22); color: #fff; box-shadow: 0 4px 0 #2b6417; }
-    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
     .btn-hard { background: linear-gradient(180deg, #ef5350, #c62828); color: #fff; box-shadow: 0 4px 0 #8e1515; }
-    .btn-hard:hover { filter: brightness(1.06); }
+    .btn-hard:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-rotten { background: linear-gradient(180deg, #9333ea, #6b21a8); color: #fff; box-shadow: 0 4px 0 #4c1d95; }
+    .btn-rotten:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-hardrotten { background: linear-gradient(180deg, #d97706, #9a3412); color: #fff; box-shadow: 0 4px 0 #5c1d08; }
+    .btn-hardrotten:hover:not(:disabled) { filter: brightness(1.06); }
     .btn-secondary { background: #ffffff; color: var(--green-dark); border: 2px solid #c5e1a5; }
-    .btn-secondary:hover { background: #f4fbe9; }
+    .btn-secondary:hover:not(:disabled) { background: #f4fbe9; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-ghost { background: rgba(255,255,255,0.88); color: var(--text-main); border: 1px solid #d1d5db; padding: 6px 10px; font-size: 0.82rem; border-radius: 9px; }
-    .btn-ghost:hover { background: #fff; }
+    .btn-ghost:hover:not(:disabled) { background: #fff; }
 
     /* 오락실 테마 버튼 오버라이드 */
     body[data-theme="arcade"] .btn-primary {
       background: linear-gradient(180deg, #00d2ff, #0077b6);
       color: #ffffff;
       border: 2px solid #67e8f9;
-      box-shadow: 0 4px 0 #023e8a, 0 0 14px rgba(0, 210, 255, 0.35);
+      box-shadow: 0 4px 0 #023e8a, 0 0 12px rgba(0, 210, 255, 0.35);
     }
     body[data-theme="arcade"] .btn-hard {
       background: linear-gradient(180deg, #ff2a85, #b5179e);
       color: #ffffff;
       border: 2px solid #ff85c0;
-      box-shadow: 0 4px 0 #6a044d, 0 0 14px rgba(255, 42, 133, 0.38);
+      box-shadow: 0 4px 0 #6a044d, 0 0 12px rgba(255, 42, 133, 0.38);
+    }
+    body[data-theme="arcade"] .btn-rotten {
+      background: linear-gradient(180deg, #a855f7, #581c87);
+      color: #ffffff;
+      border: 2px solid #e879f9;
+      box-shadow: 0 4px 0 #3b0764, 0 0 12px rgba(168, 85, 247, 0.42);
+    }
+    body[data-theme="arcade"] .btn-hardrotten {
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      color: #ffffff;
+      border: 2px solid #fde047;
+      box-shadow: 0 4px 0 #78350f, 0 0 12px rgba(250, 204, 21, 0.38);
     }
     body[data-theme="arcade"] .btn-secondary {
       background: rgba(18, 14, 48, 0.92);
@@ -238,7 +285,7 @@
       border: 2px solid #38bdf8;
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
     }
-    body[data-theme="arcade"] .btn-secondary:hover {
+    body[data-theme="arcade"] .btn-secondary:hover:not(:disabled) {
       background: rgba(32, 24, 78, 0.96);
       color: #ffffff;
     }
@@ -247,11 +294,11 @@
       color: #e0f2fe;
       border: 1.5px solid rgba(56, 189, 248, 0.6);
     }
-    body[data-theme="arcade"] .btn-ghost:hover {
+    body[data-theme="arcade"] .btn-ghost:hover:not(:disabled) {
       background: rgba(38, 28, 92, 0.95);
     }
 
-    /* ===== 원클릭 테마 스위처 (홈 화면 상단) ===== */
+    /* ===== 원클릭 테마 스위처 ===== */
     .theme-switcher {
       display: inline-grid;
       grid-template-columns: 1fr 1fr;
@@ -260,9 +307,9 @@
       border-radius: 999px;
       background: #e9f5df;
       border: 2px solid #bfe0a3;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       width: 100%;
-      max-width: 320px;
+      max-width: 310px;
     }
 
     body[data-theme="arcade"] .theme-switcher {
@@ -274,8 +321,8 @@
     .theme-switch-btn {
       border: none;
       border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
+      padding: 7px 12px;
+      font-size: 0.84rem;
       font-weight: 800;
       cursor: pointer;
       background: transparent;
@@ -301,14 +348,14 @@
       color: #94a3b8;
     }
 
-    /* ===== 홈 화면 ===== */
+    /* ===== 홈 화면 (깔끔한 4모드 선택 + 하단 3버튼) ===== */
     #home-screen {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       overflow-y: auto;
       z-index: 10;
     }
@@ -318,11 +365,10 @@
       max-width: 560px;
       background: rgba(255, 255, 255, 0.96);
       border-radius: 24px;
-      padding: 24px 22px;
+      padding: 24px 20px;
       box-shadow: 0 14px 36px rgba(45, 106, 46, 0.14);
       border: 3px solid #b7df96;
       text-align: center;
-      transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     body[data-theme="arcade"] .home-card {
@@ -352,7 +398,7 @@
 
     .game-title {
       margin: 0;
-      font-size: clamp(2rem, 5vw, 2.7rem);
+      font-size: clamp(2rem, 5vw, 2.65rem);
       font-weight: 900;
       color: #c62828;
       letter-spacing: -0.03em;
@@ -362,69 +408,50 @@
     body[data-theme="arcade"] .game-title {
       color: #fde047;
       text-shadow: 0 0 12px rgba(253, 224, 71, 0.65), 3px 3px 0 #ff2a85;
-      letter-spacing: 0.02em;
     }
 
     .game-sub {
-      margin: 8px 0 18px;
+      margin: 6px 0 18px;
       color: var(--text-sub);
-      font-size: 0.92rem;
-      line-height: 1.5;
+      font-size: 0.9rem;
+      line-height: 1.45;
     }
+    body[data-theme="arcade"] .game-sub { color: #cbd5e1; }
+    body[data-theme="arcade"] .game-sub strong { color: #00f5ff; }
 
-    body[data-theme="arcade"] .game-sub {
-      color: #cbd5e1;
+    .section-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #6b7280;
+      text-align: left;
+      margin: 0 0 6px 2px;
+      letter-spacing: 0.03em;
     }
-
-    body[data-theme="arcade"] .game-sub strong {
-      color: #00f5ff;
-    }
+    body[data-theme="arcade"] .section-tag { color: #94a3b8; }
 
     .mode-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
     .mode-btn {
-      padding: 16px 14px;
+      padding: 15px 12px;
       border-radius: 16px;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       text-align: center;
     }
-    .mode-btn .mode-name { font-size: 1.12rem; font-weight: 900; }
-    .mode-btn .mode-desc { font-size: 0.78rem; font-weight: 500; opacity: 0.94; line-height: 1.35; }
+    .mode-btn .mode-name { font-size: 1.08rem; font-weight: 900; }
+    .mode-btn .mode-desc { font-size: 0.76rem; font-weight: 500; opacity: 0.94; line-height: 1.35; }
 
-    .rules-box {
-      background: #f6fbf1;
-      border: 1px solid #d6ecc2;
-      border-radius: 14px;
-      padding: 11px 14px;
-      text-align: left;
-      font-size: 0.81rem;
-      color: #374151;
-      line-height: 1.55;
-      margin-bottom: 16px;
-    }
-    .rules-box strong { color: var(--green-dark); }
-
-    body[data-theme="arcade"] .rules-box {
-      background: rgba(7, 5, 24, 0.78);
-      border: 1.5px solid rgba(0, 245, 255, 0.4);
-      color: #e2e8f0;
-    }
-    body[data-theme="arcade"] .rules-box strong {
-      color: #fde047;
-    }
-
-    /* 홈 하단 3버튼 무조건 한 줄 배치 */
     .home-actions {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       width: 100%;
+      margin-top: 6px;
     }
     .home-actions .btn {
       padding: 11px 6px;
@@ -432,12 +459,105 @@
       white-space: nowrap;
     }
 
-    @media (max-width: 480px) {
-      .mode-grid { grid-template-columns: 1fr; }
+    @media (max-width: 440px) {
       .home-card { padding: 18px 14px; }
+      .mode-btn { padding: 13px 8px; }
+      .mode-btn .mode-name { font-size: 1rem; }
+      .mode-btn .mode-desc { font-size: 0.72rem; }
     }
 
-    /* ===== 게임 화면 ===== */
+    /* ===== 퍼즐 단계(1~10) 선택 화면 ===== */
+    #stage-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .stage-card {
+      width: 100%;
+      max-width: 580px;
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 14px 36px rgba(45, 106, 46, 0.16);
+      border: 3px solid #c5e1a5;
+      text-align: center;
+    }
+
+    body[data-theme="arcade"] .stage-card {
+      background: rgba(13, 10, 38, 0.92);
+      border: 3px solid #00f5ff;
+      box-shadow: 0 0 28px rgba(0, 245, 255, 0.28);
+    }
+
+    .stage-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin: 14px 0 6px;
+    }
+
+    @media (max-width: 500px) {
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stage-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 11px 6px;
+      border-radius: 14px;
+      border: 2px solid #d1d5db;
+      background: #f9fafb;
+      color: var(--text-main);
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .stage-tile:hover {
+      transform: translateY(-2px);
+      border-color: #7c3aed;
+      background: #f5f3ff;
+    }
+    .stage-tile.hardrotten:hover {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    body[data-theme="arcade"] .stage-tile {
+      background: rgba(23, 19, 64, 0.92);
+      border-color: rgba(0, 245, 255, 0.45);
+      color: #f8fafc;
+    }
+    body[data-theme="arcade"] .stage-tile:hover {
+      border-color: #fde047;
+      background: rgba(46, 36, 118, 0.95);
+    }
+
+    .st-num { font-size: 0.78rem; font-weight: 800; opacity: 0.75; }
+    .st-target { font-size: 1.15rem; font-weight: 900; color: #6b21a8; }
+    .stage-tile.hardrotten .st-target { color: #b45309; }
+    body[data-theme="arcade"] .st-target { color: #fde047; }
+    .st-size { font-size: 0.7rem; opacity: 0.72; }
+
+    /* ===== 인게임 화면 ===== */
     #game-screen {
       flex: 1;
       display: flex;
@@ -454,9 +574,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 6px 14px;
-      background: rgba(255, 255, 255, 0.92);
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.94);
       border-bottom: 2px solid #cbe6b2;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
       z-index: 20;
@@ -464,7 +584,7 @@
     }
 
     body[data-theme="arcade"] .hud-bar {
-      background: rgba(11, 8, 34, 0.9);
+      background: rgba(11, 8, 34, 0.92);
       border-bottom: 2px solid #00f5ff;
       box-shadow: 0 2px 16px rgba(0, 245, 255, 0.24);
     }
@@ -472,35 +592,31 @@
     .hud-left, .hud-center, .hud-right {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .hud-center {
       flex: 1;
-      max-width: 400px;
+      max-width: 390px;
       justify-content: center;
     }
 
     .mode-pill {
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       white-space: nowrap;
     }
     .mode-pill.normal { background: #e8f5e9; color: #2e7d32; }
     .mode-pill.hard { background: #ffebee; color: #c62828; }
+    .mode-pill.rotten { background: #f3e8ff; color: #6b21a8; }
+    .mode-pill.hardrotten { background: #fef3c7; color: #9a3412; }
 
-    body[data-theme="arcade"] .mode-pill.normal {
-      background: rgba(0, 210, 255, 0.2);
-      color: #67e8f9;
-      border: 1px solid #00f5ff;
-    }
-    body[data-theme="arcade"] .mode-pill.hard {
-      background: rgba(255, 42, 133, 0.24);
-      color: #ff85c0;
-      border: 1px solid #ff2a85;
-    }
+    body[data-theme="arcade"] .mode-pill.normal { background: rgba(0, 210, 255, 0.2); color: #67e8f9; border: 1px solid #00f5ff; }
+    body[data-theme="arcade"] .mode-pill.hard { background: rgba(255, 42, 133, 0.24); color: #ff85c0; border: 1px solid #ff2a85; }
+    body[data-theme="arcade"] .mode-pill.rotten { background: rgba(168, 85, 247, 0.24); color: #e879f9; border: 1px solid #c084fc; }
+    body[data-theme="arcade"] .mode-pill.hardrotten { background: rgba(245, 158, 11, 0.24); color: #fde047; border: 1px solid #facc15; }
 
     .score-box {
       display: flex;
@@ -508,19 +624,33 @@
       gap: 4px;
       background: #fff8e1;
       border: 1.5px solid #ffe082;
+      padding: 3px 9px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .score-label { font-size: 0.7rem; font-weight: 700; color: #b45309; }
+    .score-val { font-size: 1.1rem; font-weight: 900; color: #d97706; font-variant-numeric: tabular-nums; }
+
+    body[data-theme="arcade"] .score-box { background: rgba(250, 204, 21, 0.14); border-color: #facc15; }
+    body[data-theme="arcade"] .score-label { color: #fde047; }
+    body[data-theme="arcade"] .score-val { color: #fef08a; text-shadow: 0 0 8px rgba(250, 204, 21, 0.55); }
+
+    .target-box {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      background: #f3e8ff;
+      border: 1.5px solid #d8b4fe;
       padding: 3px 10px;
       border-radius: 10px;
       white-space: nowrap;
     }
-    .score-label { font-size: 0.72rem; font-weight: 700; color: #b45309; }
-    .score-val { font-size: 1.15rem; font-weight: 900; color: #d97706; font-variant-numeric: tabular-nums; }
+    .target-label { font-size: 0.7rem; font-weight: 800; color: #6b21a8; }
+    .target-val { font-size: 1.12rem; font-weight: 900; color: #581c87; font-variant-numeric: tabular-nums; }
 
-    body[data-theme="arcade"] .score-box {
-      background: rgba(250, 204, 21, 0.14);
-      border-color: #facc15;
-    }
-    body[data-theme="arcade"] .score-label { color: #fde047; }
-    body[data-theme="arcade"] .score-val { color: #fef08a; text-shadow: 0 0 8px rgba(250, 204, 21, 0.55); }
+    body[data-theme="arcade"] .target-box { background: rgba(168, 85, 247, 0.22); border-color: #e879f9; }
+    body[data-theme="arcade"] .target-label { color: #f0abfc; }
+    body[data-theme="arcade"] .target-val { color: #ffffff; }
 
     .fever-pill {
       display: flex;
@@ -529,8 +659,8 @@
       background: #f3f4f6;
       border: 1.5px solid #e5e7eb;
       border-radius: 10px;
-      padding: 3px 9px;
-      font-size: 0.76rem;
+      padding: 3px 8px;
+      font-size: 0.74rem;
       font-weight: 800;
       color: #4b5563;
       white-space: nowrap;
@@ -559,7 +689,7 @@
     }
 
     .fever-bar-mini {
-      width: 44px;
+      width: 40px;
       height: 7px;
       background: rgba(0,0,0,0.18);
       border-radius: 99px;
@@ -572,16 +702,14 @@
       border-radius: 99px;
       transition: width 0.08s linear;
     }
-    .fever-pill.active .fever-bar-fill {
-      background: #fff59d;
-    }
+    .fever-pill.active .fever-bar-fill { background: #fff59d; }
 
     .time-wrap {
       flex: 1;
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 100px;
+      min-width: 90px;
     }
     .time-track {
       flex: 1;
@@ -591,10 +719,7 @@
       overflow: hidden;
       border: 1px solid #d1d5db;
     }
-    body[data-theme="arcade"] .time-track {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1.5px solid #38bdf8;
-    }
+    body[data-theme="arcade"] .time-track { background: rgba(15, 23, 42, 0.9); border: 1.5px solid #38bdf8; }
     .time-fill {
       height: 100%;
       width: 100%;
@@ -602,29 +727,42 @@
       border-radius: 999px;
       transition: background 0.3s ease;
     }
-    body[data-theme="arcade"] .time-fill {
-      background: linear-gradient(90deg, #00f5ff, #3b82f6);
-    }
+    body[data-theme="arcade"] .time-fill { background: linear-gradient(90deg, #00f5ff, #3b82f6); }
     .time-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24) !important; }
     .time-fill.danger { background: linear-gradient(90deg, #dc2626, #ff2a85) !important; }
 
     .time-text {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      min-width: 38px;
+      min-width: 36px;
       text-align: right;
       color: var(--text-main);
     }
-    body[data-theme="arcade"] .time-text {
-      color: #67e8f9;
-    }
+    body[data-theme="arcade"] .time-text { color: #67e8f9; }
 
     .hud-btn {
       padding: 5px 8px;
       font-size: 0.78rem;
       border-radius: 8px;
       white-space: nowrap;
+    }
+
+    .hud-help-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+      font-weight: 900;
+      font-size: 0.88rem;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+    }
+    body[data-theme="arcade"] .hud-help-btn {
+      background: rgba(250, 204, 21, 0.22);
+      color: #fde047;
+      border-color: #fde047;
     }
 
     /* ===== 보드 영역 ===== */
@@ -731,6 +869,17 @@
       text-shadow: 0 1px 1px rgba(255, 255, 255, 0.65);
     }
 
+    .apple.rotten {
+      background: radial-gradient(circle at 32% 28%, #c084fc 0%, var(--rotten-apple) 56%, var(--rotten-apple-dark) 100%);
+      color: #f3e8ff;
+      font-size: calc(var(--cell) * 0.44);
+      box-shadow: inset 0 -2px 5px rgba(0,0,0,0.45), 0 0 0 1.5px rgba(168, 85, 247, 0.6);
+    }
+    .apple.rotten::before {
+      background: #65a30d;
+      transform: rotate(12deg);
+    }
+
     .apple.masked {
       color: rgba(255, 255, 255, 0.92);
     }
@@ -739,6 +888,10 @@
       box-shadow: 0 0 0 3px #facc15, 0 0 10px rgba(250, 204, 21, 0.85);
       transform: scale(1.07);
       z-index: 3;
+    }
+
+    .apple.rotten.selected {
+      box-shadow: 0 0 0 3px #f43f5e, 0 0 12px rgba(244, 63, 94, 0.95);
     }
 
     /* ===== 사과 스타일 (2: 오락실 8비트 픽셀 사과 SVG) ===== */
@@ -775,6 +928,11 @@
         -1px -1px 0 rgba(255, 255, 255, 0.7);
     }
 
+    body[data-theme="arcade"] .apple.rotten {
+      background-image: var(--px-apple-rotten);
+      color: #f5d0fe;
+    }
+
     body[data-theme="arcade"] .apple.selected {
       box-shadow: none;
       filter: drop-shadow(0 0 5px #fde047) drop-shadow(0 0 2px #ffffff) brightness(1.15);
@@ -782,7 +940,11 @@
       z-index: 3;
     }
 
-    /* 0ms 즉시 제거! 트랜지션 절대 없음 */
+    body[data-theme="arcade"] .apple.rotten.selected {
+      filter: drop-shadow(0 0 6px #ff2a85) drop-shadow(0 0 2px #ffffff) brightness(1.15);
+    }
+
+    /* 0ms 즉시 제거! */
     .apple.removed {
       visibility: hidden !important;
       opacity: 0 !important;
@@ -807,20 +969,41 @@
       border-radius: 2px;
     }
 
-    #selection-box.error-shake {
+    /* 오답 빨간색 점멸 + 흔들림 */
+    #selection-box.error-flash {
       border-color: #ef4444 !important;
-      background: rgba(239, 68, 68, 0.25) !important;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.6) !important;
-      animation: boxShake 0.13s ease-in-out;
+      background: rgba(239, 68, 68, 0.28) !important;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.8) !important;
+      animation: errorFlashBlink 0.24s ease-in-out;
     }
 
-    @keyframes boxShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-4px); }
-      75% { transform: translateX(4px); }
+    @keyframes errorFlashBlink {
+      0% { opacity: 1; transform: translateX(0); }
+      20% { opacity: 0.25; transform: translateX(-5px); }
+      45% { opacity: 1; transform: translateX(5px); }
+      70% { opacity: 0.3; transform: translateX(-3px); }
+      100% { opacity: 1; transform: translateX(0); }
     }
 
-    /* ===== FX 레이어 (팝 링 + 점수 팝업) ===== */
+    /* ===== 쿨타임 안내 배너 ===== */
+    #cooldown-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(220, 38, 38, 0.94);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.88rem;
+      padding: 7px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.45);
+      z-index: 35;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* ===== FX 레이어 ===== */
     #fx-layer {
       position: absolute;
       inset: 0;
@@ -866,23 +1049,14 @@
       text-shadow: 2px 2px 0 #090d16, 0 0 10px rgba(0, 245, 255, 0.8);
     }
 
-    .score-float.big {
-      font-size: 1.45rem;
-      color: #ea580c;
-    }
-    body[data-theme="arcade"] .score-float.big {
-      color: #fde047;
-      text-shadow: 2px 2px 0 #090d16, 0 0 12px rgba(253, 224, 71, 0.85);
-    }
+    .score-float.big { font-size: 1.4rem; color: #ea580c; }
+    body[data-theme="arcade"] .score-float.big { color: #fde047; }
 
-    .score-float.fever {
-      font-size: 1.55rem;
-      color: #dc2626;
-    }
-    body[data-theme="arcade"] .score-float.fever {
-      color: #ff2a85;
-      text-shadow: 2px 2px 0 #090d16, 0 0 14px rgba(255, 42, 133, 0.9);
-    }
+    .score-float.fever { font-size: 1.5rem; color: #dc2626; }
+    body[data-theme="arcade"] .score-float.fever { color: #ff2a85; }
+
+    .score-float.penalty { font-size: 1.4rem; color: #9333ea; }
+    body[data-theme="arcade"] .score-float.penalty { color: #f43f5e; }
 
     @keyframes floatUp {
       0% { transform: translate(-50%, -40%) scale(0.7); opacity: 1; }
@@ -922,7 +1096,7 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
-    /* ===== 모달 공통 ===== */
+    /* ===== 모달 공통 (모바일 입력창 삐져나감 방지 포함) ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -931,18 +1105,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
       z-index: 9800;
     }
 
     .modal-card {
       width: 100%;
-      max-width: 470px;
-      max-height: 90vh;
+      max-width: 480px;
+      max-height: 92vh;
       overflow-y: auto;
+      overflow-x: hidden;
       background: #ffffff;
       border-radius: 22px;
-      padding: 24px 20px;
+      padding: 22px 16px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.28);
       border: 3px solid #c5e1a5;
       text-align: center;
@@ -959,13 +1134,13 @@
 
     .modal-title {
       margin: 0 0 8px;
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 900;
       color: inherit;
     }
 
     .result-score-big {
-      font-size: 3rem;
+      font-size: 2.8rem;
       font-weight: 900;
       color: #d97706;
       line-height: 1.1;
@@ -977,20 +1152,19 @@
     }
 
     .result-meta {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--text-sub);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    body[data-theme="arcade"] .result-meta {
-      color: #cbd5e1;
-    }
+    body[data-theme="arcade"] .result-meta { color: #cbd5e1; }
 
     .rank-congrats {
       background: linear-gradient(135deg, #fef3c7, #fde68a);
       border: 2px solid #f59e0b;
       border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      width: 100%;
     }
     body[data-theme="arcade"] .rank-congrats {
       background: linear-gradient(135deg, rgba(255, 42, 133, 0.24), rgba(0, 245, 255, 0.16));
@@ -998,25 +1172,30 @@
     }
 
     .rank-congrats-msg {
-      font-size: 1.06rem;
+      font-size: 1.02rem;
       font-weight: 900;
       color: #92400e;
       margin-bottom: 10px;
+      word-break: keep-all;
     }
-    body[data-theme="arcade"] .rank-congrats-msg {
-      color: #fde047;
-    }
+    body[data-theme="arcade"] .rank-congrats-msg { color: #fde047; }
 
+    /* 모바일에서도 절대 화면 밖으로 삐져나가지 않는 닉네임 폼 */
     .nick-form {
       display: flex;
+      align-items: stretch;
       gap: 8px;
+      width: 100%;
+      max-width: 100%;
     }
     .nick-input {
-      flex: 1;
-      padding: 10px 12px;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      padding: 10px 10px;
       border: 2px solid #d1d5db;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
       outline: none;
       font-family: inherit;
@@ -1029,73 +1208,145 @@
       color: #ffffff;
       border-color: #00f5ff;
     }
+    .nick-form .btn {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 360px) {
+      .nick-form { flex-direction: column; }
+      .nick-form .btn { width: 100%; }
+    }
+
+    .confirm-nick-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+    }
 
     .modal-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
-    /* ===== 랭킹 테이블 ===== */
+    /* ===== 도움말 팝업 본문 ===== */
+    .help-body {
+      text-align: left;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 10px 0 14px;
+      color: #1f2937;
+    }
+    body[data-theme="arcade"] .help-body {
+      background: rgba(9, 7, 29, 0.85);
+      border-color: rgba(0, 245, 255, 0.45);
+      color: #e2e8f0;
+    }
+    .help-body ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .help-body li {
+      margin-bottom: 6px;
+    }
+
+    /* ===== 랭킹 테이블 (4탭 + 단계 선택) ===== */
     .rank-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .tab-row {
+    .tab-row-4 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
     }
     .tab-btn {
-      padding: 9px;
+      padding: 8px 4px;
       border-radius: 10px;
       border: 2px solid #e5e7eb;
       background: #f9fafb;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: clamp(0.72rem, 2.4vw, 0.84rem);
       cursor: pointer;
       color: #4b5563;
       font-family: inherit;
+      white-space: nowrap;
     }
     .tab-btn.active.normal { background: #e8f5e9; border-color: #4c9a2a; color: #2e7d32; }
     .tab-btn.active.hard { background: #ffebee; border-color: #e53935; color: #c62828; }
+    .tab-btn.active.rotten { background: #f3e8ff; border-color: #7c3aed; color: #6b21a8; }
+    .tab-btn.active.hardrotten { background: #fef3c7; border-color: #d97706; color: #9a3412; }
 
     body[data-theme="arcade"] .tab-btn {
       background: rgba(15, 23, 42, 0.85);
       border-color: rgba(148, 163, 184, 0.35);
       color: #94a3b8;
     }
-    body[data-theme="arcade"] .tab-btn.active.normal {
-      background: rgba(0, 245, 255, 0.18);
-      border-color: #00f5ff;
-      color: #67e8f9;
+    body[data-theme="arcade"] .tab-btn.active.normal { background: rgba(0, 245, 255, 0.18); border-color: #00f5ff; color: #67e8f9; }
+    body[data-theme="arcade"] .tab-btn.active.hard { background: rgba(255, 42, 133, 0.22); border-color: #ff2a85; color: #ff85c0; }
+    body[data-theme="arcade"] .tab-btn.active.rotten { background: rgba(168, 85, 247, 0.25); border-color: #c084fc; color: #f0abfc; }
+    body[data-theme="arcade"] .tab-btn.active.hardrotten { background: rgba(250, 204, 21, 0.22); border-color: #fde047; color: #fde047; }
+
+    .rank-stage-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
     }
-    body[data-theme="arcade"] .tab-btn.active.hard {
-      background: rgba(255, 42, 133, 0.22);
-      border-color: #ff2a85;
-      color: #ff85c0;
+    .rank-st-btn {
+      padding: 5px 2px;
+      border-radius: 8px;
+      border: 1.5px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #4b5563;
+      font-family: inherit;
+    }
+    .rank-st-btn.active {
+      background: #7c3aed;
+      border-color: #6d28d9;
+      color: #ffffff;
+    }
+    body[data-theme="arcade"] .rank-st-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+    body[data-theme="arcade"] .rank-st-btn.active {
+      background: #00d2ff;
+      border-color: #67e8f9;
+      color: #090d16;
     }
 
     .rank-list {
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 12px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
     .rank-list th {
       background: #f3f4f6;
-      padding: 8px 6px;
-      font-size: 0.78rem;
+      padding: 7px 4px;
+      font-size: 0.76rem;
       color: #6b7280;
     }
     .rank-list td {
-      padding: 9px 6px;
+      padding: 8px 4px;
       border-bottom: 1px solid #f1f5f9;
       font-weight: 700;
     }
@@ -1104,14 +1355,8 @@
     .rank-list tr.top3 td { background: #fff7ed; }
     .rank-list tr.highlight-me td { background: #dcfce7 !important; }
 
-    body[data-theme="arcade"] .rank-list th {
-      background: rgba(30, 27, 75, 0.9);
-      color: #67e8f9;
-    }
-    body[data-theme="arcade"] .rank-list td {
-      border-bottom-color: rgba(148, 163, 184, 0.2);
-      color: #f1f5f9;
-    }
+    body[data-theme="arcade"] .rank-list th { background: rgba(30, 27, 75, 0.9); color: #67e8f9; }
+    body[data-theme="arcade"] .rank-list td { border-bottom-color: rgba(148, 163, 184, 0.2); color: #f1f5f9; }
     body[data-theme="arcade"] .rank-list tr.top1 td { background: rgba(250, 204, 21, 0.16); }
     body[data-theme="arcade"] .rank-list tr.top2 td { background: rgba(148, 163, 184, 0.14); }
     body[data-theme="arcade"] .rank-list tr.top3 td { background: rgba(251, 146, 60, 0.14); }
@@ -1124,7 +1369,6 @@
     }
     body[data-theme="arcade"] .db-badge { color: #94a3b8; }
 
-    /* ===== 컨페티 캔버스 ===== */
     #confetti-canvas {
       position: fixed;
       inset: 0;
@@ -1132,14 +1376,13 @@
       z-index: 9900;
     }
 
-    /* ===== 관리자 리스트 ===== */
     .admin-del-btn {
       background: #fee2e2;
       color: #b91c1c;
       border: none;
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.75rem;
+      padding: 4px 7px;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1151,7 +1394,7 @@
       border-radius: 10px;
       padding: 10px;
       margin-top: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #991b1b;
     }
   </style>
@@ -1165,41 +1408,68 @@
     <!-- ================= 홈 화면 ================= -->
     <section id="home-screen">
       <div class="home-card">
-        <!-- 원클릭 테마 전환 스위처 -->
         <div class="theme-switcher" id="home-theme-switcher" role="group" aria-label="테마 선택">
           <button type="button" class="theme-switch-btn active" data-set-theme="orchard">🍎 과수원 테마</button>
           <button type="button" class="theme-switch-btn" data-set-theme="arcade">🕹️ 오락실 테마</button>
         </div>
 
-        <div><span class="title-badge">10의 배수 에디션</span></div>
+        <div><span class="title-badge">10의 배수 & 썩싸 퍼즐 에디션</span></div>
         <h1 class="game-title">🍎 싸과게임</h1>
         <p class="game-sub">
-          드래그한 사과들의 합이 <strong>10의 배수</strong>가 되면 즉시 클리어!<br />
-          더 큰 배수와 피버 콤보로 최고 기록에 도전하세요.
+          스피드 랭킹전부터 썩은 사과 두뇌 퍼즐까지!<br />
+          원하는 모드를 선택해 도전하세요.
         </p>
 
+        <div class="section-tag">⏱️ 120초 스피드 랭킹 모드</div>
         <div class="mode-grid">
           <button type="button" class="btn btn-primary mode-btn" id="btn-start-normal">
             <span class="mode-name">🍎 기본 모드</span>
-            <span class="mode-desc">숫자 1 ~ 9<br />합 10·20·30... 배율 보너스</span>
+            <span class="mode-desc">숫자 1 ~ 9<br />합 10 · 20 · 30 매칭</span>
           </button>
           <button type="button" class="btn btn-hard mode-btn" id="btn-start-hard">
             <span class="mode-name">🔥 하드 모드</span>
-            <span class="mode-desc">정수 -9 ~ 9 (양수·음수·0)<br />합 0 및 음수 10의 배수 인정</span>
+            <span class="mode-desc">정수 -9 ~ 9<br />합 -30 ~ 30 (0 포함)</span>
           </button>
         </div>
 
-        <div class="rules-box">
-          • <strong>점수 공식:</strong> 사과 개수 × (|합| ÷ 10) / 하드 모드 합 0은 사과 개수 × 1점<br />
-          • <strong>피버 모드:</strong> 3.5초 내 5연속 성공 시 10초간 <strong>점수 2배</strong> (+성공마다 1.2초 연장)<br />
-          • <strong>하드 모드 팁:</strong> 빨강(양수) · 파랑(음수) · 황금(0, 단독 터치 가능)
+        <div class="section-tag">🧪 시간 무제한 10단계 퍼즐 모드</div>
+        <div class="mode-grid">
+          <button type="button" class="btn btn-rotten mode-btn" id="btn-open-rotten">
+            <span class="mode-name">🍏 썩싸 모드</span>
+            <span class="mode-desc">10단계 목표 점수 퍼즐<br />썩사 감점을 이용한 정밀 계산</span>
+          </button>
+          <button type="button" class="btn btn-hardrotten mode-btn" id="btn-open-hardrotten">
+            <span class="mode-name">💀 하드썩싸 모드</span>
+            <span class="mode-desc">10단계 자유합 퍼즐<br />2×2 이상 직사각형 필수</span>
+          </button>
         </div>
 
-        <!-- 한 줄 고정 액션 바 -->
         <div class="home-actions">
           <button type="button" class="btn btn-secondary" id="btn-home-ranking">🏆 랭킹 보드</button>
           <button type="button" class="btn btn-secondary" id="btn-home-fullscreen">⛶ 전체화면</button>
           <button type="button" class="btn btn-secondary" id="btn-home-mute">🔊 소리 ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 썩싸 / 하드썩싸 단계(1~10) 선택 화면 ================= -->
+    <section id="stage-screen" class="hidden">
+      <div class="stage-card">
+        <div class="stage-top-bar">
+          <button type="button" class="btn btn-ghost" id="btn-stage-home">🏠 홈으로</button>
+          <span class="mode-pill rotten" id="stage-mode-badge">🍏 썩싸 모드</span>
+          <button type="button" class="btn hud-help-btn" id="btn-stage-help" title="모드 규칙 보기">?</button>
+        </div>
+
+        <h2 class="modal-title" id="stage-screen-title">단계를 선택하세요 (1 ~ 10단계)</h2>
+        <p class="result-meta" id="stage-screen-sub" style="margin-bottom:8px;">
+          원하는 단계를 자유롭게 선택해 목표 점수를 정확히 달성하세요!
+        </p>
+
+        <div class="stage-grid" id="stage-grid"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btn-stage-ranking">🏆 이 모드 랭킹 보기</button>
         </div>
       </div>
     </section>
@@ -1210,16 +1480,22 @@
         <div class="hud-left">
           <span class="mode-pill normal" id="hud-mode-pill">기본</span>
           <div class="score-box">
-            <span class="score-label">점수</span>
+            <span class="score-label" id="hud-score-label">점수</span>
             <span class="score-val" id="hud-score">0</span>
           </div>
+          <!-- 퍼즐 전용 목표 점수 표시 -->
+          <div class="target-box hidden" id="hud-target-box">
+            <span class="target-label">목표</span>
+            <span class="target-val" id="hud-target-val">100</span>
+          </div>
+          <!-- 스피드 전용 피버 표시 -->
           <div class="fever-pill" id="hud-fever-pill">
             <span id="hud-fever-label">🔥 0/5</span>
             <div class="fever-bar-mini"><div class="fever-bar-fill" id="hud-fever-fill"></div></div>
           </div>
         </div>
 
-        <div class="hud-center">
+        <div class="hud-center" id="hud-center-timer">
           <div class="time-wrap">
             <div class="time-track"><div class="time-fill" id="hud-time-fill"></div></div>
             <span class="time-text" id="hud-time-text">120s</span>
@@ -1227,16 +1503,19 @@
         </div>
 
         <div class="hud-right">
-          <button type="button" class="btn btn-ghost hud-btn" id="btn-game-theme" title="테마 전환 (과수원 ↔ 오락실)">🕹️</button>
+          <button type="button" class="btn btn-ghost hud-btn hidden" id="btn-game-undo" title="되돌리기">↩ 되돌리기</button>
+          <button type="button" class="btn btn-ghost hud-btn" id="btn-game-theme" title="테마 전환">🕹️</button>
           <button type="button" class="btn btn-ghost hud-btn" id="btn-game-rotate" title="화면 회전 전환">🔄</button>
           <button type="button" class="btn btn-ghost hud-btn" id="btn-game-fullscreen" title="전체화면">⛶</button>
           <button type="button" class="btn btn-ghost hud-btn" id="btn-game-mute" title="소리 켜기/끄기">🔊</button>
           <button type="button" class="btn btn-ghost hud-btn" id="btn-game-restart" title="다시 시작">↺</button>
-          <button type="button" class="btn btn-ghost hud-btn" id="btn-game-home" title="홈으로">🏠 홈</button>
+          <button type="button" class="btn btn-ghost hud-btn" id="btn-game-home" title="나가기">🏠</button>
+          <button type="button" class="btn hud-help-btn" id="btn-game-help" title="규칙 도움말">?</button>
         </div>
       </header>
 
       <main id="play-area">
+        <div id="cooldown-banner" class="hidden">⚠️ 연속 오답! 잠시 후 다시 시도하세요</div>
         <div id="board-frame">
           <div id="board">
             <div id="selection-box"></div>
@@ -1251,33 +1530,57 @@
     </section>
   </div>
 
-  <!-- ================= 게임 종료 결과 모달 ================= -->
+  <!-- ================= 모드 설명(? 도움말) 팝업 모달 ================= -->
+  <div id="modal-help" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title" id="help-title">📖 게임 규칙 안내</h2>
+      <div class="help-body" id="help-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-help-close">확인 (계속하기)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 게임 종료 / 퍼즐 클리어 모달 ================= -->
   <div id="modal-result" class="modal-backdrop hidden">
     <div class="modal-card">
       <span class="mode-pill normal" id="result-mode-badge">기본 모드</span>
       <h2 class="modal-title" id="result-heading">타임 업!</h2>
-      <div class="result-score-big" id="result-score">0</div>
+      <div class="result-score-big" id="result-score">0점</div>
       <div class="result-meta" id="result-meta">지운 사과 0개 · 최대 콤보 0</div>
 
       <div id="result-rank-checking" class="result-meta hidden">실시간 랭킹 확인 중...</div>
 
+      <!-- 1단계: 닉네임 입력 -->
       <div id="result-top10-box" class="rank-congrats hidden">
-        <div class="rank-congrats-msg" id="result-congrats-msg">🎉 1위 달성! 축하합니다!</div>
+        <div class="rank-congrats-msg" id="result-congrats-msg">🎉 축하합니다! 1위 달성!</div>
         <form class="nick-form" id="nick-form">
           <input type="text" id="nick-input" class="nick-input" maxlength="10" placeholder="닉네임 (10자 이내)" autocomplete="off" required />
-          <button type="submit" class="btn btn-primary" id="btn-submit-rank">등록</button>
+          <button type="submit" class="btn btn-primary" id="btn-nick-precheck">등록</button>
         </form>
       </div>
 
+      <!-- 2단계: 최종 등록 전 확인/수정 단계 -->
+      <div id="result-confirm-box" class="rank-congrats hidden">
+        <div class="rank-congrats-msg" id="result-confirm-text">"홍길동"으로 등록할까요?</div>
+        <div style="font-size:0.78rem; opacity:0.85; margin-bottom:8px;">최종 등록 후에는 닉네임을 수정할 수 없습니다.</div>
+        <div class="confirm-nick-actions">
+          <button type="button" class="btn btn-secondary" id="btn-nick-edit">✏️ 수정</button>
+          <button type="button" class="btn btn-primary" id="btn-nick-final">✅ 최종 등록</button>
+        </div>
+      </div>
+
+      <!-- 3단계: 등록 완료 -->
       <div id="result-registered-msg" class="rank-congrats hidden">
         <div class="rank-congrats-msg" id="result-registered-text">🏆 등록 완료!</div>
       </div>
 
       <div id="result-out-msg" class="result-meta hidden">
-        아쉽지만 상위 10위 밖입니다. 피버 콤보를 노려 다시 도전해 보세요!
+        아쉽지만 상위 10위 밖입니다. 다시 도전해 보세요!
       </div>
 
       <div class="modal-actions">
+        <button type="button" class="btn btn-primary hidden" id="btn-result-next">➡️ 다음 단계로</button>
         <button type="button" class="btn btn-primary" id="btn-result-retry">🔄 다시 도전하기</button>
         <button type="button" class="btn btn-secondary" id="btn-result-ranking">🏆 랭킹 보기</button>
         <button type="button" class="btn btn-secondary" id="btn-result-home">🏠 홈으로</button>
@@ -1293,16 +1596,21 @@
         <button type="button" class="btn btn-ghost" id="btn-open-admin">⚙️ 관리자</button>
       </div>
 
-      <div class="tab-row">
-        <button type="button" class="tab-btn active normal" id="tab-rank-normal">🍎 기본 모드</button>
-        <button type="button" class="tab-btn hard" id="tab-rank-hard">🔥 하드 모드</button>
+      <div class="tab-row-4">
+        <button type="button" class="tab-btn active normal" data-rank-tab="normal">🍎 기본</button>
+        <button type="button" class="tab-btn hard" data-rank-tab="hard">🔥 하드</button>
+        <button type="button" class="tab-btn rotten" data-rank-tab="rotten">🍏 썩싸</button>
+        <button type="button" class="tab-btn hardrotten" data-rank-tab="hardrotten">💀 하드썩싸</button>
       </div>
+
+      <!-- 썩싸 / 하드썩싸 단계(1~10) 선택 탭 -->
+      <div class="rank-stage-bar hidden" id="rank-stage-bar"></div>
 
       <div class="db-badge" id="rank-db-status">실시간 서버 동기화 완료</div>
 
       <table class="rank-list">
         <thead>
-          <tr>
+          <tr id="rank-thead-row">
             <th style="width: 18%;">순위</th>
             <th style="width: 44%;">닉네임</th>
             <th style="width: 22%;">점수</th>
@@ -1318,7 +1626,7 @@
       <div id="admin-panel" class="hidden" style="margin-bottom: 12px; padding: 12px; background: #fff5f5; border: 1.5px solid #fecaca; border-radius: 12px; color:#991b1b;">
         <div style="font-size: 0.82rem; font-weight: 800; color: #991b1b; margin-bottom: 8px;">관리자 모드 활성화됨</div>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:0.8rem;" id="btn-admin-reset-mode">현재 모드 초기화</button>
+          <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:0.8rem;" id="btn-admin-reset-mode">현재 보드 초기화</button>
           <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:0.8rem;" id="btn-admin-reset-all">전체 모드 초기화</button>
           <button type="button" class="btn btn-ghost" style="color:#1f2937; background:#fff;" id="btn-admin-lock">관리자 잠금</button>
         </div>
@@ -1360,35 +1668,52 @@
     (() => {
       'use strict';
 
-      /* ================= 핵심 설정 ================= */
+      /* ================= 핵심 상수 ================= */
       const DB_BASE = 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app';
       const ADMIN_PIN = '5198';
-      const COLS = 17;
-      const ROWS = 10;
-      const TOTAL_TIME_MS = 120000;   // 120초
-      const COMBO_WINDOW_MS = 3500;   // 3.5초 내 5연속
+      const TOTAL_TIME_MS = 120000;    // 120초
+      const COMBO_WINDOW_MS = 3500;    // 3.5초 내 5연속
       const FEVER_COMBO_TARGET = 5;
       const FEVER_DURATION_MS = 10000; // 10초
       const FEVER_EXTEND_MS = 1200;    // 피버 중 성공 시 +1.2초
 
+      // 연속 오답 방지 (3초 내 오답 4회 시 1.5초 흔들림·입력 잠금)
+      const WRONG_WINDOW_MS = 3000;
+      const WRONG_LIMIT = 4;
+      const COOLDOWN_MS = 1500;
+
+      /* ================= 검증된 고정 20스테이지 데이터 ================= */
+      const PUZZLE_STAGES = {"rotten":[{"stage":1,"rows":4,"cols":6,"target":100,"title":"몸풀기 100점","grid":[[8,5,3,1,5,7],[7,4,4,1,1,4],[6,5,1,8,6,7],["R",1,8,3,5,"R"]]},{"stage":2,"rows":4,"cols":6,"target":65,"title":"썩사 빼기 입문","grid":[["R",7,2,"R",8,6],[4,7,5,6,2,3],["R",6,2,7,9,4],[3,5,9,7,2,4]]},{"stage":3,"rows":4,"cols":7,"target":52,"title":"정밀한 52점","grid":[[3,"R",6,5,5,6,4],[2,2,7,4,2,5,9],[7,3,9,5,5,3,6],[3,2,2,"R","R",3,2]]},{"stage":4,"rows":5,"cols":7,"target":88,"title":"균형의 88점","grid":[[8,1,"R",4,3,4,3],[6,4,3,3,9,3,3],[2,6,4,5,3,2,6],["R",8,5,5,3,2,3],[6,"R",4,3,1,8,"R"]]},{"stage":5,"rows":5,"cols":8,"target":-15,"title":"첫 음수 목표!","grid":[[7,8,2,7,5,7,7,3],[9,4,6,3,7,5,6,5],[1,1,"R","R",5,6,4,2],[4,"R",5,"R",4,4,1,"R"],[1,7,8,4,5,6,3,7]]},{"stage":6,"rows":5,"cols":8,"target":73,"title":"홀수의 함정","grid":[[4,3,3,9,6,8,1,"R"],[2,4,9,9,4,"R",3,4],[2,6,6,6,2,1,6,6],[3,5,5,2,9,6,6,"R"],[6,6,3,"R",3,"R",3,1]]},{"stage":7,"rows":6,"cols":9,"target":117,"title":"썩사 미로","grid":[[1,"R","R",3,9,8,3,3,1],[2,7,2,"R",1,3,3,2,1],[9,2,3,5,3,5,1,2,7],[3,4,2,1,1,1,8,6,1],[4,1,7,8,1,"R",5,1,1],[3,7,8,"R",2,"R",4,3,4]]},{"stage":8,"rows":6,"cols":10,"target":-33,"title":"깊은 지하 -33","grid":[[4,4,4,1,7,"R",6,2,5,1],[8,3,1,8,6,7,3,2,2,1],[4,1,2,5,6,"R",3,5,5,2],[9,"R","R",6,6,7,4,"R",5,"R"],[4,6,8,3,1,1,3,3,3,7],[9,8,4,"R",4,1,"R",7,1,2]]},{"stage":9,"rows":6,"cols":11,"target":149,"title":"고득점 정밀 사격","grid":[[6,2,"R",3,3,1,8,8,1,2,4],[6,"R",1,3,4,4,3,9,8,"R",8],[9,5,6,3,8,6,1,6,9,9,1],[8,4,3,5,7,6,5,6,3,4,"R"],[6,1,7,"R",1,3,2,"R",4,"R",3],["R",4,4,3,2,1,2,5,7,7,"R"]]},{"stage":10,"rows":7,"cols":12,"target":99,"title":"최종 관문 99점","grid":[[6,"R",1,2,1,2,"R",1,3,6,9,1],[9,9,8,3,9,6,3,3,8,6,7,9],["R",5,4,3,5,4,8,"R",2,3,1,5],[8,"R",8,9,5,4,"R",6,4,4,"R",3],[8,"R",1,6,5,3,8,3,6,5,4,1],["R",5,"R",7,"R",6,3,4,5,2,2,8],[4,"R",7,7,7,6,3,5,6,7,6,7]]}],"hardrotten":[{"stage":1,"rows":4,"cols":6,"target":30,"title":"2×2 자유합 입문","grid":[[1,9,"R",8,"R",2],[4,8,5,6,4,3],[2,5,4,4,2,7],[9,6,1,1,2,7]]},{"stage":2,"rows":4,"cols":6,"target":7,"title":"역산으로 7점!","grid":[[5,5,8,"R",3,7],[4,7,9,6,3,3],[3,7,"R",9,"R",5],[9,5,3,6,8,7]]},{"stage":3,"rows":4,"cols":7,"target":5,"title":"정밀한 5점 만들기","grid":[[9,2,8,8,7,2,6],[8,"R",7,"R",9,8,7],[4,9,"R",3,3,9,3],[3,3,"R",6,4,8,6]]},{"stage":4,"rows":5,"cols":7,"target":-5,"title":"음수 반전 -5점","grid":[[2,4,"R",2,3,6,4],[4,7,8,4,"R",8,6],[4,3,7,9,4,7,7],[8,2,7,7,"R",9,5],[4,3,6,2,3,"R","R"]]},{"stage":5,"rows":5,"cols":8,"target":3,"title":"극한의 3점 맞추기","grid":[[6,2,2,4,6,4,9,3],[9,8,"R","R","R",4,5,8],[4,3,"R",3,4,7,9,5],[4,8,"R","R",8,5,2,5],[5,2,8,3,3,6,6,3]]},{"stage":6,"rows":5,"cols":8,"target":-3,"title":"지하 3층 -3점","grid":[[9,5,2,8,9,9,6,3],[2,"R",6,5,8,4,"R","R"],[9,"R",6,6,5,3,8,"R"],[8,7,2,5,2,"R",2,8],[6,4,4,4,3,9,"R",6]]},{"stage":7,"rows":6,"cols":9,"target":1,"title":"단 1점의 기적!","grid":[[5,9,9,6,2,3,"R",7,9],[7,4,4,7,"R",3,3,4,5],[4,"R",6,8,6,3,"R",9,3],[2,9,9,7,5,"R",3,"R",2],[8,9,5,"R",3,4,"R",9,9],["R",4,4,4,5,4,6,7,9]]},{"stage":8,"rows":6,"cols":10,"target":-1,"title":"아슬아슬 -1점","grid":[[4,2,5,4,3,5,9,6,7,2],[4,4,9,8,4,"R",5,3,6,7],[5,"R","R",8,8,4,7,"R",9,"R"],[9,3,4,6,6,"R",2,4,"R",7],["R",4,9,9,9,8,"R","R","R",5],[6,9,5,4,6,2,5,7,2,6]]},{"stage":9,"rows":6,"cols":11,"target":77,"title":"지뢰밭 럭키 77","grid":[["R",9,7,"R",8,4,5,9,5,"R",4],[3,4,6,6,"R",1,"R",4,1,4,5],[3,4,2,"R",3,7,6,9,1,9,5],[4,6,"R",9,"R",5,"R",9,3,"R","R"],["R",2,2,6,3,1,6,5,9,6,9],[5,2,3,9,7,4,3,2,"R",1,7]]},{"stage":10,"rows":7,"cols":12,"target":101,"title":"최종 보스 101점","grid":[[3,"R",9,7,9,"R",1,9,"R",7,"R",4],[7,"R",2,7,3,6,9,7,1,1,9,9],[8,8,8,9,6,"R",7,"R","R",2,7,"R"],[7,4,3,1,4,"R",9,9,7,2,2,7],["R",6,1,3,5,"R",3,4,"R",9,4,"R"],[3,4,3,8,3,3,3,9,3,5,1,4],[9,5,3,"R",3,1,6,8,4,"R",4,5]]}]};
+
       /* ================= 상태 ================= */
       const state = {
-        theme: 'orchard', // 'orchard' | 'arcade'
-        screen: 'home',   // 'home' | 'countdown' | 'playing' | 'result'
-        mode: 'normal',   // 'normal' | 'hard'
-        apples: [],
+        theme: 'orchard',   // 'orchard' | 'arcade'
+        screen: 'home',     // 'home' | 'stageSelect' | 'countdown' | 'playing' | 'result'
+        mode: 'normal',     // 'normal' | 'hard' | 'rotten' | 'hardrotten'
+        stageNum: 1,        // 1..10 (퍼즐 모드용)
+        rows: 10,
+        cols: 17,
+        targetScore: 0,
+        apples: [],         // { r, c, val, isRotten, removed, el }
+        undoStack: [],      // 퍼즐 되돌리기 스택: { score, removedIndices }
         score: 0,
         clearedCount: 0,
+        moveCount: 0,
         comboCount: 0,
         maxCombo: 0,
         comboTimeLeft: 0,
         isFever: false,
         feverTimeLeft: 0,
         timeLeft: TOTAL_TIME_MS,
+        pausedByHelp: false,
         lastFrameTs: 0,
         rafId: null,
         countdownTimers: [],
         sparkTimer: null,
+        // 오답 쿨타임
+        wrongTimestamps: [],
+        cooldownUntil: 0,
+        cooldownTimer: null,
         // 드래그 상태
         dragging: false,
         activePointerId: null,
@@ -1399,51 +1724,77 @@
         isPseudoFs: false,
         isForceLandscape: false,
         manualRotateOverride: null,
-        // 랭킹/관리자 상태
+        // 랭킹/관리자/닉네임 확인 상태
         rankTab: 'normal',
+        rankStage: 1,
         adminUnlocked: false,
         pendingAdminAction: null,
+        pendingNick: '',
         lastSubmittedId: null,
         isSubmittingRank: false,
         offlineMode: false
       };
 
-      /* ================= DOM 요소 ================= */
+      const isPuzzleMode = (m = state.mode) => (m === 'rotten' || m === 'hardrotten');
+
+      /* ================= DOM 참조 ================= */
       const el = {
         shell: document.getElementById('app-shell'),
         feverSparks: document.getElementById('fever-sparks'),
         homeScreen: document.getElementById('home-screen'),
+        stageScreen: document.getElementById('stage-screen'),
         gameScreen: document.getElementById('game-screen'),
         playArea: document.getElementById('play-area'),
+        cooldownBanner: document.getElementById('cooldown-banner'),
         boardFrame: document.getElementById('board-frame'),
         board: document.getElementById('board'),
         selectionBox: document.getElementById('selection-box'),
         fxLayer: document.getElementById('fx-layer'),
         countdownOverlay: document.getElementById('countdown-overlay'),
         countdownText: document.getElementById('countdown-text'),
-        // 테마 스위처
+        // 테마
         homeThemeSwitcher: document.getElementById('home-theme-switcher'),
         btnGameTheme: document.getElementById('btn-game-theme'),
-        // HUD
-        hudModePill: document.getElementById('hud-mode-pill'),
-        hudScore: document.getElementById('hud-score'),
-        hudFeverPill: document.getElementById('hud-fever-pill'),
-        hudFeverLabel: document.getElementById('hud-fever-label'),
-        hudFeverFill: document.getElementById('hud-fever-fill'),
-        hudTimeFill: document.getElementById('hud-time-fill'),
-        hudTimeText: document.getElementById('hud-time-text'),
-        // 홈 버튼
+        // 홈
         btnStartNormal: document.getElementById('btn-start-normal'),
         btnStartHard: document.getElementById('btn-start-hard'),
+        btnOpenRotten: document.getElementById('btn-open-rotten'),
+        btnOpenHardRotten: document.getElementById('btn-open-hardrotten'),
         btnHomeRanking: document.getElementById('btn-home-ranking'),
         btnHomeFs: document.getElementById('btn-home-fullscreen'),
         btnHomeMute: document.getElementById('btn-home-mute'),
-        // 인게임 버튼
+        // 단계 선택
+        btnStageHome: document.getElementById('btn-stage-home'),
+        stageModeBadge: document.getElementById('stage-mode-badge'),
+        btnStageHelp: document.getElementById('btn-stage-help'),
+        stageScreenTitle: document.getElementById('stage-screen-title'),
+        stageScreenSub: document.getElementById('stage-screen-sub'),
+        stageGrid: document.getElementById('stage-grid'),
+        btnStageRanking: document.getElementById('btn-stage-ranking'),
+        // HUD
+        hudModePill: document.getElementById('hud-mode-pill'),
+        hudScoreLabel: document.getElementById('hud-score-label'),
+        hudScore: document.getElementById('hud-score'),
+        hudTargetBox: document.getElementById('hud-target-box'),
+        hudTargetVal: document.getElementById('hud-target-val'),
+        hudFeverPill: document.getElementById('hud-fever-pill'),
+        hudFeverLabel: document.getElementById('hud-fever-label'),
+        hudFeverFill: document.getElementById('hud-fever-fill'),
+        hudCenterTimer: document.getElementById('hud-center-timer'),
+        hudTimeFill: document.getElementById('hud-time-fill'),
+        hudTimeText: document.getElementById('hud-time-text'),
+        btnGameUndo: document.getElementById('btn-game-undo'),
         btnGameRotate: document.getElementById('btn-game-rotate'),
         btnGameFs: document.getElementById('btn-game-fullscreen'),
         btnGameMute: document.getElementById('btn-game-mute'),
         btnGameRestart: document.getElementById('btn-game-restart'),
         btnGameHome: document.getElementById('btn-game-home'),
+        btnGameHelp: document.getElementById('btn-game-help'),
+        // 도움말 모달
+        modalHelp: document.getElementById('modal-help'),
+        helpTitle: document.getElementById('help-title'),
+        helpBody: document.getElementById('help-body'),
+        btnHelpClose: document.getElementById('btn-help-close'),
         // 결과 모달
         modalResult: document.getElementById('modal-result'),
         resultModeBadge: document.getElementById('result-mode-badge'),
@@ -1455,20 +1806,24 @@
         resultCongratsMsg: document.getElementById('result-congrats-msg'),
         nickForm: document.getElementById('nick-form'),
         nickInput: document.getElementById('nick-input'),
-        btnSubmitRank: document.getElementById('btn-submit-rank'),
+        btnNickPrecheck: document.getElementById('btn-nick-precheck'),
+        resultConfirmBox: document.getElementById('result-confirm-box'),
+        resultConfirmText: document.getElementById('result-confirm-text'),
+        btnNickEdit: document.getElementById('btn-nick-edit'),
+        btnNickFinal: document.getElementById('btn-nick-final'),
         resultRegisteredMsg: document.getElementById('result-registered-msg'),
         resultRegisteredText: document.getElementById('result-registered-text'),
         resultOutMsg: document.getElementById('result-out-msg'),
+        btnResultNext: document.getElementById('btn-result-next'),
         btnResultRetry: document.getElementById('btn-result-retry'),
         btnResultRanking: document.getElementById('btn-result-ranking'),
         btnResultHome: document.getElementById('btn-result-home'),
         // 랭킹 모달
         modalRanking: document.getElementById('modal-ranking'),
         btnOpenAdmin: document.getElementById('btn-open-admin'),
-        tabRankNormal: document.getElementById('tab-rank-normal'),
-        tabRankHard: document.getElementById('tab-rank-hard'),
+        rankStageBar: document.getElementById('rank-stage-bar'),
         rankDbStatus: document.getElementById('rank-db-status'),
-        rankAdminCol: document.getElementById('rank-admin-col'),
+        rankTheadRow: document.getElementById('rank-thead-row'),
         rankTbody: document.getElementById('rank-tbody'),
         adminPanel: document.getElementById('admin-panel'),
         btnAdminResetMode: document.getElementById('btn-admin-reset-mode'),
@@ -1490,29 +1845,19 @@
       };
 
       /* =====================================================================
-         멀티트랙 Web Audio 사운드 엔진 (100% 저작권 프리 자체 작곡)
-         - 테마 1 (orchard): 맑고 통통 튀는 마림바·실로폰 4트랙 풀 편곡
-         - 테마 2 (arcade):  경쾌한 8비트 레트로 오락실 칩튠 4트랙 풀 편곡
-         - 피버 진입 시 전용 피버 BGM 전환, 종료 시 일반 BGM 멈춘 지점 이어 재생
+         멀티트랙 Web Audio 사운드 엔진 (과수원 마림바 & 오락실 8비트)
       ===================================================================== */
       const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-      // 16마디(128 8분음표 스텝) 중독성 있는 루프 패턴
-      // 테마 1: 과수원 마림바 (C Major, 136 BPM)
       const ORCHARD_NORMAL = {
         bpm: 136,
-        // 8마디 × 8 스텝 = 64 스텝 × 2섹션(A-A'-B-A') = 128 스텝
         melody: [
-          // A (bars 1-4: C - G - Am - Em/F)
           72, 0, 76, 79, 84, 0, 79, 76,   74, 0, 79, 76, 74, 71, 67, 0,
           72, 0, 76, 79, 81, 0, 79, 76,   74, 76, 74, 72, 74, 0, 0, 0,
-          // A' (bars 5-8: C - G - F - G - C)
           72, 0, 76, 79, 84, 86, 84, 79,  81, 0, 79, 76, 74, 72, 74, 0,
           76, 79, 84, 0, 83, 79, 76, 74,  72, 0, 76, 0, 72, 0, 0, 0,
-          // B (bars 9-12: F - C - Dm - G7, 신나게 올라가는 브릿지)
           81, 0, 81, 84, 86, 0, 84, 81,   79, 0, 76, 79, 84, 0, 79, 0,
           77, 0, 77, 81, 79, 77, 76, 74,  79, 76, 74, 72, 74, 0, 79, 0,
-          // A'' (bars 13-16: C - Am - F/G - C 해결)
           84, 0, 79, 76, 81, 0, 76, 72,   77, 0, 76, 74, 79, 0, 83, 0,
           84, 83, 84, 79, 81, 79, 76, 74, 72, 0, 79, 0, 84, 0, 0, 0
         ],
@@ -1525,7 +1870,6 @@
         bassRoots: [48, 43, 45, 43, 48, 41, 43, 48, 41, 48, 50, 43, 48, 45, 41, 48]
       };
 
-      // 테마 1 피버: 키 업(+2 D Major) & 164 BPM 신나는 축제 편곡 (64 스텝 루프)
       const ORCHARD_FEVER = {
         bpm: 164,
         melody: [
@@ -1541,20 +1885,15 @@
         bassRoots: [50, 45, 47, 45, 43, 50, 45, 50]
       };
 
-      // 테마 2: 8비트 레트로 오락실 (A Minor / C Major 경쾌한 칩튠, 144 BPM, 128 스텝)
       const ARCADE_NORMAL = {
         bpm: 144,
         melody: [
-          // A (bars 1-4)
           76, 0, 79, 84, 83, 79, 76, 0,   74, 0, 76, 79, 74, 0, 71, 0,
           72, 76, 79, 81, 79, 76, 72, 74, 76, 0, 79, 0, 76, 0, 0, 0,
-          // A' (bars 5-8)
           76, 0, 79, 84, 86, 84, 83, 79,  81, 0, 79, 76, 74, 72, 74, 0,
           76, 79, 84, 83, 81, 79, 76, 74, 72, 0, 79, 0, 72, 0, 0, 0,
-          // B (bars 9-12: 오락실 특유 업비트 브릿지)
           81, 81, 0, 84, 83, 0, 79, 0,    77, 77, 0, 81, 79, 0, 76, 0,
           74, 76, 77, 79, 81, 79, 77, 74, 79, 0, 83, 0, 86, 0, 79, 0,
-          // A'' (bars 13-16)
           84, 0, 83, 79, 81, 0, 79, 76,   77, 0, 76, 74, 79, 81, 83, 0,
           84, 0, 79, 76, 74, 76, 79, 83,  84, 0, 72, 0, 84, 0, 0, 0
         ],
@@ -1567,7 +1906,6 @@
         bassRoots: [48, 43, 45, 43, 48, 41, 43, 48, 45, 41, 50, 43, 48, 41, 43, 48]
       };
 
-      // 테마 2 피버: 174 BPM 무적 스타파워 8비트 칩튠 (64 스텝)
       const ARCADE_FEVER = {
         bpm: 174,
         melody: [
@@ -1619,9 +1957,7 @@
           const sr = this.ctx.sampleRate;
           const buf = this.ctx.createBuffer(1, Math.floor(sr * 0.25), sr);
           const data = buf.getChannelData(0);
-          for (let i = 0; i < data.length; i++) {
-            data[i] = Math.random() * 2 - 1;
-          }
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
           this.noiseBuf = buf;
         },
 
@@ -1632,14 +1968,10 @@
           if (this.master && this.ctx) {
             this.master.gain.setTargetAtTime(val ? 0 : 0.85, this.ctx.currentTime, 0.015);
           }
-          if (val) {
-            this.pauseScheduler();
-          } else if (this.activeTrack) {
-            this.startScheduler();
-          }
+          if (val) this.pauseScheduler();
+          else if (this.activeTrack) this.startScheduler();
         },
 
-        /* BGM 제어 */
         startNormalBgm(reset = true) {
           if (reset) this.normalStep = 0;
           this.activeTrack = 'normal';
@@ -1647,14 +1979,12 @@
         },
 
         enterFeverBgm() {
-          // 일반 BGM 위치(normalStep)는 그대로 보관하고 피버 BGM 시작
           this.feverStep = 0;
           this.activeTrack = 'fever';
           if (!this.muted) this.startScheduler();
         },
 
         exitFeverBgm() {
-          // 일반 BGM 멈춘 지점(normalStep)부터 자연스럽게 이어서 재생
           this.activeTrack = 'normal';
           if (!this.muted) this.startScheduler();
         },
@@ -1692,15 +2022,10 @@
               : (isFever ? ORCHARD_FEVER : ORCHARD_NORMAL);
 
             const stepLen = song.melody.length;
-            const step = isFever
-              ? (this.feverStep % stepLen)
-              : (this.normalStep % stepLen);
+            const step = isFever ? (this.feverStep % stepLen) : (this.normalStep % stepLen);
 
-            if (isArcade) {
-              this.scheduleArcadeStep(song, step, this.nextNoteTime, isFever);
-            } else {
-              this.scheduleOrchardStep(song, step, this.nextNoteTime, isFever);
-            }
+            if (isArcade) this.scheduleArcadeStep(song, step, this.nextNoteTime, isFever);
+            else this.scheduleOrchardStep(song, step, this.nextNoteTime, isFever);
 
             const eighthSec = 60 / song.bpm / 2;
             this.nextNoteTime += eighthSec;
@@ -1709,7 +2034,6 @@
           }
         },
 
-        /* ---------- 과수원 테마 악기 합성 ---------- */
         playMarimba(freq, time, dur = 0.19, vol = 0.13) {
           const ctx = this.ctx;
           const osc = ctx.createOscillator();
@@ -1720,7 +2044,7 @@
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, time);
           overtone.type = 'triangle';
-          overtone.frequency.setValueAtTime(freq * 4, time); // 마림바 특유의 4배음 목재 어택
+          overtone.frequency.setValueAtTime(freq * 4, time);
 
           g.gain.setValueAtTime(0.0001, time);
           g.gain.linearRampToValueAtTime(vol, time + 0.006);
@@ -1797,37 +2121,24 @@
           const chord = song.chords[bar % song.chords.length];
           const root = song.bassRoots[bar % song.bassRoots.length];
 
-          // 1) 리드 마림바
           if (m > 0) {
             this.playMarimba(midiToFreq(m), time, isFever ? 0.16 : 0.21, isFever ? 0.14 : 0.125);
-            if (isFever) {
-              this.playMarimba(midiToFreq(m + 12), time, 0.1, 0.04);
-            }
+            if (isFever) this.playMarimba(midiToFreq(m + 12), time, 0.1, 0.04);
           }
-
-          // 2) 경쾌한 엇박 코드 반주
-          if (sub === 2 || sub === 6 || (isFever && (sub === 4))) {
+          if (sub === 2 || sub === 6 || (isFever && sub === 4)) {
             chord.forEach(note => {
               this.playToneAt(midiToFreq(note), time, 0.095, 'triangle', isFever ? 0.032 : 0.026);
             });
           }
+          if (sub === 0) this.playToneAt(midiToFreq(root), time, 0.18, 'sine', 0.13);
+          else if (sub === 4) this.playToneAt(midiToFreq(root + 7), time, 0.16, 'sine', 0.11);
+          else if (isFever && (sub === 2 || sub === 6)) this.playToneAt(midiToFreq(root + 12), time, 0.09, 'triangle', 0.065);
 
-          // 3) 워킹/바운스 베이스
-          if (sub === 0) {
-            this.playToneAt(midiToFreq(root), time, 0.18, 'sine', 0.13);
-          } else if (sub === 4) {
-            this.playToneAt(midiToFreq(root + 7), time, 0.16, 'sine', 0.11);
-          } else if (isFever && (sub === 2 || sub === 6)) {
-            this.playToneAt(midiToFreq(root + 12), time, 0.09, 'triangle', 0.065);
-          }
-
-          // 4) 가벼운 퍼커션 (킥 + 우드블록 + 셰이커)
           if (sub === 0 || sub === 4) this.playKick(time, isFever ? 0.14 : 0.10);
           if (sub === 2 || sub === 6) this.playWoodblock(time, sub === 6, isFever ? 0.06 : 0.045);
           if (sub % 2 === 1) this.playNoiseHit(time, 0.025, 6500, isFever ? 0.032 : 0.02);
         },
 
-        /* ---------- 오락실 8비트 칩튠 합성 ---------- */
         scheduleArcadeStep(song, step, time, isFever) {
           const bar = Math.floor(step / 8);
           const sub = step % 8;
@@ -1835,28 +2146,15 @@
           const chord = song.chords[bar % song.chords.length];
           const root = song.bassRoots[bar % song.bassRoots.length];
 
-          // 1) 8비트 스퀘어 리드
-          if (m > 0) {
-            this.playToneAt(midiToFreq(m), time, isFever ? 0.11 : 0.14, 'square', isFever ? 0.075 : 0.068);
-          }
-
-          // 2) 스파클링 8비트 아르페지오
+          if (m > 0) this.playToneAt(midiToFreq(m), time, isFever ? 0.11 : 0.14, 'square', isFever ? 0.075 : 0.068);
           const arpNote = chord[step % chord.length] + (isFever ? 12 : 0);
           this.playToneAt(midiToFreq(arpNote), time, 0.065, 'square', 0.024);
-
-          // 3) NES 스타일 트라이앵글 펌핑 베이스
           const bassNote = (sub % 2 === 0) ? root : (root + 12);
           this.playToneAt(midiToFreq(bassNote), time, 0.11, 'triangle', 0.14);
 
-          // 4) 8비트 노이즈 드럼
-          if (sub === 0 || (isFever && sub === 4) || (!isFever && sub === 4)) {
-            this.playKick(time, 0.15);
-          }
-          if (sub === 2 || sub === 6) {
-            this.playNoiseHit(time, 0.07, 1800, isFever ? 0.06 : 0.048); // 8비트 스네어
-          } else {
-            this.playNoiseHit(time, 0.02, 7200, 0.022); // 하이햇
-          }
+          if (sub === 0 || sub === 4) this.playKick(time, 0.15);
+          if (sub === 2 || sub === 6) this.playNoiseHit(time, 0.07, 1800, isFever ? 0.06 : 0.048);
+          else this.playNoiseHit(time, 0.02, 7200, 0.022);
         },
 
         playToneAt(freq, time, dur = 0.12, type = 'sine', vol = 0.1) {
@@ -1876,17 +2174,14 @@
           } catch (_) {}
         },
 
-        /* ================= 테마별 맞춤형 효과음 8종 ================= */
+        /* 효과음 8종 */
         sfxCount() {
           if (this.muted) return;
           const ctx = this.ensureCtx();
           if (!ctx) return;
           const t = ctx.currentTime;
-          if (state.theme === 'arcade') {
-            this.playToneAt(523.25, t, 0.09, 'square', 0.11);
-          } else {
-            this.playMarimba(587.33, t, 0.14, 0.18);
-          }
+          if (state.theme === 'arcade') this.playToneAt(523.25, t, 0.09, 'square', 0.11);
+          else this.playMarimba(587.33, t, 0.14, 0.18);
         },
 
         sfxGo() {
@@ -1905,7 +2200,7 @@
           }
         },
 
-        /* 합 10(및 0) / 20 / 30 / 40+ 단계별 타격음 */
+        /* 합 10(및 0) / 20 / 30 단계별 타격음 */
         sfxHitBySum(sum) {
           if (this.muted) return;
           const ctx = this.ensureCtx();
@@ -1914,29 +2209,19 @@
           const absSum = Math.abs(sum);
           const isArcade = (state.theme === 'arcade');
 
-          if (absSum >= 40) {
-            // 40 이상: 화려한 잭팟 팡파르 타격음!
-            const notes = [587.33, 739.99, 880, 1174.66, 1479.98, 1760];
-            notes.forEach((f, i) => {
-              if (isArcade) this.playToneAt(f, t + i * 0.036, 0.14, 'square', 0.11);
-              else this.playMarimba(f, t + i * 0.038, 0.24, 0.19);
-            });
-          } else if (absSum === 30) {
-            // 30: 강렬한 4음 상승 콤보 타격음
+          if (absSum >= 30) {
             const notes = [659.25, 830.61, 987.77, 1318.51];
             notes.forEach((f, i) => {
               if (isArcade) this.playToneAt(f, t + i * 0.04, 0.12, 'square', 0.105);
               else this.playMarimba(f, t + i * 0.042, 0.21, 0.18);
             });
           } else if (absSum === 20) {
-            // 20: 경쾌한 3음 화음 팝
             const notes = [587.33, 783.99, 1046.5];
             notes.forEach((f, i) => {
               if (isArcade) this.playToneAt(f, t + i * 0.04, 0.10, 'square', 0.10);
               else this.playMarimba(f, t + i * 0.04, 0.18, 0.17);
             });
           } else {
-            // 10 및 하드 모드 합 0: 깔끔하고 즉각적인 2음 팝
             if (isArcade) {
               this.playToneAt(659.25, t, 0.065, 'square', 0.095);
               this.playToneAt(987.77, t + 0.045, 0.09, 'square', 0.095);
@@ -1947,19 +2232,28 @@
           }
         },
 
-        sfxWrong() {
+        /* 썩은 사과 감점 효과음 */
+        sfxRottenPenalty() {
           if (this.muted) return;
           const ctx = this.ensureCtx();
           if (!ctx) return;
           const t = ctx.currentTime;
-          if (state.theme === 'arcade') {
-            this.playToneAt(155, t, 0.10, 'sawtooth', 0.08);
-          } else {
-            this.playToneAt(185, t, 0.09, 'triangle', 0.09);
-          }
+          const type = state.theme === 'arcade' ? 'sawtooth' : 'triangle';
+          this.playToneAt(311.13, t, 0.11, type, 0.13);
+          this.playToneAt(233.08, t + 0.08, 0.18, type, 0.13);
         },
 
-        /* 게임 종료음 (띠로롱~) */
+        /* 오답 "삐빅!" 2연음 효과음 */
+        sfxBbibik() {
+          if (this.muted) return;
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const type = state.theme === 'arcade' ? 'square' : 'sawtooth';
+          this.playToneAt(260, t, 0.065, type, 0.10);
+          this.playToneAt(210, t + 0.075, 0.09, type, 0.10);
+        },
+
         sfxGameOver() {
           if (this.muted) return;
           const ctx = this.ensureCtx();
@@ -1976,19 +2270,14 @@
           }
         },
 
-        /* 랭킹 보드 열람 효과음 (1회 재생) */
         sfxRanking() {
           if (this.muted) return;
           const ctx = this.ensureCtx();
           if (!ctx) return;
           const t = ctx.currentTime;
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach((f, i) => {
-            if (state.theme === 'arcade') {
-              this.playToneAt(f, t + i * 0.06, i === 3 ? 0.25 : 0.09, 'square', 0.095);
-            } else {
-              this.playMarimba(f, t + i * 0.065, i === 3 ? 0.35 : 0.15, 0.17);
-            }
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            if (state.theme === 'arcade') this.playToneAt(f, t + i * 0.06, i === 3 ? 0.25 : 0.09, 'square', 0.095);
+            else this.playMarimba(f, t + i * 0.065, i === 3 ? 0.35 : 0.15, 0.17);
           });
         },
 
@@ -2007,41 +2296,50 @@
         }
       };
 
-      /* ================= 테마 전환 (원클릭, 인게임 실시간 전환 포함) ================= */
+      /* ================= 테마 전환 ================= */
       function applyTheme(nextTheme, withSound = true) {
         if (nextTheme !== 'orchard' && nextTheme !== 'arcade') nextTheme = 'orchard';
         state.theme = nextTheme;
         document.body.setAttribute('data-theme', nextTheme);
-
         try { localStorage.setItem('ssagwa_theme', nextTheme); } catch (_) {}
 
         el.homeThemeSwitcher.querySelectorAll('.theme-switch-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.setTheme === nextTheme);
         });
-
-        // 인게임 전환 버튼 아이콘은 "누르면 바뀔 반대 테마" 아이콘 표시
         el.btnGameTheme.textContent = nextTheme === 'orchard' ? '🕹️' : '🍎';
         el.btnGameTheme.title = nextTheme === 'orchard' ? '오락실 테마로 전환' : '과수원 테마로 전환';
 
-        if (withSound) {
-          sound.sfxThemeSwitch();
-        }
+        if (withSound) sound.sfxThemeSwitch();
       }
 
-      /* ================= Firebase Realtime DB REST 클라이언트 ================= */
+      /* ================= Firebase Realtime DB 클라이언트 (4모드 + 단계별 랭킹) ================= */
       const rankDB = {
-        localKey(mode) { return `ssagwa_offline_rank_${mode}`; },
+        pathFor(mode, stage = 1) {
+          if (isPuzzleMode(mode)) return `ssagwa_rankings/${mode}/stage_${stage}`;
+          return `ssagwa_rankings/${mode}`;
+        },
 
-        sortEntries(list) {
+        localKey(mode, stage = 1) {
+          if (isPuzzleMode(mode)) return `ssagwa_offline_rank_${mode}_s${stage}`;
+          return `ssagwa_offline_rank_${mode}`;
+        },
+
+        sortEntries(mode, list) {
+          if (isPuzzleMode(mode)) {
+            // 퍼즐 모드: 최초 클리어 순(createdAt 오름차순)
+            return list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          }
+          // 스피드 모드: 고득점 우선, 동점 시 선착순
           return list.sort((a, b) => {
             if (b.score !== a.score) return b.score - a.score;
             return (a.createdAt || 0) - (b.createdAt || 0);
           });
         },
 
-        async fetchAll(mode) {
+        async fetchAll(mode, stage = 1) {
+          const path = this.pathFor(mode, stage);
           try {
-            const res = await fetch(`${DB_BASE}/ssagwa_rankings/${mode}.json?t=${Date.now()}`, {
+            const res = await fetch(`${DB_BASE}/${path}.json?t=${Date.now()}`, {
               method: 'GET',
               cache: 'no-store'
             });
@@ -2055,26 +2353,27 @@
               score: Number(item.score) || 0,
               createdAt: Number(item.createdAt) || 0
             }));
-            return this.sortEntries(list);
+            return this.sortEntries(mode, list);
           } catch (err) {
             state.offlineMode = true;
             try {
-              const raw = localStorage.getItem(this.localKey(mode));
-              return this.sortEntries(raw ? JSON.parse(raw) : []);
+              const raw = localStorage.getItem(this.localKey(mode, stage));
+              return this.sortEntries(mode, raw ? JSON.parse(raw) : []);
             } catch (_) {
               return [];
             }
           }
         },
 
-        async addScore(mode, name, score) {
+        async addScore(mode, stage, name, score) {
+          const path = this.pathFor(mode, stage);
           const payload = {
             name: name.trim().slice(0, 10),
             score: Number(score),
             createdAt: Date.now()
           };
           try {
-            const res = await fetch(`${DB_BASE}/ssagwa_rankings/${mode}.json`, {
+            const res = await fetch(`${DB_BASE}/${path}.json`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload)
@@ -2085,32 +2384,32 @@
             return json.name;
           } catch (err) {
             state.offlineMode = true;
-            const list = await this.fetchAll(mode);
+            const list = await this.fetchAll(mode, stage);
             const id = 'local_' + Date.now();
             list.push({ id, ...payload });
-            this.sortEntries(list);
-            try { localStorage.setItem(this.localKey(mode), JSON.stringify(list)); } catch (_) {}
+            this.sortEntries(mode, list);
+            try { localStorage.setItem(this.localKey(mode, stage), JSON.stringify(list)); } catch (_) {}
             return id;
           }
         },
 
-        async deleteEntry(mode, id) {
+        async deleteEntry(mode, stage, id) {
+          const path = this.pathFor(mode, stage);
           try {
-            const res = await fetch(`${DB_BASE}/ssagwa_rankings/${mode}/${encodeURIComponent(id)}.json`, {
-              method: 'DELETE'
-            });
+            const res = await fetch(`${DB_BASE}/${path}/${encodeURIComponent(id)}.json`, { method: 'DELETE' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
           } catch (_) {
-            const list = (await this.fetchAll(mode)).filter(item => item.id !== id);
-            try { localStorage.setItem(this.localKey(mode), JSON.stringify(list)); } catch (_) {}
+            const list = (await this.fetchAll(mode, stage)).filter(item => item.id !== id);
+            try { localStorage.setItem(this.localKey(mode, stage), JSON.stringify(list)); } catch (_) {}
           }
         },
 
-        async clearMode(mode) {
+        async clearBoard(mode, stage) {
+          const path = this.pathFor(mode, stage);
           try {
-            await fetch(`${DB_BASE}/ssagwa_rankings/${mode}.json`, { method: 'DELETE' });
+            await fetch(`${DB_BASE}/${path}.json`, { method: 'DELETE' });
           } catch (_) {}
-          try { localStorage.removeItem(this.localKey(mode)); } catch (_) {}
+          try { localStorage.removeItem(this.localKey(mode, stage)); } catch (_) {}
         },
 
         async clearAll() {
@@ -2120,11 +2419,15 @@
           try {
             localStorage.removeItem(this.localKey('normal'));
             localStorage.removeItem(this.localKey('hard'));
+            for (let s = 1; s <= 10; s++) {
+              localStorage.removeItem(this.localKey('rotten', s));
+              localStorage.removeItem(this.localKey('hardrotten', s));
+            }
           } catch (_) {}
         }
       };
 
-      /* ================= 전체화면 & 모바일 자동 가로모드 ================= */
+      /* ================= 전체화면 & 모바일 가로모드 (0초 복귀 버그 완전 해결) ================= */
       function isMobilePortrait() {
         return window.innerHeight > window.innerWidth && (window.innerWidth <= 900 || window.matchMedia('(pointer: coarse)').matches);
       }
@@ -2174,24 +2477,35 @@
         } catch (_) {}
       }
 
-      async function toggleFullscreen() {
-        const doc = document;
-        const nativeFs = doc.fullscreenElement || doc.webkitFullscreenElement;
-        if (nativeFs) {
-          try {
-            await (doc.exitFullscreen ? doc.exitFullscreen() : doc.webkitExitFullscreen());
-          } catch (_) {}
-          state.isPseudoFs = false;
-          el.shell.classList.remove('pseudo-fullscreen');
-          updateFsLabels();
-          updateOrientationLayout();
-          return;
-        }
+      async function exitAllFullscreenAndRotation() {
+        tryUnlockOrientation();
+        state.manualRotateOverride = null;
+        state.isForceLandscape = false;
+        el.shell.classList.remove('force-landscape');
+        el.shell.style.width = '';
+        el.shell.style.height = '';
 
         if (state.isPseudoFs) {
           state.isPseudoFs = false;
           el.shell.classList.remove('pseudo-fullscreen');
-          updateFsLabels();
+        }
+
+        const doc = document;
+        const nativeFs = doc.fullscreenElement || doc.webkitFullscreenElement;
+        if (nativeFs) {
+          try {
+            if (doc.exitFullscreen) await doc.exitFullscreen();
+            else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
+          } catch (_) {}
+        }
+        updateFsLabels();
+      }
+
+      async function toggleFullscreen() {
+        const doc = document;
+        const nativeFs = doc.fullscreenElement || doc.webkitFullscreenElement;
+        if (nativeFs || state.isPseudoFs) {
+          await exitAllFullscreenAndRotation();
           updateOrientationLayout();
           return;
         }
@@ -2220,28 +2534,145 @@
         el.btnGameFs.textContent = active ? '✕' : '⛶';
       }
 
-      /* ================= 보드 크기 계산 (여유 여백 88% 확보) ================= */
+      /* ================= 보드 크기 계산 (가변 행·열 지원) ================= */
       function resizeBoard() {
         const availW = el.playArea.clientWidth;
         const availH = el.playArea.clientHeight;
         if (availW <= 0 || availH <= 0) return;
 
+        const cols = state.cols;
+        const rows = state.rows;
         const usableW = availW * 0.90 - 34;
         const usableH = availH * 0.88 - 34;
 
         const gapRatio = 0.12;
-        const cellByW = usableW / (COLS + (COLS - 1) * gapRatio);
-        const cellByH = usableH / (ROWS + (ROWS - 1) * gapRatio);
-        const cell = Math.max(16, Math.min(58, Math.floor(Math.min(cellByW, cellByH))));
+        const cellByW = usableW / (cols + (cols - 1) * gapRatio);
+        const cellByH = usableH / (rows + (rows - 1) * gapRatio);
+        const maxCell = isPuzzleMode() ? 66 : 58;
+        const cell = Math.max(16, Math.min(maxCell, Math.floor(Math.min(cellByW, cellByH))));
         const gap = Math.max(2, Math.round(cell * gapRatio));
 
+        el.board.style.gridTemplateColumns = `repeat(${cols}, ${cell}px)`;
+        el.board.style.gridTemplateRows = `repeat(${rows}, ${cell}px)`;
         el.board.style.setProperty('--cell', `${cell}px`);
         el.board.style.setProperty('--gap', `${gap}px`);
       }
 
-      /* ================= 보드 생성 (기본 1~9 / 하드 -9~9) ================= */
-      function generateValues(mode) {
-        const total = COLS * ROWS;
+      /* ================= 도움말(? 팝업) 내용 & 일시정지 ================= */
+      const HELP_CONTENTS = {
+        normal: {
+          title: '🍎 기본 모드 규칙',
+          html: `
+            <ul>
+              <li><strong>기본 규칙:</strong> 제한시간 <strong>120초</strong> 동안 드래그한 사과 숫자의 합이 <strong>10, 20, 30</strong>일 때만 사과가 사라집니다. (합 40 이상은 인정되지 않습니다.)</li>
+              <li><strong>점수 공식:</strong> <code>사과 수 + (합 ÷ 10) × 2</code><br />예) 합 10(사과 3개) = 3 + 2 = <strong>5점</strong> / 합 20(사과 5개) = 5 + 4 = <strong>9점</strong></li>
+              <li><strong>피버 모드:</strong> 3.5초 안에 5연속 성공 시 10초간 <strong>점수 2배</strong> (성공 시마다 +1.2초 연장)</li>
+              <li><strong>막 드래그 방지:</strong> 짧은 시간 내 오답 드래그를 반복하면 화면이 흔들리며 잠시 입력이 잠깁니다.</li>
+            </ul>`
+        },
+        hard: {
+          title: '🔥 하드 모드 규칙',
+          html: `
+            <ul>
+              <li><strong>숫자 범위:</strong> <code>-9 ~ 9</code> 정수 배치 (빨강: 양수, 파랑: 음수, 황금: 0)</li>
+              <li><strong>인정 합계:</strong> <strong>-30, -20, -10, 0, 10, 20, 30</strong>만 인정됩니다. (황금 <code>0</code>은 단독 터치 가능)</li>
+              <li><strong>점수 공식:</strong> <code>사과 수 + (|합| ÷ 10) × 2</code> (합 0일 때는 <code>사과 수</code> 그대로, 0 단독 터치는 1점)</li>
+              <li><strong>피버 모드:</strong> 3.5초 내 5연속 성공 시 10초간 <strong>점수 2배</strong>!</li>
+            </ul>`
+        },
+        rotten: {
+          title: '🍏 썩싸 모드 규칙 (10단계 퍼즐)',
+          html: `
+            <ul>
+              <li><strong>목표:</strong> 시간 제한 없이 각 단계의 <strong>목표 점수(N점)</strong>를 정확히 만드세요!</li>
+              <li><strong>일반 매칭 (+):</strong> 썩은 사과 없이 합 <strong>10, 20, 30</strong>을 만들면 <code>+(합 + 사과 수)</code>점을 얻습니다.</li>
+              <li><strong>썩사 포함 감점 (-):</strong> 보라색 <strong>썩은 사과(썩사)</strong>를 포함해 합 10/20/30을 만들면 <code>-(합 × 썩사 개수)</code>점만큼 감점됩니다.</li>
+              <li><strong>중요 규칙:</strong> 감점 시에도 <strong>썩은 사과는 보드에 계속 남고</strong>, 함께 잡은 일반 사과만 사라집니다. <code>↩ 되돌리기</code>와 <code>↺ 초기화</code>를 자유롭게 활용하세요!</li>
+            </ul>`
+        },
+        hardrotten: {
+          title: '💀 하드썩싸 모드 규칙 (10단계 퍼즐)',
+          html: `
+            <ul>
+              <li><strong>목표:</strong> 시간 제한 없이 각 단계의 <strong>목표 점수(N점)</strong>를 정확히 만드세요!</li>
+              <li><strong>2×2 이상 직사각형 필수:</strong> 합이 10의 배수가 아니어도 <strong>어떤 숫자든 매칭</strong>할 수 있지만, 드래그 영역이 반드시 <strong>가로 2칸 × 세로 2칸 이상</strong>이어야 합니다. (1×1, 1×2, 1×3 등 한 줄 드래그 불가)</li>
+              <li><strong>빈칸 허용 조건:</strong> 2×2 이상 영역 안에 빈칸이 섞여 있어도 되며, 영역 안의 <strong>사과(일반+썩사)가 2개 이상</strong>이면 인정됩니다.</li>
+              <li><strong>점수 공식:</strong> 일반 사과만 있으면 <code>+(사과들의 합)</code>, 썩은 사과가 1개라도 포함되면 <code>-(사과들의 합)</code> 감점! (썩은 사과는 보드에 남음)</li>
+            </ul>`
+        }
+      };
+
+      function openHelpModal(mode = state.mode) {
+        const info = HELP_CONTENTS[mode] || HELP_CONTENTS.normal;
+        el.helpTitle.textContent = info.title;
+        el.helpBody.innerHTML = info.html;
+
+        // 스피드 모드 플레이 중 도움말을 열면 타이머 일시정지 + 숫자 가림
+        if (state.screen === 'playing' && !isPuzzleMode(mode)) {
+          state.pausedByHelp = true;
+          for (const a of state.apples) {
+            if (!a.removed) {
+              a.el.classList.add('masked');
+              a.el.textContent = '?';
+            }
+          }
+        }
+        el.modalHelp.classList.remove('hidden');
+      }
+
+      function closeHelpModal() {
+        el.modalHelp.classList.add('hidden');
+        if (state.pausedByHelp) {
+          state.pausedByHelp = false;
+          for (const a of state.apples) {
+            if (!a.removed) {
+              a.el.classList.remove('masked');
+              a.el.textContent = a.isRotten ? '썩' : String(a.val);
+            }
+          }
+          state.lastFrameTs = performance.now();
+        }
+      }
+
+      /* ================= 퍼즐 단계 선택 화면 ================= */
+      function openStageSelect(mode) {
+        state.mode = mode;
+        state.screen = 'stageSelect';
+
+        el.homeScreen.classList.add('hidden');
+        el.gameScreen.classList.add('hidden');
+        el.modalResult.classList.add('hidden');
+        el.stageScreen.classList.remove('hidden');
+
+        el.stageModeBadge.textContent = mode === 'rotten' ? '🍏 썩싸 모드' : '💀 하드썩싸 모드';
+        el.stageModeBadge.className = `mode-pill ${mode}`;
+        el.stageScreenTitle.textContent = mode === 'rotten'
+          ? '🍏 썩싸 모드 — 단계 선택'
+          : '💀 하드썩싸 모드 — 단계 선택';
+        el.stageScreenSub.textContent = mode === 'rotten'
+          ? '합 10/20/30 덧셈과 썩사 감점을 조합해 목표 점수를 정확히 맞추세요!'
+          : '2×2 이상 직사각형 자유 합과 썩사 감점으로 목표 점수를 정확히 맞추세요!';
+
+        const stages = PUZZLE_STAGES[mode];
+        el.stageGrid.innerHTML = '';
+
+        stages.forEach(st => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `stage-tile ${mode}`;
+          btn.innerHTML = `
+            <span class="st-num">${st.stage}단계</span>
+            <span class="st-target">${st.target}점</span>
+            <span class="st-size">${st.cols}×${st.rows} · ${st.title}</span>
+          `;
+          btn.addEventListener('click', () => startPuzzleStage(mode, st.stage));
+          el.stageGrid.appendChild(btn);
+        });
+      }
+
+      /* ================= 보드 생성 (스피드 랜덤 / 퍼즐 고정 배치) ================= */
+      function generateSpeedValues(mode) {
+        const total = 17 * 10;
         const vals = [];
         if (mode === 'normal') {
           let sum = 0;
@@ -2253,13 +2684,8 @@
           let rem = sum % 10;
           let last = (10 - rem) % 10;
           if (last === 0) {
-            if (vals[total - 2] < 9) {
-              vals[total - 2] += 1;
-              last = 9;
-            } else {
-              vals[total - 2] -= 1;
-              last = 1;
-            }
+            if (vals[total - 2] < 9) { vals[total - 2] += 1; last = 9; }
+            else { vals[total - 2] -= 1; last = 1; }
           }
           vals.push(last);
         } else {
@@ -2271,26 +2697,26 @@
           }
           const mod = ((sum % 10) + 10) % 10;
           let last = (10 - mod) % 10;
-          if (last > 0 && Math.random() < 0.5) {
-            last = last - 10;
-          }
+          if (last > 0 && Math.random() < 0.5) last = last - 10;
           vals.push(last);
         }
         return vals;
       }
 
-      function buildBoard(masked = true) {
-        el.board.querySelectorAll('.apple').forEach(node => node.remove());
+      function buildSpeedBoard(masked = true) {
+        state.rows = 10;
+        state.cols = 17;
+        el.board.querySelectorAll('.apple').forEach(n => n.remove());
         el.fxLayer.innerHTML = '';
         el.selectionBox.style.display = 'none';
 
-        const vals = generateValues(state.mode);
+        const vals = generateSpeedValues(state.mode);
         state.apples = [];
-
         const frag = document.createDocumentFragment();
+
         for (let i = 0; i < vals.length; i++) {
-          const r = Math.floor(i / COLS);
-          const c = i % COLS;
+          const r = Math.floor(i / state.cols);
+          const c = i % state.cols;
           const val = vals[i];
           const div = document.createElement('div');
           div.className = 'apple';
@@ -2303,21 +2729,51 @@
           } else {
             div.textContent = String(val);
           }
-
           frag.appendChild(div);
-          state.apples.push({ r, c, val, removed: false, el: div });
+          state.apples.push({ r, c, val, isRotten: false, removed: false, el: div });
         }
         el.board.insertBefore(frag, el.selectionBox);
       }
 
-      function revealBoard() {
+      function buildPuzzleBoard(stageObj) {
+        state.rows = stageObj.rows;
+        state.cols = stageObj.cols;
+        state.targetScore = stageObj.target;
+        el.board.querySelectorAll('.apple').forEach(n => n.remove());
+        el.fxLayer.innerHTML = '';
+        el.selectionBox.style.display = 'none';
+
+        state.apples = [];
+        const frag = document.createDocumentFragment();
+
+        for (let r = 0; r < stageObj.rows; r++) {
+          for (let c = 0; c < stageObj.cols; c++) {
+            const raw = stageObj.grid[r][c];
+            const isRotten = (raw === 'R');
+            const val = isRotten ? 0 : Number(raw);
+            const div = document.createElement('div');
+            div.className = 'apple';
+            if (isRotten) {
+              div.classList.add('rotten');
+              div.textContent = '썩';
+            } else {
+              div.textContent = String(val);
+            }
+            frag.appendChild(div);
+            state.apples.push({ r, c, val, isRotten, removed: false, el: div });
+          }
+        }
+        el.board.insertBefore(frag, el.selectionBox);
+      }
+
+      function revealSpeedBoard() {
         for (const a of state.apples) {
           a.el.classList.remove('masked');
           a.el.textContent = String(a.val);
         }
       }
 
-      /* ================= 게임 시작 / 카운트다운 / 루프 ================= */
+      /* ================= 게임 시작 (스피드 모드 / 퍼즐 모드) ================= */
       function clearTimers() {
         for (const t of state.countdownTimers) clearTimeout(t);
         state.countdownTimers = [];
@@ -2325,44 +2781,66 @@
           cancelAnimationFrame(state.rafId);
           state.rafId = null;
         }
+        if (state.cooldownTimer) {
+          clearTimeout(state.cooldownTimer);
+          state.cooldownTimer = null;
+        }
         stopFeverSparks();
       }
 
-      function startGame(mode) {
+      function resetCommonGameState() {
         sound.ensureCtx();
         clearTimers();
         sound.stopAllBgm();
 
-        state.mode = mode;
-        state.screen = 'countdown';
         state.score = 0;
         state.clearedCount = 0;
+        state.moveCount = 0;
         state.comboCount = 0;
         state.maxCombo = 0;
         state.comboTimeLeft = 0;
         state.isFever = false;
         state.feverTimeLeft = 0;
         state.timeLeft = TOTAL_TIME_MS;
+        state.pausedByHelp = false;
+        state.undoStack = [];
+        state.wrongTimestamps = [];
+        state.cooldownUntil = 0;
         state.dragging = false;
         state.activePointerId = null;
         state.selectedIndices = [];
         state.manualRotateOverride = null;
 
-        el.shell.classList.remove('fever-active');
+        el.shell.classList.remove('fever-active', 'cooldown-shake');
+        el.cooldownBanner.classList.add('hidden');
         el.modalResult.classList.add('hidden');
         el.modalRanking.classList.add('hidden');
+        el.modalHelp.classList.add('hidden');
         el.homeScreen.classList.add('hidden');
+        el.stageScreen.classList.add('hidden');
         el.gameScreen.classList.remove('hidden');
+      }
 
+      function startSpeedGame(mode) {
+        resetCommonGameState();
+        state.mode = mode;
+        state.screen = 'countdown';
+
+        // 스피드 HUD 세팅
         el.hudModePill.textContent = mode === 'normal' ? '🍎 기본' : '🔥 하드';
         el.hudModePill.className = `mode-pill ${mode}`;
+        el.hudScoreLabel.textContent = '점수';
+        el.hudTargetBox.classList.add('hidden');
+        el.hudFeverPill.classList.remove('hidden');
+        el.hudCenterTimer.classList.remove('hidden');
+        el.btnGameUndo.classList.add('hidden');
         updateHud();
 
         if (isMobilePortrait() && (document.fullscreenElement || document.webkitFullscreenElement)) {
           tryLockLandscape();
         }
         updateOrientationLayout();
-        buildBoard(true);
+        buildSpeedBoard(true);
         resizeBoard();
 
         const steps = [
@@ -2387,7 +2865,7 @@
             else if (step.sfx === 'go') sound.sfxGo();
 
             if (step.sfx === 'go') {
-              revealBoard();
+              revealSpeedBoard();
               state.screen = 'playing';
               state.lastFrameTs = performance.now();
               sound.startNormalBgm(true);
@@ -2403,8 +2881,60 @@
         });
       }
 
+      function startPuzzleStage(mode, stageNum) {
+        resetCommonGameState();
+        state.mode = mode;
+        state.stageNum = stageNum;
+        state.screen = 'playing';
+
+        const stages = PUZZLE_STAGES[mode];
+        const stageObj = stages[stageNum - 1] || stages[0];
+
+        // 퍼즐 HUD 세팅 (타이머·피버 숨김, 목표 점수 & 되돌리기 표시)
+        el.hudModePill.textContent = mode === 'rotten' ? `🍏 썩싸 ${stageNum}단계` : `💀 하드썩싸 ${stageNum}단계`;
+        el.hudModePill.className = `mode-pill ${mode}`;
+        el.hudScoreLabel.textContent = '현재';
+        el.hudTargetBox.classList.remove('hidden');
+        el.hudTargetVal.textContent = `${stageObj.target}점`;
+        el.hudFeverPill.classList.add('hidden');
+        el.hudCenterTimer.classList.add('hidden');
+        el.btnGameUndo.classList.remove('hidden');
+        el.btnGameUndo.disabled = true;
+        el.countdownOverlay.classList.add('hidden');
+
+        updateHud();
+        updateOrientationLayout();
+        buildPuzzleBoard(stageObj);
+        resizeBoard();
+        sound.startNormalBgm(true);
+      }
+
+      function undoPuzzleMove() {
+        if (!isPuzzleMode() || state.screen !== 'playing' || state.undoStack.length === 0) return;
+        const prev = state.undoStack.pop();
+        state.score = prev.score;
+        state.moveCount = Math.max(0, state.moveCount - 1);
+        for (const idx of prev.removedIndices) {
+          const a = state.apples[idx];
+          if (a) {
+            a.removed = false;
+            a.el.classList.remove('removed', 'selected');
+            state.clearedCount = Math.max(0, state.clearedCount - 1);
+          }
+        }
+        el.btnGameUndo.disabled = (state.undoStack.length === 0);
+        sound.sfxThemeSwitch();
+        updateHud();
+      }
+
       function gameLoop(ts) {
-        if (state.screen !== 'playing') return;
+        if (state.screen !== 'playing' || isPuzzleMode()) return;
+        if (state.pausedByHelp) {
+          state.lastFrameTs = ts;
+          state.rafId = requestAnimationFrame(gameLoop);
+          return;
+        }
+
         const dt = Math.min(100, ts - state.lastFrameTs);
         state.lastFrameTs = ts;
 
@@ -2432,7 +2962,11 @@
       }
 
       function updateHud() {
-        el.hudScore.textContent = state.score.toLocaleString();
+        el.hudScore.textContent = isPuzzleMode()
+          ? `${state.score}점`
+          : state.score.toLocaleString();
+
+        if (isPuzzleMode()) return;
 
         const ratio = state.timeLeft / TOTAL_TIME_MS;
         el.hudTimeFill.style.width = `${(ratio * 100).toFixed(2)}%`;
@@ -2452,7 +2986,7 @@
         }
       }
 
-      /* ================= 피버 모드 연출 & 배경음 전환 ================= */
+      /* ================= 피버 모드 연출 ================= */
       function enterFever() {
         state.isFever = true;
         state.feverTimeLeft = FEVER_DURATION_MS;
@@ -2501,7 +3035,7 @@
         el.feverSparks.innerHTML = '';
       }
 
-      /* ================= 좌표 변환 & 포인터 드래그 (90도 회전 정밀 보정) ================= */
+      /* ================= 좌표 변환 & 포인터 드래그 ================= */
       function clientToBoardLocal(clientX, clientY) {
         const rect = el.board.getBoundingClientRect();
         const wLocal = el.board.offsetWidth;
@@ -2539,7 +3073,7 @@
 
         const isTinyTap = (maxX - minX < 6 && maxY - minY < 6);
 
-        el.selectionBox.classList.remove('error-shake');
+        el.selectionBox.classList.remove('error-flash');
         el.selectionBox.style.display = isTinyTap ? 'none' : 'block';
         el.selectionBox.style.left = `${minX}px`;
         el.selectionBox.style.top = `${minY}px`;
@@ -2575,8 +3109,48 @@
         }
       }
 
+      function triggerWrongFeedback(selectedCount) {
+        sound.sfxBbibik();
+        clearSelectionVisuals();
+
+        if (el.selectionBox.style.display !== 'none') {
+          el.selectionBox.classList.remove('error-flash');
+          void el.selectionBox.offsetWidth;
+          el.selectionBox.classList.add('error-flash');
+          setTimeout(() => {
+            if (!state.dragging) {
+              el.selectionBox.classList.remove('error-flash');
+              el.selectionBox.style.display = 'none';
+            }
+          }, 240);
+        }
+
+        // 사과 1개 오클릭 제외, 짧은 시간 내 오답 반복 시 화면 흔들림 + 입력 잠금 쿨타임
+        if (selectedCount >= 2) {
+          const now = performance.now();
+          state.wrongTimestamps = state.wrongTimestamps.filter(t => now - t <= WRONG_WINDOW_MS);
+          state.wrongTimestamps.push(now);
+
+          if (state.wrongTimestamps.length >= WRONG_LIMIT) {
+            state.wrongTimestamps = [];
+            state.cooldownUntil = now + COOLDOWN_MS;
+            el.shell.classList.remove('cooldown-shake');
+            void el.shell.offsetWidth;
+            el.shell.classList.add('cooldown-shake');
+            el.cooldownBanner.classList.remove('hidden');
+
+            if (state.cooldownTimer) clearTimeout(state.cooldownTimer);
+            state.cooldownTimer = setTimeout(() => {
+              el.shell.classList.remove('cooldown-shake');
+              el.cooldownBanner.classList.add('hidden');
+            }, COOLDOWN_MS);
+          }
+        }
+      }
+
       function handlePointerDown(e) {
-        if (state.screen !== 'playing') return;
+        if (state.screen !== 'playing' || state.pausedByHelp) return;
+        if (performance.now() < state.cooldownUntil) return;
         if (state.dragging) return;
         e.preventDefault();
         sound.ensureCtx();
@@ -2610,37 +3184,55 @@
           return;
         }
 
+        // 선택된 사과 분류
         let sum = 0;
-        for (const idx of indices) sum += state.apples[idx].val;
+        const normalIndices = [];
+        let rottenCount = 0;
+        let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
 
-        const isValid = (state.mode === 'hard')
-          ? (sum % 10 === 0)
-          : (sum > 0 && sum % 10 === 0);
+        for (const idx of indices) {
+          const a = state.apples[idx];
+          if (a.r < minR) minR = a.r;
+          if (a.r > maxR) maxR = a.r;
+          if (a.c < minC) minC = a.c;
+          if (a.c > maxC) maxC = a.c;
 
-        if (isValid) {
-          // 0ms 즉시 제거!
+          if (a.isRotten) {
+            rottenCount++;
+          } else {
+            sum += a.val;
+            normalIndices.push(idx);
+          }
+        }
+
+        /* ===== 1) 기본 모드 & 하드 모드 (120초 스피드전) ===== */
+        if (state.mode === 'normal' || state.mode === 'hard') {
+          const isValid = (state.mode === 'normal')
+            ? (sum === 10 || sum === 20 || sum === 30)
+            : (sum >= -30 && sum <= 30 && sum % 10 === 0);
+
+          if (!isValid) {
+            triggerWrongFeedback(indices.length);
+            return;
+          }
+
+          // 0ms 즉시 제거
           el.selectionBox.style.display = 'none';
           let cx = 0, cy = 0;
-
           for (const idx of indices) {
             const a = state.apples[idx];
             a.removed = true;
             a.el.classList.remove('selected');
             a.el.classList.add('removed');
-
             const centerX = a.el.offsetLeft + a.el.offsetWidth / 2;
             const centerY = a.el.offsetTop + a.el.offsetHeight / 2;
-            cx += centerX;
-            cy += centerY;
+            cx += centerX; cy += centerY;
             spawnPopRing(centerX, centerY, a.el.offsetWidth);
           }
-          cx /= indices.length;
-          cy /= indices.length;
+          cx /= indices.length; cy /= indices.length;
 
-          // 10 / 20 / 30 / 40+ 배수별 타격음 (합 0은 10 타격음)
           sound.sfxHitBySum(sum);
 
-          // 콤보 및 피버 갱신
           state.comboCount++;
           if (state.comboCount > state.maxCombo) state.maxCombo = state.comboCount;
 
@@ -2648,36 +3240,126 @@
             state.feverTimeLeft = Math.min(FEVER_DURATION_MS, state.feverTimeLeft + FEVER_EXTEND_MS);
           } else {
             state.comboTimeLeft = COMBO_WINDOW_MS;
-            if (state.comboCount >= FEVER_COMBO_TARGET) {
-              enterFever();
-            }
+            if (state.comboCount >= FEVER_COMBO_TARGET) enterFever();
           }
 
-          const mult = (sum === 0) ? 1 : Math.abs(sum) / 10;
-          let pts = indices.length * mult;
+          // 새 밸런스 점수 공식: 사과 수 + (|합| ÷ 10) × 2 (하드 합 0은 사과 수 그대로)
+          const absSum = Math.abs(sum);
+          let pts = indices.length + (absSum === 0 ? 0 : (absSum / 10) * 2);
           if (state.isFever) pts *= 2;
 
           state.score += pts;
           state.clearedCount += indices.length;
-
-          spawnScoreFloat(cx, cy, pts, mult, state.isFever);
+          spawnScoreFloat(cx, cy, `+${pts}${state.isFever ? ' 🔥' : ''}`, absSum >= 20 ? 'big' : (state.isFever ? 'fever' : ''));
           state.selectedIndices = [];
           updateHud();
 
           if (state.clearedCount >= state.apples.length) {
             finishGame(true);
           }
-        } else {
-          clearSelectionVisuals();
-          if (el.selectionBox.style.display !== 'none') {
-            sound.sfxWrong();
-            el.selectionBox.classList.add('error-shake');
-            setTimeout(() => {
-              if (!state.dragging) {
-                el.selectionBox.classList.remove('error-shake');
-                el.selectionBox.style.display = 'none';
-              }
-            }, 130);
+          return;
+        }
+
+        /* ===== 2) 썩싸 모드 (10단계 퍼즐, 합 10/20/30) ===== */
+        if (state.mode === 'rotten') {
+          const isValid = (normalIndices.length >= 1 && (sum === 10 || sum === 20 || sum === 30));
+          if (!isValid) {
+            triggerWrongFeedback(indices.length);
+            return;
+          }
+
+          el.selectionBox.style.display = 'none';
+          state.undoStack.push({ score: state.score, removedIndices: normalIndices.slice() });
+          el.btnGameUndo.disabled = false;
+
+          let cx = 0, cy = 0;
+          // 썩은 사과는 보드에 계속 남기고 일반 사과만 즉시 제거!
+          for (const idx of indices) {
+            const a = state.apples[idx];
+            a.el.classList.remove('selected');
+            const centerX = a.el.offsetLeft + a.el.offsetWidth / 2;
+            const centerY = a.el.offsetTop + a.el.offsetHeight / 2;
+            cx += centerX; cy += centerY;
+            if (!a.isRotten) {
+              a.removed = true;
+              a.el.classList.add('removed');
+              spawnPopRing(centerX, centerY, a.el.offsetWidth);
+            }
+          }
+          cx /= indices.length; cy /= indices.length;
+
+          let delta = 0;
+          if (rottenCount > 0) {
+            delta = -(sum * rottenCount);
+            sound.sfxRottenPenalty();
+            spawnScoreFloat(cx, cy, `${delta}점 (썩사×${rottenCount})`, 'penalty');
+          } else {
+            delta = sum + normalIndices.length;
+            sound.sfxHitBySum(sum);
+            spawnScoreFloat(cx, cy, `+${delta}점`, sum >= 20 ? 'big' : '');
+          }
+
+          state.score += delta;
+          state.clearedCount += normalIndices.length;
+          state.moveCount++;
+          state.selectedIndices = [];
+          updateHud();
+
+          if (state.score === state.targetScore) {
+            finishGame(true);
+          }
+          return;
+        }
+
+        /* ===== 3) 하드썩싸 모드 (10단계 퍼즐, 2×2 이상 직사각형 자유 합) ===== */
+        if (state.mode === 'hardrotten') {
+          const spanRows = maxR - minR + 1;
+          const spanCols = maxC - minC + 1;
+          const isValid = (spanRows >= 2 && spanCols >= 2 && indices.length >= 2 && normalIndices.length >= 1);
+
+          if (!isValid) {
+            triggerWrongFeedback(indices.length);
+            return;
+          }
+
+          el.selectionBox.style.display = 'none';
+          state.undoStack.push({ score: state.score, removedIndices: normalIndices.slice() });
+          el.btnGameUndo.disabled = false;
+
+          let cx = 0, cy = 0;
+          for (const idx of indices) {
+            const a = state.apples[idx];
+            a.el.classList.remove('selected');
+            const centerX = a.el.offsetLeft + a.el.offsetWidth / 2;
+            const centerY = a.el.offsetTop + a.el.offsetHeight / 2;
+            cx += centerX; cy += centerY;
+            if (!a.isRotten) {
+              a.removed = true;
+              a.el.classList.add('removed');
+              spawnPopRing(centerX, centerY, a.el.offsetWidth);
+            }
+          }
+          cx /= indices.length; cy /= indices.length;
+
+          let delta = 0;
+          if (rottenCount > 0) {
+            delta = -sum;
+            sound.sfxRottenPenalty();
+            spawnScoreFloat(cx, cy, `${delta}점 (썩사)`, 'penalty');
+          } else {
+            delta = sum;
+            sound.sfxHitBySum(sum >= 30 ? 30 : (sum >= 20 ? 20 : 10));
+            spawnScoreFloat(cx, cy, `+${delta}점`, sum >= 20 ? 'big' : '');
+          }
+
+          state.score += delta;
+          state.clearedCount += normalIndices.length;
+          state.moveCount++;
+          state.selectedIndices = [];
+          updateHud();
+
+          if (state.score === state.targetScore) {
+            finishGame(true);
           }
         }
       }
@@ -2693,142 +3375,228 @@
         setTimeout(() => ring.remove(), 230);
       }
 
-      function spawnScoreFloat(x, y, pts, mult, isFever) {
+      function spawnScoreFloat(x, y, text, extraClass = '') {
         const node = document.createElement('div');
         node.className = 'score-float';
-        if (isFever) node.classList.add('fever');
-        else if (mult >= 2) node.classList.add('big');
-
-        let label = `+${pts}`;
-        if (isFever) label += ' 🔥';
-        else if (mult >= 2) label += ` (×${mult})`;
-
-        node.textContent = label;
+        if (extraClass) node.classList.add(extraClass);
+        node.textContent = text;
         node.style.left = `${x}px`;
         node.style.top = `${y}px`;
         el.fxLayer.appendChild(node);
         setTimeout(() => node.remove(), 660);
       }
 
-      /* ================= 게임 종료 & Top 10 판정 ================= */
+      /* ================= 게임 종료 / 퍼즐 클리어 ================= */
       async function finishGame(allClear) {
         clearTimers();
         sound.stopAllBgm();
         sound.sfxGameOver();
-        el.shell.classList.remove('fever-active');
+        el.shell.classList.remove('fever-active', 'cooldown-shake');
+        el.cooldownBanner.classList.add('hidden');
         el.countdownOverlay.classList.add('hidden');
 
         state.screen = 'result';
         state.dragging = false;
         state.activePointerId = null;
 
-        tryUnlockOrientation();
-        updateOrientationLayout();
+        // 모바일 전체화면 + 가로모드 강제 해제 후 결과창 표시 (0초 먹통 버그 해결)
+        await exitAllFullscreenAndRotation();
 
-        el.resultModeBadge.textContent = state.mode === 'normal' ? '🍎 기본 모드' : '🔥 하드 모드';
+        const puzzle = isPuzzleMode();
+        const modeLabels = {
+          normal: '🍎 기본 모드',
+          hard: '🔥 하드 모드',
+          rotten: `🍏 썩싸 ${state.stageNum}단계`,
+          hardrotten: `💀 하드썩싸 ${state.stageNum}단계`
+        };
+
+        el.resultModeBadge.textContent = modeLabels[state.mode];
         el.resultModeBadge.className = `mode-pill ${state.mode}`;
-        el.resultHeading.textContent = allClear ? '🎉 올클리어 대성공!' : '⏰ 타임 업!';
-        el.resultScore.textContent = `${state.score.toLocaleString()}점`;
-        el.resultMeta.textContent = `지운 사과 ${state.clearedCount}개 · 최대 연속 ${state.maxCombo}콤보`;
+
+        if (puzzle) {
+          el.resultHeading.textContent = `🎉 ${state.stageNum}단계 클리어!`;
+          el.resultScore.textContent = `목표 ${state.targetScore}점 달성!`;
+          el.resultMeta.textContent = `총 ${state.moveCount}회 드래그로 클리어`;
+          if (state.stageNum < 10) el.btnResultNext.classList.remove('hidden');
+          else el.btnResultNext.classList.add('hidden');
+        } else {
+          el.resultHeading.textContent = allClear ? '🎉 올클리어 대성공!' : '⏰ 타임 업!';
+          el.resultScore.textContent = `${state.score.toLocaleString()}점`;
+          el.resultMeta.textContent = `지운 사과 ${state.clearedCount}개 · 최대 연속 ${state.maxCombo}콤보`;
+          el.btnResultNext.classList.add('hidden');
+        }
 
         el.resultRankChecking.classList.remove('hidden');
         el.resultTop10Box.classList.add('hidden');
+        el.resultConfirmBox.classList.add('hidden');
         el.resultRegisteredMsg.classList.add('hidden');
         el.resultOutMsg.classList.add('hidden');
         el.nickInput.value = '';
-        el.btnSubmitRank.disabled = false;
+        state.pendingNick = '';
         state.isSubmittingRank = false;
 
         el.modalResult.classList.remove('hidden');
 
-        if (state.score <= 0) {
+        // 스피드 모드 0점은 랭킹 등록 제외
+        if (!puzzle && state.score <= 0) {
           el.resultRankChecking.classList.add('hidden');
           el.resultOutMsg.classList.remove('hidden');
           return;
         }
 
-        const list = await rankDB.fetchAll(state.mode);
+        const list = await rankDB.fetchAll(state.mode, state.stageNum);
         el.resultRankChecking.classList.add('hidden');
 
-        const projectedRank = list.filter(r => r.score >= state.score).length + 1;
+        let projectedRank;
+        if (puzzle) {
+          projectedRank = list.length + 1;
+        } else {
+          projectedRank = list.filter(r => r.score >= state.score).length + 1;
+        }
 
         if (projectedRank <= 10) {
-          el.resultCongratsMsg.textContent = `🎉 축하합니다! 현재 ${projectedRank}위 달성!`;
+          el.resultCongratsMsg.textContent = puzzle
+            ? `🎉 축하합니다! ${state.stageNum}단계 ${projectedRank}번째 클리어!`
+            : `🎉 축하합니다! 현재 ${projectedRank}위 달성!`;
           el.resultTop10Box.classList.remove('hidden');
           launchConfetti();
-          setTimeout(() => el.nickInput.focus(), 120);
+          setTimeout(() => el.nickInput.focus(), 140);
         } else {
           el.resultOutMsg.classList.remove('hidden');
         }
       }
 
-      async function handleNickSubmit(e) {
+      /* 닉네임 2단계 등록 흐름 (입력 -> [수정 / 최종 등록] 확인 -> 완료 후 수정 불가) */
+      function handleNickPrecheck(e) {
         e.preventDefault();
-        if (state.isSubmittingRank) return;
         const nick = el.nickInput.value.trim();
         if (!nick) return;
+        state.pendingNick = nick;
+        el.resultTop10Box.classList.add('hidden');
+        el.resultConfirmText.textContent = `"${nick}"(으)로 랭킹에 등록할까요?`;
+        el.resultConfirmBox.classList.remove('hidden');
+      }
 
+      function handleNickEdit() {
+        el.resultConfirmBox.classList.add('hidden');
+        el.resultTop10Box.classList.remove('hidden');
+        el.nickInput.value = state.pendingNick;
+        el.nickInput.focus();
+      }
+
+      async function handleNickFinalSubmit() {
+        if (state.isSubmittingRank || !state.pendingNick) return;
         state.isSubmittingRank = true;
-        el.btnSubmitRank.disabled = true;
-        el.btnSubmitRank.textContent = '등록 중...';
+        el.btnNickFinal.disabled = true;
+        el.btnNickEdit.disabled = true;
+        el.btnNickFinal.textContent = '등록 중...';
 
-        const insertedId = await rankDB.addScore(state.mode, nick, state.score);
+        const nick = state.pendingNick;
+        const scoreVal = isPuzzleMode() ? state.targetScore : state.score;
+        const insertedId = await rankDB.addScore(state.mode, state.stageNum, nick, scoreVal);
         state.lastSubmittedId = insertedId;
 
-        const updated = await rankDB.fetchAll(state.mode);
+        const updated = await rankDB.fetchAll(state.mode, state.stageNum);
         const finalIdx = updated.findIndex(item => item.id === insertedId);
         const finalRank = finalIdx >= 0 ? finalIdx + 1 : 10;
 
-        el.resultTop10Box.classList.add('hidden');
+        el.resultConfirmBox.classList.add('hidden');
         el.resultRegisteredMsg.classList.remove('hidden');
         el.resultRegisteredText.textContent = `🏆 "${nick}"님, ${finalRank}위로 명예의 전당에 등록되었습니다!`;
-        el.btnSubmitRank.textContent = '등록';
+
+        el.btnNickFinal.disabled = false;
+        el.btnNickEdit.disabled = false;
+        el.btnNickFinal.textContent = '✅ 최종 등록';
+        state.pendingNick = '';
       }
 
-      /* ================= 홈 이동 ================= */
-      function goHome() {
+      /* ================= 홈 / 나가기 이동 ================= */
+      async function goHome() {
         clearTimers();
         sound.stopAllBgm();
-        el.shell.classList.remove('fever-active');
+        el.shell.classList.remove('fever-active', 'cooldown-shake');
+        el.cooldownBanner.classList.add('hidden');
         el.countdownOverlay.classList.add('hidden');
         el.modalResult.classList.add('hidden');
         el.modalRanking.classList.add('hidden');
+        el.modalHelp.classList.add('hidden');
         el.gameScreen.classList.add('hidden');
+        el.stageScreen.classList.add('hidden');
         el.homeScreen.classList.remove('hidden');
         state.screen = 'home';
         state.dragging = false;
-        tryUnlockOrientation();
-        updateOrientationLayout();
+        await exitAllFullscreenAndRotation();
       }
 
       /* ================= 랭킹 모달 & 관리자 기능 ================= */
-      async function openRankingModal(mode = state.rankTab) {
+      function formatDateTime(ts) {
+        if (!ts) return '-';
+        const d = new Date(ts);
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        return `${mm}/${dd} ${hh}:${mi}`;
+      }
+
+      async function openRankingModal(mode = state.rankTab, stage = state.stageNum) {
         sound.ensureCtx();
-        sound.sfxRanking(); // 랭킹 보드 열람 효과음 1회 재생
+        sound.sfxRanking();
         state.rankTab = mode;
+        state.rankStage = stage || 1;
         el.modalRanking.classList.remove('hidden');
         updateRankTabs();
         await renderRankings();
       }
 
       function updateRankTabs() {
-        el.tabRankNormal.classList.toggle('active', state.rankTab === 'normal');
-        el.tabRankHard.classList.toggle('active', state.rankTab === 'hard');
+        document.querySelectorAll('[data-rank-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.rankTab === state.rankTab);
+        });
+
+        const puzzle = isPuzzleMode(state.rankTab);
+        el.rankStageBar.classList.toggle('hidden', !puzzle);
+        if (puzzle) {
+          el.rankStageBar.innerHTML = '';
+          for (let s = 1; s <= 10; s++) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'rank-st-btn' + (s === state.rankStage ? ' active' : '');
+            b.textContent = `${s}단계`;
+            b.addEventListener('click', () => {
+              state.rankStage = s;
+              updateRankTabs();
+              renderRankings();
+            });
+            el.rankStageBar.appendChild(b);
+          }
+        }
       }
 
       async function renderRankings() {
+        const puzzle = isPuzzleMode(state.rankTab);
         const colSpan = state.adminUnlocked ? 4 : 3;
-        el.rankAdminCol.classList.toggle('hidden', !state.adminUnlocked);
+
+        // 헤더 갱신 (스피드: 순위/닉네임/점수, 퍼즐: 순위/닉네임/달성시각)
+        el.rankTheadRow.innerHTML = `
+          <th style="width: 18%;">순위</th>
+          <th style="width: 42%;">닉네임</th>
+          <th style="width: 24%;">${puzzle ? '달성 시각' : '점수'}</th>
+          ${state.adminUnlocked ? '<th style="width: 16%;">관리</th>' : ''}
+        `;
+
         el.adminPanel.classList.toggle('hidden', !state.adminUnlocked);
         el.adminConfirmBox.classList.add('hidden');
         el.rankTbody.innerHTML = `<tr><td colspan="${colSpan}" style="opacity:0.7;">불러오는 중...</td></tr>`;
 
-        const list = await rankDB.fetchAll(state.rankTab);
+        const list = await rankDB.fetchAll(state.rankTab, state.rankStage);
         const top10 = list.slice(0, 10);
 
         el.rankDbStatus.textContent = state.offlineMode
           ? '⚠️ 오프라인 모드 (이 기기 임시 저장)'
-          : '🟢 Firebase 실시간 공유 랭킹';
+          : (puzzle
+              ? `🟢 ${state.rankStage}단계 최초 클리어 순 Top 10`
+              : '🟢 Firebase 실시간 공유 랭킹');
 
         if (top10.length === 0) {
           el.rankTbody.innerHTML = `<tr><td colspan="${colSpan}" style="opacity:0.6; padding:22px 0;">아직 등록된 기록이 없습니다. 첫 1위에 도전하세요!</td></tr>`;
@@ -2851,13 +3619,19 @@
           const nameCell = document.createElement('td');
           nameCell.textContent = item.name;
 
-          const scoreCell = document.createElement('td');
-          scoreCell.style.color = state.theme === 'arcade' ? '#fde047' : '#d97706';
-          scoreCell.textContent = `${item.score.toLocaleString()}점`;
+          const thirdCell = document.createElement('td');
+          if (puzzle) {
+            thirdCell.style.fontSize = '0.78rem';
+            thirdCell.style.opacity = '0.88';
+            thirdCell.textContent = formatDateTime(item.createdAt);
+          } else {
+            thirdCell.style.color = state.theme === 'arcade' ? '#fde047' : '#d97706';
+            thirdCell.textContent = `${item.score.toLocaleString()}점`;
+          }
 
           tr.appendChild(rankCell);
           tr.appendChild(nameCell);
-          tr.appendChild(scoreCell);
+          tr.appendChild(thirdCell);
 
           if (state.adminUnlocked) {
             const actCell = document.createElement('td');
@@ -2867,7 +3641,7 @@
             delBtn.textContent = '삭제';
             delBtn.addEventListener('click', async () => {
               delBtn.disabled = true;
-              await rankDB.deleteEntry(state.rankTab, item.id);
+              await rankDB.deleteEntry(state.rankTab, state.rankStage, item.id);
               await renderRankings();
             });
             actCell.appendChild(delBtn);
@@ -2878,7 +3652,7 @@
         });
       }
 
-      /* ================= 축하 폭죽(컨페티) ================= */
+      /* ================= 축하 폭죽 ================= */
       function launchConfetti() {
         const canvas = el.confettiCanvas;
         canvas.classList.remove('hidden');
@@ -2925,28 +3699,34 @@
       }
 
       /* ================= 이벤트 바인딩 ================= */
-      // 원클릭 테마 전환 (홈 & 인게임)
       el.homeThemeSwitcher.addEventListener('click', (e) => {
         const btn = e.target.closest('.theme-switch-btn');
         if (!btn) return;
         const target = btn.dataset.setTheme;
-        if (target && target !== state.theme) {
-          applyTheme(target, true);
-        }
+        if (target && target !== state.theme) applyTheme(target, true);
       });
 
       el.btnGameTheme.addEventListener('click', () => {
         applyTheme(state.theme === 'orchard' ? 'arcade' : 'orchard', true);
       });
 
-      // 홈 화면 액션
-      el.btnStartNormal.addEventListener('click', () => startGame('normal'));
-      el.btnStartHard.addEventListener('click', () => startGame('hard'));
-      el.btnHomeRanking.addEventListener('click', () => openRankingModal(state.mode));
+      // 홈 4모드 버튼
+      el.btnStartNormal.addEventListener('click', () => startSpeedGame('normal'));
+      el.btnStartHard.addEventListener('click', () => startSpeedGame('hard'));
+      el.btnOpenRotten.addEventListener('click', () => openStageSelect('rotten'));
+      el.btnOpenHardRotten.addEventListener('click', () => openStageSelect('hardrotten'));
+
+      el.btnHomeRanking.addEventListener('click', () => openRankingModal(state.mode, state.stageNum));
       el.btnHomeFs.addEventListener('click', toggleFullscreen);
       el.btnHomeMute.addEventListener('click', () => sound.setMute(!sound.muted));
 
+      // 단계 선택 화면 버튼
+      el.btnStageHome.addEventListener('click', goHome);
+      el.btnStageHelp.addEventListener('click', () => openHelpModal(state.mode));
+      el.btnStageRanking.addEventListener('click', () => openRankingModal(state.mode, 1));
+
       // 인게임 상단 버튼
+      el.btnGameUndo.addEventListener('click', undoPuzzleMove);
       el.btnGameRotate.addEventListener('click', () => {
         if (window.innerHeight <= window.innerWidth) return;
         state.manualRotateOverride = !state.isForceLandscape;
@@ -2954,8 +3734,21 @@
       });
       el.btnGameFs.addEventListener('click', toggleFullscreen);
       el.btnGameMute.addEventListener('click', () => sound.setMute(!sound.muted));
-      el.btnGameRestart.addEventListener('click', () => startGame(state.mode));
-      el.btnGameHome.addEventListener('click', goHome);
+      el.btnGameRestart.addEventListener('click', () => {
+        if (isPuzzleMode()) startPuzzleStage(state.mode, state.stageNum);
+        else startSpeedGame(state.mode);
+      });
+      el.btnGameHome.addEventListener('click', () => {
+        if (isPuzzleMode()) {
+          clearTimers();
+          sound.stopAllBgm();
+          openStageSelect(state.mode);
+        } else {
+          goHome();
+        }
+      });
+      el.btnGameHelp.addEventListener('click', () => openHelpModal(state.mode));
+      el.btnHelpClose.addEventListener('click', closeHelpModal);
 
       // 보드 포인터 이벤트
       el.boardFrame.addEventListener('pointerdown', handlePointerDown);
@@ -2963,15 +3756,34 @@
       el.boardFrame.addEventListener('pointerup', handlePointerUp);
       el.boardFrame.addEventListener('pointercancel', handlePointerUp);
 
-      // 결과 모달
-      el.nickForm.addEventListener('submit', handleNickSubmit);
-      el.btnResultRetry.addEventListener('click', () => startGame(state.mode));
-      el.btnResultRanking.addEventListener('click', () => openRankingModal(state.mode));
-      el.btnResultHome.addEventListener('click', goHome);
+      // 결과 모달 & 닉네임 2단계 등록
+      el.nickForm.addEventListener('submit', handleNickPrecheck);
+      el.btnNickEdit.addEventListener('click', handleNickEdit);
+      el.btnNickFinal.addEventListener('click', handleNickFinalSubmit);
+
+      el.btnResultNext.addEventListener('click', () => {
+        if (isPuzzleMode() && state.stageNum < 10) {
+          startPuzzleStage(state.mode, state.stageNum + 1);
+        }
+      });
+      el.btnResultRetry.addEventListener('click', () => {
+        if (isPuzzleMode()) startPuzzleStage(state.mode, state.stageNum);
+        else startSpeedGame(state.mode);
+      });
+      el.btnResultRanking.addEventListener('click', () => openRankingModal(state.mode, state.stageNum));
+      el.btnResultHome.addEventListener('click', () => {
+        if (isPuzzleMode()) openStageSelect(state.mode);
+        else goHome();
+      });
 
       // 랭킹 & 관리자 모달
-      el.tabRankNormal.addEventListener('click', () => { state.rankTab = 'normal'; updateRankTabs(); renderRankings(); });
-      el.tabRankHard.addEventListener('click', () => { state.rankTab = 'hard'; updateRankTabs(); renderRankings(); });
+      document.querySelectorAll('[data-rank-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rankTab = btn.dataset.rankTab;
+          updateRankTabs();
+          renderRankings();
+        });
+      });
       el.btnRankRefresh.addEventListener('click', renderRankings);
       el.btnRankClose.addEventListener('click', () => el.modalRanking.classList.add('hidden'));
 
@@ -3008,14 +3820,16 @@
 
       el.btnAdminResetMode.addEventListener('click', () => {
         state.pendingAdminAction = 'mode';
-        const label = state.rankTab === 'normal' ? '기본 모드' : '하드 모드';
-        el.adminConfirmText.textContent = `${label}의 모든 랭킹 기록을 초기화할까요?`;
+        const label = isPuzzleMode(state.rankTab)
+          ? `${state.rankTab === 'rotten' ? '썩싸' : '하드썩싸'} ${state.rankStage}단계`
+          : (state.rankTab === 'normal' ? '기본 모드' : '하드 모드');
+        el.adminConfirmText.textContent = `${label}의 랭킹 기록을 초기화할까요?`;
         el.adminConfirmBox.classList.remove('hidden');
       });
 
       el.btnAdminResetAll.addEventListener('click', () => {
         state.pendingAdminAction = 'all';
-        el.adminConfirmText.textContent = '기본·하드 모드의 모든 랭킹 기록을 완전히 초기화할까요?';
+        el.adminConfirmText.textContent = '모든 모드의 전체 랭킹 기록을 완전히 초기화할까요?';
         el.adminConfirmBox.classList.remove('hidden');
       });
 
@@ -3028,7 +3842,7 @@
         const act = state.pendingAdminAction;
         state.pendingAdminAction = null;
         el.adminConfirmBox.classList.add('hidden');
-        if (act === 'mode') await rankDB.clearMode(state.rankTab);
+        if (act === 'mode') await rankDB.clearBoard(state.rankTab, state.rankStage);
         else if (act === 'all') await rankDB.clearAll();
         await renderRankings();
       });
@@ -3045,7 +3859,7 @@
         ro.observe(el.playArea);
       }
 
-      // 초기 테마 복원 및 실행
+      // 초기화
       let savedTheme = 'orchard';
       try {
         const stored = localStorage.getItem('ssagwa_theme');
@@ -3057,4 +3871,3 @@
   </script>
 </body>
 </html>
-Finalizing self-contained web file structure
