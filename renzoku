@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>렌조쿠 - 흥수학 놀이터</title>
+  <style>
+    :root {
+      --bg-dark: #161920;
+      --bg-panel: #1f242e;
+      --bg-panel-soft: #282f3c;
+      --cream-board: #f7ecc8;
+      --cream-cell: #f7ecc8;
+      --border-dark: #334155;
+      --accent-blue: #38bdf8;
+      --num-blue: #0284c7;
+      --given-black: #0f172a;
+      --err-red: #ef4444;
+      --ok-green: #10b981;
+      --text-light: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cell-size: 56px;
+      --gap-size: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #1f2533 0%, #13161d 100%);
+    }
+
+    /* ===== 버튼 ===== */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #075985; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-emerald { background: linear-gradient(180deg, #10b981, #047857); color: #fff; box-shadow: 0 3px 0 #065f46; }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-amber { background: linear-gradient(180deg, #f59e0b, #b45309); color: #fff; box-shadow: 0 3px 0 #78350f; }
+    .btn-amber:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-secondary { background: var(--bg-panel-soft); color: #e2e8f0; border: 1.5px solid #475569; }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.35); padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.16); }
+
+    .hud-help-btn {
+      width: 29px;
+      height: 29px;
+      padding: 0;
+      border-radius: 50%;
+      font-weight: 900;
+      font-size: 0.88rem;
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      border: 1.5px solid #facc15;
+    }
+
+    /* ===== 홈 화면 ===== */
+    #home-screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .home-card {
+      width: 100%;
+      max-width: 540px;
+      margin: auto 0;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-radius: 24px;
+      padding: 22px 18px;
+      border: 2px solid #334155;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .home-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .title-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 2.55rem);
+      font-weight: 900;
+      color: var(--cream-board);
+      letter-spacing: -0.02em;
+    }
+
+    .game-sub {
+      margin: 6px 0 16px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.48;
+      word-break: keep-all;
+    }
+
+    .mode-section-label {
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #94a3b8;
+      margin: 0 0 7px 2px;
+    }
+
+    .mode-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .mode-grid-5 .span-2 {
+      grid-column: span 2;
+    }
+
+    .mode-btn {
+      padding: 13px 10px;
+      border-radius: 14px;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .mode-btn .m-name { font-size: 1.02rem; font-weight: 900; }
+    .mode-btn .m-sub { font-size: 0.73rem; font-weight: 600; opacity: 0.9; }
+
+    .home-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .home-actions .btn {
+      padding: 10px 6px;
+      font-size: clamp(0.74rem, 2.5vw, 0.86rem);
+      white-space: nowrap;
+    }
+
+    /* ===== 인게임 & 튜토리얼 화면 (세로모드 친화 + PC 가로 배치) ===== */
+    #game-screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .hud-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: max(6px, env(safe-area-inset-top)) 10px 6px;
+      background: var(--bg-panel);
+      border-bottom: 1.5px solid #334155;
+      z-index: 20;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      white-space: nowrap;
+    }
+    .mode-pill.tut {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border-color: #10b981;
+    }
+
+    .timer-pill {
+      font-size: 0.95rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--cream-board);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid #475569;
+      padding: 3px 10px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    /* 튜토리얼 안내 바 */
+    #tut-banner {
+      flex: 0 0 auto;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.18));
+      border-bottom: 1.5px solid rgba(16, 185, 129, 0.5);
+      padding: 8px 14px;
+      text-align: center;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #ecfdf5;
+      word-break: keep-all;
+    }
+    #tut-banner strong { color: #fde047; }
+
+    /* 토스트 메시지 (체크 결과 등) */
+    #toast-msg {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96);
+      color: #fff;
+      border: 2px solid #38bdf8;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 9700;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #toast-msg.ok { border-color: #10b981; color: #a7f3d0; }
+    #toast-msg.err { border-color: #ef4444; color: #fecaca; }
+
+    /* 메인 작업 영역 (PC: 좌 보드 + 우 숫자패드 / 모바일: 상 보드 + 하 컨트롤) */
+    #workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+
+    /* ===== 렌조쿠 보드 (puzzle-futoshiki.com 크림 톤 스타일) ===== */
+    #board-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 1 auto;
+    }
+
+    #renzoku-board {
+      position: relative;
+      background: var(--cream-board);
+      padding: 12px;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      display: grid;
+      touch-action: manipulation;
+    }
+
+    .rz-cell {
+      position: relative;
+      width: var(--cell-size);
+      height: var(--cell-size);
+      background: var(--cream-cell);
+      border: 2px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .rz-cell.selected {
+      border-color: #38bdf8 !important;
+      box-shadow: inset 0 0 0 1.5px #38bdf8, 0 0 0 2px rgba(56, 189, 248, 0.45);
+      background: #fef9e7;
+      z-index: 3;
+    }
+
+    /* 스샷 기준 오류 표시: 초기 힌트 칸은 빨간 테두리, 입력 숫자는 빨간 글씨 */
+    .rz-cell.given.error {
+      border-color: var(--err-red) !important;
+      box-shadow: inset 0 0 0 1px var(--err-red);
+      z-index: 2;
+    }
+
+    .rz-val {
+      font-size: calc(var(--cell-size) * 0.58);
+      font-weight: 800;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .rz-cell.given .rz-val {
+      color: var(--given-black);
+      font-weight: 900;
+    }
+    .rz-cell.user .rz-val {
+      color: var(--num-blue);
+    }
+    .rz-cell.user.error .rz-val {
+      color: var(--err-red) !important;
+    }
+    .rz-cell.masked .rz-val {
+      color: #64748b !important;
+    }
+
+    /* 메모(후보 숫자) 3x3 미니 그리드 */
+    .rz-notes {
+      position: absolute;
+      inset: 2px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      align-items: center;
+      justify-items: center;
+      pointer-events: none;
+    }
+    .rz-note-digit {
+      font-size: calc(var(--cell-size) * 0.24);
+      font-weight: 800;
+      color: #475569;
+      line-height: 1;
+    }
+
+    /* 셀 사이 검정 점(●) */
+    .rz-dot-h, .rz-dot-v {
+      position: absolute;
+      width: calc(var(--gap-size) * 0.56);
+      height: calc(var(--gap-size) * 0.56);
+      min-width: 7px;
+      min-height: 7px;
+      max-width: 11px;
+      max-height: 11px;
+      border-radius: 50%;
+      background: #0f172a;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .rz-dot-h {
+      top: 50%;
+      right: calc(var(--gap-size) * -0.5 - 2px);
+      transform: translate(50%, -50%);
+    }
+
+    .rz-dot-v {
+      left: 50%;
+      bottom: calc(var(--gap-size) * -0.5 - 2px);
+      transform: translate(-50%, 50%);
+    }
+
+    /* ===== PC 우측 컨트롤 패널 (스샷처럼 세로 숫자 버튼 + 도구) ===== */
+    #controls-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: stretch;
+      padding-left: 14px;
+      border-left: 2px solid #2563eb;
+    }
+
+    .num-pad {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .num-btn {
+      width: 52px;
+      height: 46px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--cream-board);
+      color: var(--num-blue);
+      font-size: 1.5rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      box-shadow: 0 3px 0 #94a3b8;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .num-btn:active { transform: scale(0.94); }
+    .num-btn:hover { background: #fef9e7; }
+
+    .tool-pad {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      width: 136px;
+    }
+
+    .tool-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1.5px solid #475569;
+      background: var(--bg-panel-soft);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .tool-btn:hover:not(:disabled) { background: #334155; }
+    .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .tool-btn.memo-on {
+      background: #f59e0b;
+      border-color: #fde047;
+      color: #1e1b4b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+    .tool-btn.span-2 { grid-column: span 2; }
+
+    .pc-layout-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .shortcut-hint {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      text-align: left;
+      line-height: 1.5;
+      margin-top: 2px;
+    }
+
+    /* ===== 모바일 세로모드 (한손 모드 / 양손 모드) ===== */
+    @media (max-width: 760px) {
+      #workspace {
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+      }
+
+      #board-container {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+      }
+
+      #controls-wrap {
+        width: 100%;
+        border-left: none;
+        border-top: 2px solid #334155;
+        padding-left: 0;
+        padding-top: 8px;
+        gap: 8px;
+        flex: 0 0 auto;
+      }
+
+      .shortcut-hint { display: none; }
+
+      /* 한손 모드 (기본): 위 숫자 가로 1줄 + 아래 도구 버튼 1줄 */
+      #controls-wrap.hand-one .pc-layout-row {
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+      }
+      #controls-wrap.hand-one .num-pad {
+        flex-direction: row;
+        justify-content: center;
+        width: 100%;
+        gap: 6px;
+      }
+      #controls-wrap.hand-one .num-btn {
+        flex: 1 1 0;
+        max-width: 56px;
+        height: 44px;
+        font-size: 1.32rem;
+      }
+      #controls-wrap.hand-one .tool-pad {
+        width: 100%;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      #controls-wrap.hand-one .tool-btn.span-2 {
+        grid-column: span 2;
+      }
+
+      /* 양손 모드: 왼손(메모/지우기/취소/다시) | 오른손(숫자패드) 좌우 분할 */
+      #controls-wrap.hand-two .pc-layout-row {
+        display: grid;
+        grid-template-columns: 1fr 1.25fr;
+        gap: 10px;
+        width: 100%;
+        align-items: stretch;
+      }
+      #controls-wrap.hand-two .tool-pad {
+        order: 1;
+        width: 100%;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+      #controls-wrap.hand-two .num-pad {
+        order: 2;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        width: 100%;
+        align-content: center;
+      }
+      #controls-wrap.hand-two .num-btn {
+        width: 100%;
+        height: 44px;
+        font-size: 1.28rem;
+      }
+    }
+
+    /* ===== 모달 공통 ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 12, 18, 0.72);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 9800;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--bg-panel);
+      color: var(--text-light);
+      border-radius: 22px;
+      padding: 22px 16px;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.38rem;
+      font-weight: 900;
+    }
+
+    .result-time-big {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      margin: 8px 0 6px;
+    }
+
+    .result-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      word-break: keep-all;
+    }
+
+    .rank-congrats {
+      background: rgba(245, 158, 11, 0.16);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .rank-congrats-msg {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+
+    .nick-form {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+    .nick-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      outline: none;
+      font-family: inherit;
+      background: #0f172a;
+      color: #fff;
+    }
+    .nick-input:focus { border-color: #38bdf8; }
+    .nick-form .btn { flex: 0 0 auto; white-space: nowrap; }
+
+    @media (max-width: 360px) {
+      .nick-form { flex-direction: column; }
+      .nick-form .btn { width: 100%; }
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* ===== 도움말 (점 O / 점 X 그림 예시) ===== */
+    .help-box {
+      text-align: left;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .dot-ex-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .dot-ex-card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1.5px solid #475569;
+    }
+    .dot-ex-card.ok { border-color: #10b981; }
+    .dot-ex-card.ng { border-color: #ef4444; }
+
+    .dot-ex-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cream-board);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+    .ex-sq {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+    .ex-sq.err { color: #ef4444; border-color: #ef4444; }
+    .ex-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0f172a;
+    }
+    .ex-nodot {
+      width: 8px;
+      height: 8px;
+    }
+    .dot-ex-cap {
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .dot-ex-card.ok .dot-ex-cap { color: #6ee7b7; }
+    .dot-ex-card.ng .dot-ex-cap { color: #fca5a5; }
+
+    /* ===== 랭킹 5탭 ===== */
+    .rank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .rank-tabs-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .rank-tab-btn {
+      padding: 7px 2px;
+      border-radius: 9px;
+      border: 1.5px solid #475569;
+      background: #13161d;
+      color: #94a3b8;
+      font-size: clamp(0.68rem, 2.2vw, 0.78rem);
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .rank-tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    .rank-list {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .rank-list th { background: #13161d; padding: 7px 4px; font-size: 0.75rem; color: #7dd3fc; }
+    .rank-list td { padding: 8px 4px; border-bottom: 1px solid #282f3c; font-weight: 700; }
+    .rank-list tr.top1 td { background: rgba(250, 204, 21, 0.14); }
+    .rank-list tr.top2 td { background: rgba(148, 163, 184, 0.12); }
+    .rank-list tr.top3 td { background: rgba(251, 146, 60, 0.12); }
+    .rank-list tr.highlight-me td { background: rgba(56, 189, 248, 0.24) !important; }
+
+    .db-badge { font-size: 0.74rem; color: #94a3b8; margin-bottom: 8px; }
+    .admin-del-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .confirm-strip {
+      background: rgba(220, 38, 38, 0.18);
+      border: 1.5px solid #ef4444;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #fecaca;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9900;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="toast-msg" class="hidden"></div>
+
+    <!-- ================= 홈 화면 ================= -->
+    <section id="home-screen">
+      <div class="home-card">
+        <div class="home-top-row">
+          <a href="./index.html" class="btn btn-ghost">🎪 흥수학 놀이터 메인</a>
+          <button type="button" class="btn hud-help-btn" id="btn-home-help" title="렌조쿠 규칙 보기">?</button>
+        </div>
+
+        <div><span class="title-badge">연속 숫자 추리 퍼즐 · 최단시간 랭킹</span></div>
+        <h1 class="game-title">🔢 렌조쿠</h1>
+        <p class="game-sub">
+          점(●)이 있으면 <strong>1 차이</strong>, 점이 없으면 <strong>2 이상 차이</strong>!<br />
+          매 판 새로 생성되는 논리 퍼즐로 최단 기록에 도전하세요.
+        </p>
+
+        <div class="mode-section-label">🎯 난이도 선택 (무한 랜덤 생성 · 모드별 랭킹)</div>
+        <div class="mode-grid-5">
+          <button type="button" class="btn btn-emerald mode-btn span-2" data-start-mode="4e">
+            <span class="m-name">4×4 쉬움</span>
+            <span class="m-sub">가볍게 즐기는 입문 크기</span>
+          </button>
+          <button type="button" class="btn btn-primary mode-btn" data-start-mode="5e">
+            <span class="m-name">5×5 쉬움</span>
+            <span class="m-sub">기본 추리 · 빠른 속도전</span>
+          </button>
+          <button type="button" class="btn btn-primary mode-btn" data-start-mode="5n" style="filter:hue-rotate(18deg);">
+            <span class="m-name">5×5 보통</span>
+            <span class="m-sub">적은 힌트 · 연쇄 공식 활용</span>
+          </button>
+          <button type="button" class="btn btn-amber mode-btn" data-start-mode="7e">
+            <span class="m-name">7×7 쉬움</span>
+            <span class="m-sub">넓은 보드 · 풍부한 힌트</span>
+          </button>
+          <button type="button" class="btn btn-amber mode-btn" data-start-mode="7n" style="background:linear-gradient(180deg,#ef4444,#b91c1c); box-shadow:0 3px 0 #7f1d1d;">
+            <span class="m-name">7×7 보통</span>
+            <span class="m-sub">최소 힌트 · 본격 두뇌 풀가동</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn btn-secondary" id="btn-start-tutorial" style="width:100%; padding:12px; margin-bottom:6px; border-color:#10b981; color:#6ee7b7;">
+          🎓 6단계 공식 체험 튜토리얼 (4×4 → 5×5)
+        </button>
+
+        <div class="home-actions">
+          <button type="button" class="btn btn-secondary" id="btn-home-ranking">🏆 랭킹 보드</button>
+          <button type="button" class="btn btn-secondary" id="btn-home-hand">🤚 한손 모드</button>
+          <button type="button" class="btn btn-secondary" id="btn-home-mute">🔊 소리 ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 인게임 / 튜토리얼 화면 ================= -->
+    <section id="game-screen" class="hidden">
+      <header class="hud-bar">
+        <div class="hud-left">
+          <span class="mode-pill" id="hud-mode-pill">5×5 쉬움</span>
+          <span class="timer-pill" id="hud-timer">00:00</span>
+        </div>
+        <div class="hud-right">
+          <button type="button" class="btn btn-ghost" id="btn-game-hand" title="모바일 한손/양손 전환">🤚 한손</button>
+          <button type="button" class="btn btn-ghost" id="btn-game-mute" title="소리 켜기/끄기">🔊</button>
+          <button type="button" class="btn btn-ghost" id="btn-game-home" title="홈으로">🏠</button>
+          <button type="button" class="btn hud-help-btn" id="btn-game-help" title="도움말">?</button>
+        </div>
+      </header>
+
+      <div id="tut-banner" class="hidden"></div>
+
+      <main id="workspace">
+        <div id="board-container">
+          <div id="renzoku-board"></div>
+        </div>
+
+        <aside id="controls-wrap" class="hand-one">
+          <div class="pc-layout-row">
+            <div class="num-pad" id="num-pad"></div>
+            <div class="tool-pad">
+              <button type="button" class="tool-btn" id="btn-memo" title="메모 모드 전환 (+)">✏️ 메모</button>
+              <button type="button" class="tool-btn" id="btn-erase" title="지우기 (Backspace)">⌫ 지우기</button>
+              <button type="button" class="tool-btn" id="btn-undo" title="되돌리기 (Ctrl+Z)">↩ 취소</button>
+              <button type="button" class="tool-btn" id="btn-redo" title="다시 실행 (Ctrl+Shift+Z)">↪ 다시</button>
+              <button type="button" class="tool-btn" id="btn-check" title="현재 답안 검사">🔍 체크</button>
+              <button type="button" class="tool-btn" id="btn-reset" title="현재 문제 입력 초기화">↺ 초기화</button>
+              <button type="button" class="tool-btn span-2" id="btn-next-puzzle" title="새 문제 풀기">🔀 다음 문제</button>
+            </div>
+          </div>
+          <div class="shortcut-hint">
+            ⌨️ <strong>+</strong> 메모 · <strong>Ctrl+Z</strong> 취소 · <strong>Ctrl+Shift+Z</strong> 다시 · <strong>Del/0</strong> 지우기 · 방향키 이동
+          </div>
+        </aside>
+      </main>
+    </section>
+  </div>
+
+  <!-- ================= 도움말(? 팝업) 모달 ================= -->
+  <div id="modal-help" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">📖 렌조쿠 하는 법</h2>
+
+      <div class="help-box">
+        • <strong>기본 규칙:</strong> 가로줄과 세로줄마다 <code>1 ~ N</code>의 숫자를 중복 없이 한 번씩 채우세요.<br />
+        • <strong>점(●) 규칙:</strong> 두 칸 사이에 <strong>점이 있으면 1 차이(연속)</strong>, <strong>점이 없으면 2 이상 차이</strong>여야 합니다.<br />
+        • <strong>자동 클리어:</strong> 모든 칸을 오류 없이 채우면 자동으로 클리어됩니다! 중간에 확인하고 싶을 때만 <code>🔍 체크</code>를 눌러보세요.
+      </div>
+
+      <div class="help-box">
+        <strong>🔍 점(●) 유무 그림 예시</strong>
+        <div class="dot-ex-grid">
+          <div class="dot-ex-card ok">
+            <div class="dot-ex-pair"><div class="ex-sq">2</div><div class="ex-dot"></div><div class="ex-sq">3</div></div>
+            <div class="dot-ex-cap">⭕ 점 있음 → 1 차이 가능!</div>
+          </div>
+          <div class="dot-ex-card ng">
+            <div class="dot-ex-pair"><div class="ex-sq">2</div><div class="ex-dot"></div><div class="ex-sq err">4</div></div>
+            <div class="dot-ex-cap">❌ 점 있음 → 2 차이 불가!</div>
+          </div>
+          <div class="dot-ex-card ok">
+            <div class="dot-ex-pair"><div class="ex-sq">2</div><div class="ex-nodot"></div><div class="ex-sq">4</div></div>
+            <div class="dot-ex-cap">⭕ 점 없음 → 2 이상 가능!</div>
+          </div>
+          <div class="dot-ex-card ng">
+            <div class="dot-ex-pair"><div class="ex-sq">2</div><div class="ex-nodot"></div><div class="ex-sq err">3</div></div>
+            <div class="dot-ex-cap">❌ 점 없음 → 1 차이 불가!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-box" style="font-size:0.8rem;">
+        <strong>⌨️ PC 단축키:</strong> 숫자 <code>1~N</code> 입력 · <code>+</code> 메모 전환 · <code>Ctrl+Z</code> 되돌리기 · <code>Ctrl+Shift+Z</code> 다시 실행 · <code>Backspace/Delete/0</code> 지우기 · 방향키 이동
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-help-close">확인 (계속하기)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 클리어 결과 모달 ================= -->
+  <div id="modal-result" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <span class="mode-pill" id="result-mode-badge">5×5 쉬움</span>
+      <h2 class="modal-title" id="result-heading">🎉 퍼즐 클리어!</h2>
+      <div class="result-time-big" id="result-time">00:00.0</div>
+      <div class="result-meta" id="result-meta">완벽하게 해결했습니다!</div>
+
+      <div id="result-rank-checking" class="result-meta hidden">실시간 랭킹 확인 중...</div>
+
+      <div id="result-top10-box" class="rank-congrats hidden">
+        <div class="rank-congrats-msg" id="result-congrats-msg">🎉 축하합니다! 최단 시간 1위 달성!</div>
+        <form class="nick-form" id="nick-form">
+          <input type="text" id="nick-input" class="nick-input" maxlength="10" placeholder="닉네임 (10자 이내)" autocomplete="off" required />
+          <button type="submit" class="btn btn-primary">등록</button>
+        </form>
+      </div>
+
+      <div id="result-confirm-box" class="rank-congrats hidden">
+        <div class="rank-congrats-msg" id="result-confirm-text">"닉네임"으로 등록할까요?</div>
+        <div style="font-size:0.78rem; color:#cbd5e1; margin-bottom:8px;">최종 등록 후에는 닉네임을 수정할 수 없습니다.</div>
+        <div style="display:flex; gap:8px; justify-content:center;">
+          <button type="button" class="btn btn-secondary" id="btn-nick-edit">✏️ 수정</button>
+          <button type="button" class="btn btn-primary" id="btn-nick-final">✅ 최종 등록</button>
+        </div>
+      </div>
+
+      <div id="result-registered-msg" class="rank-congrats hidden">
+        <div class="rank-congrats-msg" id="result-registered-text">🏆 등록 완료!</div>
+      </div>
+
+      <div id="result-out-msg" class="result-meta hidden">
+        아쉽지만 Top 10 밖입니다. 다음 문제로 기록 단축에 도전해 보세요!
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-emerald hidden" id="btn-result-tut-next">➡️ 다음 튜토리얼</button>
+        <button type="button" class="btn btn-primary" id="btn-result-next">🔀 다음 문제 풀기</button>
+        <button type="button" class="btn btn-secondary" id="btn-result-ranking">🏆 랭킹 보기</button>
+        <button type="button" class="btn btn-secondary" id="btn-result-home">🏠 홈으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 랭킹 보드 모달 (5모드 탭) ================= -->
+  <div id="modal-ranking" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="rank-header">
+        <h2 class="modal-title" style="margin:0;">🏆 렌조쿠 최단시간 Top 10</h2>
+        <button type="button" class="btn btn-ghost" id="btn-open-admin">⚙️ 관리자</button>
+      </div>
+
+      <div class="rank-tabs-5">
+        <button type="button" class="rank-tab-btn active" data-rank-tab="4e">4×4 쉬움</button>
+        <button type="button" class="rank-tab-btn" data-rank-tab="5e">5×5 쉬움</button>
+        <button type="button" class="rank-tab-btn" data-rank-tab="5n">5×5 보통</button>
+        <button type="button" class="rank-tab-btn" data-rank-tab="7e">7×7 쉬움</button>
+        <button type="button" class="rank-tab-btn" data-rank-tab="7n">7×7 보통</button>
+      </div>
+
+      <div class="db-badge" id="rank-db-status">🟢 Firebase 실시간 최단시간 랭킹</div>
+
+      <table class="rank-list">
+        <thead>
+          <tr id="rank-thead-row">
+            <th style="width: 18%;">순위</th>
+            <th style="width: 44%;">닉네임</th>
+            <th style="width: 22%;">기록</th>
+          </tr>
+        </thead>
+        <tbody id="rank-tbody">
+          <tr><td colspan="3">불러오는 중...</td></tr>
+        </tbody>
+      </table>
+
+      <div id="admin-panel" class="hidden" style="margin-bottom: 12px; padding: 12px; background: rgba(220,38,38,0.12); border: 1.5px solid #ef4444; border-radius: 12px;">
+        <div style="font-size: 0.82rem; font-weight: 800; color: #fecaca; margin-bottom: 8px;">관리자 모드 활성화됨</div>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:0.8rem;" id="btn-admin-reset-mode">현재 모드 초기화</button>
+          <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:0.8rem;" id="btn-admin-reset-all">렌조쿠 전체 초기화</button>
+          <button type="button" class="btn btn-ghost" id="btn-admin-lock">관리자 잠금</button>
+        </div>
+        <div id="admin-confirm-box" class="confirm-strip hidden">
+          <div id="admin-confirm-text" style="font-weight:700; margin-bottom:8px;">정말 삭제할까요?</div>
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <button type="button" class="btn btn-danger" style="padding:6px 12px; font-size:0.8rem;" id="btn-admin-confirm-yes">예, 삭제합니다</button>
+            <button type="button" class="btn btn-ghost" id="btn-admin-confirm-no">취소</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-rank-refresh">🔄 새로고침</button>
+        <button type="button" class="btn btn-primary" id="btn-rank-close">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 관리자 PIN 모달 ================= -->
+  <div id="modal-pin" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 340px;">
+      <h2 class="modal-title">⚙️ 관리자 인증</h2>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 14px;">관리자 PIN 4자리를 입력하세요.</p>
+      <form id="pin-form" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="password" inputmode="numeric" maxlength="4" id="pin-input" class="nick-input" style="text-align:center; letter-spacing:0.4em; font-size:1.3rem;" placeholder="••••" required />
+        <div id="pin-error" class="hidden" style="color:#ef4444; font-size:0.82rem; font-weight:700;">PIN이 일치하지 않습니다.</div>
+        <div style="display:flex; gap:8px; justify-content:center;">
+          <button type="submit" class="btn btn-primary">확인</button>
+          <button type="button" class="btn btn-secondary" id="btn-pin-cancel">취소</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================= 상수 & 모드 설정 ================= */
+      const DB_BASE = 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const ADMIN_PIN = '5198';
+
+      const MODE_CONFIG = {
+        '4e': { label: '4×4 쉬움', n: 4, diff: 'easy' },
+        '5e': { label: '5×5 쉬움', n: 5, diff: 'easy' },
+        '5n': { label: '5×5 보통', n: 5, diff: 'normal' },
+        '7e': { label: '7×7 쉬움', n: 7, diff: 'easy' },
+        '7n': { label: '7×7 보통', n: 7, diff: 'normal' }
+      };
+
+      const TUTORIAL_DATA = [{"step":1,"n":4,"title":"1단계 (4×4) · 가로·세로줄 동시 확인","guide":"각 가로줄과 세로줄에는 1~4가 한 번씩만 들어갑니다. 빈칸을 눌러 가로줄과 세로줄에 없는 숫자를 채워보세요!","sol":[[1,3,2,4],[3,1,4,2],[4,2,1,3],[2,4,3,1]],"givens":[[1,0,2,4],[3,1,0,2],[0,2,1,0],[2,4,3,1]]},{"step":2,"n":4,"title":"2단계 (4×4) · 점(●)과 메모(+) 활용","guide":"점(●)이 있으면 1 차이, 점이 없으면 2 이상 차이나야 합니다. 3 옆에 점(●)이 있다면 2 또는 4가 올 수 있으니 '메모(+)' 버튼으로 후보를 적은 뒤 나머지 4칸을 완성해 보세요!","sol":[[2,4,1,3],[4,2,3,1],[1,3,4,2],[3,1,2,4]],"givens":[[2,4,1,3],[4,0,3,0],[1,3,0,0],[3,1,2,4]]},{"step":3,"n":4,"title":"3단계 (4×4) · 4×4 미니 실전!","guide":"배운 규칙을 모두 써서 4×4 한 판을 직접 끝까지 완성해 보세요. 빈칸을 모두 정확히 채우면 자동 클리어됩니다!","sol":[[2,1,4,3],[4,3,2,1],[1,4,3,2],[3,2,1,4]],"givens":[[2,0,0,0],[0,0,0,0],[0,0,3,0],[0,0,0,0]]},{"step":4,"n":5,"title":"4단계 (5×5 공식 ①) · 연속 점 2개(□●□●□)","guide":"맨 윗줄 왼쪽 3칸처럼 점 2개가 연달아 있으면 {1,2,3}, {2,3,4}, {3,4,5} 중 하나이므로 반드시 '3'이 들어갑니다! 따라서 맨 윗줄 4번째·5번째 칸에는 절대 3이 올 수 없음을 이용해 빈칸을 채워보세요.","sol":[[2,3,4,1,5],[1,5,3,2,4],[3,1,5,4,2],[5,4,2,3,1],[4,2,1,5,3]],"givens":[[0,0,0,0,0],[1,5,3,2,4],[3,1,5,4,2],[5,4,2,0,1],[4,2,1,5,3]]},{"step":5,"n":5,"title":"5단계 (5×5 공식 ②) · □   □●□●□   [2] 역산","guide":"맨 윗줄 오른쪽 끝에 2가 있고 바로 옆에 점이 없습니다. 이미 2를 썼으니 점 2개 연속 3칸은 무조건 {3,4,5}이고, 2 옆에는 3이 올 수 없으므로 왼쪽부터 '1  3●4●5  2'로 확정됩니다! 직접 채워보세요.","sol":[[1,3,4,5,2],[5,2,3,4,1],[4,5,2,1,3],[2,1,5,3,4],[3,4,1,2,5]],"givens":[[0,0,0,0,2],[5,2,3,4,1],[4,5,2,1,3],[2,1,5,3,4],[3,4,1,2,5]]},{"step":6,"n":5,"title":"6단계 (5×5) · 5×5 미니 실전!","guide":"이제 모든 공식을 다 익혔습니다! 5×5 실전 한 판을 완주하면 튜토리얼이 완료됩니다.","sol":[[1,3,4,5,2],[2,1,3,4,5],[5,4,2,3,1],[4,2,5,1,3],[3,5,1,2,4]],"givens":[[1,3,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]]}];
+
+      /* ================= 상태 ================= */
+      const state = {
+        screen: 'home', // 'home' | 'playing' | 'tutorial' | 'result'
+        mode: '5e',
+        tutIndex: 0,
+        n: 5,
+        solution: [],
+        givens: [],
+        values: [],     // user + given values (0 = empty)
+        notes: [],      // array of Sets (or bitmasks) size n*n
+        hDots: [],
+        vDots: [],
+        selected: { r: 0, c: 0 },
+        memoMode: false,
+        handMode: 'one', // 'one' | 'two'
+        undoStack: [],
+        redoStack: [],
+        elapsedMs: 0,
+        lastTickTs: 0,
+        rafId: null,
+        pausedByHelp: false,
+        toastTimer: null,
+        // 랭킹/관리자
+        rankTab: '5e',
+        adminUnlocked: false,
+        pendingAdminAction: null,
+        pendingNick: '',
+        lastSubmittedId: null,
+        isSubmittingRank: false,
+        offlineMode: false
+      };
+
+      /* ================= DOM 요소 ================= */
+      const el = {
+        toast: document.getElementById('toast-msg'),
+        homeScreen: document.getElementById('home-screen'),
+        gameScreen: document.getElementById('game-screen'),
+        btnHomeHelp: document.getElementById('btn-home-help'),
+        btnStartTutorial: document.getElementById('btn-start-tutorial'),
+        btnHomeRanking: document.getElementById('btn-home-ranking'),
+        btnHomeHand: document.getElementById('btn-home-hand'),
+        btnHomeMute: document.getElementById('btn-home-mute'),
+        // HUD
+        hudModePill: document.getElementById('hud-mode-pill'),
+        hudTimer: document.getElementById('hud-timer'),
+        btnGameHand: document.getElementById('btn-game-hand'),
+        btnGameMute: document.getElementById('btn-game-mute'),
+        btnGameHome: document.getElementById('btn-game-home'),
+        btnGameHelp: document.getElementById('btn-game-help'),
+        tutBanner: document.getElementById('tut-banner'),
+        workspace: document.getElementById('workspace'),
+        boardContainer: document.getElementById('board-container'),
+        board: document.getElementById('renzoku-board'),
+        controlsWrap: document.getElementById('controls-wrap'),
+        numPad: document.getElementById('num-pad'),
+        btnMemo: document.getElementById('btn-memo'),
+        btnErase: document.getElementById('btn-erase'),
+        btnUndo: document.getElementById('btn-undo'),
+        btnRedo: document.getElementById('btn-redo'),
+        btnCheck: document.getElementById('btn-check'),
+        btnReset: document.getElementById('btn-reset'),
+        btnNextPuzzle: document.getElementById('btn-next-puzzle'),
+        // 도움말
+        modalHelp: document.getElementById('modal-help'),
+        btnHelpClose: document.getElementById('btn-help-close'),
+        // 결과 모달
+        modalResult: document.getElementById('modal-result'),
+        resultModeBadge: document.getElementById('result-mode-badge'),
+        resultHeading: document.getElementById('result-heading'),
+        resultTime: document.getElementById('result-time'),
+        resultMeta: document.getElementById('result-meta'),
+        resultRankChecking: document.getElementById('result-rank-checking'),
+        resultTop10Box: document.getElementById('result-top10-box'),
+        resultCongratsMsg: document.getElementById('result-congrats-msg'),
+        nickForm: document.getElementById('nick-form'),
+        nickInput: document.getElementById('nick-input'),
+        resultConfirmBox: document.getElementById('result-confirm-box'),
+        resultConfirmText: document.getElementById('result-confirm-text'),
+        btnNickEdit: document.getElementById('btn-nick-edit'),
+        btnNickFinal: document.getElementById('btn-nick-final'),
+        resultRegisteredMsg: document.getElementById('result-registered-msg'),
+        resultRegisteredText: document.getElementById('result-registered-text'),
+        resultOutMsg: document.getElementById('result-out-msg'),
+        btnResultTutNext: document.getElementById('btn-result-tut-next'),
+        btnResultNext: document.getElementById('btn-result-next'),
+        btnResultRanking: document.getElementById('btn-result-ranking'),
+        btnResultHome: document.getElementById('btn-result-home'),
+        // 랭킹 & 관리자
+        modalRanking: document.getElementById('modal-ranking'),
+        btnOpenAdmin: document.getElementById('btn-open-admin'),
+        rankDbStatus: document.getElementById('rank-db-status'),
+        rankTheadRow: document.getElementById('rank-thead-row'),
+        rankTbody: document.getElementById('rank-tbody'),
+        adminPanel: document.getElementById('admin-panel'),
+        btnAdminResetMode: document.getElementById('btn-admin-reset-mode'),
+        btnAdminResetAll: document.getElementById('btn-admin-reset-all'),
+        btnAdminLock: document.getElementById('btn-admin-lock'),
+        adminConfirmBox: document.getElementById('admin-confirm-box'),
+        adminConfirmText: document.getElementById('admin-confirm-text'),
+        btnAdminConfirmYes: document.getElementById('btn-admin-confirm-yes'),
+        btnAdminConfirmNo: document.getElementById('btn-admin-confirm-no'),
+        btnRankRefresh: document.getElementById('btn-rank-refresh'),
+        btnRankClose: document.getElementById('btn-rank-close'),
+        // PIN
+        modalPin: document.getElementById('modal-pin'),
+        pinForm: document.getElementById('pin-form'),
+        pinInput: document.getElementById('pin-input'),
+        pinError: document.getElementById('pin-error'),
+        btnPinCancel: document.getElementById('btn-pin-cancel'),
+        confettiCanvas: document.getElementById('confetti-canvas')
+      };
+
+      /* ================= 차분한 퍼즐 사운드 엔진 (Web Audio API) ================= */
+      const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      const CALM_ARPEGGIO = [
+        60, 64, 67, 71, 67, 64, 60, 0,
+        57, 60, 64, 67, 64, 60, 57, 0,
+        53, 57, 60, 64, 60, 57, 53, 0,
+        55, 59, 62, 67, 62, 59, 55, 0
+      ];
+
+      const sound = {
+        ctx: null,
+        master: null,
+        muted: false,
+        playingBgm: false,
+        timer: null,
+        step: 0,
+        nextTime: 0,
+
+        ensureCtx() {
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              this.ctx = new AC();
+              this.master = this.ctx.createGain();
+              this.master.gain.value = this.muted ? 0 : 0.72;
+              this.master.connect(this.ctx.destination);
+            }
+            if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            return this.ctx;
+          } catch { return null; }
+        },
+
+        setMute(val) {
+          this.muted = val;
+          el.btnHomeMute.textContent = val ? '🔇 소리 OFF' : '🔊 소리 ON';
+          el.btnGameMute.textContent = val ? '🔇' : '🔊';
+          if (this.master && this.ctx) {
+            this.master.gain.setTargetAtTime(val ? 0 : 0.72, this.ctx.currentTime, 0.02);
+          }
+          if (val) this.pauseBgm();
+          else if (this.playingBgm) this.resumeBgm();
+        },
+
+        startBgm() {
+          this.playingBgm = true;
+          if (!this.muted) this.resumeBgm();
+        },
+
+        resumeBgm() {
+          this.pauseBgm();
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          this.nextTime = ctx.currentTime + 0.05;
+          this.timer = setInterval(() => {
+            if (!this.ctx || !this.playingBgm || this.muted) return;
+            while (this.nextTime < this.ctx.currentTime + 0.15) {
+              const m = CALM_ARPEGGIO[this.step % CALM_ARPEGGIO.length];
+              if (m > 0) {
+                this.playNote(midiToFreq(m), this.nextTime, 0.55, 'sine', 0.055);
+                this.playNote(midiToFreq(m + 12), this.nextTime, 0.35, 'triangle', 0.018);
+              }
+              this.nextTime += 0.36;
+              this.step = (this.step + 1) % CALM_ARPEGGIO.length;
+            }
+          }, 40);
+        },
+
+        pauseBgm() {
+          if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        },
+
+        stopBgm() {
+          this.playingBgm = false;
+          this.pauseBgm();
+        },
+
+        playNote(freq, time, dur = 0.12, type = 'sine', vol = 0.1) {
+          if (!this.ctx || !this.master) return;
+          try {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, time);
+            g.gain.setValueAtTime(0.0001, time);
+            g.gain.linearRampToValueAtTime(vol, time + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+            osc.connect(g); g.connect(this.master);
+            osc.start(time); osc.stop(time + dur + 0.02);
+          } catch {}
+        },
+
+        sfxTap() {
+          if (this.muted) return;
+          const ctx = this.ensureCtx(); if (!ctx) return;
+          this.playNote(560, ctx.currentTime, 0.06, 'sine', 0.11);
+        },
+
+        sfxNote() {
+          if (this.muted) return;
+          const ctx = this.ensureCtx(); if (!ctx) return;
+          this.playNote(820, ctx.currentTime, 0.045, 'triangle', 0.07);
+        },
+
+        sfxError() {
+          if (this.muted) return;
+          const ctx = this.ensureCtx(); if (!ctx) return;
+          const t = ctx.currentTime;
+          this.playNote(230, t, 0.08, 'sawtooth', 0.075);
+          this.playNote(185, t + 0.085, 0.10, 'sawtooth', 0.075);
+        },
+
+        sfxClear() {
+          if (this.muted) return;
+          const ctx = this.ensureCtx(); if (!ctx) return;
+          const t = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            this.playNote(f, t + i * 0.075, 0.35, 'triangle', 0.14);
+          });
+        },
+
+        sfxRanking() {
+          if (this.muted) return;
+          const ctx = this.ensureCtx(); if (!ctx) return;
+          const t = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.playNote(f, t + i * 0.06, 0.22, 'triangle', 0.13);
+          });
+        }
+      };
+
+      /* ================= 렌조쿠 무한 랜덤 퍼즐 생성기 & 비트마스크 솔버 (유일해 100% 보장) ================= */
+      const bitCount = (x) => {
+        let c = 0;
+        while (x) { x &= x - 1; c++; }
+        return c;
+      };
+      const bitIndex = (lsb) => 31 - Math.clz32(lsb);
+
+      function buildCompatTables(n) {
+        const full = (1 << n) - 1;
+        const dotC = new Int32Array(n);
+        const noDotC = new Int32Array(n);
+        for (let v = 0; v < n; v++) {
+          let m = 0;
+          if (v > 0) m |= 1 << (v - 1);
+          if (v < n - 1) m |= 1 << (v + 1);
+          dotC[v] = m;
+          noDotC[v] = full ^ m ^ (1 << v);
+        }
+        return { dotC, noDotC };
+      }
+
+      function generateLatinSquare(n) {
+        const grid = Array.from({ length: n }, () => new Array(n).fill(0));
+        const rows = new Int32Array(n);
+        const cols = new Int32Array(n);
+        const vals = Array.from({ length: n }, (_, i) => i + 1);
+
+        function bt(idx) {
+          if (idx === n * n) return true;
+          const r = Math.floor(idx / n);
+          const c = idx % n;
+          const used = rows[r] | cols[c];
+          const cands = [];
+          for (let i = 0; i < n; i++) {
+            const v = vals[i];
+            if (!(used & (1 << (v - 1)))) cands.push(v);
+          }
+          for (let i = cands.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cands[i], cands[j]] = [cands[j], cands[i]];
+          }
+          for (let i = 0; i < cands.length; i++) {
+            const v = cands[i];
+            const b = 1 << (v - 1);
+            grid[r][c] = v;
+            rows[r] |= b;
+            cols[c] |= b;
+            if (bt(idx + 1)) return true;
+            rows[r] ^= b;
+            cols[c] ^= b;
+          }
+          grid[r][c] = 0;
+          return false;
+        }
+        bt(0);
+        return grid;
+      }
+
+      function computeDots(sol) {
+        const n = sol.length;
+        const h = Array.from({ length: n }, (_, r) =>
+          Array.from({ length: n - 1 }, (_, c) => Math.abs(sol[r][c] - sol[r][c + 1]) === 1)
+        );
+        const v = Array.from({ length: n - 1 }, (_, r) =>
+          Array.from({ length: n }, (_, c) => Math.abs(sol[r][c] - sol[r + 1][c]) === 1)
+        );
+        return { h, v };
+      }
+
+      function propagate(dom, n, h, v, dotC, noDotC, useHidden = true) {
+        let steps = 0;
+        let changed = true;
+        while (changed) {
+          changed = false;
+          // 1) Naked singles -> row/col elimination
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              const m = dom[r * n + c];
+              if (m === 0) return { ok: false, solved: false, steps };
+              if ((m & (m - 1)) === 0) {
+                for (let c2 = 0; c2 < n; c2++) {
+                  if (c2 !== c && (dom[r * n + c2] & m)) {
+                    dom[r * n + c2] &= ~m;
+                    if (dom[r * n + c2] === 0) return { ok: false, solved: false, steps };
+                    changed = true;
+                  }
+                }
+                for (let r2 = 0; r2 < n; r2++) {
+                  if (r2 !== r && (dom[r2 * n + c] & m)) {
+                    dom[r2 * n + c] &= ~m;
+                    if (dom[r2 * n + c] === 0) return { ok: false, solved: false, steps };
+                    changed = true;
+                  }
+                }
+              }
+            }
+          }
+          // 2) Horizontal adjacency arc consistency
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n - 1; c++) {
+              const i1 = r * n + c, i2 = i1 + 1;
+              const tbl = h[r][c] ? dotC : noDotC;
+              let a2 = 0, t = dom[i1];
+              while (t) { const lsb = t & -t; a2 |= tbl[bitIndex(lsb)]; t ^= lsb; }
+              if ((dom[i2] & a2) !== dom[i2]) {
+                dom[i2] &= a2;
+                if (dom[i2] === 0) return { ok: false, solved: false, steps };
+                changed = true;
+              }
+              let a1 = 0; t = dom[i2];
+              while (t) { const lsb = t & -t; a1 |= tbl[bitIndex(lsb)]; t ^= lsb; }
+              if ((dom[i1] & a1) !== dom[i1]) {
+                dom[i1] &= a1;
+                if (dom[i1] === 0) return { ok: false, solved: false, steps };
+                changed = true;
+              }
+            }
+          }
+          // 3) Vertical adjacency arc consistency
+          for (let r = 0; r < n - 1; r++) {
+            for (let c = 0; c < n; c++) {
+              const i1 = r * n + c, i2 = i1 + n;
+              const tbl = v[r][c] ? dotC : noDotC;
+              let a2 = 0, t = dom[i1];
+              while (t) { const lsb = t & -t; a2 |= tbl[bitIndex(lsb)]; t ^= lsb; }
+              if ((dom[i2] & a2) !== dom[i2]) {
+                dom[i2] &= a2;
+                if (dom[i2] === 0) return { ok: false, solved: false, steps };
+                changed = true;
+              }
+              let a1 = 0; t = dom[i2];
+              while (t) { const lsb = t & -t; a1 |= tbl[bitIndex(lsb)]; t ^= lsb; }
+              if ((dom[i1] & a1) !== dom[i1]) {
+                dom[i1] &= a1;
+                if (dom[i1] === 0) return { ok: false, solved: false, steps };
+                changed = true;
+              }
+            }
+          }
+          // 4) Hidden singles in rows and cols
+          if (useHidden && !changed) {
+            for (let r = 0; r < n; r++) {
+              for (let val = 0; val < n; val++) {
+                const bit = 1 << val;
+                let pos = -1, cnt = 0;
+                for (let c = 0; c < n; c++) {
+                  if (dom[r * n + c] & bit) { pos = r * n + c; cnt++; if (cnt > 1) break; }
+                }
+                if (cnt === 0) return { ok: false, solved: false, steps };
+                if (cnt === 1 && dom[pos] !== bit) { dom[pos] = bit; changed = true; }
+              }
+            }
+            for (let c = 0; c < n; c++) {
+              for (let val = 0; val < n; val++) {
+                const bit = 1 << val;
+                let pos = -1, cnt = 0;
+                for (let r = 0; r < n; r++) {
+                  if (dom[r * n + c] & bit) { pos = r * n + c; cnt++; if (cnt > 1) break; }
+                }
+                if (cnt === 0) return { ok: false, solved: false, steps };
+                if (cnt === 1 && dom[pos] !== bit) { dom[pos] = bit; changed = true; }
+              }
+            }
+          }
+          steps++;
+        }
+        let solved = true;
+        for (let i = 0; i < n * n; i++) {
+          if ((dom[i] & (dom[i] - 1)) !== 0) { solved = false; break; }
+        }
+        return { ok: true, solved, steps };
+      }
+
+      function countSolutions(n, h, v, clues, limit = 2) {
+        const { dotC, noDotC } = buildCompatTables(n);
+        const full = (1 << n) - 1;
+        const dom = new Int32Array(n * n).fill(full);
+        for (const [r, c, val] of clues) dom[r * n + c] = 1 << (val - 1);
+
+        const res = propagate(dom, n, h, v, dotC, noDotC, true);
+        if (!res.ok) return { count: 0, pure: false, steps: res.steps };
+        if (res.solved) return { count: 1, pure: true, steps: res.steps };
+
+        let sols = 0;
+        function dfs(d) {
+          if (sols >= limit) return;
+          let bi = -1, bc = 99;
+          for (let i = 0; i < n * n; i++) {
+            const m = d[i];
+            if ((m & (m - 1)) !== 0) {
+              const cnt = bitCount(m);
+              if (cnt < bc) { bc = cnt; bi = i; if (cnt === 2) break; }
+            }
+          }
+          if (bi === -1) { sols++; return; }
+          let m = d[bi];
+          while (m && sols < limit) {
+            const lsb = m & -m;
+            m ^= lsb;
+            const nd = d.slice();
+            nd[bi] = lsb;
+            const r2 = propagate(nd, n, h, v, dotC, noDotC, true);
+            if (r2.ok) {
+              if (r2.solved) sols++;
+              else dfs(nd);
+            }
+          }
+        }
+        dfs(dom);
+        return { count: sols, pure: false, steps: res.steps };
+      }
+
+      function generateRenzokuPuzzle(modeKey) {
+        const cfg = MODE_CONFIG[modeKey];
+        const n = cfg.n;
+        const diff = cfg.diff;
+        const { dotC, noDotC } = buildCompatTables(n);
+        const full = (1 << n) - 1;
+
+        for (let attempt = 0; attempt < 55; attempt++) {
+          const sol = generateLatinSquare(n);
+          const { h, v } = computeDots(sol);
+
+          if (diff === 'easy') {
+            const targetMin = (n <= 5) ? 2 : 5;
+            const targetMax = (n <= 5) ? 3 : 8;
+            const clues = [];
+            const dom = new Int32Array(n * n).fill(full);
+            let pr = propagate(dom, n, h, v, dotC, noDotC, true);
+
+            while (!pr.solved && clues.length < targetMax) {
+              const unsolved = [];
+              for (let i = 0; i < n * n; i++) {
+                if ((dom[i] & (dom[i] - 1)) !== 0) unsolved.push(i);
+              }
+              if (unsolved.length === 0) break;
+              const pick = unsolved[Math.floor(Math.random() * unsolved.length)];
+              const r = Math.floor(pick / n), c = pick % n;
+              clues.push([r, c, sol[r][c]]);
+              dom[pick] = 1 << (sol[r][c] - 1);
+              pr = propagate(dom, n, h, v, dotC, noDotC, true);
+            }
+
+            if (pr.solved && clues.length <= targetMax) {
+              const used = new Set(clues.map(([r, c]) => r * n + c));
+              while (clues.length < targetMin) {
+                const idx = Math.floor(Math.random() * (n * n));
+                if (!used.has(idx)) {
+                  used.add(idx);
+                  const r = Math.floor(idx / n), c = idx % n;
+                  clues.push([r, c, sol[r][c]]);
+                }
+              }
+              const givens = Array.from({ length: n }, () => new Array(n).fill(0));
+              clues.forEach(([r, c, val]) => { givens[r][c] = val; });
+              return { n, sol, givens, h, v };
+            }
+          } else {
+            // 보통 난이도: 스샷 기준 최소 힌트 (5x5: 1~2개, 7x7: 2~3개) + 유일해 보장
+            const minC = (n === 5) ? 1 : 2;
+            const maxC = (n === 5) ? 2 : 3;
+            const dom = new Int32Array(n * n).fill(full);
+            propagate(dom, n, h, v, dotC, noDotC, true);
+            const unsolved = [];
+            for (let i = 0; i < n * n; i++) {
+              if ((dom[i] & (dom[i] - 1)) !== 0) unsolved.push(i);
+            }
+            const pool = unsolved.length >= minC ? unsolved : Array.from({ length: n * n }, (_, i) => i);
+
+            let bestFallback = null;
+            for (let tries = 0; tries < 14; tries++) {
+              const k = minC + Math.floor(Math.random() * (Math.min(maxC, pool.length) - minC + 1));
+              const copy = pool.slice();
+              for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+              }
+              const clues = copy.slice(0, k).map(idx => [Math.floor(idx / n), idx % n, sol[Math.floor(idx / n)][idx % n]]);
+              const chk = countSolutions(n, h, v, clues, 2);
+              if (chk.count === 1) {
+                const givens = Array.from({ length: n }, () => new Array(n).fill(0));
+                clues.forEach(([r, c, val]) => { givens[r][c] = val; });
+                // 선호: 단순 전파만으로 너무 쉽게 풀리지 않거나 최소 힌트 수 달성
+                if (!chk.pure || chk.steps >= 4 || attempt > 25) {
+                  return { n, sol, givens, h, v };
+                }
+                if (!bestFallback) bestFallback = { n, sol, givens, h, v };
+              }
+            }
+            if (bestFallback && attempt > 15) return bestFallback;
+          }
+        }
+
+        // 안전 폴백 (항상 유일해 생성)
+        const sol = generateLatinSquare(n);
+        const { h, v } = computeDots(sol);
+        const givens = Array.from({ length: n }, () => new Array(n).fill(0));
+        const clues = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            clues.push([r, c, sol[r][c]]);
+            givens[r][c] = sol[r][c];
+            if (countSolutions(n, h, v, clues, 2).count === 1) {
+              return { n, sol, givens, h, v };
+            }
+          }
+        }
+        return { n, sol, givens, h, v };
+      }
+
+      /* ================= Firebase 최단시간 랭킹 클라이언트 ================= */
+      const rankDB = {
+        pathFor(mode) { return `ssagwa_rankings/renzoku/${mode}`; },
+        localKey(mode) { return `renzoku_offline_rank_${mode}`; },
+        sort(list) {
+          // 최단 시간(timeMs 오름차순), 동률 시 먼저 달성한 순
+          return list.sort((a, b) => (a.timeMs !== b.timeMs) ? (a.timeMs - b.timeMs) : ((a.createdAt || 0) - (b.createdAt || 0)));
+        },
+        async fetchAll(mode) {
+          try {
+            const res = await fetch(`${DB_BASE}/${this.pathFor(mode)}.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error('http');
+            const data = await res.json();
+            state.offlineMode = false;
+            if (!data) return [];
+            const list = Object.entries(data).map(([id, item]) => ({
+              id,
+              name: String(item.name || '익명').slice(0, 10),
+              timeMs: Number(item.timeMs) || 9999999,
+              createdAt: Number(item.createdAt) || 0
+            }));
+            return this.sort(list);
+          } catch (_) {
+            state.offlineMode = true;
+            try { return this.sort(JSON.parse(localStorage.getItem(this.localKey(mode)) || '[]')); } catch { return []; }
+          }
+        },
+        async addRecord(mode, name, timeMs) {
+          const payload = { name: name.trim().slice(0, 10), timeMs: Math.round(timeMs), createdAt: Date.now() };
+          try {
+            const res = await fetch(`${DB_BASE}/${this.pathFor(mode)}.json`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('http');
+            const json = await res.json();
+            state.offlineMode = false;
+            return json.name;
+          } catch (_) {
+            state.offlineMode = true;
+            const list = await this.fetchAll(mode);
+            const id = 'local_' + Date.now();
+            list.push({ id, ...payload });
+            this.sort(list);
+            try { localStorage.setItem(this.localKey(mode), JSON.stringify(list)); } catch {}
+            return id;
+          }
+        },
+        async deleteEntry(mode, id) {
+          try { await fetch(`${DB_BASE}/${this.pathFor(mode)}/${encodeURIComponent(id)}.json`, { method: 'DELETE' }); }
+          catch (_) {
+            const list = (await this.fetchAll(mode)).filter(i => i.id !== id);
+            try { localStorage.setItem(this.localKey(mode), JSON.stringify(list)); } catch {}
+          }
+        },
+        async clearMode(mode) {
+          try { await fetch(`${DB_BASE}/${this.pathFor(mode)}.json`, { method: 'DELETE' }); } catch {}
+          try { localStorage.removeItem(this.localKey(mode)); } catch {}
+        },
+        async clearAll() {
+          try { await fetch(`${DB_BASE}/ssagwa_rankings/renzoku.json`, { method: 'DELETE' }); } catch {}
+          Object.keys(MODE_CONFIG).forEach(m => {
+            try { localStorage.removeItem(this.localKey(m)); } catch {}
+          });
+        }
+      };
+
+      /* ================= 유틸리티: 시간 포맷 / 토스트 ================= */
+      function formatTime(ms, withTenth = false) {
+        const totalSec = Math.floor(ms / 1000);
+        const min = Math.floor(totalSec / 60);
+        const sec = totalSec % 60;
+        const base = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        if (!withTenth) return base;
+        const tenth = Math.floor((ms % 1000) / 100);
+        return `${base}.${tenth}`;
+      }
+
+      function showToast(msg, type = '') {
+        el.toast.textContent = msg;
+        el.toast.className = type;
+        el.toast.classList.remove('hidden');
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 1800);
+      }
+
+      /* ================= 한손 / 양손 모드 전환 ================= */
+      function setHandMode(mode) {
+        state.handMode = (mode === 'two') ? 'two' : 'one';
+        try { localStorage.setItem('renzoku_hand_mode', state.handMode); } catch {}
+        el.controlsWrap.classList.toggle('hand-one', state.handMode === 'one');
+        el.controlsWrap.classList.toggle('hand-two', state.handMode === 'two');
+        const label = state.handMode === 'one' ? '🤚 한손 모드' : '🙌 양손 모드';
+        el.btnHomeHand.textContent = label;
+        el.btnGameHand.textContent = state.handMode === 'one' ? '🤚 한손' : '🙌 양손';
+        if (state.screen === 'playing' || state.screen === 'tutorial') {
+          requestAnimationFrame(resizeBoard);
+        }
+      }
+
+      function setMemoMode(on) {
+        state.memoMode = !!on;
+        el.btnMemo.classList.toggle('memo-on', state.memoMode);
+        el.btnMemo.textContent = state.memoMode ? '✏️ 메모 ON' : '✏️ 메모';
+      }
+
+      /* ================= 보드 반응형 사이징 ================= */
+      function resizeBoard() {
+        const n = state.n;
+        const isMobile = window.innerWidth <= 760;
+        let availW, availH;
+        if (isMobile) {
+          availW = el.boardContainer.clientWidth - 20;
+          availH = el.boardContainer.clientHeight - 16;
+        } else {
+          availW = el.workspace.clientWidth - 270;
+          availH = el.workspace.clientHeight - 36;
+        }
+        if (availW <= 0 || availH <= 0) return;
+
+        const gapRatio = 0.28;
+        const usable = Math.min(availW, availH) - 26;
+        const cell = Math.max(28, Math.min(76, Math.floor(usable / (n + (n - 1) * gapRatio))));
+        const gap = Math.max(8, Math.round(cell * gapRatio));
+
+        el.board.style.setProperty('--cell-size', `${cell}px`);
+        el.board.style.setProperty('--gap-size', `${gap}px`);
+        el.board.style.gridTemplateColumns = `repeat(${n}, ${cell}px)`;
+        el.board.style.gridTemplateRows = `repeat(${n}, ${cell}px)`;
+        el.board.style.gap = `${gap}px`;
+      }
+
+      /* ================= 규칙 위반 검사 (오류 있는 셀만 반환) ================= */
+      function getErrorSet() {
+        const n = state.n;
+        const errs = new Set();
+
+        // 1) 같은 가로줄 중복
+        for (let r = 0; r < n; r++) {
+          const map = new Map();
+          for (let c = 0; c < n; c++) {
+            const v = state.values[r][c];
+            if (!v) continue;
+            if (!map.has(v)) map.set(v, []);
+            map.get(v).push(r * n + c);
+          }
+          map.forEach(list => { if (list.length > 1) list.forEach(i => errs.add(i)); });
+        }
+
+        // 2) 같은 세로줄 중복
+        for (let c = 0; c < n; c++) {
+          const map = new Map();
+          for (let r = 0; r < n; r++) {
+            const v = state.values[r][c];
+            if (!v) continue;
+            if (!map.has(v)) map.set(v, []);
+            map.get(v).push(r * n + c);
+          }
+          map.forEach(list => { if (list.length > 1) list.forEach(i => errs.add(i)); });
+        }
+
+        // 3) 가로 인접 점/비점 위반
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n - 1; c++) {
+            const a = state.values[r][c], b = state.values[r][c + 1];
+            if (!a || !b) continue;
+            const diff1 = (Math.abs(a - b) === 1);
+            if (diff1 !== state.hDots[r][c]) {
+              errs.add(r * n + c);
+              errs.add(r * n + c + 1);
+            }
+          }
+        }
+
+        // 4) 세로 인접 점/비점 위반
+        for (let r = 0; r < n - 1; r++) {
+          for (let c = 0; c < n; c++) {
+            const a = state.values[r][c], b = state.values[r + 1][c];
+            if (!a || !b) continue;
+            const diff1 = (Math.abs(a - b) === 1);
+            if (diff1 !== state.vDots[r][c]) {
+              errs.add(r * n + c);
+              errs.add((r + 1) * n + c);
+            }
+          }
+        }
+
+        return errs;
+      }
+
+      /* ================= 보드 & 숫자패드 렌더링 ================= */
+      function buildNumPad() {
+        el.numPad.innerHTML = '';
+        for (let d = 1; d <= state.n; d++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-btn';
+          btn.textContent = String(d);
+          btn.addEventListener('click', () => handleDigitInput(d));
+          el.numPad.appendChild(btn);
+        }
+      }
+
+      function renderBoard(masked = false) {
+        const n = state.n;
+        const errs = masked ? new Set() : getErrorSet();
+        el.board.innerHTML = '';
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cell = document.createElement('div');
+            const isGiven = state.givens[r][c] > 0;
+            const val = state.values[r][c];
+            const idx = r * n + c;
+
+            cell.className = 'rz-cell ' + (isGiven ? 'given' : 'user');
+            if (state.selected.r === r && state.selected.c === c) cell.classList.add('selected');
+            if (errs.has(idx)) cell.classList.add('error');
+            if (masked) cell.classList.add('masked');
+
+            if (masked) {
+              const sp = document.createElement('span');
+              sp.className = 'rz-val';
+              sp.textContent = '?';
+              cell.appendChild(sp);
+            } else if (val > 0) {
+              const sp = document.createElement('span');
+              sp.className = 'rz-val';
+              sp.textContent = String(val);
+              cell.appendChild(sp);
+            } else if (state.notes[idx] > 0) {
+              const notesDiv = document.createElement('div');
+              notesDiv.className = 'rz-notes';
+              for (let d = 1; d <= 9; d++) {
+                const nd = document.createElement('span');
+                nd.className = 'rz-note-digit';
+                if (d <= n && (state.notes[idx] & (1 << (d - 1)))) {
+                  nd.textContent = String(d);
+                }
+                notesDiv.appendChild(nd);
+              }
+              cell.appendChild(notesDiv);
+            }
+
+            // 가로 점(●)
+            if (c < n - 1 && state.hDots[r][c]) {
+              const dh = document.createElement('div');
+              dh.className = 'rz-dot-h';
+              cell.appendChild(dh);
+            }
+            // 세로 점(●)
+            if (r < n - 1 && state.vDots[r][c]) {
+              const dv = document.createElement('div');
+              dv.className = 'rz-dot-v';
+              cell.appendChild(dv);
+            }
+
+            cell.addEventListener('click', () => {
+              if (state.pausedByHelp) return;
+              state.selected = { r, c };
+              renderBoard(false);
+            });
+            el.board.appendChild(cell);
+          }
+        }
+
+        el.btnUndo.disabled = (state.undoStack.length === 0);
+        el.btnRedo.disabled = (state.redoStack.length === 0);
+      }
+
+      /* ================= 입력 / 메모 / 지우기 / 취소 / 다시실행 ================= */
+      function snapshotState() {
+        return {
+          values: state.values.map(row => row.slice()),
+          notes: state.notes.slice()
+        };
+      }
+
+      function pushUndo() {
+        state.undoStack.push(snapshotState());
+        if (state.undoStack.length > 150) state.undoStack.shift();
+        state.redoStack = [];
+      }
+
+      function handleDigitInput(digit) {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        if (digit < 1 || digit > state.n) return;
+        const { r, c } = state.selected;
+        if (state.givens[r][c] > 0) return; // 초기 힌트 수정 불가
+
+        sound.ensureCtx();
+        const idx = r * state.n + c;
+
+        if (state.memoMode) {
+          pushUndo();
+          if (state.values[r][c] > 0) state.values[r][c] = 0;
+          state.notes[idx] ^= (1 << (digit - 1));
+          sound.sfxNote();
+          renderBoard(false);
+          return;
+        }
+
+        // 일반 숫자 입력 (같은 숫자를 한 번 더 누르면 지우기)
+        pushUndo();
+        if (state.values[r][c] === digit) {
+          state.values[r][c] = 0;
+        } else {
+          state.values[r][c] = digit;
+          state.notes[idx] = 0;
+        }
+        sound.sfxTap();
+        renderBoard(false);
+        checkAutoComplete();
+      }
+
+      function handleErase() {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        const { r, c } = state.selected;
+        if (state.givens[r][c] > 0) return;
+        const idx = r * state.n + c;
+        if (state.values[r][c] === 0 && state.notes[idx] === 0) return;
+        pushUndo();
+        state.values[r][c] = 0;
+        state.notes[idx] = 0;
+        sound.sfxNote();
+        renderBoard(false);
+      }
+
+      function handleUndo() {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        if (state.undoStack.length === 0) return;
+        state.redoStack.push(snapshotState());
+        const prev = state.undoStack.pop();
+        state.values = prev.values;
+        state.notes = prev.notes;
+        sound.sfxNote();
+        renderBoard(false);
+      }
+
+      function handleRedo() {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        if (state.redoStack.length === 0) return;
+        state.undoStack.push(snapshotState());
+        const next = state.redoStack.pop();
+        state.values = next.values;
+        state.notes = next.notes;
+        sound.sfxNote();
+        renderBoard(false);
+      }
+
+      function handleResetCurrent() {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        pushUndo();
+        const n = state.n;
+        state.values = state.givens.map(row => row.slice());
+        state.notes = new Array(n * n).fill(0);
+        sound.sfxNote();
+        renderBoard(false);
+        showToast('입력을 모두 초기화했습니다.');
+      }
+
+      /* 선택적 체크 버튼 (틀렸다는 메시지만 표시, 랭킹 등록 가능) */
+      function handleCheckButton() {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        sound.ensureCtx();
+        let hasWrong = false;
+        for (let r = 0; r < state.n; r++) {
+          for (let c = 0; c < state.n; c++) {
+            const v = state.values[r][c];
+            if (v > 0 && v !== state.solution[r][c]) {
+              hasWrong = true;
+              break;
+            }
+          }
+          if (hasWrong) break;
+        }
+        if (hasWrong) {
+          sound.sfxError();
+          showToast('❌ 틀린 칸이 있습니다! 다시 확인해 보세요.', 'err');
+        } else {
+          sound.sfxTap();
+          showToast('⭕ 현재까지 이상 없습니다!', 'ok');
+        }
+      }
+
+      /* 빈칸을 다 채웠고 이상이 없으면 즉시 자동 클리어! */
+      function checkAutoComplete() {
+        const n = state.n;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (state.values[r][c] === 0) return;
+          }
+        }
+        const errs = getErrorSet();
+        if (errs.size > 0) return; // 다 채웠는데 이상이 있으면 조용히 대기
+
+        // 완주 성공!
+        finishPuzzle();
+      }
+
+      /* ================= 게임 / 튜토리얼 시작 & 타이머 ================= */
+      function stopTimer() {
+        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+      }
+
+      function startTimerLoop() {
+        stopTimer();
+        state.lastTickTs = performance.now();
+        function tick(ts) {
+          if (state.screen !== 'playing') return;
+          if (!state.pausedByHelp) {
+            state.elapsedMs += Math.min(200, ts - state.lastTickTs);
+            el.hudTimer.textContent = formatTime(state.elapsedMs, false);
+          }
+          state.lastTickTs = ts;
+          state.rafId = requestAnimationFrame(tick);
+        }
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function findFirstEmptyCell(givens) {
+        const n = givens.length;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (givens[r][c] === 0) return { r, c };
+          }
+        }
+        return { r: 0, c: 0 };
+      }
+
+      function startMode(modeKey) {
+        sound.ensureCtx();
+        stopTimer();
+        state.screen = 'playing';
+        state.mode = modeKey;
+        state.pausedByHelp = false;
+        state.elapsedMs = 0;
+        state.undoStack = [];
+        state.redoStack = [];
+        setMemoMode(false);
+
+        const puz = generateRenzokuPuzzle(modeKey);
+        state.n = puz.n;
+        state.solution = puz.sol;
+        state.givens = puz.givens;
+        state.values = puz.givens.map(row => row.slice());
+        state.notes = new Array(puz.n * puz.n).fill(0);
+        state.hDots = puz.h;
+        state.vDots = puz.v;
+        state.selected = findFirstEmptyCell(puz.givens);
+
+        el.homeScreen.classList.add('hidden');
+        el.modalResult.classList.add('hidden');
+        el.modalRanking.classList.add('hidden');
+        el.modalHelp.classList.add('hidden');
+        el.gameScreen.classList.remove('hidden');
+
+        el.hudModePill.textContent = MODE_CONFIG[modeKey].label;
+        el.hudModePill.className = 'mode-pill';
+        el.hudTimer.classList.remove('hidden');
+        el.hudTimer.textContent = '00:00';
+        el.tutBanner.classList.add('hidden');
+        el.btnNextPuzzle.classList.remove('hidden');
+
+        try {
+          if (!history.state || history.state.screen !== 'playing') {
+            history.pushState({ screen: 'playing', mode: modeKey }, '');
+          }
+        } catch {}
+
+        buildNumPad();
+        renderBoard(false);
+        requestAnimationFrame(resizeBoard);
+        sound.startBgm();
+        startTimerLoop();
+      }
+
+      function startTutorial(idx = 0) {
+        sound.ensureCtx();
+        stopTimer();
+        const st = TUTORIAL_DATA[idx] || TUTORIAL_DATA[0];
+        state.screen = 'tutorial';
+        state.tutIndex = idx;
+        state.pausedByHelp = false;
+        state.undoStack = [];
+        state.redoStack = [];
+        setMemoMode(false);
+
+        const { h, v } = computeDots(st.sol);
+        state.n = st.n;
+        state.solution = st.sol.map(row => row.slice());
+        state.givens = st.givens.map(row => row.slice());
+        state.values = st.givens.map(row => row.slice());
+        state.notes = new Array(st.n * st.n).fill(0);
+        state.hDots = h;
+        state.vDots = v;
+        state.selected = findFirstEmptyCell(st.givens);
+
+        el.homeScreen.classList.add('hidden');
+        el.modalResult.classList.add('hidden');
+        el.modalRanking.classList.add('hidden');
+        el.modalHelp.classList.add('hidden');
+        el.gameScreen.classList.remove('hidden');
+
+        el.hudModePill.textContent = `🎓 튜토 ${st.step}/${TUTORIAL_DATA.length}`;
+        el.hudModePill.className = 'mode-pill tut';
+        el.hudTimer.classList.add('hidden');
+        el.tutBanner.classList.remove('hidden');
+        el.tutBanner.innerHTML = `<strong>${st.title}</strong><br />${st.guide}`;
+        el.btnNextPuzzle.classList.add('hidden');
+
+        try {
+          if (!history.state || history.state.screen !== 'tutorial') {
+            history.pushState({ screen: 'tutorial' }, '');
+          }
+        } catch {}
+
+        buildNumPad();
+        renderBoard(false);
+        requestAnimationFrame(resizeBoard);
+        sound.startBgm();
+      }
+
+      /* ================= 클리어 처리 & 최단시간 Top 10 랭킹 ================= */
+      async function finishPuzzle() {
+        stopTimer();
+        sound.sfxClear();
+        const wasTutorial = (state.screen === 'tutorial');
+        state.screen = 'result';
+
+        el.resultRankChecking.classList.add('hidden');
+        el.resultTop10Box.classList.add('hidden');
+        el.resultConfirmBox.classList.add('hidden');
+        el.resultRegisteredMsg.classList.add('hidden');
+        el.resultOutMsg.classList.add('hidden');
+        el.nickInput.value = '';
+        state.pendingNick = '';
+        state.isSubmittingRank = false;
+
+        if (wasTutorial) {
+          const st = TUTORIAL_DATA[state.tutIndex];
+          el.resultModeBadge.textContent = `🎓 튜토리얼 ${st.step}/${TUTORIAL_DATA.length}`;
+          el.resultModeBadge.className = 'mode-pill tut';
+          el.resultHeading.textContent = (state.tutIndex < TUTORIAL_DATA.length - 1)
+            ? `🎉 ${st.step}단계 완료!`
+            : '🏆 렌조쿠 튜토리얼 마스터!';
+          el.resultTime.textContent = 'PASS!';
+          el.resultMeta.textContent = (state.tutIndex < TUTORIAL_DATA.length - 1)
+            ? '훌륭합니다! 다음 단계로 넘어가 공식을 계속 익혀보세요.'
+            : '모든 튜토리얼을 완주했습니다! 이제 실전 모드 최단 기록에 도전해 보세요.';
+
+          el.btnResultTutNext.classList.toggle('hidden', state.tutIndex >= TUTORIAL_DATA.length - 1);
+          el.btnResultNext.textContent = '🎮 4×4 쉬움 바로 시작';
+          el.btnResultNext.classList.toggle('hidden', state.tutIndex < TUTORIAL_DATA.length - 1);
+          el.btnResultRanking.classList.add('hidden');
+          launchConfetti();
+          el.modalResult.classList.remove('hidden');
+          return;
+        }
+
+        // 실전 모드 클리어
+        el.resultModeBadge.textContent = MODE_CONFIG[state.mode].label;
+        el.resultModeBadge.className = 'mode-pill';
+        el.resultHeading.textContent = '🎉 퍼즐 클리어!';
+        el.resultTime.textContent = formatTime(state.elapsedMs, true);
+        el.resultMeta.textContent = `${MODE_CONFIG[state.mode].label} 완주 기록`;
+
+        el.btnResultTutNext.classList.add('hidden');
+        el.btnResultNext.textContent = '🔀 다음 문제 풀기';
+        el.btnResultNext.classList.remove('hidden');
+        el.btnResultRanking.classList.remove('hidden');
+        el.resultRankChecking.classList.remove('hidden');
+        el.modalResult.classList.remove('hidden');
+
+        const list = await rankDB.fetchAll(state.mode);
+        el.resultRankChecking.classList.add('hidden');
+
+        const clearMs = Math.round(state.elapsedMs);
+        const projectedRank = list.filter(r => r.timeMs <= clearMs).length + 1;
+
+        if (projectedRank <= 10) {
+          el.resultCongratsMsg.textContent = `🎉 축하합니다! 최단 시간 ${projectedRank}위 달성!`;
+          el.resultTop10Box.classList.remove('hidden');
+          launchConfetti();
+          setTimeout(() => el.nickInput.focus(), 140);
+        } else {
+          el.resultOutMsg.classList.remove('hidden');
+        }
+      }
+
+      function handleNickPrecheck(e) {
+        e.preventDefault();
+        const nick = el.nickInput.value.trim();
+        if (!nick) return;
+        state.pendingNick = nick;
+        el.resultTop10Box.classList.add('hidden');
+        el.resultConfirmText.textContent = `"${nick}"(으)로 랭킹에 등록할까요?`;
+        el.resultConfirmBox.classList.remove('hidden');
+      }
+
+      function handleNickEdit() {
+        el.resultConfirmBox.classList.add('hidden');
+        el.resultTop10Box.classList.remove('hidden');
+        el.nickInput.value = state.pendingNick;
+        el.nickInput.focus();
+      }
+
+      async function handleNickFinalSubmit() {
+        if (state.isSubmittingRank || !state.pendingNick) return;
+        state.isSubmittingRank = true;
+        el.btnNickFinal.disabled = true;
+        el.btnNickEdit.disabled = true;
+        el.btnNickFinal.textContent = '등록 중...';
+
+        const nick = state.pendingNick;
+        const insertedId = await rankDB.addRecord(state.mode, nick, state.elapsedMs);
+        state.lastSubmittedId = insertedId;
+
+        const updated = await rankDB.fetchAll(state.mode);
+        const idx = updated.findIndex(item => item.id === insertedId);
+        const finalRank = idx >= 0 ? idx + 1 : 10;
+
+        el.resultConfirmBox.classList.add('hidden');
+        el.resultRegisteredMsg.classList.remove('hidden');
+        el.resultRegisteredText.textContent = `🏆 "${nick}"님, ${finalRank}위로 명예의 전당에 등록되었습니다!`;
+
+        el.btnNickFinal.disabled = false;
+        el.btnNickEdit.disabled = false;
+        el.btnNickFinal.textContent = '✅ 최종 등록';
+        state.pendingNick = '';
+      }
+
+      /* ================= 도움말 모달 ================= */
+      function openHelpModal() {
+        if (state.screen === 'playing') {
+          state.pausedByHelp = true;
+          renderBoard(true);
+        }
+        el.modalHelp.classList.remove('hidden');
+      }
+
+      function closeHelpModal() {
+        el.modalHelp.classList.add('hidden');
+        if (state.pausedByHelp) {
+          state.pausedByHelp = false;
+          renderBoard(false);
+          state.lastTickTs = performance.now();
+        }
+      }
+
+      /* ================= 홈 이동 ================= */
+      function goHome(fromPopstate = false) {
+        stopTimer();
+        sound.stopBgm();
+        el.modalResult.classList.add('hidden');
+        el.modalRanking.classList.add('hidden');
+        el.modalHelp.classList.add('hidden');
+        el.gameScreen.classList.add('hidden');
+        el.homeScreen.classList.remove('hidden');
+        el.homeScreen.scrollTop = 0;
+        state.screen = 'home';
+        if (!fromPopstate) {
+          try {
+            if (!history.state || history.state.screen !== 'home') {
+              history.pushState({ screen: 'home' }, '');
+            }
+          } catch {}
+        }
+      }
+
+      /* ================= 랭킹 모달 & 관리자 ================= */
+      async function openRankingModal(tab = state.rankTab) {
+        sound.ensureCtx();
+        sound.sfxRanking();
+        state.rankTab = MODE_CONFIG[tab] ? tab : '5e';
+        el.modalRanking.classList.remove('hidden');
+        updateRankTabs();
+        await renderRankings();
+      }
+
+      function updateRankTabs() {
+        document.querySelectorAll('[data-rank-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.rankTab === state.rankTab);
+        });
+      }
+
+      async function renderRankings() {
+        const colSpan = state.adminUnlocked ? 4 : 3;
+        el.rankTheadRow.innerHTML = `
+          <th style="width: 18%;">순위</th>
+          <th style="width: 42%;">닉네임</th>
+          <th style="width: 24%;">최단 기록</th>
+          ${state.adminUnlocked ? '<th style="width: 16%;">관리</th>' : ''}
+        `;
+        el.adminPanel.classList.toggle('hidden', !state.adminUnlocked);
+        el.adminConfirmBox.classList.add('hidden');
+        el.rankTbody.innerHTML = `<tr><td colspan="${colSpan}" style="opacity:0.7;">불러오는 중...</td></tr>`;
+
+        const list = await rankDB.fetchAll(state.rankTab);
+        const top10 = list.slice(0, 10);
+        el.rankDbStatus.textContent = state.offlineMode
+          ? '⚠️ 오프라인 모드 (이 기기 임시 저장)'
+          : `🟢 ${MODE_CONFIG[state.rankTab].label} 실시간 최단시간 Top 10`;
+
+        if (top10.length === 0) {
+          el.rankTbody.innerHTML = `<tr><td colspan="${colSpan}" style="opacity:0.6; padding:22px 0;">아직 등록된 기록이 없습니다. 첫 1위에 도전하세요!</td></tr>`;
+          return;
+        }
+
+        const medals = ['🥇 1위', '🥈 2위', '🥉 3위'];
+        el.rankTbody.innerHTML = '';
+        top10.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          if (idx === 0) tr.classList.add('top1');
+          else if (idx === 1) tr.classList.add('top2');
+          else if (idx === 2) tr.classList.add('top3');
+          if (item.id === state.lastSubmittedId) tr.classList.add('highlight-me');
+
+          const c1 = document.createElement('td'); c1.textContent = medals[idx] || `${idx + 1}위`;
+          const c2 = document.createElement('td'); c2.textContent = item.name;
+          const c3 = document.createElement('td');
+          c3.style.color = '#38bdf8';
+          c3.style.fontVariantNumeric = 'tabular-nums';
+          c3.textContent = formatTime(item.timeMs, true);
+          tr.append(c1, c2, c3);
+
+          if (state.adminUnlocked) {
+            const c4 = document.createElement('td');
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'admin-del-btn'; b.textContent = '삭제';
+            b.addEventListener('click', async () => {
+              b.disabled = true;
+              await rankDB.deleteEntry(state.rankTab, item.id);
+              await renderRankings();
+            });
+            c4.appendChild(b); tr.appendChild(c4);
+          }
+          el.rankTbody.appendChild(tr);
+        });
+      }
+
+      /* ================= 컨페티 ================= */
+      function launchConfetti() {
+        const canvas = el.confettiCanvas;
+        canvas.classList.remove('hidden');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const ctx = canvas.getContext('2d');
+        const colors = ['#38bdf8', '#facc15', '#10b981', '#f472b6', '#a78bfa'];
+        const pieces = Array.from({ length: 85 }, () => ({
+          x: canvas.width * (0.2 + Math.random() * 0.6),
+          y: canvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -Math.random() * 11 - 4,
+          size: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 14
+        }));
+        let frames = 0;
+        function step() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const p of pieces) {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vrot;
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+            ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+          if (++frames < 110) requestAnimationFrame(step);
+          else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
+        }
+        requestAnimationFrame(step);
+      }
+
+      /* ================= 키보드 단축키 ================= */
+      window.addEventListener('keydown', (e) => {
+        // 입력창 포커스 중이면 단축키 무시
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (state.screen !== 'playing' && state.screen !== 'tutorial') return;
+        if (state.pausedByHelp) return;
+
+        // Ctrl+Shift+Z 또는 Ctrl+Y: 다시 실행
+        if ((e.ctrlKey || e.metaKey) && ((e.key.toLowerCase() === 'z' && e.shiftKey) || e.key.toLowerCase() === 'y')) {
+          e.preventDefault();
+          handleRedo();
+          return;
+        }
+        // Ctrl+Z: 되돌리기
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          handleUndo();
+          return;
+        }
+        // + 키 (넘패드 + 및 일반 키보드 +/=): 메모 전환
+        if (e.key === '+' || e.code === 'NumpadAdd' || e.key === '=') {
+          e.preventDefault();
+          setMemoMode(!state.memoMode);
+          sound.sfxNote();
+          return;
+        }
+        // 숫자 1 ~ N
+        if (/^[1-9]$/.test(e.key)) {
+          const d = Number(e.key);
+          if (d <= state.n) {
+            e.preventDefault();
+            handleDigitInput(d);
+          }
+          return;
+        }
+        // 지우기 (Backspace / Delete / 0)
+        if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+          e.preventDefault();
+          handleErase();
+          return;
+        }
+        // 방향키 이동
+        if (e.key === 'ArrowUp') { e.preventDefault(); state.selected.r = (state.selected.r + state.n - 1) % state.n; renderBoard(false); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); state.selected.r = (state.selected.r + 1) % state.n; renderBoard(false); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); state.selected.c = (state.selected.c + state.n - 1) % state.n; renderBoard(false); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); state.selected.c = (state.selected.c + 1) % state.n; renderBoard(false); }
+      });
+
+      /* ================= 이벤트 바인딩 ================= */
+      document.querySelectorAll('[data-start-mode]').forEach(btn => {
+        btn.addEventListener('click', () => startMode(btn.dataset.startMode));
+      });
+      el.btnStartTutorial.addEventListener('click', () => startTutorial(0));
+      el.btnHomeRanking.addEventListener('click', () => openRankingModal(state.mode));
+      el.btnHomeHand.addEventListener('click', () => setHandMode(state.handMode === 'one' ? 'two' : 'one'));
+      el.btnHomeMute.addEventListener('click', () => sound.setMute(!sound.muted));
+      el.btnHomeHelp.addEventListener('click', openHelpModal);
+
+      // 인게임 상단 & 컨트롤
+      el.btnGameHand.addEventListener('click', () => setHandMode(state.handMode === 'one' ? 'two' : 'one'));
+      el.btnGameMute.addEventListener('click', () => sound.setMute(!sound.muted));
+      el.btnGameHome.addEventListener('click', () => goHome());
+      el.btnGameHelp.addEventListener('click', openHelpModal);
+      el.btnHelpClose.addEventListener('click', closeHelpModal);
+
+      el.btnMemo.addEventListener('click', () => { setMemoMode(!state.memoMode); sound.sfxNote(); });
+      el.btnErase.addEventListener('click', handleErase);
+      el.btnUndo.addEventListener('click', handleUndo);
+      el.btnRedo.addEventListener('click', handleRedo);
+      el.btnCheck.addEventListener('click', handleCheckButton);
+      el.btnReset.addEventListener('click', handleResetCurrent);
+      el.btnNextPuzzle.addEventListener('click', () => {
+        if (state.screen === 'playing') startMode(state.mode);
+      });
+
+      // 결과 모달
+      el.nickForm.addEventListener('submit', handleNickPrecheck);
+      el.btnNickEdit.addEventListener('click', handleNickEdit);
+      el.btnNickFinal.addEventListener('click', handleNickFinalSubmit);
+      el.btnResultTutNext.addEventListener('click', () => startTutorial(state.tutIndex + 1));
+      el.btnResultNext.addEventListener('click', () => {
+        if (el.btnResultNext.textContent.includes('4×4')) startMode('4e');
+        else startMode(state.mode);
+      });
+      el.btnResultRanking.addEventListener('click', () => openRankingModal(state.mode));
+      el.btnResultHome.addEventListener('click', () => goHome());
+
+      // 랭킹 & 관리자 모달
+      document.querySelectorAll('[data-rank-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rankTab = btn.dataset.rankTab;
+          updateRankTabs();
+          renderRankings();
+        });
+      });
+      el.btnRankRefresh.addEventListener('click', renderRankings);
+      el.btnRankClose.addEventListener('click', () => el.modalRanking.classList.add('hidden'));
+      el.btnOpenAdmin.addEventListener('click', () => {
+        if (state.adminUnlocked) { state.adminUnlocked = false; renderRankings(); return; }
+        el.pinInput.value = ''; el.pinError.classList.add('hidden');
+        el.modalPin.classList.remove('hidden');
+        setTimeout(() => el.pinInput.focus(), 60);
+      });
+      el.pinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (el.pinInput.value.trim() === ADMIN_PIN) {
+          state.adminUnlocked = true; el.modalPin.classList.add('hidden'); renderRankings();
+        } else {
+          el.pinError.classList.remove('hidden'); el.pinInput.value = ''; el.pinInput.focus();
+        }
+      });
+      el.btnPinCancel.addEventListener('click', () => el.modalPin.classList.add('hidden'));
+      el.btnAdminLock.addEventListener('click', () => { state.adminUnlocked = false; renderRankings(); });
+      el.btnAdminResetMode.addEventListener('click', () => {
+        state.pendingAdminAction = 'mode';
+        el.adminConfirmText.textContent = `${MODE_CONFIG[state.rankTab].label} 랭킹을 초기화할까요?`;
+        el.adminConfirmBox.classList.remove('hidden');
+      });
+      el.btnAdminResetAll.addEventListener('click', () => {
+        state.pendingAdminAction = 'all';
+        el.adminConfirmText.textContent = '렌조쿠 전체 모드 랭킹을 모두 삭제할까요?';
+        el.adminConfirmBox.classList.remove('hidden');
+      });
+      el.btnAdminConfirmNo.addEventListener('click', () => { state.pendingAdminAction = null; el.adminConfirmBox.classList.add('hidden'); });
+      el.btnAdminConfirmYes.addEventListener('click', async () => {
+        const act = state.pendingAdminAction;
+        state.pendingAdminAction = null;
+        el.adminConfirmBox.classList.add('hidden');
+        if (act === 'mode') await rankDB.clearMode(state.rankTab);
+        else if (act === 'all') await rankDB.clearAll();
+        await renderRankings();
+      });
+
+      // 리사이즈 & 뒤로가기
+      window.addEventListener('resize', () => {
+        if (state.screen === 'playing' || state.screen === 'tutorial') resizeBoard();
+      });
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (state.screen === 'playing' || state.screen === 'tutorial') resizeBoard();
+        });
+        ro.observe(el.workspace);
+      }
+
+      try { history.replaceState({ screen: 'home' }, ''); } catch {}
+      window.addEventListener('popstate', () => {
+        if (!el.modalPin.classList.contains('hidden')) { el.modalPin.classList.add('hidden'); return; }
+        if (!el.modalHelp.classList.contains('hidden')) { closeHelpModal(); return; }
+        if (!el.modalRanking.classList.contains('hidden')) { el.modalRanking.classList.add('hidden'); return; }
+        if (state.screen !== 'home') goHome(true);
+      });
+
+      // 초기 한손/양손 복원
+      let savedHand = 'one';
+      try {
+        const s = localStorage.getItem('renzoku_hand_mode');
+        if (s === 'one' || s === 'two') savedHand = s;
+      } catch {}
+      setHandMode(savedHand);
+    })();
+  </script>
+</body>
+</html>
+Organizing files and deployment steps
