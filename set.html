@@ -272,16 +272,17 @@
 
     .home-main-btns {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 10px;
       margin-bottom: 12px;
     }
 
     .big-mode-btn {
-      padding: 16px 12px;
+      padding: 14px 14px;
       border-radius: 16px;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
+      width: 100%;
     }
     .big-mode-btn .m-title { font-size: 1.08rem; font-weight: 900; }
     .big-mode-btn .m-desc { font-size: 0.76rem; font-weight: 500; opacity: 0.93; line-height: 1.35; }
@@ -556,6 +557,38 @@
       font-size: clamp(1.8rem, 5vmin, 2.8rem);
       font-weight: 900;
       color: #94a3b8;
+    }
+
+    .card-keycap {
+      display: none;
+      position: absolute;
+      top: 6px;
+      left: 7px;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: rgba(241, 245, 249, 0.92);
+      border: 1.5px solid #cbd5e1;
+      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 17px;
+      text-align: center;
+      pointer-events: none;
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .set-card.selected .card-keycap {
+      background: #fef08a;
+      border-color: #eab308;
+      color: #854d0e;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card-keycap {
+        display: inline-block;
+      }
     }
 
     .fx-float {
@@ -995,13 +1028,13 @@
         <div class="home-preview-row" id="home-preview-row"></div>
 
         <div class="home-main-btns">
+          <button type="button" class="btn btn-tutorial big-mode-btn" id="btn-start-tutorial">
+            <span class="m-title">🎓 5단계 튜토리얼 (처음이라면 여기부터!)</span>
+            <span class="m-desc">체크리스트와 함께 배우기 · 오답 이유 즉시 설명</span>
+          </button>
           <button type="button" class="btn btn-primary big-mode-btn" id="btn-start-game">
             <span class="m-title">▶️ 120초 게임 시작</span>
-            <span class="m-desc">12장 중 세트 찾기 (+1점)<br />실시간 Top 10 랭킹전</span>
-          </button>
-          <button type="button" class="btn btn-tutorial big-mode-btn" id="btn-start-tutorial">
-            <span class="m-title">🎓 5단계 튜토리얼</span>
-            <span class="m-desc">체크리스트와 함께 배우기<br />오답 이유 즉시 설명</span>
+            <span class="m-desc">12장 중 세트 찾기 (+1점) · 실시간 Top 10 랭킹전</span>
           </button>
         </div>
 
@@ -1101,7 +1134,8 @@
       <div class="help-section">
         <strong>🎯 목표:</strong> 120초 동안 12장의 카드 중 <strong>세트(SET)</strong>가 되는 <strong>3장</strong>을 찾아 클릭하세요! (1세트당 +1점, 바닥에는 항상 세트가 1개 이상 존재합니다.)<br />
         <strong>📌 3가지 속성:</strong> <strong>모양</strong>(타원·다이아몬드·물결), <strong>색상</strong>(빨강·초록·보라), <strong>무늬</strong>(꽉참·줄무늬·비어있음)<br />
-        <strong>💡 핵심 규칙:</strong> 고른 3장이 각 속성마다 <strong>모두 같거나, 모두 달라야</strong> 세트가 됩니다! (2장만 같고 1장만 다르면 탈락)
+        <strong>💡 핵심 규칙:</strong> 고른 3장이 각 속성마다 <strong>모두 같거나, 모두 달라야</strong> 세트가 됩니다! (2장만 같고 1장만 다르면 탈락)<br />
+        <strong>⌨️ PC 단축키:</strong> <code>Q·W·E·R</code> (윗줄) / <code>A·S·D·F</code> (가운데) / <code>Z·X·C·V</code> (아랫줄) — 한/영 상태와 상관없이 바로 선택·해제됩니다.
       </div>
 
       <div class="help-section" id="help-visual-examples"></div>
@@ -1236,6 +1270,14 @@
       const WRONG_WINDOW_MS = 3000;    // 3초 내 4회 오답 -> 1.5초 잠금
       const WRONG_LIMIT = 4;
       const COOLDOWN_MS = 1500;
+
+      // PC 4×3 카드 단축키 (e.code 기준이라 한/영 상태 무관하게 작동)
+      const CARD_KEY_CODES = [
+        'KeyQ', 'KeyW', 'KeyE', 'KeyR',
+        'KeyA', 'KeyS', 'KeyD', 'KeyF',
+        'KeyZ', 'KeyX', 'KeyC', 'KeyV'
+      ];
+      const CARD_KEY_LABELS = ['Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'];
 
       /* ================= 27종 카드 정의 (개수 1 고정: shape 0..2, color 0..2, fill 0..2) ================= */
       const SHAPE_NAMES = ['타원', '다이아몬드', '물결'];
@@ -1933,10 +1975,11 @@
           div.dataset.slot = String(idx);
           if (state.selected.includes(idx)) div.classList.add('selected');
           if (enterSlots.includes(idx)) div.classList.add('card-enter');
+          const keycapHtml = `<span class="card-keycap">${CARD_KEY_LABELS[idx]}</span>`;
           if (masked) {
-            div.innerHTML = '<span class="card-mask-q">?</span>';
+            div.innerHTML = `${keycapHtml}<span class="card-mask-q">?</span>`;
           } else {
-            div.innerHTML = renderCardSVG(card);
+            div.innerHTML = `${keycapHtml}${renderCardSVG(card)}`;
           }
           div.addEventListener('click', () => handleCardClick(idx));
           el.setBoard.appendChild(div);
@@ -2631,6 +2674,24 @@
         await renderRankings();
       });
 
+      // PC 키보드 단축키 (QWER / ASDF / ZXCV — e.code 사용으로 한글 입력 상태에서도 동작)
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (state.screen !== 'playing' || state.pausedByHelp) return;
+        if (!el.modalHelp.classList.contains('hidden') ||
+            !el.modalResult.classList.contains('hidden') ||
+            !el.modalRanking.classList.contains('hidden') ||
+            !el.modalPin.classList.contains('hidden')) return;
+
+        const slotIdx = CARD_KEY_CODES.indexOf(e.code);
+        if (slotIdx >= 0) {
+          e.preventDefault();
+          handleCardClick(slotIdx);
+        }
+      });
+
       // 리사이즈, 화면 회전, 모바일 뒤로가기
       window.addEventListener('resize', updateOrientationLayout);
       window.addEventListener('orientationchange', () => {
@@ -2662,4 +2723,4 @@
   </script>
 </body>
 </html>
-Building the apple game code file
+Reorganizing the game menu button layout
