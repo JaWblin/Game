@@ -42,6 +42,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background: var(--bg-main);
       color: var(--text-main);
@@ -80,6 +81,7 @@
       z-index: 9000;
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
     }
 
     #app-shell.force-landscape {
@@ -351,21 +353,24 @@
     /* ===== 홈 화면 (깔끔한 4모드 선택 + 하단 3버튼) ===== */
     #home-screen {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       z-index: 10;
     }
 
     .home-card {
       width: 100%;
       max-width: 560px;
+      margin: auto 0;
+      flex-shrink: 0;
       background: rgba(255, 255, 255, 0.96);
       border-radius: 24px;
-      padding: 24px 20px;
+      padding: 22px 18px;
       box-shadow: 0 14px 36px rgba(45, 106, 46, 0.14);
       border: 3px solid #b7df96;
       text-align: center;
@@ -415,6 +420,7 @@
       color: var(--text-sub);
       font-size: 0.9rem;
       line-height: 1.45;
+      word-break: keep-all;
     }
     body[data-theme="arcade"] .game-sub { color: #cbd5e1; }
     body[data-theme="arcade"] .game-sub strong { color: #00f5ff; }
@@ -469,21 +475,24 @@
     /* ===== 퍼즐 단계(1~10) 선택 화면 ===== */
     #stage-screen {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       z-index: 10;
     }
 
     .stage-card {
       width: 100%;
       max-width: 580px;
+      margin: auto 0;
+      flex-shrink: 0;
       background: rgba(255, 255, 255, 0.97);
-      border-radius: 24px;
-      padding: 22px 18px;
+      border-radius: 22px;
+      padding: 20px 16px;
       box-shadow: 0 14px 36px rgba(45, 106, 46, 0.16);
       border: 3px solid #c5e1a5;
       text-align: center;
@@ -500,20 +509,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .stage-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 9px;
-      margin: 14px 0 6px;
-    }
-
-    @media (max-width: 500px) {
-      .stage-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      gap: 8px;
+      margin: 12px 0 6px;
     }
 
     .stage-tile {
@@ -521,8 +524,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      padding: 11px 6px;
+      gap: 2px;
+      padding: 10px 6px;
       border-radius: 14px;
       border: 2px solid #d1d5db;
       background: #f9fafb;
@@ -530,6 +533,45 @@
       cursor: pointer;
       font-family: inherit;
       transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    @media (max-width: 520px) {
+      .stage-card {
+        padding: 14px 12px;
+        border-radius: 18px;
+      }
+      .stage-top-bar {
+        margin-bottom: 8px;
+      }
+      #stage-screen .modal-title {
+        font-size: 1.15rem;
+        margin-bottom: 4px;
+      }
+      #stage-screen-sub {
+        font-size: 0.78rem;
+        line-height: 1.35;
+        margin-bottom: 6px !important;
+      }
+      .stage-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+        margin: 8px 0 4px;
+      }
+      .stage-tile {
+        padding: 7px 6px;
+        gap: 1px;
+        border-radius: 12px;
+      }
+      .st-num { font-size: 0.72rem; }
+      .st-target { font-size: 1.02rem; }
+      .st-size { font-size: 0.66rem; }
+      #stage-screen .modal-actions {
+        margin-top: 10px;
+      }
+      #stage-screen .modal-actions .btn {
+        padding: 9px 14px;
+        font-size: 0.86rem;
+      }
     }
     .stage-tile:hover {
       transform: translateY(-2px);
@@ -1112,7 +1154,8 @@
     .modal-card {
       width: 100%;
       max-width: 480px;
-      max-height: 92vh;
+      max-height: 90vh;
+      max-height: 90dvh;
       overflow-y: auto;
       overflow-x: hidden;
       background: #ffffff;
@@ -1155,6 +1198,7 @@
       font-size: 0.86rem;
       color: var(--text-sub);
       margin-bottom: 14px;
+      word-break: keep-all;
     }
     body[data-theme="arcade"] .result-meta { color: #cbd5e1; }
 
@@ -1436,11 +1480,11 @@
         <div class="mode-grid">
           <button type="button" class="btn btn-rotten mode-btn" id="btn-open-rotten">
             <span class="mode-name">🍏 썩싸 모드</span>
-            <span class="mode-desc">10단계 목표 점수 퍼즐<br />합 10·20·30 덧셈 &amp; 썩사 감점</span>
+            <span class="mode-desc">10단계 목표 점수 퍼즐<br />합 10만 가능 (+10 / 썩사 -10)</span>
           </button>
           <button type="button" class="btn btn-hardrotten mode-btn" id="btn-open-hardrotten">
             <span class="mode-name">💀 하드썩싸 모드</span>
-            <span class="mode-desc">10단계 자유합 퍼즐<br />2×2 이상 직사각형 필수</span>
+            <span class="mode-desc">10단계 목표 점수 퍼즐<br />합 10·20·30 덧셈 &amp; 썩사 감점</span>
           </button>
         </div>
 
@@ -1683,7 +1727,7 @@
       const COOLDOWN_MS = 1500;
 
       /* ================= 검증된 고정 20스테이지 데이터 ================= */
-      const PUZZLE_STAGES = {"rotten":[{"stage":1,"rows":4,"cols":6,"target":50,"title":"몸풀기 50점","grid":[[5,9,6,1,6,"R"],[7,5,1,4,6,3],[2,"R",5,5,5,6],[4,3,4,8,5,5]]},{"stage":2,"rows":4,"cols":6,"target":40,"title":"썩사 빼기 입문","grid":[[7,3,4,2,6,6],[2,3,"R",2,4,5],[6,8,3,3,"R","R"],[2,4,7,5,5,5]]},{"stage":3,"rows":4,"cols":7,"target":70,"title":"정밀한 70점","grid":[[3,3,3,5,8,1,2],[2,5,"R",7,1,2,1],[3,8,2,5,9,6,2],["R",1,5,"R",3,8,9]]},{"stage":4,"rows":5,"cols":7,"target":-20,"title":"첫 음수 목표!","grid":[[5,7,2,7,3,2,5],[2,4,"R",3,"R",5,4],[2,8,6,2,1,7,8],[6,7,3,3,4,5,1],[8,4,7,3,6,"R","R"]]},{"stage":5,"rows":5,"cols":8,"target":90,"title":"균형의 90점","grid":[[1,1,2,3,"R",4,7,4],["R",9,7,"R",8,1,2,"R"],[7,3,4,8,2,5,3,5],[4,2,1,1,"R",5,5,4],[1,6,5,7,1,4,7,4]]},{"stage":6,"rows":5,"cols":8,"target":-40,"title":"지하 40층!","grid":[[6,9,2,4,9,4,4,4],[8,2,1,5,3,2,7,8],[3,"R",5,2,3,1,9,"R"],[4,4,1,6,3,"R",1,8],[2,"R",3,"R",6,4,4,"R"]]},{"stage":7,"rows":6,"cols":9,"target":120,"title":"썩사 미로 120","grid":[["R",2,3,6,5,3,8,3,2],[5,3,5,"R",7,3,2,3,3],["R",5,4,2,5,"R",9,2,9],[2,7,3,6,7,7,"R",1,3],[9,5,8,"R",5,5,7,6,3],[6,2,4,8,4,5,5,5,"R"]]},{"stage":8,"rows":6,"cols":10,"target":-60,"title":"깊은 지하 -60","grid":[["R",3,6,3,8,6,9,2,2,"R"],[2,4,2,1,"R","R",4,1,3,"R"],[3,"R","R",3,4,6,1,7,3,1],[5,2,6,1,5,3,6,5,"R",6],[7,7,3,2,4,4,1,4,4,2],[5,3,3,8,4,6,3,2,4,3]]},{"stage":9,"rows":6,"cols":11,"target":150,"title":"고득점 사격 150","grid":[["R",6,4,"R",9,5,7,5,1,2,5],[8,6,4,"R",5,3,4,2,4,7,9],[3,4,4,"R",1,3,7,"R",4,"R",6],[7,2,6,3,9,1,5,3,"R",7,9],[6,8,4,"R",1,"R",4,8,"R",2,2],[3,7,7,2,3,5,7,1,1,1,4]]},{"stage":10,"rows":7,"cols":12,"target":180,"title":"최종 관문 180","grid":[[7,1,5,2,3,3,6,4,8,2,"R","R"],[6,7,5,4,3,7,9,1,6,4,9,4],[6,2,4,"R","R",5,1,3,3,3,9,5],["R",6,5,1,6,3,6,2,"R",5,7,1],[8,"R","R",9,2,5,1,3,3,6,9,7],[5,"R",3,9,"R",5,4,5,3,3,4,5],[4,8,8,3,4,"R",9,3,"R",1,2,7]]}],"hardrotten":[{"stage":1,"rows":4,"cols":6,"target":30,"title":"2×2 자유합 입문","grid":[[1,9,"R",8,"R",2],[4,8,5,6,4,3],[2,5,4,4,2,7],[9,6,1,1,2,7]]},{"stage":2,"rows":4,"cols":6,"target":7,"title":"역산으로 7점!","grid":[[5,5,8,"R",3,7],[4,7,9,6,3,3],[3,7,"R",9,"R",5],[9,5,3,6,8,7]]},{"stage":3,"rows":4,"cols":7,"target":5,"title":"정밀한 5점 만들기","grid":[[9,2,8,8,7,2,6],[8,"R",7,"R",9,8,7],[4,9,"R",3,3,9,3],[3,3,"R",6,4,8,6]]},{"stage":4,"rows":5,"cols":7,"target":-5,"title":"음수 반전 -5점","grid":[[2,4,"R",2,3,6,4],[4,7,8,4,"R",8,6],[4,3,7,9,4,7,7],[8,2,7,7,"R",9,5],[4,3,6,2,3,"R","R"]]},{"stage":5,"rows":5,"cols":8,"target":3,"title":"극한의 3점 맞추기","grid":[[6,2,2,4,6,4,9,3],[9,8,"R","R","R",4,5,8],[4,3,"R",3,4,7,9,5],[4,8,"R","R",8,5,2,5],[5,2,8,3,3,6,6,3]]},{"stage":6,"rows":5,"cols":8,"target":-3,"title":"지하 3층 -3점","grid":[[9,5,2,8,9,9,6,3],[2,"R",6,5,8,4,"R","R"],[9,"R",6,6,5,3,8,"R"],[8,7,2,5,2,"R",2,8],[6,4,4,4,3,9,"R",6]]},{"stage":7,"rows":6,"cols":9,"target":1,"title":"단 1점의 기적!","grid":[[5,9,9,6,2,3,"R",7,9],[7,4,4,7,"R",3,3,4,5],[4,"R",6,8,6,3,"R",9,3],[2,9,9,7,5,"R",3,"R",2],[8,9,5,"R",3,4,"R",9,9],["R",4,4,4,5,4,6,7,9]]},{"stage":8,"rows":6,"cols":10,"target":-1,"title":"아슬아슬 -1점","grid":[[4,2,5,4,3,5,9,6,7,2],[4,4,9,8,4,"R",5,3,6,7],[5,"R","R",8,8,4,7,"R",9,"R"],[9,3,4,6,6,"R",2,4,"R",7],["R",4,9,9,9,8,"R","R","R",5],[6,9,5,4,6,2,5,7,2,6]]},{"stage":9,"rows":6,"cols":11,"target":77,"title":"지뢰밭 럭키 77","grid":[["R",9,7,"R",8,4,5,9,5,"R",4],[3,4,6,6,"R",1,"R",4,1,4,5],[3,4,2,"R",3,7,6,9,1,9,5],[4,6,"R",9,"R",5,"R",9,3,"R","R"],["R",2,2,6,3,1,6,5,9,6,9],[5,2,3,9,7,4,3,2,"R",1,7]]},{"stage":10,"rows":7,"cols":12,"target":101,"title":"최종 보스 101점","grid":[[3,"R",9,7,9,"R",1,9,"R",7,"R",4],[7,"R",2,7,3,6,9,7,1,1,9,9],[8,8,8,9,6,"R",7,"R","R",2,7,"R"],[7,4,3,1,4,"R",9,9,7,2,2,7],["R",6,1,3,5,"R",3,4,"R",9,4,"R"],[3,4,3,8,3,3,3,9,3,5,1,4],[9,5,3,"R",3,1,6,8,4,"R",4,5]]}]};
+      const PUZZLE_STAGES = {"rotten":[{"stage":1,"rows":4,"cols":6,"target":30,"title":"합 10 입문","grid":[[5,6,2,5,5,"R"],[4,5,3,5,3,4],[4,5,3,7,7,7],[5,6,4,"R",9,1]]},{"stage":2,"rows":4,"cols":6,"target":40,"title":"썩사 피하기","grid":[[5,9,1,1,9,"R"],[7,1,3,2,3,1],[3,"R",1,6,1,5],["R",4,6,2,7,1]]},{"stage":3,"rows":4,"cols":7,"target":-10,"title":"첫 마이너스!","grid":[[2,3,4,2,5,1,1],[2,2,5,2,"R",2,5],[4,9,5,1,"R",6,8],[1,5,"R",5,8,3,9]]},{"stage":4,"rows":5,"cols":7,"target":50,"title":"길 열기 50점","grid":[[8,3,6,3,7,6,5],[4,2,6,7,7,3,5],[2,"R",3,9,"R",6,2],[6,4,6,3,"R","R",2],[7,9,8,2,2,2,3]]},{"stage":5,"rows":5,"cols":8,"target":-20,"title":"지하 20층","grid":[[1,1,5,"R",3,4,2,6],["R","R",5,2,6,4,9,9],[5,"R",1,7,8,7,5,4],[1,8,7,1,4,2,9,5],["R",7,3,8,5,3,5,5]]},{"stage":6,"rows":5,"cols":8,"target":60,"title":"6연속 합 10","grid":[[1,"R","R",7,5,7,2,6],[5,2,"R",4,5,1,3,4],["R",5,8,5,1,2,4,5],[6,5,5,1,7,1,"R",3],[1,8,4,3,4,4,"R",4]]},{"stage":7,"rows":6,"cols":9,"target":-30,"title":"썩사 활용 -30","grid":[[4,2,2,6,5,1,6,8,6],[5,7,8,6,6,"R",2,6,"R"],[6,2,7,5,6,2,"R",1,8],[3,2,"R",3,1,6,4,1,"R"],[2,7,1,3,2,3,1,5,1],[3,3,"R","R",4,3,9,2,3]]},{"stage":8,"rows":6,"cols":10,"target":80,"title":"정밀 루트 80","grid":[[6,"R",2,6,3,2,1,1,4,5],[4,4,5,1,1,"R",4,"R",6,4],[5,3,"R",2,5,8,"R",4,6,4],[7,6,6,6,6,5,3,6,1,3],[5,4,3,9,8,4,6,2,"R","R"],[2,5,3,5,6,2,2,"R",1,1]]},{"stage":9,"rows":6,"cols":11,"target":-40,"title":"깊은 지하 -40","grid":[[6,2,8,2,2,5,5,3,6,5,1],["R",2,7,5,5,"R",2,6,3,3,8],[7,3,"R",5,6,"R",1,3,4,3,4],[7,4,1,2,"R",6,"R",6,"R","R",2],[2,5,2,4,6,3,1,"R",6,2,2],[5,5,3,4,9,6,1,5,1,"R",5]]},{"stage":10,"rows":7,"cols":12,"target":100,"title":"최종 관문 100","grid":[[7,5,5,5,5,4,5,4,2,8,5,2],[5,2,5,"R",4,1,5,4,7,4,"R",7],[6,3,"R",5,6,8,7,4,"R",8,5,5],[1,9,5,4,"R",3,3,3,3,6,6,4],[4,5,4,4,"R",2,8,1,"R",5,"R",3],["R",9,1,7,7,"R",6,6,5,3,5,5],[9,8,"R",7,1,4,3,"R",5,3,1,8]]}],"hardrotten":[{"stage":1,"rows":4,"cols":6,"target":50,"title":"몸풀기 50점","grid":[[5,9,6,1,6,"R"],[7,5,1,4,6,3],[2,"R",5,5,5,6],[4,3,4,8,5,5]]},{"stage":2,"rows":4,"cols":6,"target":40,"title":"썩사 빼기 입문","grid":[[7,3,4,2,6,6],[2,3,"R",2,4,5],[6,8,3,3,"R","R"],[2,4,7,5,5,5]]},{"stage":3,"rows":4,"cols":7,"target":70,"title":"정밀한 70점","grid":[[3,3,3,5,8,1,2],[2,5,"R",7,1,2,1],[3,8,2,5,9,6,2],["R",1,5,"R",3,8,9]]},{"stage":4,"rows":5,"cols":7,"target":-20,"title":"첫 음수 목표!","grid":[[5,7,2,7,3,2,5],[2,4,"R",3,"R",5,4],[2,8,6,2,1,7,8],[6,7,3,3,4,5,1],[8,4,7,3,6,"R","R"]]},{"stage":5,"rows":5,"cols":8,"target":90,"title":"균형의 90점","grid":[[1,1,2,3,"R",4,7,4],["R",9,7,"R",8,1,2,"R"],[7,3,4,8,2,5,3,5],[4,2,1,1,"R",5,5,4],[1,6,5,7,1,4,7,4]]},{"stage":6,"rows":5,"cols":8,"target":-40,"title":"지하 40층!","grid":[[6,9,2,4,9,4,4,4],[8,2,1,5,3,2,7,8],[3,"R",5,2,3,1,9,"R"],[4,4,1,6,3,"R",1,8],[2,"R",3,"R",6,4,4,"R"]]},{"stage":7,"rows":6,"cols":9,"target":120,"title":"썩사 미로 120","grid":[["R",2,3,6,5,3,8,3,2],[5,3,5,"R",7,3,2,3,3],["R",5,4,2,5,"R",9,2,9],[2,7,3,6,7,7,"R",1,3],[9,5,8,"R",5,5,7,6,3],[6,2,4,8,4,5,5,5,"R"]]},{"stage":8,"rows":6,"cols":10,"target":-60,"title":"깊은 지하 -60","grid":[["R",3,6,3,8,6,9,2,2,"R"],[2,4,2,1,"R","R",4,1,3,"R"],[3,"R","R",3,4,6,1,7,3,1],[5,2,6,1,5,3,6,5,"R",6],[7,7,3,2,4,4,1,4,4,2],[5,3,3,8,4,6,3,2,4,3]]},{"stage":9,"rows":6,"cols":11,"target":150,"title":"고득점 사격 150","grid":[["R",6,4,"R",9,5,7,5,1,2,5],[8,6,4,"R",5,3,4,2,4,7,9],[3,4,4,"R",1,3,7,"R",4,"R",6],[7,2,6,3,9,1,5,3,"R",7,9],[6,8,4,"R",1,"R",4,8,"R",2,2],[3,7,7,2,3,5,7,1,1,1,4]]},{"stage":10,"rows":7,"cols":12,"target":180,"title":"최종 관문 180","grid":[[7,1,5,2,3,3,6,4,8,2,"R","R"],[6,7,5,4,3,7,9,1,6,4,9,4],[6,2,4,"R","R",5,1,3,3,3,9,5],["R",6,5,1,6,3,6,2,"R",5,7,1],[8,"R","R",9,2,5,1,3,3,6,9,7],[5,"R",3,9,"R",5,4,5,3,3,4,5],[4,8,8,3,4,"R",9,3,"R",1,2,7]]}]};
 
       /* ================= 상태 ================= */
       const state = {
@@ -2608,8 +2652,8 @@
           html: `
             <ul>
               <li><strong>목표:</strong> 시간 제한 없이 각 단계의 <strong>목표 점수(N점)</strong>를 정확히 만드세요!</li>
-              <li><strong>일반 매칭 (+):</strong> 썩은 사과 없이 합 <strong>10, 20, 30</strong>을 만들면 <strong>사과 합(+10, +20, +30)</strong> 그대로 점수를 얻습니다.</li>
-              <li><strong>썩사 포함 감점 (-):</strong> 보라색 <strong>썩은 사과(썩사)</strong>가 포함되면 <strong>사과 합만큼 감점(-10, -20, -30)</strong>됩니다.</li>
+              <li><strong>합 10만 인정:</strong> 오직 사과의 합이 <strong>정확히 10</strong>일 때만 매칭됩니다. (합 20, 30 등은 불가)</li>
+              <li><strong>점수 계산:</strong> 일반 사과만으로 합 10을 만들면 <strong>+10점</strong>, 보라색 <strong>썩은 사과(썩사)</strong>가 포함되면 <strong>-10점</strong> 감점됩니다.</li>
               <li><strong>중요 규칙:</strong> 감점 시에도 <strong>썩은 사과는 보드에 계속 남고</strong>, 함께 잡은 일반 사과만 사라집니다. <code>↩ 되돌리기</code>와 <code>↺ 초기화</code>를 자유롭게 활용하세요!</li>
             </ul>`
         },
@@ -2618,9 +2662,9 @@
           html: `
             <ul>
               <li><strong>목표:</strong> 시간 제한 없이 각 단계의 <strong>목표 점수(N점)</strong>를 정확히 만드세요!</li>
-              <li><strong>2×2 이상 직사각형 필수:</strong> 합이 10의 배수가 아니어도 <strong>어떤 숫자든 매칭</strong>할 수 있지만, 드래그 영역이 반드시 <strong>가로 2칸 × 세로 2칸 이상</strong>이어야 합니다. (1×1, 1×2, 1×3 등 한 줄 드래그 불가)</li>
-              <li><strong>빈칸 허용 조건:</strong> 2×2 이상 영역 안에 빈칸이 섞여 있어도 되며, 영역 안의 <strong>사과(일반+썩사)가 2개 이상</strong>이면 인정됩니다.</li>
-              <li><strong>점수 공식:</strong> 일반 사과만 있으면 <code>+(사과들의 합)</code>, 썩은 사과가 1개라도 포함되면 <code>-(사과들의 합)</code> 감점! (썩은 사과는 보드에 남음)</li>
+              <li><strong>일반 매칭 (+):</strong> 썩은 사과 없이 합 <strong>10, 20, 30</strong>을 만들면 <strong>사과 합(+10, +20, +30)</strong> 그대로 점수를 얻습니다.</li>
+              <li><strong>썩사 포함 감점 (-):</strong> 보라색 <strong>썩은 사과(썩사)</strong>가 포함되면 <strong>사과 합만큼 감점(-10, -20, -30)</strong>됩니다.</li>
+              <li><strong>중요 규칙:</strong> 감점 시에도 <strong>썩은 사과는 보드에 계속 남고</strong>, 함께 잡은 일반 사과만 사라집니다. <code>↩ 되돌리기</code>와 <code>↺ 초기화</code>를 자유롭게 활용하세요!</li>
             </ul>`
         }
       };
@@ -2677,6 +2721,7 @@
         el.gameScreen.classList.add('hidden');
         el.modalResult.classList.add('hidden');
         el.stageScreen.classList.remove('hidden');
+        el.stageScreen.scrollTop = 0;
 
         if (!fromPopstate) {
           try {
@@ -2693,8 +2738,8 @@
           ? '🍏 썩싸 모드 — 단계 선택'
           : '💀 하드썩싸 모드 — 단계 선택';
         el.stageScreenSub.textContent = mode === 'rotten'
-          ? '합 10/20/30 덧셈과 썩사 감점을 조합해 목표 점수를 정확히 맞추세요!'
-          : '2×2 이상 직사각형 자유 합과 썩사 감점으로 목표 점수를 정확히 맞추세요!';
+          ? '오직 합 10(+10 / 썩사 포함 -10)만 사용해 목표 점수를 정확히 맞추세요!'
+          : '합 10·20·30 덧셈과 썩사 감점을 조합해 목표 점수를 정확히 맞추세요!';
 
         const stages = PUZZLE_STAGES[mode];
         el.stageGrid.innerHTML = '';
@@ -3316,9 +3361,9 @@
           return;
         }
 
-        /* ===== 2) 썩싸 모드 (10단계 퍼즐, 합 10/20/30) ===== */
+        /* ===== 2) 썩싸 모드 (10단계 퍼즐, 무조건 합 10만 가능: +10 / 썩사 -10) ===== */
         if (state.mode === 'rotten') {
-          const isValid = (normalIndices.length >= 1 && (sum === 10 || sum === 20 || sum === 30));
+          const isValid = (normalIndices.length >= 1 && sum === 10);
           if (!isValid) {
             triggerWrongFeedback(indices.length);
             return;
@@ -3346,13 +3391,13 @@
 
           let delta = 0;
           if (rottenCount > 0) {
-            delta = -sum;
+            delta = -10;
             sound.sfxRottenPenalty();
-            spawnScoreFloat(cx, cy, `${delta}점 (썩사)`, 'penalty');
+            spawnScoreFloat(cx, cy, `-10점 (썩사)`, 'penalty');
           } else {
-            delta = sum;
-            sound.sfxHitBySum(sum);
-            spawnScoreFloat(cx, cy, `+${delta}점`, sum >= 20 ? 'big' : '');
+            delta = 10;
+            sound.sfxHitBySum(10);
+            spawnScoreFloat(cx, cy, `+10점`, '');
           }
 
           state.score += delta;
@@ -3367,12 +3412,9 @@
           return;
         }
 
-        /* ===== 3) 하드썩싸 모드 (10단계 퍼즐, 2×2 이상 직사각형 자유 합) ===== */
+        /* ===== 3) 하드썩싸 모드 (10단계 퍼즐, 합 10/20/30 가능: +합 / 썩사 -합) ===== */
         if (state.mode === 'hardrotten') {
-          const spanRows = maxR - minR + 1;
-          const spanCols = maxC - minC + 1;
-          const isValid = (spanRows >= 2 && spanCols >= 2 && indices.length >= 2 && normalIndices.length >= 1);
-
+          const isValid = (normalIndices.length >= 1 && (sum === 10 || sum === 20 || sum === 30));
           if (!isValid) {
             triggerWrongFeedback(indices.length);
             return;
@@ -3404,7 +3446,7 @@
             spawnScoreFloat(cx, cy, `${delta}점 (썩사)`, 'penalty');
           } else {
             delta = sum;
-            sound.sfxHitBySum(sum >= 30 ? 30 : (sum >= 20 ? 20 : 10));
+            sound.sfxHitBySum(sum);
             spawnScoreFloat(cx, cy, `+${delta}점`, sum >= 20 ? 'big' : '');
           }
 
@@ -3579,6 +3621,7 @@
         el.gameScreen.classList.add('hidden');
         el.stageScreen.classList.add('hidden');
         el.homeScreen.classList.remove('hidden');
+        el.homeScreen.scrollTop = 0;
         state.screen = 'home';
         state.dragging = false;
         state.activePointerId = null;
