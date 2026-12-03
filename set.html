@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>세트게임 - 흥수학 놀이터</title>
+  <title>흥트 - 흥수학 놀이터</title>
   <style>
     :root {
-      --bg-grad-top: #f3f0ff;
-      --bg-grad-bot: #e4e9ff;
-      --primary: #4f46e5;
-      --primary-dark: #3730a3;
-      --accent: #f59e0b;
-      --danger: #ef4444;
-      --success: #10b981;
-      --text-main: #1e293b;
-      --text-sub: #475569;
+      --navy-top: #143554;
+      --navy-mid: #0e2740;
+      --navy-bot: #091a2c;
+      --panel-bg: rgba(15, 34, 56, 0.94);
+      --panel-border: rgba(125, 211, 252, 0.35);
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --text-light: #f8fafc;
+      --text-muted: #cbd5e1;
       --card-bg: #ffffff;
     }
 
@@ -32,8 +32,8 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #eef2ff;
-      color: var(--text-main);
+      background: var(--navy-bot);
+      color: var(--text-light);
       font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
 
@@ -46,7 +46,7 @@
       display: none !important;
     }
 
-    /* ===== 앱 셸 (PC/모바일 가로모드 지원) ===== */
+    /* ===== 앱 셸 (PC/모바일 가로모드 지원 + 고대비 남색 배경) ===== */
     #app-shell {
       position: relative;
       width: 100%;
@@ -54,7 +54,9 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: radial-gradient(circle at top, var(--bg-grad-top) 0%, var(--bg-grad-bot) 100%);
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(36, 92, 140, 0.55) 0%, rgba(12, 33, 54, 0.85) 62%, #071626 100%),
+        linear-gradient(180deg, var(--navy-top) 0%, var(--navy-bot) 100%);
     }
 
     #app-shell.pseudo-fullscreen {
@@ -77,7 +79,7 @@
 
     #app-shell.cooldown-shake {
       animation: screenShake 0.38s ease-in-out;
-      box-shadow: inset 0 0 36px 10px rgba(239, 68, 68, 0.85);
+      box-shadow: inset 0 0 38px 12px rgba(239, 68, 68, 0.88);
     }
 
     @keyframes screenShake {
@@ -108,8 +110,8 @@
       z-index: 50;
       opacity: 0;
       transition: opacity 0.25s ease;
-      box-shadow: inset 0 0 28px 8px rgba(249, 115, 22, 0.82),
-                  inset 0 0 64px 16px rgba(250, 204, 21, 0.5);
+      box-shadow: inset 0 0 28px 8px rgba(249, 115, 22, 0.85),
+                  inset 0 0 64px 16px rgba(250, 204, 21, 0.52);
     }
 
     #app-shell.fever-active #fever-aura {
@@ -123,8 +125,8 @@
                     inset 0 0 48px 10px rgba(250, 204, 21, 0.35);
       }
       to {
-        box-shadow: inset 0 0 38px 14px rgba(239, 68, 68, 0.92),
-                    inset 0 0 82px 22px rgba(250, 204, 21, 0.68);
+        box-shadow: inset 0 0 38px 14px rgba(239, 68, 68, 0.94),
+                    inset 0 0 82px 22px rgba(250, 204, 21, 0.72);
       }
     }
 
@@ -169,15 +171,15 @@
     }
     .btn:active { transform: scale(0.96); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(180deg, #6366f1, #4338ca); color: #fff; box-shadow: 0 4px 0 #312e81; }
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-primary { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 4px 0 #075985; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
     .btn-tutorial { background: linear-gradient(180deg, #10b981, #047857); color: #fff; box-shadow: 0 4px 0 #065f46; }
-    .btn-tutorial:hover:not(:disabled) { filter: brightness(1.06); }
-    .btn-secondary { background: #ffffff; color: #3730a3; border: 2px solid #c7d2fe; }
-    .btn-secondary:hover:not(:disabled) { background: #eef2ff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-ghost { background: rgba(255,255,255,0.9); color: var(--text-main); border: 1px solid #cbd5e1; padding: 6px 10px; font-size: 0.82rem; border-radius: 9px; }
-    .btn-ghost:hover:not(:disabled) { background: #fff; }
+    .btn-tutorial:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-secondary { background: rgba(255, 255, 255, 0.1); color: #e0f2fe; border: 1.5px solid rgba(125, 211, 252, 0.45); }
+    .btn-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+    .btn-danger { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 4px 0 #7f1d1d; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.12); color: #f1f5f9; border: 1px solid rgba(186, 230, 253, 0.35); padding: 6px 10px; font-size: 0.82rem; border-radius: 9px; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
 
     .hud-help-btn {
       width: 30px;
@@ -185,10 +187,11 @@
       padding: 0;
       border-radius: 50%;
       font-weight: 900;
-      font-size: 0.9rem;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1.5px solid #f59e0b;
+      font-size: 0.92rem;
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      color: #ffffff;
+      border: 1.5px solid #bfdbfe;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
     }
 
     /* ===== 홈 화면 ===== */
@@ -209,11 +212,11 @@
       max-width: 540px;
       margin: auto 0;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.97);
+      background: rgba(15, 36, 58, 0.94);
       border-radius: 24px;
       padding: 22px 20px;
-      box-shadow: 0 16px 38px rgba(79, 70, 229, 0.14);
-      border: 3px solid #c7d2fe;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(125, 211, 252, 0.4);
       text-align: center;
     }
 
@@ -226,8 +229,9 @@
 
     .title-badge {
       display: inline-block;
-      background: #eef2ff;
-      color: #4338ca;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
       font-weight: 800;
       font-size: 0.78rem;
       padding: 4px 12px;
@@ -237,37 +241,44 @@
 
     .game-title {
       margin: 0;
-      font-size: clamp(2rem, 5vw, 2.6rem);
+      font-size: clamp(2.1rem, 5.5vw, 2.75rem);
       font-weight: 900;
-      color: #312e81;
+      color: #ffffff;
       letter-spacing: -0.03em;
+      text-shadow: 0 3px 14px rgba(56, 189, 248, 0.35);
     }
 
     .game-sub {
       margin: 8px 0 16px;
-      color: var(--text-sub);
+      color: var(--text-muted);
       font-size: 0.9rem;
       line-height: 1.5;
       word-break: keep-all;
     }
+    .game-sub strong { color: #fde047; }
 
     .home-preview-row {
       display: flex;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 18px;
     }
 
     .mini-preview-card {
-      width: 78px;
-      height: 52px;
-      background: #fff;
-      border: 2px solid #cbd5e1;
+      width: 82px;
+      height: 62px;
+      background: #ffffff;
+      border: 2.5px solid #d6ccb8;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 10px rgba(30, 41, 59, 0.08);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      padding: 4px;
+    }
+    .mini-preview-card svg {
+      height: 100%;
+      width: auto;
     }
 
     .home-main-btns {
@@ -284,8 +295,8 @@
       gap: 4px;
       width: 100%;
     }
-    .big-mode-btn .m-title { font-size: 1.08rem; font-weight: 900; }
-    .big-mode-btn .m-desc { font-size: 0.76rem; font-weight: 500; opacity: 0.93; line-height: 1.35; }
+    .big-mode-btn .m-title { font-size: 1.06rem; font-weight: 900; }
+    .big-mode-btn .m-desc { font-size: 0.76rem; font-weight: 500; opacity: 0.94; line-height: 1.35; }
 
     .home-actions {
       display: grid;
@@ -300,11 +311,10 @@
     }
 
     @media (max-width: 440px) {
-      .home-main-btns { grid-template-columns: 1fr; }
       .home-card { padding: 18px 14px; }
     }
 
-    /* ===== 인게임 화면 ===== */
+    /* ===== 인게임 화면 (어두운 남색 HUD + 3×3 흰색 고대비 카드) ===== */
     #game-screen {
       flex: 1;
       display: flex;
@@ -323,9 +333,9 @@
       justify-content: space-between;
       gap: 8px;
       padding: 6px 14px;
-      background: rgba(255, 255, 255, 0.95);
-      border-bottom: 2px solid #c7d2fe;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      background: rgba(9, 25, 42, 0.88);
+      border-bottom: 1.5px solid rgba(125, 211, 252, 0.28);
+      box-shadow: 0 3px 12px rgba(0,0,0,0.28);
       z-index: 20;
       min-height: 46px;
     }
@@ -345,27 +355,27 @@
     .score-box {
       display: flex;
       align-items: baseline;
-      gap: 4px;
-      background: #eef2ff;
-      border: 1.5px solid #a5b4fc;
-      padding: 3px 10px;
-      border-radius: 10px;
+      gap: 5px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      padding: 3px 11px;
+      border-radius: 999px;
       white-space: nowrap;
     }
-    .score-label { font-size: 0.72rem; font-weight: 800; color: #4338ca; }
-    .score-val { font-size: 1.15rem; font-weight: 900; color: #312e81; font-variant-numeric: tabular-nums; }
+    .score-label { font-size: 0.72rem; font-weight: 800; color: #7dd3fc; }
+    .score-val { font-size: 1.15rem; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
 
     .fever-pill {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: #f1f5f9;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 3px 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(148, 163, 184, 0.4);
+      border-radius: 999px;
+      padding: 3px 10px;
       font-size: 0.75rem;
       font-weight: 800;
-      color: #475569;
+      color: #cbd5e1;
       white-space: nowrap;
       transition: all 0.2s ease;
     }
@@ -373,7 +383,7 @@
       background: linear-gradient(90deg, #f97316, #ef4444);
       border-color: #fde047;
       color: #fff;
-      box-shadow: 0 0 12px rgba(249, 115, 22, 0.55);
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.65);
       animation: feverBounce 0.4s infinite alternate;
     }
     @keyframes feverBounce {
@@ -384,14 +394,14 @@
     .fever-bar-mini {
       width: 44px;
       height: 7px;
-      background: rgba(0,0,0,0.16);
+      background: rgba(0,0,0,0.3);
       border-radius: 99px;
       overflow: hidden;
     }
     .fever-bar-fill {
       height: 100%;
       width: 0%;
-      background: #f97316;
+      background: #fb923c;
       border-radius: 99px;
       transition: width 0.08s linear;
     }
@@ -407,27 +417,28 @@
     .time-track {
       flex: 1;
       height: 12px;
-      background: #e2e8f0;
+      background: rgba(255, 255, 255, 0.14);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid #cbd5e1;
+      border: 1px solid rgba(125, 211, 252, 0.35);
     }
     .time-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #4f46e5, #818cf8);
+      background: linear-gradient(90deg, #38bdf8, #60a5fa);
       border-radius: 999px;
       transition: background 0.3s ease;
     }
     .time-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-    .time-fill.danger { background: linear-gradient(90deg, #dc2626, #ef4444); }
+    .time-fill.danger { background: linear-gradient(90deg, #dc2626, #f43f5e); }
 
     .time-text {
-      font-size: 0.9rem;
-      font-weight: 800;
+      font-size: 0.92rem;
+      font-weight: 900;
       font-variant-numeric: tabular-nums;
-      min-width: 40px;
+      min-width: 44px;
       text-align: right;
+      color: #e0f2fe;
     }
 
     .hud-btn {
@@ -437,7 +448,7 @@
       white-space: nowrap;
     }
 
-    /* ===== 12장 보드 (가로 4열 × 3행) ===== */
+    /* ===== 9장 보드 (3열 × 3행, 고가독성 대형 화이트 카드) ===== */
     #play-area {
       flex: 1;
       min-height: 0;
@@ -445,7 +456,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 18px;
+      padding: 14px 20px;
       position: relative;
       overflow: hidden;
     }
@@ -455,13 +466,13 @@
       top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(220, 38, 38, 0.95);
+      background: rgba(220, 38, 38, 0.96);
       color: #fff;
       font-weight: 900;
       font-size: 0.86rem;
       padding: 6px 16px;
       border-radius: 999px;
-      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.4);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
       z-index: 35;
       pointer-events: none;
       white-space: nowrap;
@@ -469,11 +480,11 @@
 
     #set-board {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-rows: repeat(3, minmax(0, 1fr));
-      gap: clamp(8px, 1.8vmin, 16px);
+      gap: clamp(10px, 2.2vmin, 20px);
       width: 100%;
-      max-width: 820px;
+      max-width: 660px;
       height: 100%;
       max-height: 490px;
       padding: 6px;
@@ -482,10 +493,12 @@
 
     .set-card {
       position: relative;
-      background: var(--card-bg);
-      border: 3px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 3.5px solid #d4cbb8;
       border-radius: 16px;
-      box-shadow: 0 5px 14px rgba(30, 41, 59, 0.08);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.36),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -496,36 +509,40 @@
     }
 
     .set-card:hover {
-      border-color: #94a3b8;
+      border-color: #93c5fd;
       transform: translateY(-2px);
     }
 
     .set-card.selected {
-      border-color: #eab308;
+      border-color: #facc15;
       background: #fefce8;
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.65), 0 8px 18px rgba(234, 179, 8, 0.28);
-      transform: scale(1.03);
+      box-shadow:
+        0 0 0 4px rgba(250, 204, 21, 0.72),
+        0 10px 24px rgba(250, 204, 21, 0.38);
+      transform: scale(1.035);
       z-index: 3;
     }
 
     .set-card.wrong-flash {
       border-color: #ef4444 !important;
-      background: #fef2f2 !important;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.72), 0 0 16px rgba(239, 68, 68, 0.45) !important;
+      background: #fee2e2 !important;
+      box-shadow:
+        0 0 0 4px rgba(239, 68, 68, 0.82),
+        0 0 22px rgba(239, 68, 68, 0.55) !important;
       animation: cardWrongBlink 0.28s ease-in-out;
     }
 
     @keyframes cardWrongBlink {
       0%, 100% { transform: translateX(0); opacity: 1; }
-      20% { transform: translateX(-5px); opacity: 0.45; }
-      45% { transform: translateX(5px); opacity: 1; }
-      70% { transform: translateX(-3px); opacity: 0.55; }
+      20% { transform: translateX(-6px); opacity: 0.45; }
+      45% { transform: translateX(6px); opacity: 1; }
+      70% { transform: translateX(-4px); opacity: 0.55; }
     }
 
     .set-card.correct-pop {
       border-color: #10b981 !important;
-      background: #ecfdf5 !important;
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.65) !important;
+      background: #d1fae5 !important;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.8) !important;
       animation: cardCorrectPop 0.2s ease-out;
     }
 
@@ -545,16 +562,16 @@
     }
 
     .set-card svg {
-      width: 78%;
-      height: 78%;
-      max-width: 120px;
-      max-height: 74px;
+      height: 86%;
+      width: auto;
+      max-width: 82%;
+      max-height: 112px;
       display: block;
       pointer-events: none;
     }
 
     .card-mask-q {
-      font-size: clamp(1.8rem, 5vmin, 2.8rem);
+      font-size: clamp(2rem, 6vmin, 3.2rem);
       font-weight: 900;
       color: #94a3b8;
     }
@@ -562,18 +579,18 @@
     .card-keycap {
       display: none;
       position: absolute;
-      top: 6px;
-      left: 7px;
-      min-width: 22px;
-      height: 20px;
+      top: 7px;
+      left: 8px;
+      min-width: 24px;
+      height: 22px;
       padding: 0 5px;
       border-radius: 6px;
-      background: rgba(241, 245, 249, 0.92);
+      background: rgba(241, 245, 249, 0.94);
       border: 1.5px solid #cbd5e1;
       color: #475569;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 900;
-      line-height: 17px;
+      line-height: 19px;
       text-align: center;
       pointer-events: none;
       box-shadow: 0 1px 0 #cbd5e1;
@@ -595,15 +612,15 @@
       position: absolute;
       transform: translate(-50%, -50%);
       font-weight: 900;
-      font-size: 1.45rem;
-      color: #059669;
-      text-shadow: 0 2px 0 #fff, 0 -1px 0 #fff, 1px 0 0 #fff, -1px 0 0 #fff;
+      font-size: 1.5rem;
+      color: #34d399;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.75);
       pointer-events: none;
       z-index: 25;
       white-space: nowrap;
       animation: floatUp 0.65s ease-out forwards;
     }
-    .fx-float.fever { color: #ea580c; font-size: 1.65rem; }
+    .fx-float.fever { color: #fde047; font-size: 1.7rem; }
 
     @keyframes floatUp {
       0% { transform: translate(-50%, -30%) scale(0.75); opacity: 1; }
@@ -615,7 +632,7 @@
     #countdown-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(7, 22, 38, 0.58);
       backdrop-filter: blur(2px);
       display: flex;
       align-items: center;
@@ -628,7 +645,7 @@
       font-size: clamp(3rem, 11vw, 5.5rem);
       font-weight: 900;
       color: #ffffff;
-      text-shadow: 0 6px 0 rgba(0,0,0,0.35), 0 0 28px rgba(129, 140, 248, 0.9);
+      text-shadow: 0 6px 0 rgba(0,0,0,0.4), 0 0 28px rgba(56, 189, 248, 0.9);
       animation: countPop 0.5s ease-out;
     }
 
@@ -653,14 +670,14 @@
 
     .tut-wrap {
       width: 100%;
-      max-width: 780px;
+      max-width: 760px;
       margin: auto 0;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.97);
+      background: rgba(15, 36, 58, 0.96);
       border-radius: 24px;
       padding: 18px 18px 20px;
-      box-shadow: 0 16px 38px rgba(79, 70, 229, 0.14);
-      border: 3px solid #a7f3d0;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+      border: 2.5px solid rgba(52, 211, 153, 0.55);
       position: relative;
     }
 
@@ -682,8 +699,9 @@
 
     .tut-badge {
       display: inline-block;
-      background: #d1fae5;
-      color: #065f46;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
       font-weight: 900;
       font-size: 0.8rem;
       padding: 4px 12px;
@@ -693,15 +711,15 @@
 
     .tut-title {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 900;
-      color: var(--text-main);
+      color: #ffffff;
     }
 
     /* 우측 상단 체크리스트 박스 */
     .tut-checklist {
-      background: #f8fafc;
-      border: 2px solid #cbd5e1;
+      background: rgba(9, 25, 42, 0.85);
+      border: 1.5px solid rgba(125, 211, 252, 0.4);
       border-radius: 14px;
       padding: 10px 12px;
       min-width: 240px;
@@ -710,7 +728,7 @@
     }
     .tut-checklist-title {
       font-weight: 900;
-      color: #334155;
+      color: #7dd3fc;
       margin-bottom: 6px;
       font-size: 0.82rem;
     }
@@ -720,11 +738,11 @@
       gap: 6px;
       padding: 3px 0;
       cursor: pointer;
-      color: #334155;
+      color: #e2e8f0;
       font-weight: 700;
     }
     .tut-check-item input {
-      accent-color: #4f46e5;
+      accent-color: #38bdf8;
       width: 15px;
       height: 15px;
       cursor: pointer;
@@ -739,25 +757,25 @@
 
     .tut-card-slot {
       background: #ffffff;
-      border: 3px solid #cbd5e1;
-      border-radius: 18px;
-      padding: 18px 10px;
+      border: 3px solid #d4cbb8;
+      border-radius: 16px;
+      padding: 14px 8px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
     .tut-card-slot svg {
-      width: 100%;
-      max-width: 118px;
-      height: 70px;
+      height: 82px;
+      width: auto;
+      max-width: 90%;
     }
     .tut-card-tags {
       font-size: 0.74rem;
-      font-weight: 700;
-      color: #64748b;
+      font-weight: 800;
+      color: #475569;
     }
 
     .tut-choice-row {
@@ -777,32 +795,30 @@
       word-break: keep-all;
     }
     .tut-feedback.ok {
-      background: #ecfdf5;
+      background: rgba(16, 185, 129, 0.16);
       border: 2px solid #10b981;
-      color: #065f46;
+      color: #d1fae5;
     }
     .tut-feedback.ng {
-      background: #fef2f2;
+      background: rgba(239, 68, 68, 0.16);
       border: 2px solid #ef4444;
-      color: #991b1b;
+      color: #fee2e2;
     }
-    .tut-feedback strong {
-      font-weight: 900;
-    }
+    .tut-feedback strong { font-weight: 900; color: #ffffff; }
 
     @media (max-width: 560px) {
       .tut-wrap { padding: 14px 12px; }
       .tut-checklist { width: 100%; }
       .tut-cards-row { gap: 8px; }
-      .tut-card-slot { padding: 12px 6px; }
-      .tut-card-slot svg { height: 52px; }
+      .tut-card-slot { padding: 10px 6px 8px; }
+      .tut-card-slot svg { height: 64px; }
     }
 
     /* ===== 모달 공통 ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(5, 14, 26, 0.74);
       backdrop-filter: blur(3px);
       display: flex;
       align-items: center;
@@ -818,11 +834,12 @@
       max-height: 90dvh;
       overflow-y: auto;
       overflow-x: hidden;
-      background: #ffffff;
+      background: #10263d;
+      color: #f8fafc;
       border-radius: 22px;
       padding: 22px 16px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
-      border: 3px solid #c7d2fe;
+      box-shadow: 0 22px 54px rgba(0,0,0,0.62);
+      border: 2.5px solid #38bdf8;
       text-align: center;
       position: relative;
     }
@@ -831,25 +848,26 @@
       margin: 0 0 8px;
       font-size: 1.38rem;
       font-weight: 900;
+      color: #ffffff;
     }
 
     .result-score-big {
       font-size: 2.9rem;
       font-weight: 900;
-      color: #4f46e5;
+      color: #fde047;
       line-height: 1.1;
       margin: 8px 0 4px;
     }
 
     .result-meta {
       font-size: 0.86rem;
-      color: var(--text-sub);
+      color: var(--text-muted);
       margin-bottom: 14px;
       word-break: keep-all;
     }
 
     .rank-congrats {
-      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      background: rgba(245, 158, 11, 0.16);
       border: 2px solid #f59e0b;
       border-radius: 14px;
       padding: 12px;
@@ -859,7 +877,7 @@
     .rank-congrats-msg {
       font-size: 1.02rem;
       font-weight: 900;
-      color: #92400e;
+      color: #fde047;
       margin-bottom: 10px;
       word-break: keep-all;
     }
@@ -875,14 +893,16 @@
       min-width: 0;
       width: 100%;
       padding: 10px;
-      border: 2px solid #cbd5e1;
+      border: 2px solid #475569;
       border-radius: 10px;
       font-size: 0.96rem;
       font-weight: 700;
       outline: none;
       font-family: inherit;
+      background: #081726;
+      color: #ffffff;
     }
-    .nick-input:focus { border-color: #4f46e5; }
+    .nick-input:focus { border-color: #38bdf8; }
     .nick-form .btn { flex: 0 0 auto; white-space: nowrap; }
 
     @media (max-width: 360px) {
@@ -901,43 +921,44 @@
     /* ===== 그림 포함 도움말 ===== */
     .help-section {
       text-align: left;
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
+      background: rgba(7, 20, 34, 0.72);
+      border: 1.5px solid rgba(125, 211, 252, 0.28);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
       font-size: 0.84rem;
-      line-height: 1.55;
+      line-height: 1.58;
       word-break: keep-all;
+      color: #e2e8f0;
     }
 
     .help-example-card {
       border-radius: 12px;
       padding: 10px;
       margin-top: 8px;
-      border: 1.5px solid #cbd5e1;
-      background: #fff;
+      border: 1.5px solid #475569;
+      background: rgba(15, 36, 58, 0.9);
     }
-    .help-example-card.ok { border-color: #6ee7b7; background: #ecfdf5; }
-    .help-example-card.ng { border-color: #fca5a5; background: #fef2f2; }
+    .help-example-card.ok { border-color: #10b981; background: rgba(16, 185, 129, 0.12); }
+    .help-example-card.ng { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
 
     .help-example-title {
       font-weight: 900;
       font-size: 0.84rem;
       margin-bottom: 6px;
     }
-    .help-example-card.ok .help-example-title { color: #065f46; }
-    .help-example-card.ng .help-example-title { color: #991b1b; }
+    .help-example-card.ok .help-example-title { color: #6ee7b7; }
+    .help-example-card.ng .help-example-title { color: #fca5a5; }
 
     .help-cards-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 6px;
     }
     .help-mini-card {
       background: #ffffff;
-      border: 1.5px solid #cbd5e1;
+      border: 2px solid #d4cbb8;
       border-radius: 10px;
       padding: 6px 4px;
       display: flex;
@@ -945,13 +966,12 @@
       justify-content: center;
     }
     .help-mini-card svg {
-      width: 100%;
-      max-width: 72px;
-      height: 40px;
+      height: 48px;
+      width: auto;
     }
     .help-example-desc {
       font-size: 0.78rem;
-      color: #334155;
+      color: #e2e8f0;
       line-height: 1.45;
     }
 
@@ -962,19 +982,19 @@
       justify-content: space-between;
       margin-bottom: 10px;
     }
-    .db-badge { font-size: 0.75rem; color: #64748b; margin-bottom: 8px; }
+    .db-badge { font-size: 0.75rem; color: #94a3b8; margin-bottom: 8px; }
     .rank-list {
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 12px;
       font-size: 0.88rem;
     }
-    .rank-list th { background: #f1f5f9; padding: 7px 4px; font-size: 0.76rem; color: #64748b; }
-    .rank-list td { padding: 8px 4px; border-bottom: 1px solid #f1f5f9; font-weight: 700; }
-    .rank-list tr.top1 td { background: #fffbeb; }
-    .rank-list tr.top2 td { background: #f8fafc; }
-    .rank-list tr.top3 td { background: #fff7ed; }
-    .rank-list tr.highlight-me td { background: #dcfce7 !important; }
+    .rank-list th { background: #0a1b2e; padding: 7px 4px; font-size: 0.76rem; color: #7dd3fc; }
+    .rank-list td { padding: 8px 4px; border-bottom: 1px solid rgba(148, 163, 184, 0.18); font-weight: 700; }
+    .rank-list tr.top1 td { background: rgba(250, 204, 21, 0.15); }
+    .rank-list tr.top2 td { background: rgba(148, 163, 184, 0.12); }
+    .rank-list tr.top3 td { background: rgba(251, 146, 60, 0.12); }
+    .rank-list tr.highlight-me td { background: rgba(56, 189, 248, 0.25) !important; }
 
     .admin-del-btn {
       background: #fee2e2;
@@ -988,13 +1008,13 @@
     }
 
     .confirm-strip {
-      background: #fef2f2;
-      border: 1.5px solid #fca5a5;
+      background: rgba(220, 38, 38, 0.18);
+      border: 1.5px solid #ef4444;
       border-radius: 10px;
       padding: 10px;
       margin-top: 10px;
       font-size: 0.84rem;
-      color: #991b1b;
+      color: #fecaca;
     }
 
     #confetti-canvas {
@@ -1018,11 +1038,11 @@
           <button type="button" class="btn hud-help-btn" id="btn-home-help" title="규칙 도움말">?</button>
         </div>
 
-        <div><span class="title-badge">3속성 27종 · 120초 스피드 패턴 게임</span></div>
-        <h1 class="game-title">🃏 세트게임</h1>
+        <div><span class="title-badge">3속성 27종 · 3×3 120초 패턴 매칭</span></div>
+        <h1 class="game-title">🃏 흥트</h1>
         <p class="game-sub">
           <strong>모양 · 색상 · 무늬</strong>가 각각 <strong>모두 같거나 모두 다른</strong><br />
-          3장의 카드 세트(SET)를 빠르게 찾아 최고 기록에 도전하세요!
+          3장의 카드 조합(흥트)을 빠르게 찾아 최고 기록에 도전하세요!
         </p>
 
         <div class="home-preview-row" id="home-preview-row"></div>
@@ -1034,7 +1054,7 @@
           </button>
           <button type="button" class="btn btn-primary big-mode-btn" id="btn-start-game">
             <span class="m-title">▶️ 120초 게임 시작</span>
-            <span class="m-desc">12장 중 세트 찾기 (+1점) · 실시간 Top 10 랭킹전</span>
+            <span class="m-desc">9장(3×3) 중 흥트 찾기 (+1점) · 실시간 Top 10 랭킹전</span>
           </button>
         </div>
 
@@ -1055,12 +1075,12 @@
               <button type="button" class="btn btn-ghost" id="btn-tut-home">🏠 홈으로</button>
               <span class="tut-badge" id="tut-step-badge">튜토리얼 1 / 5단계</span>
             </div>
-            <h2 class="tut-title" id="tut-title">이 3장의 카드는 세트(SET)일까요?</h2>
+            <h2 class="tut-title" id="tut-title">이 3장의 카드는 흥트일까요?</h2>
           </div>
 
           <!-- 우측 상단 속성 체크리스트 -->
           <div class="tut-checklist">
-            <div class="tut-checklist-title">✅ 세트 조건 체크리스트</div>
+            <div class="tut-checklist-title">✅ 흥트 조건 체크리스트</div>
             <label class="tut-check-item"><input type="checkbox" class="tut-chk" /> 1. 색상이 모두 같거나 모두 다른가?</label>
             <label class="tut-check-item"><input type="checkbox" class="tut-chk" /> 2. 모양이 모두 같거나 모두 다른가?</label>
             <label class="tut-check-item"><input type="checkbox" class="tut-chk" /> 3. 무늬가 모두 같거나 모두 다른가?</label>
@@ -1070,8 +1090,8 @@
         <div class="tut-cards-row" id="tut-cards-row"></div>
 
         <div class="tut-choice-row" id="tut-choice-row">
-          <button type="button" class="btn btn-tutorial" style="padding:14px; font-size:1.05rem;" id="btn-tut-yes">⭕ 세트(SET)다!</button>
-          <button type="button" class="btn btn-danger" style="padding:14px; font-size:1.05rem;" id="btn-tut-no">❌ 세트가 아니다!</button>
+          <button type="button" class="btn btn-tutorial" style="padding:14px; font-size:1.05rem;" id="btn-tut-yes">⭕ 흥트다!</button>
+          <button type="button" class="btn btn-danger" style="padding:14px; font-size:1.05rem;" id="btn-tut-no">❌ 흥트가 아니다!</button>
         </div>
 
         <div id="tut-feedback" class="tut-feedback hidden"></div>
@@ -1084,12 +1104,12 @@
       </div>
     </section>
 
-    <!-- ================= 인게임 화면 (가로모드 고정) ================= -->
+    <!-- ================= 인게임 화면 (가로모드 고정, 3×3 9장) ================= -->
     <section id="game-screen" class="hidden">
       <header class="hud-bar">
         <div class="hud-left">
           <div class="score-box">
-            <span class="score-label">세트</span>
+            <span class="score-label">흥트</span>
             <span class="score-val" id="hud-score">0</span>
           </div>
           <div class="fever-pill" id="hud-fever-pill">
@@ -1129,13 +1149,13 @@
   <!-- ================= 그림 포함 ? 도움말 모달 ================= -->
   <div id="modal-help" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h2 class="modal-title">📖 세트게임 하는 법</h2>
+      <h2 class="modal-title">📖 흥트 하는 법</h2>
 
       <div class="help-section">
-        <strong>🎯 목표:</strong> 120초 동안 12장의 카드 중 <strong>세트(SET)</strong>가 되는 <strong>3장</strong>을 찾아 클릭하세요! (1세트당 +1점, 바닥에는 항상 세트가 1개 이상 존재합니다.)<br />
+        <strong>🎯 목표:</strong> 120초 동안 9장(3×3)의 카드 중 <strong>흥트</strong>가 되는 <strong>3장</strong>을 찾아 클릭하세요! (1흥트당 +1점, 바닥에는 항상 흥트가 1개 이상 존재합니다.)<br />
         <strong>📌 3가지 속성:</strong> <strong>모양</strong>(타원·다이아몬드·물결), <strong>색상</strong>(빨강·초록·보라), <strong>무늬</strong>(꽉참·줄무늬·비어있음)<br />
-        <strong>💡 핵심 규칙:</strong> 고른 3장이 각 속성마다 <strong>모두 같거나, 모두 달라야</strong> 세트가 됩니다! (2장만 같고 1장만 다르면 탈락)<br />
-        <strong>⌨️ PC 단축키:</strong> <code>Q·W·E·R</code> (윗줄) / <code>A·S·D·F</code> (가운데) / <code>Z·X·C·V</code> (아랫줄) — 한/영 상태와 상관없이 바로 선택·해제됩니다.
+        <strong>💡 핵심 규칙:</strong> 고른 3장이 각 속성마다 <strong>모두 같거나, 모두 달라야</strong> 흥트가 됩니다! (2장만 같고 1장만 다르면 탈락)<br />
+        <strong>⌨️ PC 단축키:</strong> <code>Q·W·E</code> (윗줄) / <code>A·S·D</code> (가운데) / <code>Z·X·C</code> (아랫줄) — 한/영 상태와 상관없이 바로 선택·해제됩니다.
       </div>
 
       <div class="help-section" id="help-visual-examples"></div>
@@ -1151,7 +1171,7 @@
     <div class="modal-card">
       <h2 class="modal-title">⏰ 타임 업!</h2>
       <div class="result-score-big" id="result-score">0점</div>
-      <div class="result-meta" id="result-meta">찾은 세트 0개 · 최대 연속 0콤보</div>
+      <div class="result-meta" id="result-meta">찾은 흥트 0개 · 최대 연속 0콤보</div>
 
       <div id="result-rank-checking" class="result-meta hidden">실시간 랭킹 확인 중...</div>
 
@@ -1167,7 +1187,7 @@
       <!-- 2단계 등록 전 확인/수정 -->
       <div id="result-confirm-box" class="rank-congrats hidden">
         <div class="rank-congrats-msg" id="result-confirm-text">"닉네임"으로 등록할까요?</div>
-        <div style="font-size:0.78rem; color:#78350f; margin-bottom:8px;">최종 등록 후에는 닉네임을 수정할 수 없습니다.</div>
+        <div style="font-size:0.78rem; color:#cbd5e1; margin-bottom:8px;">최종 등록 후에는 닉네임을 수정할 수 없습니다.</div>
         <div style="display:flex; gap:8px; justify-content:center;">
           <button type="button" class="btn btn-secondary" id="btn-nick-edit">✏️ 수정</button>
           <button type="button" class="btn btn-primary" id="btn-nick-final">✅ 최종 등록</button>
@@ -1195,7 +1215,7 @@
   <div id="modal-ranking" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="rank-header">
-        <h2 class="modal-title" style="margin:0;">🏆 세트게임 Top 10</h2>
+        <h2 class="modal-title" style="margin:0;">🏆 흥트 Top 10</h2>
         <button type="button" class="btn btn-ghost" id="btn-open-admin">⚙️ 관리자</button>
       </div>
 
@@ -1214,14 +1234,14 @@
         </tbody>
       </table>
 
-      <div id="admin-panel" class="hidden" style="margin-bottom: 12px; padding: 12px; background: #fff5f5; border: 1.5px solid #fecaca; border-radius: 12px; color:#991b1b;">
+      <div id="admin-panel" class="hidden" style="margin-bottom: 12px; padding: 12px; background: rgba(220,38,38,0.14); border: 1.5px solid #ef4444; border-radius: 12px; color:#fecaca;">
         <div style="font-size: 0.82rem; font-weight: 800; margin-bottom: 8px;">관리자 모드 활성화됨</div>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:0.8rem;" id="btn-admin-reset">세트게임 랭킹 초기화</button>
+          <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:0.8rem;" id="btn-admin-reset">흥트 랭킹 초기화</button>
           <button type="button" class="btn btn-ghost" id="btn-admin-lock">관리자 잠금</button>
         </div>
         <div id="admin-confirm-box" class="confirm-strip hidden">
-          <div style="font-weight:700; margin-bottom:8px;">세트게임 랭킹을 모두 삭제할까요?</div>
+          <div style="font-weight:700; margin-bottom:8px;">흥트 랭킹을 모두 삭제할까요?</div>
           <div style="display:flex; gap:8px; justify-content:center;">
             <button type="button" class="btn btn-danger" style="padding:6px 12px; font-size:0.8rem;" id="btn-admin-confirm-yes">예, 삭제합니다</button>
             <button type="button" class="btn btn-ghost" id="btn-admin-confirm-no">취소</button>
@@ -1240,7 +1260,7 @@
   <div id="modal-pin" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width: 340px;">
       <h2 class="modal-title">⚙️ 관리자 인증</h2>
-      <p style="font-size:0.85rem; color:var(--text-sub); margin:0 0 14px;">관리자 PIN 4자리를 입력하세요.</p>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 14px;">관리자 PIN 4자리를 입력하세요.</p>
       <form id="pin-form" style="display:flex; flex-direction:column; gap:10px;">
         <input type="password" inputmode="numeric" maxlength="4" id="pin-input" class="nick-input" style="text-align:center; letter-spacing:0.4em; font-size:1.3rem;" placeholder="••••" required />
         <div id="pin-error" class="hidden" style="color:#ef4444; font-size:0.82rem; font-weight:700;">PIN이 일치하지 않습니다.</div>
@@ -1262,8 +1282,9 @@
       const DB_BASE = 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app';
       const DB_PATH = 'ssagwa_rankings/set_game';
       const ADMIN_PIN = '5198';
-      const TOTAL_TIME_MS = 120000;   // 120초
-      const COMBO_WINDOW_MS = 5000;   // 5초 내 연속 성공
+      const BOARD_SIZE = 9;            // 3×3 9장
+      const TOTAL_TIME_MS = 120000;    // 120초
+      const COMBO_WINDOW_MS = 5000;    // 5초 내 연속 성공
       const FEVER_COMBO_TARGET = 5;
       const FEVER_DURATION_MS = 12000; // 12초 피버 연출
       const FEVER_EXTEND_MS = 1500;    // 피버 중 +1.5초 연장
@@ -1271,47 +1292,58 @@
       const WRONG_LIMIT = 4;
       const COOLDOWN_MS = 1500;
 
-      // PC 4×3 카드 단축키 (e.code 기준이라 한/영 상태 무관하게 작동)
+      // PC 3×3 카드 단축키 (e.code 기준이라 한/영 상태 무관하게 작동)
       const CARD_KEY_CODES = [
-        'KeyQ', 'KeyW', 'KeyE', 'KeyR',
-        'KeyA', 'KeyS', 'KeyD', 'KeyF',
-        'KeyZ', 'KeyX', 'KeyC', 'KeyV'
+        'KeyQ', 'KeyW', 'KeyE',
+        'KeyA', 'KeyS', 'KeyD',
+        'KeyZ', 'KeyX', 'KeyC'
       ];
-      const CARD_KEY_LABELS = ['Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'];
+      const CARD_KEY_LABELS = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C'];
 
       /* ================= 27종 카드 정의 (개수 1 고정: shape 0..2, color 0..2, fill 0..2) ================= */
       const SHAPE_NAMES = ['타원', '다이아몬드', '물결'];
       const COLOR_NAMES = ['빨강', '초록', '보라'];
       const FILL_NAMES  = ['꽉 참', '줄무늬', '비어 있음'];
-      const COLOR_HEX   = ['#e11d48', '#16a34a', '#7c3aed'];
+      const COLOR_HEX   = ['#ef4444', '#22c55e', '#8b5cf6'];
 
       const ALL_CARDS = [];
+      const CARDS_BY_ID = {};
       for (let shape = 0; shape < 3; shape++) {
         for (let color = 0; color < 3; color++) {
           for (let fill = 0; fill < 3; fill++) {
-            ALL_CARDS.push({ id: shape * 9 + color * 3 + fill, shape, color, fill });
+            const card = { id: shape * 9 + color * 3 + fill, shape, color, fill };
+            ALL_CARDS.push(card);
+            CARDS_BY_ID[card.id] = card;
           }
         }
       }
 
-      const isSetTriple = (a, b, c) => (
+      const isHeungtTriple = (a, b, c) => (
         (a.shape + b.shape + c.shape) % 3 === 0 &&
         (a.color + b.color + c.color) % 3 === 0 &&
         (a.fill  + b.fill  + c.fill ) % 3 === 0
       );
 
+      const thirdCardId = (a, b) => {
+        const s = (3 - ((a.shape + b.shape) % 3)) % 3;
+        const c = (3 - ((a.color + b.color) % 3)) % 3;
+        const f = (3 - ((a.fill  + b.fill ) % 3)) % 3;
+        return s * 9 + c * 3 + f;
+      };
+
+      /* ===== 세로형 고가독성 도형 + 깨끗한 수평 줄무늬 SVG ===== */
       let svgPatCounter = 0;
       function renderCardSVG(card) {
         const col = COLOR_HEX[card.color];
-        const patId = `stripe_${card.color}_${++svgPatCounter}`;
+        const patId = `hstripe_${card.color}_${++svgPatCounter}`;
         let fillAttr = 'none';
         let defs = '';
         if (card.fill === 0) {
           fillAttr = col;
         } else if (card.fill === 1) {
           defs = `<defs>
-            <pattern id="${patId}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-              <rect width="4" height="8" fill="${col}" fill-opacity="0.88" />
+            <pattern id="${patId}" width="10" height="7" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="3.5" x2="10" y2="3.5" stroke="${col}" stroke-width="2.1" />
             </pattern>
           </defs>`;
           fillAttr = `url(#${patId})`;
@@ -1319,17 +1351,17 @@
 
         let shapeEl = '';
         if (card.shape === 0) {
-          // 타원 (Stadium / Pill)
-          shapeEl = `<rect x="14" y="16" width="92" height="40" rx="20" ry="20" fill="${fillAttr}" stroke="${col}" stroke-width="5" />`;
+          // 세로 타원 (Pill)
+          shapeEl = `<rect x="20" y="9" width="44" height="82" rx="22" ry="22" fill="${fillAttr}" stroke="${col}" stroke-width="3.2" />`;
         } else if (card.shape === 1) {
-          // 다이아몬드
-          shapeEl = `<polygon points="60,11 108,36 60,61 12,36" fill="${fillAttr}" stroke="${col}" stroke-width="5" stroke-linejoin="round" />`;
+          // 세로 다이아몬드
+          shapeEl = `<polygon points="42,7 72,50 42,93 12,50" fill="${fillAttr}" stroke="${col}" stroke-width="3.2" stroke-linejoin="round" />`;
         } else {
-          // 물결 (Classic Set Squiggle)
-          shapeEl = `<path d="M16,47 C10,27 25,12 44,17 C59,21 67,30 82,22 C96,14 111,22 106,39 C101,55 83,61 68,53 C53,45 43,43 29,53 C21,58 18,54 16,47 Z" fill="${fillAttr}" stroke="${col}" stroke-width="5" stroke-linejoin="round" />`;
+          // 세로 물결 (EBSMath 스타일 매끈한 땅콩/S곡선)
+          shapeEl = `<path d="M44,9 C60,9 66,22 60,34 C55,44 55,49 62,60 C69,72 62,91 41,91 C25,91 18,78 24,66 C29,56 29,51 22,40 C15,28 23,9 44,9 Z" fill="${fillAttr}" stroke="${col}" stroke-width="3.2" stroke-linejoin="round" />`;
         }
 
-        return `<svg viewBox="0 0 120 72" aria-label="${COLOR_NAMES[card.color]} ${FILL_NAMES[card.fill]} ${SHAPE_NAMES[card.shape]}">${defs}${shapeEl}</svg>`;
+        return `<svg viewBox="0 0 84 100" aria-label="${COLOR_NAMES[card.color]} ${FILL_NAMES[card.fill]} ${SHAPE_NAMES[card.shape]}">${defs}${shapeEl}</svg>`;
       }
 
       function cardDesc(card) {
@@ -1339,69 +1371,57 @@
       /* ================= 5단계 튜토리얼 문제 (점진적 난이도) ================= */
       const TUTORIAL_STAGES = [
         {
-          // 1단계: 명확한 정답 (모양·무늬 모두 같음, 색상만 모두 다름)
-          title: '1단계 · 입문: 색상만 다른 기본 세트',
+          title: '1단계 · 입문: 색상만 다른 기본 흥트',
           cards: [
-            { shape: 0, color: 0, fill: 0 }, // 빨강 타원 꽉참
-            { shape: 0, color: 1, fill: 0 }, // 초록 타원 꽉참
-            { shape: 0, color: 2, fill: 0 }  // 보라 타원 꽉참
+            { shape: 0, color: 0, fill: 0 },
+            { shape: 0, color: 1, fill: 0 },
+            { shape: 0, color: 2, fill: 0 }
           ],
           answer: true
         },
         {
-          // 2단계: 명확한 오답 (색상 2같음 1다름)
           title: '2단계 · 입문: 2장만 같은 함정 찾기',
           cards: [
-            { shape: 1, color: 0, fill: 2 }, // 빨강 다이아몬드 비어있음
-            { shape: 1, color: 0, fill: 2 }, // -> wait! cards should be distinct! Make fill different or shape different:
-            // Better: 3 distinct cards: shape all same(diamond), fill all different(solid/striped/empty), color 2 red + 1 purple!
-            { shape: 1, color: 2, fill: 0 }
+            { shape: 1, color: 0, fill: 0 },
+            { shape: 1, color: 0, fill: 1 },
+            { shape: 1, color: 2, fill: 2 }
           ],
           answer: false
         },
         {
-          // 3단계: 미묘한 함정 (색상 모두 다름, 모양 모두 다름, 하지만 무늬가 2같음 1다름!)
           title: '3단계 · 함정 주의: 무늬까지 꼼꼼히!',
           cards: [
-            { shape: 0, color: 0, fill: 1 }, // 빨강 타원 줄무늬
-            { shape: 1, color: 1, fill: 1 }, // 초록 다이아몬드 줄무늬
-            { shape: 2, color: 2, fill: 0 }  // 보라 물결 꽉참
+            { shape: 0, color: 0, fill: 1 },
+            { shape: 1, color: 1, fill: 1 },
+            { shape: 2, color: 2, fill: 0 }
           ],
           answer: false
         },
         {
-          // 4단계: 미묘한 함정 (모양이 2같음 1다름 + 색상은 모두 다름, 무늬는 모두 같음)
           title: '4단계 · 함정 주의: 모양을 확인하세요!',
           cards: [
-            { shape: 2, color: 0, fill: 2 }, // 빨강 물결 비어있음
-            { shape: 2, color: 1, fill: 2 }, // 초록 물결 비어있음
-            { shape: 0, color: 2, fill: 2 }  // 보라 타원 비어있음
+            { shape: 2, color: 0, fill: 2 },
+            { shape: 2, color: 1, fill: 2 },
+            { shape: 0, color: 2, fill: 2 }
           ],
           answer: false
         },
         {
-          // 5단계: 고난도 정답 (모양·색상·무늬 3속성 모두 다름!)
-          title: '5단계 · 최종 관문: 3가지 모두 다른 세트!',
+          title: '5단계 · 최종 관문: 3가지 모두 다른 흥트!',
           cards: [
-            { shape: 0, color: 0, fill: 0 }, // 빨강 타원 꽉참
-            { shape: 1, color: 1, fill: 1 }, // 초록 다이아몬드 줄무늬
-            { shape: 2, color: 2, fill: 2 }  // 보라 물결 비어있음
+            { shape: 0, color: 0, fill: 0 },
+            { shape: 1, color: 1, fill: 1 },
+            { shape: 2, color: 2, fill: 2 }
           ],
           answer: true
         }
-      ];
-      // Fix stage 2 cards so all 3 cards are visually distinct (fill all different, shape all same, color 2 red + 1 purple)
-      TUTORIAL_STAGES[1].cards = [
-        { shape: 1, color: 0, fill: 0 }, // 빨강 다이아몬드 꽉참
-        { shape: 1, color: 0, fill: 1 }, // 빨강 다이아몬드 줄무늬
-        { shape: 1, color: 2, fill: 2 }  // 보라 다이아몬드 비어있음
       ];
 
       /* ================= 상태 ================= */
       const state = {
         screen: 'home', // 'home' | 'tutorial' | 'countdown' | 'playing' | 'result'
-        boardCards: [], // length 12
-        selected: [],   // selected slot indices 0..11
+        boardCards: [], // length 9
+        selected: [],   // selected slot indices 0..8
         inputLocked: false,
         score: 0,
         comboCount: 0,
@@ -1415,18 +1435,14 @@
         rafId: null,
         countdownTimers: [],
         sparkTimer: null,
-        // 오답 쿨타임
         wrongTimestamps: [],
         cooldownUntil: 0,
         cooldownTimer: null,
-        // 튜토리얼
         tutIndex: 0,
         tutAnswered: false,
-        // 화면/회전
         isPseudoFs: false,
         isForceLandscape: false,
         manualRotateOverride: null,
-        // 랭킹/관리자
         adminUnlocked: false,
         pendingNick: '',
         lastSubmittedId: null,
@@ -1442,14 +1458,12 @@
         tutorialScreen: document.getElementById('tutorial-screen'),
         gameScreen: document.getElementById('game-screen'),
         homePreviewRow: document.getElementById('home-preview-row'),
-        // 홈 버튼
         btnHomeHelp: document.getElementById('btn-home-help'),
         btnStartGame: document.getElementById('btn-start-game'),
         btnStartTutorial: document.getElementById('btn-start-tutorial'),
         btnHomeRanking: document.getElementById('btn-home-ranking'),
         btnHomeFs: document.getElementById('btn-home-fullscreen'),
         btnHomeMute: document.getElementById('btn-home-mute'),
-        // 튜토리얼
         btnTutHome: document.getElementById('btn-tut-home'),
         tutStepBadge: document.getElementById('tut-step-badge'),
         tutTitle: document.getElementById('tut-title'),
@@ -1461,7 +1475,6 @@
         btnTutRetry: document.getElementById('btn-tut-retry'),
         btnTutNext: document.getElementById('btn-tut-next'),
         btnTutPlay: document.getElementById('btn-tut-play'),
-        // 인게임 HUD
         hudScore: document.getElementById('hud-score'),
         hudFeverPill: document.getElementById('hud-fever-pill'),
         hudFeverLabel: document.getElementById('hud-fever-label'),
@@ -1474,16 +1487,13 @@
         btnGameRestart: document.getElementById('btn-game-restart'),
         btnGameHome: document.getElementById('btn-game-home'),
         btnGameHelp: document.getElementById('btn-game-help'),
-        playArea: document.getElementById('play-area'),
         cooldownBanner: document.getElementById('cooldown-banner'),
         setBoard: document.getElementById('set-board'),
         countdownOverlay: document.getElementById('countdown-overlay'),
         countdownText: document.getElementById('countdown-text'),
-        // 도움말
         modalHelp: document.getElementById('modal-help'),
         helpVisualExamples: document.getElementById('help-visual-examples'),
         btnHelpClose: document.getElementById('btn-help-close'),
-        // 결과 모달
         modalResult: document.getElementById('modal-result'),
         resultScore: document.getElementById('result-score'),
         resultMeta: document.getElementById('result-meta'),
@@ -1502,7 +1512,6 @@
         btnResultRetry: document.getElementById('btn-result-retry'),
         btnResultRanking: document.getElementById('btn-result-ranking'),
         btnResultHome: document.getElementById('btn-result-home'),
-        // 랭킹 모달
         modalRanking: document.getElementById('modal-ranking'),
         btnOpenAdmin: document.getElementById('btn-open-admin'),
         rankDbStatus: document.getElementById('rank-db-status'),
@@ -1516,7 +1525,6 @@
         btnAdminConfirmNo: document.getElementById('btn-admin-confirm-no'),
         btnRankRefresh: document.getElementById('btn-rank-refresh'),
         btnRankClose: document.getElementById('btn-rank-close'),
-        // PIN 모달
         modalPin: document.getElementById('modal-pin'),
         pinForm: document.getElementById('pin-form'),
         pinInput: document.getElementById('pin-input'),
@@ -1525,7 +1533,7 @@
         confettiCanvas: document.getElementById('confetti-canvas')
       };
 
-      /* ================= Web Audio 사운드 엔진 (경쾌한 패턴 게임 BGM + 피버 BGM + 효과음) ================= */
+      /* ================= Web Audio 사운드 엔진 ================= */
       const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
       const BGM_NORMAL = {
@@ -1617,10 +1625,7 @@
         },
 
         pauseScheduler() {
-          if (this.schedulerId) {
-            clearInterval(this.schedulerId);
-            this.schedulerId = null;
-          }
+          if (this.schedulerId) { clearInterval(this.schedulerId); this.schedulerId = null; }
         },
 
         scheduleLoop() {
@@ -1635,9 +1640,7 @@
             const t = this.nextNoteTime;
 
             const m = song.melody[step];
-            if (m > 0) {
-              this.playToneAt(midiToFreq(m), t, isFever ? 0.14 : 0.18, 'triangle', isFever ? 0.11 : 0.095);
-            }
+            if (m > 0) this.playToneAt(midiToFreq(m), t, isFever ? 0.14 : 0.18, 'triangle', isFever ? 0.11 : 0.095);
             const root = song.bass[bar % song.bass.length];
             if (sub === 0) this.playToneAt(midiToFreq(root), t, 0.18, 'sine', 0.12);
             else if (sub === 4) this.playToneAt(midiToFreq(root + 7), t, 0.15, 'sine', 0.10);
@@ -1659,10 +1662,8 @@
             g.gain.setValueAtTime(0.0001, time);
             g.gain.linearRampToValueAtTime(vol, time + 0.005);
             g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
-            osc.connect(g);
-            g.connect(this.master);
-            osc.start(time);
-            osc.stop(time + dur + 0.015);
+            osc.connect(g); g.connect(this.master);
+            osc.start(time); osc.stop(time + dur + 0.015);
           } catch (_) {}
         },
 
@@ -1719,7 +1720,7 @@
 
       /* ================= Firebase 랭킹 클라이언트 ================= */
       const rankDB = {
-        localKey: 'setgame_offline_rank',
+        localKey: 'heungt_offline_rank',
         sort(list) {
           return list.sort((a, b) => (b.score !== a.score) ? (b.score - a.score) : ((a.createdAt || 0) - (b.createdAt || 0)));
         },
@@ -1875,7 +1876,7 @@
         const examples = [
           {
             ok: true,
-            title: '⭕ 세트(SET) 성립 예 ① — 1개 같음, 2개 모두 다름',
+            title: '⭕ 흥트 성립 예 ① — 1개 같음, 2개 모두 다름',
             cards: [
               { shape: 0, color: 0, fill: 0 },
               { shape: 0, color: 1, fill: 1 },
@@ -1885,7 +1886,7 @@
           },
           {
             ok: true,
-            title: '⭕ 세트(SET) 성립 예 ② — 3가지 속성 모두 다름',
+            title: '⭕ 흥트 성립 예 ② — 3가지 속성 모두 다름',
             cards: [
               { shape: 0, color: 0, fill: 0 },
               { shape: 1, color: 1, fill: 1 },
@@ -1895,7 +1896,7 @@
           },
           {
             ok: false,
-            title: '❌ 세트 불성립(오답) 예 ① — 색상 2장만 같음',
+            title: '❌ 흥트 불성립(오답) 예 ① — 색상 2장만 같음',
             cards: [
               { shape: 0, color: 0, fill: 0 },
               { shape: 1, color: 0, fill: 1 },
@@ -1905,7 +1906,7 @@
           },
           {
             ok: false,
-            title: '❌ 세트 불성립(오답) 예 ② — 무늬 2장만 같음',
+            title: '❌ 흥트 불성립(오답) 예 ② — 무늬 2장만 같음',
             cards: [
               { shape: 1, color: 0, fill: 1 },
               { shape: 1, color: 1, fill: 1 },
@@ -1926,12 +1927,20 @@
         `).join('');
       }
 
-      /* ================= 12장 보드 생성 & 보충 (항상 12장 서로 다름 -> 수학적으로 SET 100% 보장) ================= */
-      function hasAnySet(cards) {
+      /* ================= 9장(3×3) 보드 생성 & 보충 (항상 9장 서로 다름 + 최소 1개 흥트 100% 보장) ================= */
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function hasAnyHeungt(cards) {
         for (let i = 0; i < cards.length; i++) {
           for (let j = i + 1; j < cards.length; j++) {
             for (let k = j + 1; k < cards.length; k++) {
-              if (isSetTriple(cards[i], cards[j], cards[k])) return true;
+              if (isHeungtTriple(cards[i], cards[j], cards[k])) return true;
             }
           }
         }
@@ -1939,32 +1948,58 @@
       }
 
       function dealInitialBoard() {
-        const pool = ALL_CARDS.slice();
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [pool[i], pool[j]] = [pool[j], pool[i]];
+        for (let tries = 0; tries < 50; tries++) {
+          const pool = shuffleArray(ALL_CARDS.slice()).slice(0, BOARD_SIZE);
+          if (hasAnyHeungt(pool)) {
+            state.boardCards = pool;
+            return;
+          }
         }
-        state.boardCards = pool.slice(0, 12);
-        // Cap set of AG(3,3) is 9, so 12 distinct cards ALWAYS have >= 1 SET! Double-check anyway.
-        if (!hasAnySet(state.boardCards)) dealInitialBoard();
+        // 확정 폴백
+        const pool = shuffleArray(ALL_CARDS.slice()).slice(0, BOARD_SIZE - 1);
+        const tid = thirdCardId(pool[0], pool[1]);
+        pool.push(CARDS_BY_ID[tid]);
+        state.boardCards = shuffleArray(pool);
       }
 
       function replaceMatchedSlots(slotIndices) {
-        const inUse = new Set(state.boardCards.map(c => c.id));
-        // Remove old 3 IDs from exclusion? Better: pick 3 fresh cards not currently on the other 9 slots (and prefer not immediately repeating same 3)
-        const remainingIds = new Set();
+        const oldIds = new Set(slotIndices.map(i => state.boardCards[i].id));
+        const keepIds = new Set();
+        const keepCards = [];
         state.boardCards.forEach((c, idx) => {
-          if (!slotIndices.includes(idx)) remainingIds.add(c.id);
+          if (!slotIndices.includes(idx)) {
+            keepIds.add(c.id);
+            keepCards.push(c);
+          }
         });
-        let available = ALL_CARDS.filter(c => !remainingIds.has(c.id) && !inUse.has(c.id));
-        if (available.length < 3) available = ALL_CARDS.filter(c => !remainingIds.has(c.id));
-        for (let i = available.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [available[i], available[j]] = [available[j], available[i]];
+
+        const freshPool = ALL_CARDS.filter(c => !keepIds.has(c.id) && !oldIds.has(c.id));
+        const allPool = ALL_CARDS.filter(c => !keepIds.has(c.id));
+
+        // 1) 랜덤 3장 뽑기 시도 (방금 지운 카드 제외 우선 -> 9장 중 최소 1개 흥트 보장)
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const src = (attempt < 25 && freshPool.length >= 3) ? freshPool : allPool;
+          const picks = shuffleArray(src.slice()).slice(0, 3);
+          const cand = state.boardCards.slice();
+          slotIndices.forEach((slotIdx, n) => { cand[slotIdx] = picks[n]; });
+          if (hasAnyHeungt(cand)) {
+            state.boardCards = cand;
+            return;
+          }
         }
-        slotIndices.forEach((slotIdx, n) => {
-          state.boardCards[slotIdx] = available[n];
-        });
+
+        // 2) 확정 폴백: 남은 6장 중 임의의 두 장과 흥트를 이루는 1장 + 나머지 2장 랜덤
+        for (let i = 0; i < keepCards.length; i++) {
+          for (let j = i + 1; j < keepCards.length; j++) {
+            const tid = thirdCardId(keepCards[i], keepCards[j]);
+            if (!keepIds.has(tid)) {
+              const others = shuffleArray(allPool.filter(c => c.id !== tid)).slice(0, 2);
+              const picks = shuffleArray([CARDS_BY_ID[tid], others[0], others[1]]);
+              slotIndices.forEach((slotIdx, n) => { state.boardCards[slotIdx] = picks[n]; });
+              return;
+            }
+          }
+        }
       }
 
       function renderBoard(masked = false, enterSlots = []) {
@@ -1996,7 +2031,6 @@
         const cardEl = el.setBoard.children[slotIdx];
         if (!cardEl) return;
 
-        // 이미 선택된 카드 재클릭 -> 선택 해제
         if (pos >= 0) {
           state.selected.splice(pos, 1);
           cardEl.classList.remove('selected');
@@ -2012,13 +2046,11 @@
           return;
         }
 
-        // 3장 선택 완료 -> 즉시 판정!
         const picked = state.selected.slice();
         const [c1, c2, c3] = picked.map(i => state.boardCards[i]);
         state.selected = [];
 
-        if (isSetTriple(c1, c2, c3)) {
-          // 정답! 효과음 + 간단한 이펙트 후 즉시 새 카드 보충
+        if (isHeungtTriple(c1, c2, c3)) {
           sound.sfxCorrect();
           state.score++;
           state.comboCount++;
@@ -2039,12 +2071,11 @@
             }
           });
 
-          // 점수 팝업
           const midNode = el.setBoard.children[picked[1]];
           if (midNode) {
             const fx = document.createElement('div');
             fx.className = 'fx-float' + (state.isFever ? ' fever' : '');
-            fx.textContent = state.isFever ? '+1 SET 🔥' : '+1 SET!';
+            fx.textContent = state.isFever ? '+1 흥트 🔥' : '+1 흥트!';
             fx.style.left = `${midNode.offsetLeft + midNode.offsetWidth / 2}px`;
             fx.style.top = `${midNode.offsetTop + midNode.offsetHeight / 2}px`;
             el.setBoard.appendChild(fx);
@@ -2053,7 +2084,6 @@
 
           updateHud();
 
-          // 150ms 짧은 팝 연출 후 신속하게 새 카드 교체
           state.inputLocked = true;
           setTimeout(() => {
             if (state.screen !== 'playing') return;
@@ -2062,7 +2092,6 @@
             renderBoard(false, picked);
           }, 150);
         } else {
-          // 오답! 빨간 테두리 잠깐 점멸 + "삐빅!" + 즉시 선택 해제
           sound.sfxBbibik();
           picked.forEach(i => {
             const node = el.setBoard.children[i];
@@ -2079,7 +2108,6 @@
             });
           }, 290);
 
-          // 3초 내 4회 오답 -> 1.5초 화면 흔들림 & 입력 잠금
           const now = performance.now();
           state.wrongTimestamps = state.wrongTimestamps.filter(t => now - t <= WRONG_WINDOW_MS);
           state.wrongTimestamps.push(now);
@@ -2314,7 +2342,7 @@
             const counts = {};
             a.vals.forEach(v => counts[v] = (counts[v] || 0) + 1);
             const parts = Object.entries(counts).map(([k, v]) => `${k} ${v}장`).join(', ');
-            summary = `${parts} (2같음 1다름 ❌ → 세트 불성립)`;
+            summary = `${parts} (2같음 1다름 ❌ → 흥트 불성립)`;
           }
           return { name: a.name, ok, summary };
         });
@@ -2326,7 +2354,6 @@
         el.tutStepBadge.textContent = `튜토리얼 ${state.tutIndex + 1} / ${TUTORIAL_STAGES.length}단계`;
         el.tutTitle.textContent = st.title;
 
-        // 체크리스트 초기화
         document.querySelectorAll('.tut-chk').forEach(chk => { chk.checked = false; });
 
         el.tutCardsRow.innerHTML = st.cards.map(c => `
@@ -2343,12 +2370,12 @@
         el.btnTutPlay.classList.add('hidden');
       }
 
-      function answerTutorial(userSaysSet) {
+      function answerTutorial(userSaysYes) {
         if (state.tutAnswered) return;
         sound.ensureCtx();
         const st = TUTORIAL_STAGES[state.tutIndex];
         const analysis = analyzeTriple(st.cards);
-        const isCorrect = (userSaysSet === st.answer);
+        const isCorrect = (userSaysYes === st.answer);
 
         state.tutAnswered = true;
         el.tutChoiceRow.classList.add('hidden');
@@ -2359,24 +2386,21 @@
         if (isCorrect) {
           sound.sfxCorrect();
           el.tutFeedback.classList.add('ok');
-          const verdict = st.answer ? '정답입니다! 완벽한 세트(SET)예요.' : '정답입니다! 세트가 아닙니다.';
+          const verdict = st.answer ? '정답입니다! 완벽한 흥트예요.' : '정답입니다! 흥트가 아닙니다.';
           el.tutFeedback.innerHTML = `<strong>🎉 ${verdict}</strong><br /><br />${detailLines}`;
 
-          if (state.tutIndex < TUTORIAL_STAGES.length - 1) {
-            el.btnTutNext.classList.remove('hidden');
-          } else {
-            el.btnTutPlay.classList.remove('hidden');
-          }
+          if (state.tutIndex < TUTORIAL_STAGES.length - 1) el.btnTutNext.classList.remove('hidden');
+          else el.btnTutPlay.classList.remove('hidden');
         } else {
           sound.sfxBbibik();
           el.tutFeedback.classList.add('ng');
           const failing = analysis.filter(a => !a.ok);
           let reasonHead = '';
           if (st.answer) {
-            reasonHead = '❌ 아쉬워요! 이 3장은 <strong>세트(SET)가 맞습니다.</strong><br />3가지 속성이 모두 조건을 만족해요:';
+            reasonHead = '❌ 아쉬워요! 이 3장은 <strong>흥트가 맞습니다.</strong><br />3가지 속성이 모두 조건을 만족해요:';
           } else {
             const failNames = failing.map(f => f.name).join(', ');
-            reasonHead = `❌ 틀렸어요! <strong>${failNames}</strong> 속성이 세트 조건을 깨뜨렸습니다:`;
+            reasonHead = `❌ 틀렸어요! <strong>${failNames}</strong> 속성이 흥트 조건을 깨뜨렸습니다:`;
           }
           el.tutFeedback.innerHTML = `${reasonHead}<br /><br />${detailLines}`;
           el.btnTutRetry.classList.remove('hidden');
@@ -2413,7 +2437,7 @@
         await exitAllFullscreenAndRotation();
 
         el.resultScore.textContent = `${state.score}점`;
-        el.resultMeta.textContent = `찾은 세트 ${state.score}개 · 최대 연속 ${state.maxCombo}콤보`;
+        el.resultMeta.textContent = `찾은 흥트 ${state.score}개 · 최대 연속 ${state.maxCombo}콤보`;
 
         el.resultRankChecking.classList.remove('hidden');
         el.resultTop10Box.classList.add('hidden');
@@ -2554,7 +2578,7 @@
 
           const c1 = document.createElement('td'); c1.textContent = medals[idx] || `${idx + 1}위`;
           const c2 = document.createElement('td'); c2.textContent = item.name;
-          const c3 = document.createElement('td'); c3.style.color = '#4f46e5'; c3.textContent = `${item.score}점`;
+          const c3 = document.createElement('td'); c3.style.color = '#fde047'; c3.textContent = `${item.score}점`;
           tr.append(c1, c2, c3);
 
           if (state.adminUnlocked) {
@@ -2579,7 +2603,7 @@
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
         const ctx = canvas.getContext('2d');
-        const colors = ['#4f46e5', '#ec4899', '#10b981', '#f59e0b', '#06b6d4'];
+        const colors = ['#38bdf8', '#facc15', '#22c55e', '#ef4444', '#a855f7'];
         const pieces = Array.from({ length: 85 }, () => ({
           x: canvas.width * (0.2 + Math.random() * 0.6),
           y: canvas.height * 0.35,
@@ -2613,7 +2637,6 @@
       el.btnHomeMute.addEventListener('click', () => sound.setMute(!sound.muted));
       el.btnHomeHelp.addEventListener('click', openHelpModal);
 
-      // 튜토리얼 버튼
       el.btnTutHome.addEventListener('click', () => goHome());
       el.btnTutYes.addEventListener('click', () => answerTutorial(true));
       el.btnTutNo.addEventListener('click', () => answerTutorial(false));
@@ -2626,7 +2649,6 @@
       });
       el.btnTutPlay.addEventListener('click', startGame);
 
-      // 인게임 상단 버튼
       el.btnGameRotate.addEventListener('click', () => {
         if (window.innerHeight <= window.innerWidth) return;
         state.manualRotateOverride = !state.isForceLandscape;
@@ -2639,7 +2661,6 @@
       el.btnGameHelp.addEventListener('click', openHelpModal);
       el.btnHelpClose.addEventListener('click', closeHelpModal);
 
-      // 결과 모달
       el.nickForm.addEventListener('submit', handleNickPrecheck);
       el.btnNickEdit.addEventListener('click', handleNickEdit);
       el.btnNickFinal.addEventListener('click', handleNickFinalSubmit);
@@ -2647,7 +2668,6 @@
       el.btnResultRanking.addEventListener('click', openRankingModal);
       el.btnResultHome.addEventListener('click', () => goHome());
 
-      // 랭킹 & 관리자 모달
       el.btnRankRefresh.addEventListener('click', renderRankings);
       el.btnRankClose.addEventListener('click', () => el.modalRanking.classList.add('hidden'));
       el.btnOpenAdmin.addEventListener('click', () => {
@@ -2674,7 +2694,7 @@
         await renderRankings();
       });
 
-      // PC 키보드 단축키 (QWER / ASDF / ZXCV — e.code 사용으로 한글 입력 상태에서도 동작)
+      // PC 키보드 단축키 (QWE / ASD / ZXC — e.code 사용으로 한글 상태에서도 동작)
       window.addEventListener('keydown', (e) => {
         if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
         const tag = document.activeElement && document.activeElement.tagName;
@@ -2692,7 +2712,6 @@
         }
       });
 
-      // 리사이즈, 화면 회전, 모바일 뒤로가기
       window.addEventListener('resize', updateOrientationLayout);
       window.addEventListener('orientationchange', () => {
         updateOrientationLayout();
@@ -2712,9 +2731,9 @@
 
       // 초기 홈 미리보기 카드 3장 & 도움말 그림 빌드
       const previewCards = [
-        { shape: 0, color: 0, fill: 0 },
-        { shape: 1, color: 1, fill: 1 },
-        { shape: 2, color: 2, fill: 2 }
+        { shape: 1, color: 0, fill: 2 },
+        { shape: 2, color: 1, fill: 0 },
+        { shape: 0, color: 2, fill: 1 }
       ];
       el.homePreviewRow.innerHTML = previewCards.map(c => `<div class="mini-preview-card">${renderCardSVG(c)}</div>`).join('');
       buildHelpExamples();
@@ -2723,4 +2742,3 @@
   </script>
 </body>
 </html>
-Reorganizing the game menu button layout
