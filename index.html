@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>흥수학 놀이터</title>
+  <meta name="theme-color" content="#4338ca" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="흥수학" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <style>
     :root {
       --text-main: #0f172a;
@@ -288,6 +296,143 @@
         font-size: 0.68rem;
       }
     }
+
+    .install-wrap {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .install-btn {
+      border: 1.5px solid #4338ca;
+      background: linear-gradient(180deg, #4f46e5, #3730a3);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.24);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .install-btn:hover { filter: brightness(1.07); }
+    .install-btn:active { transform: scale(0.96); }
+
+    .install-btn .android-tag {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 설치 안내 팝업 */
+    .guide-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9000;
+    }
+
+    .guide-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px 18px;
+      border: 2px solid #c7d2fe;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+      text-align: center;
+    }
+
+    .guide-title {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .guide-text {
+      margin: 0 0 16px;
+      font-size: 0.86rem;
+      color: #475569;
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .guide-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .guide-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .guide-btn-primary {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .guide-btn-sub {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    /* 토스트 */
+    #toast-msg {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+      z-index: 9500;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 780px) {
+      .install-wrap {
+        margin-top: 6px;
+      }
+      .install-btn {
+        padding: 6px 12px;
+        font-size: 0.74rem;
+      }
+      .install-btn .android-tag {
+        font-size: 0.65rem;
+        padding: 1px 6px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -297,6 +442,12 @@
         <div class="hub-badge">🧮 수학 사고력 미니게임 모음</div>
         <h1 class="hub-title">🎪 흥수학 놀이터</h1>
         <p class="hub-sub">즐기고 싶은 수학 게임을 선택하세요!</p>
+        <div class="install-wrap" id="install-wrap">
+          <button type="button" class="install-btn" id="btn-install-app">
+            <span>📲 바탕화면에 앱 설치</span>
+            <span class="android-tag">안드로이드 전용</span>
+          </button>
+        </div>
       </header>
 
       <section class="games-grid" aria-label="게임 목록">
@@ -408,5 +559,141 @@
       </footer>
     </main>
   </div>
+  <!-- 설치 안내 모달 -->
+  <div id="guide-modal" class="guide-backdrop hidden">
+    <div class="guide-card">
+      <h2 class="guide-title" id="guide-title">앱 설치 안내</h2>
+      <p class="guide-text" id="guide-text"></p>
+      <div class="guide-actions">
+        <a id="btn-open-chrome" class="guide-btn guide-btn-primary hidden" href="#">크롬으로 열기</a>
+        <button type="button" class="guide-btn guide-btn-sub" id="btn-guide-close">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-msg" class="hidden"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const installWrap = document.getElementById('install-wrap');
+      const btnInstall = document.getElementById('btn-install-app');
+      const guideModal = document.getElementById('guide-modal');
+      const guideTitle = document.getElementById('guide-title');
+      const guideText = document.getElementById('guide-text');
+      const btnOpenChrome = document.getElementById('btn-open-chrome');
+      const btnGuideClose = document.getElementById('btn-guide-close');
+      const toastEl = document.getElementById('toast-msg');
+
+      let deferredPrompt = null;
+      let toastTimer = null;
+
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|BAND|Line/i.test(ua);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      // 이미 바탕화면 앱으로 실행 중이면 설치 버튼 숨김
+      if (isStandalone) {
+        installWrap.classList.add('hidden');
+      }
+
+      // 서비스 워커 등록 (안드로이드 설치 팝업 활성화용)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // 안드로이드 크롬·삼성 인터넷 설치 가능 이벤트 캐치
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone) {
+          installWrap.classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        installWrap.classList.add('hidden');
+        showToast('바탕화면에 흥수학 놀이터가 설치되었습니다!');
+      });
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      }
+
+      function openGuide(title, text, showChromeBtn = false) {
+        guideTitle.textContent = title;
+        guideText.innerHTML = text;
+        if (showChromeBtn) {
+          const cleanUrl = location.href.replace(/^https?:\/\//i, '');
+          btnOpenChrome.href = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+          btnOpenChrome.classList.remove('hidden');
+        } else {
+          btnOpenChrome.classList.add('hidden');
+        }
+        guideModal.classList.remove('hidden');
+      }
+
+      btnInstall.addEventListener('click', async () => {
+        // 1) 안드로이드 원클릭 설치 팝업이 준비된 경우 바로 실행
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          try {
+            const choice = await deferredPrompt.userChoice;
+            if (choice.outcome === 'accepted') {
+              installWrap.classList.add('hidden');
+              showToast('바탕화면에 아이콘을 추가하고 있습니다...');
+            }
+          } catch (_) {}
+          deferredPrompt = null;
+          return;
+        }
+
+        // 2) 안드로이드 카톡·네이버 등 인앱 브라우저인 경우
+        if (isAndroid && isInApp) {
+          openGuide(
+            '크롬에서 열어 주세요',
+            '카톡·네이버 앱 안에서는 바로 설치할 수 없어요.<br />아래 <strong>크롬으로 열기</strong>를 누른 뒤 설치 버튼을 다시 눌러 주세요.',
+            true
+          );
+          return;
+        }
+
+        // 3) 안드로이드 일반 브라우저지만 자동 팝업이 아직 안 뜬 경우
+        if (isAndroid) {
+          openGuide(
+            '브라우저 메뉴에서 추가해 주세요',
+            '이미 설치되어 있거나 자동 설치 팝업이 잠시 제한된 상태예요.<br />우측 상단 <strong>⋮</strong> (또는 하단 <strong>≡</strong>) 메뉴에서 <strong>홈 화면에 추가</strong>를 눌러 주세요.',
+            false
+          );
+          return;
+        }
+
+        // 4) 안드로이드가 아닌 기기(아이폰·PC)
+        openGuide(
+          '안드로이드 전용 기능입니다',
+          '원클릭 앱 설치 버튼은 <strong>안드로이드 스마트폰</strong>(크롬·삼성 인터넷)에서만 작동합니다.',
+          false
+        );
+      });
+
+      btnGuideClose.addEventListener('click', () => {
+        guideModal.classList.add('hidden');
+      });
+
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) {
+          guideModal.classList.add('hidden');
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
