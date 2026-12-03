@@ -1,0 +1,19 @@
+{
+  "name": "흥수학 놀이터",
+  "short_name": "흥수학",
+  "description": "싸과게임 · 흥트 · 렌조쿠 수학 사고력 미니게임 모음",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eff6ff",
+  "theme_color": "#4338ca",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
