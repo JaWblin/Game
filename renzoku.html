@@ -344,6 +344,14 @@
       z-index: 3;
     }
 
+    /* 메모 모드 활성화 시 선택 셀을 주황색 점선 테두리로 확실히 구분 */
+    #renzoku-board.memo-active .rz-cell.selected {
+      border: 2.5px dashed #f59e0b !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45), inset 0 0 0 1px rgba(245, 158, 11, 0.45);
+      background: #fffbeb;
+      z-index: 3;
+    }
+
     /* 스샷 기준 오류 표시: 초기 힌트 칸은 빨간 테두리, 입력 숫자는 빨간 글씨 */
     .rz-cell.given.error {
       border-color: var(--err-red) !important;
@@ -451,6 +459,16 @@
     }
     .num-btn:active { transform: scale(0.94); }
     .num-btn:hover { background: #fef9e7; }
+    .num-btn.completed {
+      background: #3b4252;
+      color: #94a3b8;
+      border-color: #475569;
+      box-shadow: 0 2px 0 #1e293b;
+      opacity: 0.72;
+    }
+    .num-btn.completed:hover {
+      background: #475569;
+    }
 
     .tool-pad {
       display: grid;
@@ -499,13 +517,18 @@
       margin-top: 2px;
     }
 
+    /* 왼손 이동 패드 (PC 및 한손 모드에서는 숨김) */
+    #left-nav-pad {
+      display: none;
+    }
+
     /* ===== 모바일 세로모드 (한손 모드 / 양손 모드) ===== */
-    @media (max-width: 760px) {
+    @media (max-width: 820px) {
       #workspace {
         flex-direction: column;
         justify-content: space-between;
-        gap: 8px;
-        padding: 8px 10px max(12px, env(safe-area-inset-bottom));
+        gap: 6px;
+        padding: 6px 10px max(10px, env(safe-area-inset-bottom));
       }
 
       #board-container {
@@ -517,19 +540,19 @@
       #controls-wrap {
         width: 100%;
         border-left: none;
-        border-top: 2px solid #334155;
+        border-top: 1.5px solid #334155;
         padding-left: 0;
-        padding-top: 8px;
-        gap: 8px;
+        padding-top: 6px;
+        gap: 6px;
         flex: 0 0 auto;
       }
 
       .shortcut-hint { display: none; }
 
-      /* 한손 모드 (기본): 위 숫자 가로 1줄 + 아래 도구 버튼 1줄 */
+      /* 한손 모드 (기본): 위 숫자 가로 1줄 + 아래 도구 버튼 2줄 */
       #controls-wrap.hand-one .pc-layout-row {
         flex-direction: column;
-        gap: 8px;
+        gap: 7px;
         width: 100%;
       }
       #controls-wrap.hand-one .num-pad {
@@ -553,24 +576,173 @@
         grid-column: span 2;
       }
 
-      /* 양손 모드: 왼손(메모/지우기/취소/다시) | 오른손(숫자패드) 좌우 분할 */
+      /* ===== 양손 모드: 상단 얇은 도구 1줄 + 하단 좌(십자/조이스틱+메모) / 우(숫자패드) ===== */
       #controls-wrap.hand-two .pc-layout-row {
         display: grid;
-        grid-template-columns: 1fr 1.25fr;
-        gap: 10px;
+        grid-template-columns: 1fr 1.12fr;
+        grid-template-rows: auto auto;
+        gap: 7px 10px;
         width: 100%;
-        align-items: stretch;
+        align-items: center;
       }
+
+      /* 보드와 조작부 사이 얇은 1줄 도구바 */
       #controls-wrap.hand-two .tool-pad {
-        order: 1;
+        grid-column: 1 / -1;
+        grid-row: 1;
+        display: flex;
+        align-items: center;
+        gap: 4px;
         width: 100%;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
+        padding-bottom: 5px;
+        border-bottom: 1px solid #282f3c;
       }
-      #controls-wrap.hand-two .num-pad {
-        order: 2;
+      #controls-wrap.hand-two .tool-pad .tool-btn {
+        flex: 1 1 0;
+        padding: 5px 2px;
+        font-size: 0.7rem;
+        border-radius: 7px;
+        gap: 2px;
+      }
+      /* 메모 버튼은 왼손 조작부에 별도 배치하므로 상단 얇은 바에서는 숨김 */
+      #controls-wrap.hand-two #btn-memo {
+        display: none;
+      }
+
+      /* 좌측 왼손 조작부 (십자키 / 조이스틱 전환 + 메모) */
+      #controls-wrap.hand-two #left-nav-pad {
+        grid-column: 1;
+        grid-row: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .left-nav-header {
+        display: flex;
+        gap: 5px;
+        width: 100%;
+        max-width: 152px;
+      }
+      .left-mini-btn {
+        flex: 1 1 0;
+        padding: 5px 4px;
+        border-radius: 8px;
+        border: 1.5px solid #475569;
+        background: var(--bg-panel-soft);
+        color: #e2e8f0;
+        font-size: 0.72rem;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+      .left-mini-btn.memo-on {
+        background: #f59e0b;
+        border-color: #fde047;
+        color: #1e1b4b;
+        box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+      }
+
+      /* 십자 방향 패드 */
+      #dpad-wrap {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(3, 38px);
+        gap: 4px;
+        justify-content: center;
+        align-items: center;
+      }
+      .dpad-btn {
+        width: 44px;
+        height: 38px;
+        border-radius: 9px;
+        border: 1.5px solid #475569;
+        background: #282f3c;
+        color: #f1f5f9;
+        font-size: 1.05rem;
+        font-weight: 900;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+        box-shadow: 0 2px 0 #0f172a;
+        transition: transform 0.06s ease, background 0.1s ease;
+      }
+      .dpad-btn:active, .dpad-btn.pressed {
+        transform: scale(0.92);
+        background: #38bdf8;
+        color: #0f172a;
+        border-color: #7dd3fc;
+      }
+      .dpad-center {
+        font-size: 0.92rem;
+        background: #1e293b;
+        border-color: #64748b;
+      }
+      .dpad-center.memo-on {
+        background: #f59e0b;
+        border-color: #fde047;
+        color: #1e1b4b;
+      }
+
+      /* 가상 조이스틱 */
+      #joystick-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 122px;
+      }
+      #joystick-base {
+        position: relative;
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        background: radial-gradient(circle at center, #1e293b 0%, #111827 100%);
+        border: 2px solid #475569;
+        box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+        touch-action: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .joy-arrow {
+        position: absolute;
+        font-size: 0.68rem;
+        color: #64748b;
+        pointer-events: none;
+        font-weight: 900;
+      }
+      .joy-arrow.up { top: 6px; left: 50%; transform: translateX(-50%); }
+      .joy-arrow.down { bottom: 6px; left: 50%; transform: translateX(-50%); }
+      .joy-arrow.left { left: 8px; top: 50%; transform: translateY(-50%); }
+      .joy-arrow.right { right: 8px; top: 50%; transform: translateY(-50%); }
+      .joy-arrow.lit { color: #38bdf8; }
+
+      #joystick-knob {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #7dd3fc 0%, #0284c7 70%, #0369a1 100%);
+        border: 2px solid #bae6fd;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.55);
+        pointer-events: none;
+        transition: transform 0.08s ease-out;
+      }
+      #joystick-base.dragging #joystick-knob {
+        transition: none;
+      }
+
+      /* 우측 오른손 숫자패드 */
+      #controls-wrap.hand-two .num-pad {
+        grid-column: 2;
+        grid-row: 2;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
         gap: 6px;
         width: 100%;
         align-content: center;
@@ -578,7 +750,7 @@
       #controls-wrap.hand-two .num-btn {
         width: 100%;
         height: 44px;
-        font-size: 1.28rem;
+        font-size: 1.32rem;
       }
     }
 
@@ -906,6 +1078,32 @@
 
         <aside id="controls-wrap" class="hand-one">
           <div class="pc-layout-row">
+            <div id="left-nav-pad">
+              <div class="left-nav-header">
+                <button type="button" class="left-mini-btn" id="btn-left-memo" title="메모 전환">✏️ 메모</button>
+                <button type="button" class="left-mini-btn" id="btn-nav-toggle" title="십자/조이스틱 전환">🕹️ 스틱</button>
+              </div>
+              <div id="dpad-wrap">
+                <div></div>
+                <button type="button" class="dpad-btn" data-dir="up" aria-label="위로">▲</button>
+                <div></div>
+                <button type="button" class="dpad-btn" data-dir="left" aria-label="왼쪽으로">◀</button>
+                <button type="button" class="dpad-btn dpad-center" id="btn-dpad-memo" aria-label="메모 전환">✏️</button>
+                <button type="button" class="dpad-btn" data-dir="right" aria-label="오른쪽으로">▶</button>
+                <div></div>
+                <button type="button" class="dpad-btn" data-dir="down" aria-label="아래로">▼</button>
+                <div></div>
+              </div>
+              <div id="joystick-wrap" class="hidden">
+                <div id="joystick-base" aria-label="방향 조이스틱">
+                  <span class="joy-arrow up" id="joy-arr-up">▲</span>
+                  <span class="joy-arrow down" id="joy-arr-down">▼</span>
+                  <span class="joy-arrow left" id="joy-arr-left">◀</span>
+                  <span class="joy-arrow right" id="joy-arr-right">▶</span>
+                  <div id="joystick-knob"></div>
+                </div>
+              </div>
+            </div>
             <div class="num-pad" id="num-pad"></div>
             <div class="tool-pad">
               <button type="button" class="tool-btn" id="btn-memo" title="메모 모드 전환 (+)">✏️ 메모</button>
@@ -914,7 +1112,7 @@
               <button type="button" class="tool-btn" id="btn-redo" title="다시 실행 (Ctrl+Shift+Z)">↪ 다시</button>
               <button type="button" class="tool-btn" id="btn-check" title="현재 답안 검사">🔍 체크</button>
               <button type="button" class="tool-btn" id="btn-reset" title="현재 문제 입력 초기화">↺ 초기화</button>
-              <button type="button" class="tool-btn span-2" id="btn-next-puzzle" title="새 문제 풀기">🔀 다음 문제</button>
+              <button type="button" class="tool-btn span-2" id="btn-next-puzzle" title="새 문제 풀기">🔀 다음</button>
             </div>
           </div>
           <div class="shortcut-hint">
@@ -1117,6 +1315,7 @@
         selected: { r: 0, c: 0 },
         memoMode: false,
         handMode: 'one', // 'one' | 'two'
+        navType: 'dpad', // 'dpad' | 'stick'
         undoStack: [],
         redoStack: [],
         elapsedMs: 0,
@@ -1156,6 +1355,20 @@
         boardContainer: document.getElementById('board-container'),
         board: document.getElementById('renzoku-board'),
         controlsWrap: document.getElementById('controls-wrap'),
+        leftNavPad: document.getElementById('left-nav-pad'),
+        btnLeftMemo: document.getElementById('btn-left-memo'),
+        btnNavToggle: document.getElementById('btn-nav-toggle'),
+        dpadWrap: document.getElementById('dpad-wrap'),
+        btnDpadMemo: document.getElementById('btn-dpad-memo'),
+        joystickWrap: document.getElementById('joystick-wrap'),
+        joystickBase: document.getElementById('joystick-base'),
+        joystickKnob: document.getElementById('joystick-knob'),
+        joyArrows: {
+          up: document.getElementById('joy-arr-up'),
+          down: document.getElementById('joy-arr-down'),
+          left: document.getElementById('joy-arr-left'),
+          right: document.getElementById('joy-arr-right')
+        },
         numPad: document.getElementById('num-pad'),
         btnMemo: document.getElementById('btn-memo'),
         btnErase: document.getElementById('btn-erase'),
@@ -1755,16 +1968,40 @@
         }
       }
 
+      function setNavType(type) {
+        state.navType = (type === 'stick') ? 'stick' : 'dpad';
+        try { localStorage.setItem('renzoku_nav_type', state.navType); } catch {}
+        const isStick = (state.navType === 'stick');
+        el.dpadWrap.classList.toggle('hidden', isStick);
+        el.joystickWrap.classList.toggle('hidden', !isStick);
+        el.btnNavToggle.textContent = isStick ? '✚ 십자키' : '🕹️ 스틱';
+        if (state.screen === 'playing' || state.screen === 'tutorial') {
+          requestAnimationFrame(resizeBoard);
+        }
+      }
+
       function setMemoMode(on) {
         state.memoMode = !!on;
+        el.board.classList.toggle('memo-active', state.memoMode);
         el.btnMemo.classList.toggle('memo-on', state.memoMode);
         el.btnMemo.textContent = state.memoMode ? '✏️ 메모 ON' : '✏️ 메모';
+        el.btnLeftMemo.classList.toggle('memo-on', state.memoMode);
+        el.btnLeftMemo.textContent = state.memoMode ? '✏️ 메모 ON' : '✏️ 메모';
+        el.btnDpadMemo.classList.toggle('memo-on', state.memoMode);
+      }
+
+      function moveSelection(dr, dc) {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        state.selected.r = (state.selected.r + dr + state.n) % state.n;
+        state.selected.c = (state.selected.c + dc + state.n) % state.n;
+        sound.sfxNote();
+        renderBoard(false);
       }
 
       /* ================= 보드 반응형 사이징 ================= */
       function resizeBoard() {
         const n = state.n;
-        const isMobile = window.innerWidth <= 760;
+        const isMobile = window.innerWidth <= 820;
         let availW, availH;
         if (isMobile) {
           availW = el.boardContainer.clientWidth - 20;
@@ -1846,16 +2083,45 @@
       }
 
       /* ================= 보드 & 숫자패드 렌더링 ================= */
+      function isDigitFullyPlaced(digit) {
+        const n = state.n;
+        if (!state.values || state.values.length !== n) return false;
+        const colCounts = new Int32Array(n);
+        for (let r = 0; r < n; r++) {
+          let rowCnt = 0;
+          for (let c = 0; c < n; c++) {
+            if (state.values[r][c] === digit) {
+              rowCnt++;
+              colCounts[c]++;
+            }
+          }
+          if (rowCnt !== 1) return false;
+        }
+        for (let c = 0; c < n; c++) {
+          if (colCounts[c] !== 1) return false;
+        }
+        return true;
+      }
+
+      function updateNumPadStates() {
+        el.numPad.querySelectorAll('.num-btn').forEach(btn => {
+          const d = Number(btn.dataset.digit);
+          btn.classList.toggle('completed', isDigitFullyPlaced(d));
+        });
+      }
+
       function buildNumPad() {
         el.numPad.innerHTML = '';
         for (let d = 1; d <= state.n; d++) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'num-btn';
+          btn.dataset.digit = String(d);
           btn.textContent = String(d);
           btn.addEventListener('click', () => handleDigitInput(d));
           el.numPad.appendChild(btn);
         }
+        updateNumPadStates();
       }
 
       function renderBoard(masked = false) {
@@ -1923,6 +2189,7 @@
 
         el.btnUndo.disabled = (state.undoStack.length === 0);
         el.btnRedo.disabled = (state.redoStack.length === 0);
+        updateNumPadStates();
       }
 
       /* ================= 입력 / 메모 / 지우기 / 취소 / 다시실행 ================= */
@@ -2472,10 +2739,10 @@
           return;
         }
         // 방향키 이동
-        if (e.key === 'ArrowUp') { e.preventDefault(); state.selected.r = (state.selected.r + state.n - 1) % state.n; renderBoard(false); }
-        else if (e.key === 'ArrowDown') { e.preventDefault(); state.selected.r = (state.selected.r + 1) % state.n; renderBoard(false); }
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); state.selected.c = (state.selected.c + state.n - 1) % state.n; renderBoard(false); }
-        else if (e.key === 'ArrowRight') { e.preventDefault(); state.selected.c = (state.selected.c + 1) % state.n; renderBoard(false); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); moveSelection(-1, 0); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); moveSelection(1, 0); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); moveSelection(0, -1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); moveSelection(0, 1); }
       });
 
       /* ================= 이벤트 바인딩 ================= */
@@ -2495,7 +2762,123 @@
       el.btnGameHelp.addEventListener('click', openHelpModal);
       el.btnHelpClose.addEventListener('click', closeHelpModal);
 
-      el.btnMemo.addEventListener('click', () => { setMemoMode(!state.memoMode); sound.sfxNote(); });
+      const toggleMemoAction = () => { setMemoMode(!state.memoMode); sound.sfxNote(); };
+      el.btnMemo.addEventListener('click', toggleMemoAction);
+      el.btnLeftMemo.addEventListener('click', toggleMemoAction);
+      el.btnDpadMemo.addEventListener('click', toggleMemoAction);
+      el.btnNavToggle.addEventListener('click', () => {
+        setNavType(state.navType === 'dpad' ? 'stick' : 'dpad');
+        sound.sfxNote();
+      });
+
+      /* ===== 양손 모드 십자키 (누르고 있으면 연속 이동) ===== */
+      const DIR_DELTAS = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+      let dpadDelayTimer = null;
+      let dpadRepeatTimer = null;
+      function stopDpadRepeat() {
+        if (dpadDelayTimer) { clearTimeout(dpadDelayTimer); dpadDelayTimer = null; }
+        if (dpadRepeatTimer) { clearInterval(dpadRepeatTimer); dpadRepeatTimer = null; }
+        el.dpadWrap.querySelectorAll('.dpad-btn.pressed').forEach(b => b.classList.remove('pressed'));
+      }
+      el.dpadWrap.querySelectorAll('[data-dir]').forEach(btn => {
+        const dir = btn.dataset.dir;
+        const [dr, dc] = DIR_DELTAS[dir];
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          stopDpadRepeat();
+          btn.classList.add('pressed');
+          try { btn.setPointerCapture(e.pointerId); } catch {}
+          moveSelection(dr, dc);
+          dpadDelayTimer = setTimeout(() => {
+            dpadRepeatTimer = setInterval(() => moveSelection(dr, dc), 155);
+          }, 260);
+        });
+        btn.addEventListener('pointerup', stopDpadRepeat);
+        btn.addEventListener('pointercancel', stopDpadRepeat);
+      });
+
+      /* ===== 양손 모드 가상 조이스틱 ===== */
+      let joyPointerId = null;
+      let joyDir = null;
+      let joyDelayTimer = null;
+      let joyRepeatTimer = null;
+
+      function setJoyArrowLit(dir) {
+        Object.entries(el.joyArrows).forEach(([k, node]) => {
+          if (node) node.classList.toggle('lit', k === dir);
+        });
+      }
+
+      function stopJoyRepeat() {
+        if (joyDelayTimer) { clearTimeout(joyDelayTimer); joyDelayTimer = null; }
+        if (joyRepeatTimer) { clearInterval(joyRepeatTimer); joyRepeatTimer = null; }
+      }
+
+      function updateJoystickFromEvent(e) {
+        const rect = el.joystickBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        const maxR = 32;
+        const clamped = Math.min(dist, maxR);
+        const ang = Math.atan2(dy, dx);
+        const kx = dist > 0 ? Math.cos(ang) * clamped : 0;
+        const ky = dist > 0 ? Math.sin(ang) * clamped : 0;
+        el.joystickKnob.style.transform = `translate(${kx.toFixed(1)}px, ${ky.toFixed(1)}px)`;
+
+        let nextDir = null;
+        if (dist >= 16) {
+          if (Math.abs(dx) >= Math.abs(dy)) nextDir = dx > 0 ? 'right' : 'left';
+          else nextDir = dy > 0 ? 'down' : 'up';
+        }
+
+        if (nextDir !== joyDir) {
+          stopJoyRepeat();
+          joyDir = nextDir;
+          setJoyArrowLit(joyDir);
+          if (joyDir) {
+            const [dr, dc] = DIR_DELTAS[joyDir];
+            moveSelection(dr, dc);
+            joyDelayTimer = setTimeout(() => {
+              joyRepeatTimer = setInterval(() => {
+                if (joyDir) {
+                  const [r2, c2] = DIR_DELTAS[joyDir];
+                  moveSelection(r2, c2);
+                }
+              }, 175);
+            }, 250);
+          }
+        }
+      }
+
+      function resetJoystick() {
+        stopJoyRepeat();
+        joyPointerId = null;
+        joyDir = null;
+        setJoyArrowLit(null);
+        el.joystickBase.classList.remove('dragging');
+        el.joystickKnob.style.transform = 'translate(0px, 0px)';
+      }
+
+      el.joystickBase.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        joyPointerId = e.pointerId;
+        el.joystickBase.classList.add('dragging');
+        try { el.joystickBase.setPointerCapture(e.pointerId); } catch {}
+        updateJoystickFromEvent(e);
+      });
+      el.joystickBase.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== joyPointerId) return;
+        e.preventDefault();
+        updateJoystickFromEvent(e);
+      });
+      el.joystickBase.addEventListener('pointerup', (e) => {
+        if (e.pointerId !== joyPointerId) return;
+        resetJoystick();
+      });
+      el.joystickBase.addEventListener('pointercancel', resetJoystick);
       el.btnErase.addEventListener('click', handleErase);
       el.btnUndo.addEventListener('click', handleUndo);
       el.btnRedo.addEventListener('click', handleRedo);
@@ -2588,9 +2971,14 @@
         const s = localStorage.getItem('renzoku_hand_mode');
         if (s === 'one' || s === 'two') savedHand = s;
       } catch {}
+      let savedNav = 'dpad';
+      try {
+        const nv = localStorage.getItem('renzoku_nav_type');
+        if (nv === 'dpad' || nv === 'stick') savedNav = nv;
+      } catch {}
       setHandMode(savedHand);
+      setNavType(savedNav);
     })();
   </script>
 </body>
 </html>
-Reorganizing the game menu button layout
