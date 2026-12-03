@@ -581,19 +581,20 @@
       position: absolute;
       top: 7px;
       left: 8px;
-      min-width: 24px;
+      min-width: 34px;
       height: 22px;
-      padding: 0 5px;
+      padding: 0 6px;
       border-radius: 6px;
       background: rgba(241, 245, 249, 0.94);
       border: 1.5px solid #cbd5e1;
       color: #475569;
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       font-weight: 900;
       line-height: 19px;
       text-align: center;
       pointer-events: none;
       box-shadow: 0 1px 0 #cbd5e1;
+      letter-spacing: -0.02em;
     }
 
     .set-card.selected .card-keycap {
@@ -1155,7 +1156,7 @@
         <strong>🎯 목표:</strong> 120초 동안 9장(3×3)의 카드 중 <strong>흥트</strong>가 되는 <strong>3장</strong>을 찾아 클릭하세요! (1흥트당 +1점, 바닥에는 항상 흥트가 1개 이상 존재합니다.)<br />
         <strong>📌 3가지 속성:</strong> <strong>모양</strong>(타원·다이아몬드·물결), <strong>색상</strong>(빨강·초록·보라), <strong>무늬</strong>(꽉참·줄무늬·비어있음)<br />
         <strong>💡 핵심 규칙:</strong> 고른 3장이 각 속성마다 <strong>모두 같거나, 모두 달라야</strong> 흥트가 됩니다! (2장만 같고 1장만 다르면 탈락)<br />
-        <strong>⌨️ PC 단축키:</strong> <code>Q·W·E</code> (윗줄) / <code>A·S·D</code> (가운데) / <code>Z·X·C</code> (아랫줄) — 한/영 상태와 상관없이 바로 선택·해제됩니다.
+        <strong>⌨️ PC 단축키:</strong> 숫자패드·숫자키 <code>7·8·9 / 4·5·6 / 1·2·3</code> 또는 영문키 <code>Q·W·E / A·S·D / Z·X·C</code> — 한/영 상태와 상관없이 바로 선택·해제됩니다.
       </div>
 
       <div class="help-section" id="help-visual-examples"></div>
@@ -1292,13 +1293,19 @@
       const WRONG_LIMIT = 4;
       const COOLDOWN_MS = 1500;
 
-      // PC 3×3 카드 단축키 (e.code 기준이라 한/영 상태 무관하게 작동)
-      const CARD_KEY_CODES = [
-        'KeyQ', 'KeyW', 'KeyE',
-        'KeyA', 'KeyS', 'KeyD',
-        'KeyZ', 'KeyX', 'KeyC'
-      ];
-      const CARD_KEY_LABELS = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C'];
+      // PC 3×3 카드 단축키 (숫자패드 789/456/123 + 숫자키 789/456/123 + 영문 QWE/ASD/ZXC 모두 지원)
+      const CARD_KEY_MAP = {
+        Numpad7: 0, Digit7: 0, KeyQ: 0,
+        Numpad8: 1, Digit8: 1, KeyW: 1,
+        Numpad9: 2, Digit9: 2, KeyE: 2,
+        Numpad4: 3, Digit4: 3, KeyA: 3,
+        Numpad5: 4, Digit5: 4, KeyS: 4,
+        Numpad6: 5, Digit6: 5, KeyD: 5,
+        Numpad1: 6, Digit1: 6, KeyZ: 6,
+        Numpad2: 7, Digit2: 7, KeyX: 7,
+        Numpad3: 8, Digit3: 8, KeyC: 8
+      };
+      const CARD_KEY_LABELS = ['7·Q', '8·W', '9·E', '4·A', '5·S', '6·D', '1·Z', '2·X', '3·C'];
 
       /* ================= 27종 카드 정의 (개수 1 고정: shape 0..2, color 0..2, fill 0..2) ================= */
       const SHAPE_NAMES = ['타원', '다이아몬드', '물결'];
@@ -2694,7 +2701,7 @@
         await renderRankings();
       });
 
-      // PC 키보드 단축키 (QWE / ASD / ZXC — e.code 사용으로 한글 상태에서도 동작)
+      // PC 키보드 단축키 (숫자패드·숫자키 789/456/123 + 영문 QWE/ASD/ZXC — e.code 사용으로 한/영·NumLock 무관)
       window.addEventListener('keydown', (e) => {
         if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
         const tag = document.activeElement && document.activeElement.tagName;
@@ -2705,8 +2712,8 @@
             !el.modalRanking.classList.contains('hidden') ||
             !el.modalPin.classList.contains('hidden')) return;
 
-        const slotIdx = CARD_KEY_CODES.indexOf(e.code);
-        if (slotIdx >= 0) {
+        const slotIdx = CARD_KEY_MAP[e.code];
+        if (slotIdx !== undefined) {
           e.preventDefault();
           handleCardClick(slotIdx);
         }
