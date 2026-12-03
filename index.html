@@ -125,10 +125,10 @@
 
     .game-card.apple { border-color: #bbf7d0; }
     .game-card.apple:hover { border-color: #22c55e; }
-    .game-card.set { border-color: #c7d2fe; }
-    .game-card.set:hover { border-color: #6366f1; }
+    .game-card.heungt { border-color: #93c5fd; }
+    .game-card.heungt:hover { border-color: #0284c7; }
     .game-card.renzoku { border-color: #bae6fd; }
-    .game-card.renzoku:hover { border-color: #0284c7; }
+    .game-card.renzoku:hover { border-color: #0ea5e9; }
 
     .card-thumb {
       width: 100%;
@@ -141,7 +141,7 @@
       overflow: hidden;
     }
     .game-card.apple .card-thumb { background: radial-gradient(circle at top, #f7fee7 0%, #dcfce7 100%); }
-    .game-card.set .card-thumb { background: radial-gradient(circle at top, #f5f3ff 0%, #e0e7ff 100%); }
+    .game-card.heungt .card-thumb { background: radial-gradient(circle at center, #183d5e 0%, #0b2036 100%); }
     .game-card.renzoku .card-thumb { background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); }
 
     .card-thumb svg {
@@ -174,7 +174,7 @@
       white-space: nowrap;
     }
     .game-card.apple .tag { background: #dcfce7; color: #166534; }
-    .game-card.set .tag { background: #e0e7ff; color: #3730a3; }
+    .game-card.heungt .tag { background: #dbeafe; color: #1e40af; }
     .game-card.renzoku .tag { background: #e0f2fe; color: #075985; }
 
     .card-name {
@@ -207,7 +207,7 @@
       gap: 6px;
     }
     .game-card.apple .play-cta { background: linear-gradient(180deg, #4ade80, #16a34a); box-shadow: 0 3px 0 #15803d; }
-    .game-card.set .play-cta { background: linear-gradient(180deg, #6366f1, #4338ca); box-shadow: 0 3px 0 #312e81; }
+    .game-card.heungt .play-cta { background: linear-gradient(180deg, #60a5fa, #2563eb); box-shadow: 0 3px 0 #1e40af; }
     .game-card.renzoku .play-cta { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 3px 0 #075985; }
 
     .hub-footer {
@@ -217,7 +217,6 @@
       color: #64748b;
     }
 
-    /* ===== 모바일 세로 1화면 고정 (가로형 카드 3단 배치, 스크롤 없음) ===== */
     @media (max-width: 780px) {
       .page-wrap {
         padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
@@ -334,33 +333,37 @@
           </div>
         </a>
 
-        <!-- 2. 세트게임 -->
-        <a href="./set.html" class="game-card set">
+        <!-- 2. 흥트 -->
+        <a href="./set.html" class="game-card heungt">
           <div class="card-thumb">
             <svg viewBox="0 0 240 130" aria-hidden="true">
               <defs>
-                <pattern id="hubStripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-                  <rect width="3" height="6" fill="#16a34a" fill-opacity="0.88"/>
+                <pattern id="hubHStripe" width="8" height="6" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="3" x2="8" y2="3" stroke="#8b5cf6" stroke-width="2"/>
                 </pattern>
               </defs>
-              <rect x="10" y="30" width="68" height="74" rx="12" fill="#fff" stroke="#eab308" stroke-width="3"/>
-              <rect x="20" y="53" width="48" height="28" rx="14" fill="#e11d48" stroke="#e11d48" stroke-width="3"/>
-              <rect x="86" y="30" width="68" height="74" rx="12" fill="#fff" stroke="#eab308" stroke-width="3"/>
-              <polygon points="120,46 146,67 120,88 94,67" fill="url(#hubStripe)" stroke="#16a34a" stroke-width="3.5" stroke-linejoin="round"/>
-              <rect x="162" y="30" width="68" height="74" rx="12" fill="#fff" stroke="#eab308" stroke-width="3"/>
-              <path d="M172,74 C169,61 178,52 188,56 C196,59 201,64 209,59 C217,54 224,59 221,70 C218,80 208,84 200,79 C192,74 186,72 179,78 C175,81 173,78 172,74 Z" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linejoin="round"/>
-              <rect x="86" y="6" width="68" height="22" rx="11" fill="#4f46e5"/>
-              <text x="120" y="21" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">SET +1!</text>
+              <!-- Card 1: Red Empty Diamond -->
+              <rect x="10" y="34" width="68" height="78" rx="11" fill="#ffffff" stroke="#d4cbb8" stroke-width="3"/>
+              <polygon points="44,44 63,73 44,102 25,73" fill="none" stroke="#ef4444" stroke-width="2.8" stroke-linejoin="round"/>
+              <!-- Card 2: Green Solid Vertical Squiggle -->
+              <rect x="86" y="34" width="68" height="78" rx="11" fill="#ffffff" stroke="#facc15" stroke-width="3"/>
+              <path d="M121,45 C132,45 136,54 132,62 C129,69 129,73 134,80 C138,88 134,101 119,101 C108,101 103,92 107,84 C111,77 111,74 106,66 C101,58 107,45 121,45 Z" fill="#22c55e" stroke="#22c55e" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- Card 3: Purple Horizontal-Striped Pill -->
+              <rect x="162" y="34" width="68" height="78" rx="11" fill="#ffffff" stroke="#d4cbb8" stroke-width="3"/>
+              <rect x="181" y="45" width="30" height="56" rx="15" ry="15" fill="url(#hubHStripe)" stroke="#8b5cf6" stroke-width="2.8"/>
+              <!-- Badge -->
+              <rect x="82" y="7" width="76" height="22" rx="11" fill="#2563eb"/>
+              <text x="120" y="22" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">흥트 +1!</text>
             </svg>
           </div>
           <div class="card-body">
             <div class="tag-row">
-              <span class="tag">27종 패턴</span>
+              <span class="tag">3×3 9장</span>
               <span class="tag">5단계 튜토</span>
             </div>
-            <h2 class="card-name">🃏 세트게임</h2>
-            <p class="card-desc">모양·색상·무늬가 모두 같거나 모두 다른 3장 세트 찾기! 체크리스트 튜토리얼 지원.</p>
-            <div class="play-cta">▶️ 세트게임 시작</div>
+            <h2 class="card-name">🃏 흥트</h2>
+            <p class="card-desc">모양·색상·무늬가 모두 같거나 모두 다른 3장 찾기! 체크리스트 튜토리얼 지원.</p>
+            <div class="play-cta">▶️ 흥트 시작</div>
           </div>
         </a>
 
