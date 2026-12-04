@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>흥수분해 - 흥수학 놀이터 · 교실</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-top: #0f172a;
@@ -54,6 +57,29 @@
 
     .hidden {
       display: none !important;
+    }
+
+    /* ===== 한국 교과서·수능식 수학 세리프 이탤릭체 ===== */
+    .math-expr {
+      font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-weight: 700;
+      font-variant-numeric: lining-nums;
+      letter-spacing: 0.015em;
+    }
+    .mv {
+      font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      padding-right: 0.05em;
+    }
+    .msup {
+      font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-size: 0.62em;
+      font-style: normal;
+      font-weight: 700;
+      vertical-align: super;
+      line-height: 0;
+      margin-left: 0.02em;
     }
 
     /* ===== 앱 셸 ===== */
@@ -622,12 +648,13 @@
 
     /* 모드 2 & 3: 이차식 표시 */
     .poly-display {
-      font-size: clamp(1.75rem, 6.8vw, 2.45rem);
-      font-weight: 900;
+      font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-size: clamp(1.9rem, 7.2vw, 2.7rem);
+      font-weight: 700;
       color: #ffffff;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.02em;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.25;
       padding: 4px 8px;
       text-shadow: 0 2px 12px rgba(56, 189, 248, 0.28);
     }
@@ -862,6 +889,53 @@
       gap: 4px;
     }
 
+    /* 5칸 × 4줄 한손 큰 버튼 레이아웃 */
+    .pad-dock-grid5 .pad-row {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .pad-dock-grid5 .num-key {
+      height: 45px;
+      font-size: clamp(0.96rem, 4.2vw, 1.16rem);
+      border-radius: 11px;
+    }
+    .pad-dock-grid5 .pad-sep {
+      height: 3px;
+    }
+    .pad-sep {
+      height: 0;
+    }
+
+    .num-key.action-back {
+      background: linear-gradient(180deg, #f87171, #dc2626);
+      box-shadow: 0 3px 0 #991b1b;
+      font-size: clamp(0.76rem, 3.2vw, 0.92rem);
+    }
+    .num-key.action-clear {
+      background: linear-gradient(180deg, #64748b, #475569);
+      box-shadow: 0 3px 0 #334155;
+      font-size: clamp(0.74rem, 3.1vw, 0.88rem);
+    }
+
+    .neg-pending-badge {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(56, 189, 248, 0.24);
+      border: 1.5px solid #38bdf8;
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      margin-left: 4px;
+      animation: feverBounce 0.45s infinite alternate;
+    }
+
+    .pad-neg-highlight .num-key.neg:not(:disabled) {
+      box-shadow: 0 0 0 2px #fde047, 0 3px 0 var(--neg-shadow);
+      filter: brightness(1.12);
+    }
+
     .num-key {
       height: 50px;
       border: none;
@@ -899,10 +973,11 @@
     }
 
     /* 초소형 세로 화면 대응 */
-    @media (max-height: 670px) {
+    @media (max-height: 690px) {
       #play-stage { gap: 6px; padding: 6px 10px 4px; }
       .problem-card { padding: 10px 10px; gap: 7px; }
-      .num-key { height: 44px; }
+      .num-key { height: 42px; }
+      .pad-dock-grid5 .num-key { height: 40px; }
       .slot-btn { height: 42px; min-width: 56px; }
       .cross-slot { height: 40px; min-width: 52px; }
       .cross-board { row-gap: 8px; }
@@ -1244,12 +1319,12 @@
           <button type="button" class="mode-pill" data-mode="basic">
             <span class="mp-icon">📘</span>
             <span class="mp-name">기본 인수분해</span>
-            <span class="mp-sub">x² 계수 1 · 60초</span>
+            <span class="mp-sub"><var class="mv">x</var><sup class="msup">2</sup> 계수 1 · 60초</span>
           </button>
           <button type="button" class="mode-pill" data-mode="advanced">
             <span class="mp-icon">✖️</span>
             <span class="mp-name">심화 (X자)</span>
-            <span class="mp-sub">x² 계수 2+ · 90초</span>
+            <span class="mp-sub"><var class="mv">x</var><sup class="msup">2</sup> 계수 2+ · 90초</span>
           </button>
         </div>
 
@@ -1306,9 +1381,13 @@
         <div class="tut-pad-wrap hidden" id="tut-pad-wrap">
           <div class="pad-tools">
             <span class="pad-guide-text" id="tut-pad-guide">두 정수를 차례로 누르세요</span>
-            <button type="button" class="tool-mini-btn back-btn" id="btn-tut-back">⌫ 이전</button>
+            <div class="pad-tool-btns">
+              <button type="button" class="tool-mini-btn" id="btn-tut-layout">⌨️ 9칸 보기</button>
+              <button type="button" class="tool-mini-btn back-btn" id="btn-tut-back">⌫ 이전</button>
+            </div>
           </div>
           <div class="pad-row" id="tut-pad-pos"></div>
+          <div class="pad-sep"></div>
           <div class="pad-row" id="tut-pad-neg"></div>
         </div>
 
@@ -1369,14 +1448,19 @@
 
       <footer id="pad-dock">
         <div class="pad-tools">
-          <span class="pad-guide-text" id="pad-guide-text">두 정수를 차례로 터치하세요</span>
+          <div style="display:flex; align-items:center; min-width:0; overflow:hidden;">
+            <span class="pad-guide-text" id="pad-guide-text">두 정수를 차례로 터치하세요</span>
+            <span class="neg-pending-badge hidden" id="neg-pending-badge">− 음수 대기</span>
+          </div>
           <div class="pad-tool-btns">
-            <button type="button" class="tool-mini-btn hint-btn hidden" id="btn-hint">💡 약수 힌트</button>
+            <button type="button" class="tool-mini-btn hint-btn hidden" id="btn-hint">💡 힌트</button>
             <button type="button" class="tool-mini-btn hidden" id="btn-skip">⏭️ 패스</button>
+            <button type="button" class="tool-mini-btn" id="btn-pad-layout" title="5칸 큰 버튼 / 9칸 1줄 전환">⌨️ 9칸</button>
             <button type="button" class="tool-mini-btn back-btn" id="btn-backspace">⌫ 이전</button>
           </div>
         </div>
         <div class="pad-row" id="pad-pos"></div>
+        <div class="pad-sep"></div>
         <div class="pad-row" id="pad-neg"></div>
       </footer>
     </section>
@@ -1388,24 +1472,24 @@
       <h2 class="modal-title">📖 흥수분해 하는 법</h2>
 
       <div class="help-section">
-        <strong>1. 합·곱 찾기 &amp; 기본 인수분해 (x² 계수 = 1)</strong><br />
-        • <code>x² + (a+b)x + ab = (x + a)(x + b)</code> 원리를 이용합니다.<br />
-        • 화면의 <strong>합</strong>과 <strong>곱</strong>에 맞는 두 정수를 아래 2줄 패드에서 <strong>2번 터치</strong>하면 확인 버튼 없이 즉시 채점됩니다! (순서 무관)<br />
-        • <strong>부호 팁:</strong> 곱이 <strong>(+)</strong>면 두 수 부호가 같고, 곱이 <strong>(-)</strong>면 두 수 부호가 다릅니다!
+        <strong>1. 합·곱 찾기 &amp; 기본 인수분해 (<var class="mv">x</var><sup class="msup">2</sup> 계수 = 1)</strong><br />
+        • <span class="math-expr"><var class="mv">x</var><sup class="msup">2</sup> + (<var class="mv">a</var>+<var class="mv">b</var>)<var class="mv">x</var> + <var class="mv">ab</var> = (<var class="mv">x</var> + <var class="mv">a</var>)(<var class="mv">x</var> + <var class="mv">b</var>)</span> 원리를 이용합니다.<br />
+        • 화면의 <strong>합</strong>과 <strong>곱</strong>에 맞는 두 정수를 패드에서 <strong>2번 터치</strong>하면 확인 버튼 없이 즉시 채점됩니다! (순서 무관)<br />
+        • <strong>부호 팁:</strong> 곱이 <strong>(+)</strong>면 두 수 부호가 같고, 곱이 <strong>(−)</strong>면 두 수 부호가 다릅니다!
       </div>
 
       <div class="help-section">
         <strong>2. 심화 인수분해 (세로 X자 크로스)</strong><br />
-        • 두 인수가 세로로 배치됩니다: <code>[a]x  [b]</code> / <code>[c]x  [d]</code><br />
-        • <strong>① 첫째 x계수 → ② 둘째 x계수 → ③ 첫째 상수 → ④ 둘째 상수</strong> 순으로 자동 이동합니다.<br />
+        • 두 인수가 세로로 배치됩니다: <span class="math-expr">[<var class="mv">a</var>]<var class="mv">x</var>  [<var class="mv">b</var>]</span> / <span class="math-expr">[<var class="mv">c</var>]<var class="mv">x</var>  [<var class="mv">d</var>]</span><br />
+        • <strong>① 첫째 <var class="mv">x</var>계수 → ② 둘째 <var class="mv">x</var>계수 → ③ 첫째 상수 → ④ 둘째 상수</strong> 순으로 자동 이동합니다.<br />
         • 원하는 칸을 직접 터치해 수정하거나 <strong>⌫ 이전</strong> 버튼으로 직전 칸으로 돌아갈 수 있습니다.<br />
-        • 대각선 곱의 합 <code>a·d + c·b</code>가 가운데 x의 계수와 같으면 정답!
+        • 대각선 곱의 합 <span class="math-expr"><var class="mv">ad</var> + <var class="mv">cb</var></span>가 가운데 <var class="mv">x</var>의 계수와 같으면 정답!
       </div>
 
       <div class="help-section">
-        <strong>3. 피버타임 &amp; 랭킹전</strong><br />
-        • 5연속 정답을 달성하면 <strong>🔥 FEVER TIME</strong> 발동! (점수 2배 + 정답마다 시간 연장)<br />
-        • 연습 모드에서는 <strong>💡 약수 힌트</strong>를 자유롭게 볼 수 있으며, 랭킹전은 힌트 없이 실력으로 겨룹니다.
+        <strong>3. 한손 패드 전환 &amp; PC 키보드 단축키</strong><br />
+        • <strong>모바일 한손 패드:</strong> 우측 <strong>⌨️ 5칸 / 9칸</strong> 버튼으로 <strong>5칸×4줄 큰 버튼</strong> ↔ <strong>9칸×2줄</strong>을 자유롭게 바꿀 수 있습니다.<br />
+        • <strong>PC 단축키:</strong> 숫자키/숫자패드 <code>1~9</code>(양수), <code>-</code>(또는 <code>Space</code>) 후 <code>1~9</code> 또는 <code>Shift+1~9</code>(음수), <code>Backspace</code>(이전 칸), <code>Esc</code>(전체 비움), <code>H</code>(연습 힌트)
       </div>
 
       <div class="modal-actions">
@@ -1558,8 +1642,8 @@
         },
         basic: {
           name: '기본 인수분해',
-          title: '📘 기본 인수분해 (x² 계수 = 1)',
-          desc: 'x² + (a+b)x + ab 꼴을 보고 두 상수 a, b를 2번 터치! 합·곱 감각을 중3 인수분해로 바로 연결합니다.',
+          title: '📘 기본 인수분해 (<var class="mv">x</var><sup class="msup">2</sup> 계수 = 1)',
+          desc: '<span class="math-expr"><var class="mv">x</var><sup class="msup">2</sup> + (<var class="mv">a</var>+<var class="mv">b</var>)<var class="mv">x</var> + <var class="mv">ab</var></span> 꼴을 보고 두 상수 <var class="mv">a</var>, <var class="mv">b</var>를 2번 터치! 합·곱 감각을 중3 인수분해로 바로 연결합니다.',
           timeMs: 60000,
           comboWindowMs: 7000,
           basePoints: 10,
@@ -1567,8 +1651,8 @@
         },
         advanced: {
           name: '심화 (X자)',
-          title: '✖️ 심화 인수분해 (x² 계수 2+, 세로 X자)',
-          desc: '두 인수를 세로로 두고 [첫째 계수 → 둘째 계수 → 첫째 상수 → 둘째 상수] 순으로 입력! 대각선 곱 합을 맞춰보세요.',
+          title: '✖️ 심화 인수분해 (<var class="mv">x</var><sup class="msup">2</sup> 계수 2+, 세로 X자)',
+          desc: '두 인수를 세로로 두고 [첫째 <var class="mv">x</var>계수 → 둘째 <var class="mv">x</var>계수 → 첫째 상수 → 둘째 상수] 순으로 입력! 대각선 곱 합을 맞춰보세요.',
           timeMs: 90000,
           comboWindowMs: 12000,
           basePoints: 15,
@@ -1599,25 +1683,23 @@
 
       function fmtSigned(n) {
         if (n > 0) return `+${n}`;
-        return String(n);
-      }
-
-      function fmtSignedSpaced(n) {
-        if (n > 0) return `+ ${n}`;
-        return `- ${Math.abs(n)}`;
+        if (n < 0) return `−${Math.abs(n)}`;
+        return '0';
       }
 
       function formatQuadratic(P, Q, R) {
-        let s = (P === 1) ? 'x²' : `${P}x²`;
+        const xVar = '<var class="mv">x</var>';
+        const xSq = `${xVar}<sup class="msup">2</sup>`;
+        let s = (P === 1) ? xSq : `${P}${xSq}`;
         if (Q !== 0) {
-          if (Q === 1) s += ' + x';
-          else if (Q === -1) s += ' - x';
-          else if (Q > 0) s += ` + ${Q}x`;
-          else s += ` - ${Math.abs(Q)}x`;
+          if (Q === 1) s += ` + ${xVar}`;
+          else if (Q === -1) s += ` − ${xVar}`;
+          else if (Q > 0) s += ` + ${Q}${xVar}`;
+          else s += ` − ${Math.abs(Q)}${xVar}`;
         }
         if (R > 0) s += ` + ${R}`;
-        else if (R < 0) s += ` - ${Math.abs(R)}`;
-        return s;
+        else if (R < 0) s += ` − ${Math.abs(R)}`;
+        return `<span class="math-expr">${s}</span>`;
       }
 
       function getDivisorPairs(absNum, maxVal = 9) {
@@ -1736,14 +1818,14 @@
         {
           type: 'pad-basic',
           title: '4단계 · 실전 연결: 이차식 직접 터치!',
-          tip: 'x² + 2x - 8은 합이 +2, 곱이 -8인 두 수를 찾으면 됩니다. 아래 2줄 버튼으로 2번 눌러보세요!',
+          tip: '<span class="math-expr"><var class="mv">x</var><sup class="msup">2</sup> + 2<var class="mv">x</var> − 8</span>은 합이 +2, 곱이 −8인 두 수를 찾으면 됩니다. 아래 버튼으로 2번 눌러보세요!',
           mode: 'basic',
           prob: { P: 1, Q: 2, R: -8, sum: 2, prod: -8, a: 4, b: -2 }
         },
         {
           type: 'pad-advanced',
           title: '5단계 · 심화 X자 크로스 직접 체험!',
-          tip: '2x² + 5x + 2를 세로 X자로! ①계수(2) → ②계수(1) → ③상수(+1) → ④상수(+2) 순으로 눌러 대각선 합 5를 만들어보세요.',
+          tip: '<span class="math-expr">2<var class="mv">x</var><sup class="msup">2</sup> + 5<var class="mv">x</var> + 2</span>를 세로 X자로! ①계수(2) → ②계수(1) → ③상수(+1) → ④상수(+2) 순으로 눌러 대각선 합 5를 만들어보세요.',
           mode: 'advanced',
           prob: { P: 2, Q: 5, R: 2, a: 2, c: 1, b: 1, d: 2 }
         }
@@ -1757,11 +1839,22 @@
         ? initModeParam
         : (fromOrigin === 'classroom' ? 'basic' : 'sumprod');
 
+      const PAD_LAYOUT_KEY = 'heung_factor_pad_layout';
+      function loadInitialPadLayout() {
+        try {
+          const saved = localStorage.getItem(PAD_LAYOUT_KEY);
+          if (saved === 'grid5' || saved === 'row9') return saved;
+        } catch {}
+        return 'grid5'; // 5칸×4줄 큰 버튼 기본
+      }
+
       const state = {
         screen: 'home', // 'home' | 'tutorial' | 'countdown' | 'playing' | 'result'
         selectedMode: initialMode,
         playKind: 'ranked', // 'ranked' | 'practice'
         practiceStage: 1,
+        padLayout: loadInitialPadLayout(), // 'grid5' | 'row9'
+        kbdNegPending: false,
         problem: null,
         inputs: [],      // basic/sumprod: [v0, v1], advanced: [a, c, b, d]
         activeSlot: 0,
@@ -1826,6 +1919,7 @@
         tutChoices: document.getElementById('tut-choices'),
         tutPadWrap: document.getElementById('tut-pad-wrap'),
         tutPadGuide: document.getElementById('tut-pad-guide'),
+        btnTutLayout: document.getElementById('btn-tut-layout'),
         btnTutBack: document.getElementById('btn-tut-back'),
         tutPadPos: document.getElementById('tut-pad-pos'),
         tutPadNeg: document.getElementById('tut-pad-neg'),
@@ -1855,9 +1949,12 @@
         countdownOverlay: document.getElementById('countdown-overlay'),
         countdownText: document.getElementById('countdown-text'),
         // pad
+        padDock: document.getElementById('pad-dock'),
         padGuideText: document.getElementById('pad-guide-text'),
+        negPendingBadge: document.getElementById('neg-pending-badge'),
         btnHint: document.getElementById('btn-hint'),
         btnSkip: document.getElementById('btn-skip'),
+        btnPadLayout: document.getElementById('btn-pad-layout'),
         btnBackspace: document.getElementById('btn-backspace'),
         padPos: document.getElementById('pad-pos'),
         padNeg: document.getElementById('pad-neg'),
@@ -2156,10 +2253,11 @@
         }
       };
 
-      /* ================= 2줄 숫자 패드 생성 ================= */
-      function buildNumPads(posContainer, negContainer, onPress) {
+      /* ================= 5칸×4줄 / 9칸×2줄 전환 숫자 패드 생성 ================= */
+      function buildNumPads(posContainer, negContainer, onPress, onBack, onClear) {
         posContainer.innerHTML = '';
         negContainer.innerHTML = '';
+        const isGrid5 = state.padLayout === 'grid5';
         for (let n = 1; n <= 9; n++) {
           const bp = document.createElement('button');
           bp.type = 'button';
@@ -2173,22 +2271,71 @@
           bn.type = 'button';
           bn.className = 'num-key neg';
           bn.dataset.val = String(-n);
-          bn.textContent = `-${n}`;
+          bn.textContent = `−${n}`;
           bn.addEventListener('click', () => onPress(-n));
           negContainer.appendChild(bn);
         }
+
+        if (isGrid5) {
+          const bBack = document.createElement('button');
+          bBack.type = 'button';
+          bBack.className = 'num-key action-back';
+          bBack.dataset.action = 'back';
+          bBack.textContent = '⌫ 이전';
+          bBack.addEventListener('click', onBack);
+          posContainer.appendChild(bBack);
+
+          const bClr = document.createElement('button');
+          bClr.type = 'button';
+          bClr.className = 'num-key action-clear';
+          bClr.dataset.action = 'clear';
+          bClr.textContent = '✕ 비움';
+          bClr.addEventListener('click', onClear);
+          negContainer.appendChild(bClr);
+        }
+      }
+
+      function applyPadLayout() {
+        const isGrid5 = state.padLayout === 'grid5';
+        el.padDock.classList.toggle('pad-dock-grid5', isGrid5);
+        el.tutPadWrap.classList.toggle('pad-dock-grid5', isGrid5);
+        el.btnPadLayout.textContent = isGrid5 ? '⌨️ 9칸' : '⌨️ 5칸';
+        el.btnTutLayout.textContent = isGrid5 ? '⌨️ 9칸 보기' : '⌨️ 5칸 큰버튼';
+        el.btnBackspace.classList.toggle('hidden', isGrid5);
+        el.btnTutBack.classList.toggle('hidden', isGrid5);
+
+        buildNumPads(el.padPos, el.padNeg, handleGamePadPress, handleGameBackspace, handleGameClearInputs);
+        buildNumPads(el.tutPadPos, el.tutPadNeg, handleTutPadPress, handleTutBack, handleTutClearInputs);
+
+        if (state.screen === 'playing' || state.screen === 'countdown') renderGameStage();
+        if (state.screen === 'tutorial' && !el.tutPadWrap.classList.contains('hidden')) renderTutPadBoard();
+      }
+
+      function togglePadLayout() {
+        sound.ensureCtx(); sound.sfxTap();
+        state.padLayout = (state.padLayout === 'grid5') ? 'row9' : 'grid5';
+        try { localStorage.setItem(PAD_LAYOUT_KEY, state.padLayout); } catch {}
+        applyPadLayout();
       }
 
       function updatePadVisualMode(posContainer, negContainer, isCoeffStep) {
         posContainer.querySelectorAll('.num-key').forEach(btn => {
+          if (btn.dataset.action) { btn.disabled = false; return; }
           const n = Number(btn.dataset.val);
           btn.textContent = isCoeffStep ? String(n) : `+${n}`;
           btn.classList.toggle('coeff-mode', isCoeffStep);
           btn.disabled = isCoeffStep && n > 6;
         });
         negContainer.querySelectorAll('.num-key').forEach(btn => {
+          if (btn.dataset.action) { btn.disabled = false; return; }
           btn.disabled = isCoeffStep;
         });
+      }
+
+      function setNegPending(val) {
+        state.kbdNegPending = val;
+        el.negPendingBadge.classList.toggle('hidden', !val);
+        el.padDock.classList.toggle('pad-neg-highlight', val);
       }
 
       /* ================= 홈 모드 선택 UI ================= */
@@ -2197,8 +2344,8 @@
         state.selectedMode = mode;
         const meta = MODE_META[mode];
         el.modePills.forEach(p => p.classList.toggle('active', p.dataset.mode === mode));
-        el.modePreviewTitle.textContent = meta.title;
-        el.modePreviewDesc.textContent = meta.desc;
+        el.modePreviewTitle.innerHTML = meta.title;
+        el.modePreviewDesc.innerHTML = meta.desc;
         el.rankedBtnTitle.textContent = meta.rankedBtnText;
         el.btnStartRanked.className = 'btn play-main-btn ' + (
           mode === 'sumprod' ? 'btn-amber' : (mode === 'basic' ? 'btn-emerald' : 'btn-violet')
@@ -2237,10 +2384,10 @@
           const v0 = inputs[0], v1 = inputs[1];
           targetEl.innerHTML = `
             <div class="poly-display">${formatQuadratic(1, prob.Q, prob.R)}</div>
-            <div class="slots-pair">
-              <span>( x</span>
+            <div class="slots-pair math-expr">
+              <span>( <var class="mv">x</var></span>
               <button type="button" class="slot-btn ${activeSlot === 0 ? 'active' : ''} ${v0 !== null ? (v0 > 0 ? 'filled val-pos' : 'filled val-neg') : ''}" data-slot="0">${v0 !== null ? fmtSigned(v0) : '?'}</button>
-              <span>)( x</span>
+              <span>)( <var class="mv">x</var></span>
               <button type="button" class="slot-btn ${activeSlot === 1 ? 'active' : ''} ${v1 !== null ? (v1 > 0 ? 'filled val-pos' : 'filled val-neg') : ''}" data-slot="1">${v1 !== null ? fmtSigned(v1) : '?'}</button>
               <span>)</span>
             </div>
@@ -2258,13 +2405,13 @@
           targetEl.innerHTML = `
             <div class="poly-display">${formatQuadratic(prob.P, prob.Q, prob.R)}</div>
             <div class="cross-board">
-              <div class="cross-cell" style="grid-column:1; grid-row:1;">
-                <button type="button" class="${slotCls(0, ua, true)}" data-slot="0">${ua !== null ? ua : 'a'}</button>
-                <span>x</span>
+              <div class="cross-cell math-expr" style="grid-column:1; grid-row:1;">
+                <button type="button" class="${slotCls(0, ua, true)}" data-slot="0">${ua !== null ? ua : '<var class="mv">a</var>'}</button>
+                <var class="mv" style="font-size:1.35em;">x</var>
               </div>
-              <div class="cross-cell" style="grid-column:1; grid-row:2;">
-                <button type="button" class="${slotCls(1, uc, true)}" data-slot="1">${uc !== null ? uc : 'c'}</button>
-                <span>x</span>
+              <div class="cross-cell math-expr" style="grid-column:1; grid-row:2;">
+                <button type="button" class="${slotCls(1, uc, true)}" data-slot="1">${uc !== null ? uc : '<var class="mv">c</var>'}</button>
+                <var class="mv" style="font-size:1.35em;">x</var>
               </div>
               <div class="cross-x-wrap" aria-hidden="true">
                 <svg viewBox="0 0 60 80">
@@ -2272,11 +2419,11 @@
                   <line x1="6" y1="64" x2="54" y2="16" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
                 </svg>
               </div>
-              <div class="cross-cell" style="grid-column:3; grid-row:1;">
-                <button type="button" class="${slotCls(2, ub, false)}" data-slot="2">${ub !== null ? fmtSigned(ub) : 'b'}</button>
+              <div class="cross-cell math-expr" style="grid-column:3; grid-row:1;">
+                <button type="button" class="${slotCls(2, ub, false)}" data-slot="2">${ub !== null ? fmtSigned(ub) : '<var class="mv">b</var>'}</button>
               </div>
-              <div class="cross-cell" style="grid-column:3; grid-row:2;">
-                <button type="button" class="${slotCls(3, ud, false)}" data-slot="3">${ud !== null ? fmtSigned(ud) : 'd'}</button>
+              <div class="cross-cell math-expr" style="grid-column:3; grid-row:2;">
+                <button type="button" class="${slotCls(3, ud, false)}" data-slot="3">${ud !== null ? fmtSigned(ud) : '<var class="mv">d</var>'}</button>
               </div>
             </div>
           `;
@@ -2338,6 +2485,7 @@
       }
 
       function nextProblem() {
+        setNegPending(false);
         const stage = (state.playKind === 'practice') ? state.practiceStage : 4;
         const prevKey = state.problem ? state.problem.key : '';
         state.problem = generateProblem(state.selectedMode, stage, prevKey);
@@ -2386,9 +2534,10 @@
         if (state.screen !== 'playing' || state.pausedByHelp || state.inputLocked) return;
         if (performance.now() < state.cooldownUntil) return;
         sound.ensureCtx();
+        setNegPending(false);
 
         const mode = state.selectedMode;
-        if (mode === 'advanced' && state.activeSlot < 2 && val < 0) return;
+        if (mode === 'advanced' && state.activeSlot < 2 && (val < 0 || val > 6)) return;
 
         state.inputs[state.activeSlot] = val;
 
@@ -2417,6 +2566,11 @@
       function handleGameBackspace() {
         if (state.screen !== 'playing' || state.pausedByHelp || state.inputLocked) return;
         sound.ensureCtx();
+        if (state.kbdNegPending) {
+          setNegPending(false);
+          sound.sfxBack();
+          return;
+        }
         sound.sfxBack();
 
         if (state.inputs[state.activeSlot] !== null) {
@@ -2425,6 +2579,16 @@
           state.activeSlot -= 1;
           state.inputs[state.activeSlot] = null;
         }
+        renderGameStage();
+      }
+
+      function handleGameClearInputs() {
+        if (state.screen !== 'playing' || state.pausedByHelp || state.inputLocked) return;
+        sound.ensureCtx();
+        sound.sfxBack();
+        setNegPending(false);
+        state.inputs = Array(state.inputs.length).fill(null);
+        state.activeSlot = 0;
         renderGameStage();
       }
 
@@ -2761,7 +2925,7 @@
         state.tutSolved = false;
         el.tutStepBadge.textContent = `튜토리얼 ${state.tutIndex + 1} / ${TUTORIAL_STAGES.length}단계`;
         el.tutTitle.textContent = st.title;
-        el.tutTip.textContent = st.tip;
+        el.tutTip.innerHTML = st.tip;
 
         el.tutFeedback.classList.add('hidden');
         el.btnTutRetry.classList.add('hidden');
@@ -2842,7 +3006,7 @@
         if (state.tutSolved) return;
         sound.ensureCtx();
         const st = TUTORIAL_STAGES[state.tutIndex];
-        if (st.mode === 'advanced' && state.tutActiveSlot < 2 && val < 0) return;
+        if (st.mode === 'advanced' && state.tutActiveSlot < 2 && (val < 0 || val > 6)) return;
 
         state.tutInputs[state.tutActiveSlot] = val;
         const nextEmpty = state.tutInputs.findIndex((v, i) => i > state.tutActiveSlot && v === null);
@@ -2890,6 +3054,15 @@
           state.tutActiveSlot -= 1;
           state.tutInputs[state.tutActiveSlot] = null;
         }
+        renderTutPadBoard();
+      }
+
+      function handleTutClearInputs() {
+        if (state.tutSolved) return;
+        sound.ensureCtx();
+        sound.sfxBack();
+        state.tutInputs = Array(state.tutInputs.length).fill(null);
+        state.tutActiveSlot = 0;
         renderTutPadBoard();
       }
 
@@ -3001,6 +3174,7 @@
       function goHome(fromPopstate = false) {
         clearTimers();
         sound.stopAllBgm();
+        setNegPending(false);
         el.shell.classList.remove('fever-active', 'cooldown-shake');
         el.cooldownBanner.classList.add('hidden');
         el.countdownOverlay.classList.add('hidden');
@@ -3119,8 +3293,10 @@
       }
 
       /* ================= 이벤트 바인딩 ================= */
-      buildNumPads(el.padPos, el.padNeg, handleGamePadPress);
-      buildNumPads(el.tutPadPos, el.tutPadNeg, handleTutPadPress);
+      applyPadLayout();
+
+      el.btnPadLayout.addEventListener('click', togglePadLayout);
+      el.btnTutLayout.addEventListener('click', togglePadLayout);
 
       el.modePills.forEach(p => {
         p.addEventListener('click', () => {
@@ -3216,18 +3392,87 @@
         await renderRankings();
       });
 
-      // PC 보조 키보드 단축키 (Backspace = 이전 칸)
+      // PC 초고속 키보드 단축키 (오른손 숫자패드 한손 플레이 포함!)
+      // 1~9 / Numpad1~9: 양수 입력 | - / NumpadSubtract / Space 후 1~9 (또는 Shift+1~9): 음수 입력
+      // Backspace/Delete: 이전 칸 | Esc: 전체 비움 / 모달 닫기 | H: 연습 힌트 | Enter: 연습 패스
+      const DIGIT_CODE_MAP = {
+        Digit1: 1, Numpad1: 1,
+        Digit2: 2, Numpad2: 2,
+        Digit3: 3, Numpad3: 3,
+        Digit4: 4, Numpad4: 4,
+        Digit5: 5, Numpad5: 5,
+        Digit6: 6, Numpad6: 6,
+        Digit7: 7, Numpad7: 7,
+        Digit8: 8, Numpad8: 8,
+        Digit9: 9, Numpad9: 9
+      };
+
       window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
         const tag = document.activeElement && document.activeElement.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        if (e.code === 'Backspace') {
-          if (state.screen === 'playing' && !state.pausedByHelp) {
-            e.preventDefault();
-            handleGameBackspace();
-          } else if (state.screen === 'tutorial' && !el.tutPadWrap.classList.contains('hidden')) {
-            e.preventDefault();
-            handleTutBack();
+
+        if (e.code === 'Escape') {
+          if (!el.modalPin.classList.contains('hidden')) { el.modalPin.classList.add('hidden'); return; }
+          if (!el.modalHelp.classList.contains('hidden')) { closeHelpModal(); return; }
+          if (!el.modalRanking.classList.contains('hidden')) { el.modalRanking.classList.add('hidden'); return; }
+          if (state.screen === 'playing' && !state.pausedByHelp) { e.preventDefault(); handleGameClearInputs(); return; }
+          if (state.screen === 'tutorial' && !el.tutPadWrap.classList.contains('hidden')) { e.preventDefault(); handleTutClearInputs(); return; }
+          return;
+        }
+
+        const anyModalOpen = !el.modalHelp.classList.contains('hidden') ||
+                             !el.modalResult.classList.contains('hidden') ||
+                             !el.modalRanking.classList.contains('hidden') ||
+                             !el.modalPin.classList.contains('hidden');
+        if (anyModalOpen) return;
+
+        const inGame = (state.screen === 'playing' && !state.pausedByHelp);
+        const inTutPad = (state.screen === 'tutorial' && !el.tutPadWrap.classList.contains('hidden'));
+        if (!inGame && !inTutPad) return;
+
+        if (e.code === 'Backspace' || e.code === 'Delete') {
+          e.preventDefault();
+          if (inGame) handleGameBackspace();
+          else handleTutBack();
+          return;
+        }
+
+        if (e.code === 'Minus' || e.code === 'NumpadSubtract' || e.code === 'Space') {
+          if (e.repeat) return;
+          e.preventDefault();
+          const isCoeff = inGame
+            ? (state.selectedMode === 'advanced' && state.activeSlot < 2)
+            : (TUTORIAL_STAGES[state.tutIndex].mode === 'advanced' && state.tutActiveSlot < 2);
+          if (!isCoeff) {
+            sound.ensureCtx(); sound.sfxTap();
+            setNegPending(!state.kbdNegPending);
           }
+          return;
+        }
+
+        if (e.code === 'KeyH' && inGame && state.playKind === 'practice') {
+          e.preventDefault();
+          showPracticeHint();
+          return;
+        }
+
+        if (e.code === 'Enter' && inGame && state.playKind === 'practice') {
+          e.preventDefault();
+          sound.ensureCtx(); sound.sfxTap();
+          setFeedback('⏭️ 다음 문제로 넘어갔습니다!');
+          nextProblem();
+          return;
+        }
+
+        const num = DIGIT_CODE_MAP[e.code];
+        if (num !== undefined) {
+          if (e.repeat) return;
+          e.preventDefault();
+          const isNeg = state.kbdNegPending || e.shiftKey;
+          const val = isNeg ? -num : num;
+          if (inGame) handleGamePadPress(val);
+          else { setNegPending(false); handleTutPadPress(val); }
         }
       });
 
