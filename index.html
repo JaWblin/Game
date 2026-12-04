@@ -254,6 +254,8 @@
     .game-card.factor:hover { border-color: #f59e0b; }
     .game-card.factor-class { border-color: #a7f3d0; }
     .game-card.factor-class:hover { border-color: #10b981; }
+    .game-card.dongryu { border-color: #fda4af; }
+    .game-card.dongryu:hover { border-color: #f43f5e; }
 
     .card-thumb {
       width: 40%;
@@ -271,6 +273,7 @@
     .game-card.renzoku .card-thumb { background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); }
     .game-card.factor .card-thumb { background: radial-gradient(circle at top, #fffbeb 0%, #fef3c7 100%); }
     .game-card.factor-class .card-thumb { background: radial-gradient(circle at top, #134e4a 0%, #0f172a 100%); }
+    .game-card.dongryu .card-thumb { background: radial-gradient(circle at top, #4c0519 0%, #1e1b4b 100%); }
 
     .card-thumb svg {
       width: 100%;
@@ -307,6 +310,7 @@
     .game-card.renzoku .tag { background: #e0f2fe; color: #075985; }
     .game-card.factor .tag { background: #fef3c7; color: #b45309; }
     .game-card.factor-class .tag { background: #d1fae5; color: #065f46; }
+    .game-card.dongryu .tag { background: #ffe4e6; color: #9f1239; }
 
     .card-name {
       margin: 0 0 6px;
@@ -342,6 +346,7 @@
     .game-card.renzoku .play-cta { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 3px 0 #075985; }
     .game-card.factor .play-cta { background: linear-gradient(180deg, #fbbf24, #d97706); box-shadow: 0 3px 0 #b45309; }
     .game-card.factor-class .play-cta { background: linear-gradient(180deg, #34d399, #059669); box-shadow: 0 3px 0 #047857; }
+    .game-card.dongryu .play-cta { background: linear-gradient(180deg, #fb7185, #e11d48); box-shadow: 0 3px 0 #9f1239; }
 
     /* 흥수학교실 전용 학년 필터 & 그리드 */
     .grade-bar {
@@ -627,7 +632,7 @@
           </button>
           <button type="button" class="hub-tab-btn" role="tab" aria-selected="false" data-tab="classroom" id="tab-classroom">
             <span>🏫 흥수학교실</span>
-            <span class="tab-count">중3</span>
+            <span class="tab-count">2</span>
           </button>
         </nav>
       </header>
@@ -773,6 +778,34 @@
         </div>
 
         <div class="classroom-grid" id="classroom-grid">
+          <!-- 중1: 동류갈리 -->
+          <a href="./dongryu.html" class="game-card dongryu" data-grade-item="m1">
+            <div class="card-thumb">
+              <svg viewBox="0 0 240 130" aria-hidden="true">
+                <!-- 왼쪽 카드: 3x -->
+                <rect x="14" y="20" width="76" height="88" rx="13" fill="#ffffff" stroke="#10b981" stroke-width="3.2"/>
+                <text x="52" y="75" text-anchor="middle" fill="#0f172a" font-size="30" font-weight="700" font-family="'STIX Two Text', 'Cambria Math', 'Times New Roman', serif">3<tspan font-style="italic">x</tspan></text>
+                <!-- 오른쪽 카드: −5x -->
+                <rect x="150" y="20" width="76" height="88" rx="13" fill="#ffffff" stroke="#10b981" stroke-width="3.2"/>
+                <text x="188" y="75" text-anchor="middle" fill="#0f172a" font-size="28" font-weight="700" font-family="'STIX Two Text', 'Cambria Math', 'Times New Roman', serif">−5<tspan font-style="italic">x</tspan></text>
+                <!-- 중앙 종 아이콘 -->
+                <circle cx="120" cy="64" r="24" fill="#f59e0b" stroke="#fde047" stroke-width="3"/>
+                <text x="120" y="73" text-anchor="middle" font-size="24">🔔</text>
+                <rect x="76" y="98" width="88" height="22" rx="11" fill="#e11d48"/>
+                <text x="120" y="113" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="900">동류항 딩!</text>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="tag">중1 동류항</span>
+                <span class="tag">최대 4인 실시간</span>
+              </div>
+              <h2 class="card-name">🔔 동류갈리</h2>
+              <p class="card-desc">할리갈리 종 치기 · 끄투 가속 O/X · 동류항 합 4지선다! 친구 4명 멀티 &amp; AI 봇 대전.</p>
+              <div class="play-cta">▶️ 중1 동류갈리 입장</div>
+            </div>
+          </a>
+
           <!-- 중3: 흥수분해 -->
           <a href="./factor.html?from=classroom" class="game-card factor-class" data-grade-item="m3">
             <div class="card-thumb">
@@ -803,11 +836,11 @@
             </div>
           </a>
 
-          <!-- 추후 학년별 게임 안내 슬롯 -->
-          <div class="coming-card" id="classroom-coming-card" data-grade-item="all">
+          <!-- 추후 학년별 게임 안내 슬롯 (빈 학년 필터 선택 시 표시) -->
+          <div class="coming-card hidden" id="classroom-coming-card" data-grade-item="all">
             <div style="font-size: 1.7rem;">📚</div>
-            <strong id="coming-title">더 많은 학년별 게임 준비 중!</strong>
-            <span id="coming-desc">중1 · 중2 · 중3 핵심 단원을 게임으로 재밌게 연습할 수 있도록 계속 추가됩니다.</span>
+            <strong id="coming-title">게임 준비 중!</strong>
+            <span id="coming-desc">이 학년의 핵심 단원 게임이 곧 업데이트될 예정입니다.</span>
           </div>
         </div>
       </section>
@@ -882,14 +915,10 @@
           card.classList.toggle('hidden', !match);
           if (match) visibleGames++;
         });
-        if (grade === 'all') {
-          comingCard.classList.remove('hidden');
-          comingTitle.textContent = '더 많은 학년별 게임 준비 중!';
-          comingDesc.textContent = '중1 · 중2 · 중3 핵심 단원을 게임으로 재밌게 연습할 수 있도록 계속 추가됩니다.';
-        } else if (visibleGames === 0) {
+        if (visibleGames === 0) {
           comingCard.classList.remove('hidden');
           comingTitle.textContent = `${GRADE_LABELS[grade] || ''} 게임 준비 중!`;
-          comingDesc.textContent = `${GRADE_LABELS[grade] || ''} 단원 게임이 곧 업데이트될 예정입니다. 중3 「흥수분해」를 먼저 체험해 보세요!`;
+          comingDesc.textContent = `${GRADE_LABELS[grade] || ''} 단원 게임이 곧 업데이트될 예정입니다. 중1 「동류갈리」 · 중3 「흥수분해」를 먼저 체험해 보세요!`;
         } else {
           comingCard.classList.add('hidden');
         }
