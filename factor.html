@@ -39,11 +39,8 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
-      position: fixed;
-      inset: 0;
       touch-action: manipulation;
       background: var(--bg-bot);
       color: var(--text-main);
@@ -84,9 +81,14 @@
 
     /* ===== 앱 셸 ===== */
     #app-shell {
-      position: relative;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
-      height: 100%;
+      height: var(--app-h, 100%);
+      max-height: 100%;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -826,12 +828,12 @@
       width: 100%;
       max-width: 600px;
       margin: 0 auto;
-      padding: 6px 6px max(10px, env(safe-area-inset-bottom));
+      padding: 6px 6px calc(14px + env(safe-area-inset-bottom, 0px));
       background: rgba(9, 17, 32, 0.95);
       border-top: 1.5px solid rgba(125, 211, 252, 0.24);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       z-index: 20;
     }
 
@@ -972,15 +974,54 @@
       box-shadow: none;
     }
 
+    /* 모바일 한 화면 맞춤 최적화 */
+    @media (max-width: 540px), (max-height: 820px) {
+      #home-screen {
+        padding: max(8px, env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+      .home-card {
+        padding: 12px 12px;
+        border-radius: 18px;
+      }
+      .home-top-row { margin-bottom: 4px; }
+      .title-badge { font-size: 0.7rem; padding: 2px 9px; margin-bottom: 3px; }
+      .game-title { font-size: clamp(1.55rem, 5.4vw, 2.1rem); }
+      .game-sub { margin: 4px 0 9px; font-size: 0.77rem; line-height: 1.36; }
+      .tut-banner-btn { padding: 9px 11px; margin-bottom: 9px; border-radius: 13px; }
+      .tut-banner-btn .m-title { font-size: 0.88rem; }
+      .tut-banner-btn .m-desc { font-size: 0.69rem; }
+      .section-label { font-size: 0.72rem; margin-bottom: 5px; }
+      .mode-selector { gap: 6px; margin-bottom: 8px; }
+      .mode-pill { padding: 7px 4px; border-radius: 12px; gap: 2px; }
+      .mode-pill .mp-icon { font-size: 1.1rem; }
+      .mode-pill .mp-name { font-size: 0.77rem; }
+      .mode-pill .mp-sub { font-size: 0.63rem; }
+      .mode-preview-box { padding: 8px 10px; margin-bottom: 9px; border-radius: 12px; }
+      .mode-preview-title { font-size: 0.8rem; margin-bottom: 2px; }
+      .mode-preview-desc { font-size: 0.72rem; line-height: 1.38; }
+      .start-btn-row { margin-bottom: 8px; }
+      .play-main-btn { padding: 10px 12px; border-radius: 13px; }
+      .play-main-btn .m-title { font-size: 0.94rem; }
+      .play-main-btn .m-desc { font-size: 0.7rem; }
+      .practice-box { padding: 8px; margin-bottom: 9px; border-radius: 13px; }
+      .practice-head { margin-bottom: 6px; font-size: 0.75rem; }
+      .stage-btn { padding: 6px 3px; }
+      .stage-btn strong { font-size: 0.72rem; }
+      .stage-btn span { font-size: 0.62rem; }
+      .home-actions .btn { padding: 9px 10px; font-size: 0.84rem; }
+
+      .pad-dock-grid5 .num-key { height: 42px; }
+    }
+
     /* 초소형 세로 화면 대응 */
     @media (max-height: 690px) {
-      #play-stage { gap: 6px; padding: 6px 10px 4px; }
-      .problem-card { padding: 10px 10px; gap: 7px; }
-      .num-key { height: 42px; }
-      .pad-dock-grid5 .num-key { height: 40px; }
-      .slot-btn { height: 42px; min-width: 56px; }
-      .cross-slot { height: 40px; min-width: 52px; }
-      .cross-board { row-gap: 8px; }
+      #play-stage { gap: 6px; padding: 5px 10px 4px; }
+      .problem-card { padding: 9px 10px; gap: 6px; }
+      .num-key { height: 40px; }
+      .pad-dock-grid5 .num-key { height: 37px; font-size: 0.92rem; }
+      .slot-btn { height: 40px; min-width: 54px; }
+      .cross-slot { height: 38px; min-width: 50px; }
+      .cross-board { row-gap: 7px; }
     }
 
     /* ===== 카운트다운 오버레이 ===== */
@@ -3475,6 +3516,21 @@
           else { setNegPending(false); handleTutPadPress(val); }
         }
       });
+
+      // 모바일 PWA / 브라우저 실측 뷰포트 높이 동기화 (하단 잘림 방지)
+      function syncViewportHeight() {
+        const tag = document.activeElement && document.activeElement.tagName;
+        const typing = (tag === 'INPUT' || tag === 'TEXTAREA');
+        const innerH = window.innerHeight || 0;
+        const docH = (document.documentElement && document.documentElement.clientHeight) || innerH;
+        const vvH = (window.visualViewport && !typing) ? Math.round(window.visualViewport.height) : innerH;
+        const h = Math.min(innerH || docH, docH || innerH, vvH || innerH);
+        if (h > 200) document.documentElement.style.setProperty('--app-h', `${h}px`);
+      }
+      syncViewportHeight();
+      window.addEventListener('resize', syncViewportHeight);
+      window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 120));
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
 
       // 모바일 뒤로가기(popstate)
       try { history.replaceState({ screen: 'home' }, ''); } catch {}
