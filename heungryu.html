@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg-bot: #0b1222;
@@ -46,29 +48,30 @@
       display: none !important;
     }
 
-    /* ===== 한국 교과서·수능식 수학 세리프 이탤릭체 ===== */
+    /* ===== 한국 교과서·수능식 수학 세리프 이탤릭체 & 완벽 위첨자 ===== */
     .math-expr {
       font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', Georgia, serif;
       font-weight: 700;
       font-variant-numeric: lining-nums;
       letter-spacing: 0.015em;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.04em;
+      display: inline-block;
+      line-height: 1.2;
+      white-space: nowrap;
     }
     .mv {
       font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', Georgia, serif;
       font-style: italic;
       font-weight: 700;
-      padding-right: 0.05em;
+      padding-right: 0.06em;
     }
     .msup {
       font-family: 'STIX Two Text', 'Cambria Math', 'Times New Roman', Georgia, serif;
-      font-size: 0.6em;
+      font-size: 0.58em;
       font-style: normal;
       font-weight: 700;
-      vertical-align: super;
+      position: relative;
+      top: -0.48em;
+      vertical-align: baseline;
       line-height: 0;
       margin-left: 0.01em;
     }
@@ -77,7 +80,7 @@
       flex-direction: column;
       align-items: center;
       vertical-align: middle;
-      font-size: 0.68em;
+      font-size: 0.66em;
       line-height: 1.05;
       margin: 0 0.08em;
     }
@@ -328,6 +331,18 @@
       margin: 2px 0;
       font-variant-numeric: tabular-nums;
     }
+    .host-warn-strip {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1.5px solid #f59e0b;
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
     .player-slots {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -485,7 +500,7 @@
       border: 3.5px solid #cbd5e1;
       border-radius: 18px;
       min-height: 98px;
-      padding: 8px 6px;
+      padding: 10px 6px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -501,7 +516,7 @@
       box-shadow: none;
     }
     .term-card.card-fresh {
-      animation: cardFlipPop 0.24s ease-out;
+      animation: cardFlipPop 0.22s ease-out;
     }
     @keyframes cardFlipPop {
       0% { transform: scale(0.84) rotateY(40deg); opacity: 0.3; }
@@ -525,7 +540,8 @@
     .term-math {
       font-size: clamp(1.75rem, 6.8vw, 2.35rem);
       color: #0f172a;
-      line-height: 1.15;
+      line-height: 1.25;
+      padding-top: 4px;
     }
 
     /* ===== 모드 2: 끄투 턴제 O/X 비교 카드 + 가속 타이머 ===== */
@@ -585,7 +601,7 @@
       border: 3px solid #a78bfa;
       border-radius: 14px;
       min-height: 78px;
-      padding: 6px 4px;
+      padding: 8px 4px 6px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -616,13 +632,14 @@
       font-weight: 900;
       font-family: inherit;
       cursor: pointer;
+      touch-action: manipulation;
       box-shadow: 0 6px 0 #991b1b, 0 12px 26px rgba(220, 38, 38, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-      transition: transform 0.06s ease, filter 0.12s ease;
+      transition: transform 0.05s ease, filter 0.12s ease;
     }
     .bell-btn:active:not(:disabled) {
       transform: translateY(4px) scale(0.98);
@@ -649,6 +666,7 @@
       font-family: inherit;
       color: #ffffff;
       cursor: pointer;
+      touch-action: manipulation;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -673,13 +691,14 @@
       background: rgba(30, 41, 59, 0.95);
       color: #ffffff;
       border-radius: 14px;
-      padding: 8px 6px;
+      padding: 10px 6px 8px;
       font-size: clamp(1.12rem, 4.4vw, 1.42rem);
       cursor: pointer;
+      touch-action: manipulation;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.08s ease, background 0.14s ease, border-color 0.14s ease;
+      transition: transform 0.06s ease, background 0.14s ease, border-color 0.14s ease;
     }
     .sum-choice-btn:active:not(:disabled) { transform: scale(0.96); }
     .sum-choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -742,7 +761,7 @@
       padding: 12px;
       margin-bottom: 10px;
       font-size: 0.82rem;
-      line-height: 1.6;
+      line-height: 1.65;
       word-break: keep-all;
       color: #e2e8f0;
     }
@@ -818,7 +837,7 @@
 
         <!-- 1. 실시간 멀티 방 만들기 / 입장 -->
         <div class="room-box">
-          <div class="box-label">👥 친구들과 실시간 멀티플레이 (2~4명 · 같은 와이파이/모바일)</div>
+          <div class="box-label">👥 친구들과 실시간 멀티플레이 (2~4명 · 초저지연 WebSocket)</div>
           <div class="multi-btns">
             <button type="button" class="btn btn-emerald" id="btn-create-room">🏠 방 만들기</button>
             <button type="button" class="btn btn-primary" id="btn-toggle-join">🚪 방 코드 입장</button>
@@ -869,8 +888,10 @@
         <div class="room-code-banner">
           <div style="font-size:0.78rem; color:#cbd5e1; font-weight:800;">친구들에게 이 4자리 방 코드를 알려주세요!</div>
           <div class="room-code-num" id="lobby-code-text">0000</div>
-          <div style="font-size:0.74rem; color:#6ee7b7;" id="lobby-sync-text">🟢 실시간 동기화 연결됨</div>
+          <div style="font-size:0.74rem; color:#6ee7b7;" id="lobby-sync-text">🟢 실시간 초저지연 동기화 연결됨</div>
         </div>
+
+        <div id="lobby-host-warn" class="host-warn-strip hidden"></div>
 
         <div class="box-label" style="text-align:left;">참가자 (최대 4명)</div>
         <div class="player-slots" id="lobby-players"></div>
@@ -920,6 +941,7 @@
       <div class="scoreboard" id="scoreboard"></div>
 
       <main id="game-stage">
+        <div id="game-host-warn" class="host-warn-strip hidden" style="width:100%; margin:0;"></div>
         <div class="status-banner" id="status-banner">게임을 준비하고 있습니다...</div>
         <div id="stage-body" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:10px;"></div>
       </main>
@@ -981,6 +1003,7 @@
       /* ================= 상수 ================= */
       const DB_BASE = 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app';
       const ROOMS_ROOT = 'ssagwa_rankings/heungryu_rooms';
+      const SESSION_KEY = 'heung_heungryu_session';
       const HALLI_TARGET_SCORE = 7;
       const HALLI_FLIP_MS = 1650;
       const HALLI_PENALTY_MS = 2500;
@@ -989,8 +1012,19 @@
       const KKUTU_START_MS = 6000;
       const KKUTU_MIN_MS = 1800;
       const KKUTU_STEP_MS = 350;
+      const HOST_GRACE_MS = 20000;      // 방장 튕김/종료 유예 20초
+      const STALE_ROOM_MS = 10 * 60000; // 10분 이상 방치된 유령 방 자동 청소
 
       const BOT_NAMES = ['🤖 홍진이', '🤖 훙진이', '🤖 횽진이'];
+
+      /* ================= Firebase 실시간 WebSocket 상태 ================= */
+      let rtdb = null;
+      let serverOffsetMs = 0;
+      let fbConnected = false;
+
+      function serverNow() {
+        return Date.now() + serverOffsetMs;
+      }
 
       /* ================= Web Audio API 사운드 ================= */
       const sound = {
@@ -1040,7 +1074,6 @@
           if (this.muted) return;
           const ctx = this.ensureCtx(); if (!ctx) return;
           const t = ctx.currentTime;
-          // 맑은 할리갈리 금속 종소리 (기본음 + 고차 배음)
           this.tone(1318.5, t, 0.55, 'sine', 0.22);
           this.tone(2637.0, t, 0.35, 'sine', 0.1);
           this.tone(3951.0, t, 0.18, 'triangle', 0.06);
@@ -1086,7 +1119,6 @@
       function mv(ch) { return `<var class="mv">${ch}</var>`; }
       function mfrac(n, d) { return `<span class="mfrac"><span class="mnum">${n}</span><span class="mden">${d}</span></span>`; }
 
-      // 단일 항 생성 (key: 동류항 판별 키, invalid: 다항식 아님 여부)
       function makeTerm(kind, diff) {
         const sign = Math.random() < 0.45 ? -1 : 1;
         const signStr = sign < 0 ? '−' : '';
@@ -1144,8 +1176,7 @@
           };
         }
 
-        // 일차항: x, y, a, b
-        const v = kind; // 'x' | 'y' | 'a' | 'b'
+        const v = kind;
         const cStr = (c === 1) ? '' : String(c);
         return {
           key: `${v}^1`, invalid: false, coeff: sign * c, varName: v, deg: 1,
@@ -1170,17 +1201,28 @@
         return `문자의 종류나 차수가 달라 동류항이 아닙니다!`;
       }
 
+      function toSlotsArray(slots, len) {
+        const arr = Array(len).fill(null);
+        if (!slots) return arr;
+        for (let i = 0; i < len; i++) {
+          if (slots[i]) arr[i] = slots[i];
+        }
+        return arr;
+      }
+
       function findLikePairIndices(slots) {
-        for (let i = 0; i < slots.length; i++) {
-          for (let j = i + 1; j < slots.length; j++) {
-            if (areLikeTerms(slots[i], slots[j])) return [i, j];
+        if (!slots) return null;
+        const arr = Array.isArray(slots) ? slots : Object.values(slots);
+        for (let i = 0; i < arr.length; i++) {
+          for (let j = i + 1; j < arr.length; j++) {
+            if (areLikeTerms(arr[i], arr[j])) return [i, j];
           }
         }
         return null;
       }
 
       function drawRandomTerm(diff, existingSlots = [], forceLike = false) {
-        const validExisting = existingSlots.filter(t => t && !t.invalid);
+        const validExisting = (existingSlots || []).filter(t => t && !t.invalid);
         if (forceLike && validExisting.length > 0) {
           const target = pick(validExisting);
           const kindMap = {
@@ -1200,7 +1242,6 @@
         return makeTerm(pick(diff === 'adv' ? advKinds : basicKinds), diff);
       }
 
-      // 끄투용 2장 문제 생성 (동류항 50% / 함정 비동류항 50%)
       function generateKkutuPair(diff) {
         const wantLike = Math.random() < 0.5;
         if (wantLike) {
@@ -1211,7 +1252,6 @@
           let t1 = makeTerm(k, diff);
           let t2 = (k === 'FRAC_X') ? makeTerm(t1.varName, diff) : makeTerm(k, diff);
           if (k === 'XY') {
-            // 교환법칙 체험 강조: xy vs yx
             t1.html = `<span class="math-expr">${t1.coeff < 0 ? '−' : ''}${Math.abs(t1.coeff) === 1 ? '' : Math.abs(t1.coeff)}${mv('x')}${mv('y')}</span>`;
             t1.plain = `${t1.coeff < 0 ? '−' : ''}${Math.abs(t1.coeff) === 1 ? '' : Math.abs(t1.coeff)}xy`;
             t2.html = `<span class="math-expr">${t2.coeff < 0 ? '−' : ''}${Math.abs(t2.coeff) === 1 ? '' : Math.abs(t2.coeff)}${mv('y')}${mv('x')}</span>`;
@@ -1222,7 +1262,6 @@
           }
           return { pair: [t1, t2], isLike: true };
         } else {
-          // 고의 함정 비동류항 쌍 생성!
           const traps = diff === 'adv'
             ? [
                 () => [makeTerm('x', diff), makeTerm('X2', diff)],
@@ -1255,7 +1294,6 @@
       }
 
       function formatSumExprHtml(termsArr) {
-        // termsArr: [{ c, vHtml }]
         let out = '';
         let first = true;
         for (const t of termsArr) {
@@ -1278,17 +1316,14 @@
         let explain = '';
 
         if (template === 'x_const') {
-          // 예: x, 2x, 3x, 4 (3개는 v1 일차항, 1개는 상수항 — 또는 2개 v1 + 2개 상수항)
           const mode31 = Math.random() < 0.6;
           if (mode31) {
-            const c1 = 1; // 계수 1 함정 포함!
+            const c1 = 1;
             const c2 = pick([-4, -3, -2, 2, 3, 4, 5]);
             const c3 = pick([-3, -2, 2, 3, 4]);
             const k = pick([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]);
-            let sumX = c1 + c2 + c3;
-            if (sumX === 0) sumX = 1 + 2 + 3; // 방지
             const rawX = (c1 + c2 + c3 === 0) ? [1, 2, 3] : [c1, c2, c3];
-            sumX = rawX[0] + rawX[1] + rawX[2];
+            const sumX = rawX[0] + rawX[1] + rawX[2];
 
             cards = shuffle([
               ...rawX.map(n => ({ html: formatSumExprHtml([{ c: n, vHtml: mv(v1) }]), c: n })),
@@ -1300,18 +1335,13 @@
 
             const candSet = new Map();
             const addDist = (html) => { if (html !== correctHtml && !candSet.has(html)) candSet.set(html, html); };
-            // 함정 1: 계수 1 누락
             addDist(formatSumExprHtml([{ c: sumX - 1, vHtml: mv(v1) }, { c: k, vHtml: '' }]));
-            // 함정 2: 상수항까지 문자에 합쳐버림
             addDist(formatSumExprHtml([{ c: sumX + k, vHtml: mv(v1) }]));
-            // 함정 3: 지수 실수 (x³ 또는 x²)
             addDist(formatSumExprHtml([{ c: sumX, vHtml: `${mv(v1)}<sup class="msup">3</sup>` }, { c: k, vHtml: '' }]));
-            // 함정 4: 부호 반전
             addDist(formatSumExprHtml([{ c: sumX, vHtml: mv(v1) }, { c: -k, vHtml: '' }]));
             addDist(formatSumExprHtml([{ c: sumX + 1, vHtml: mv(v1) }, { c: k, vHtml: '' }]));
             distractors = Array.from(candSet.values()).slice(0, 3);
           } else {
-            // 2개 x항 + 2개 상수항
             const a1 = pick([2, 3, 4, 5, -3, -2]);
             const a2 = pick([1, 2, 3, -4, -1]);
             const k1 = pick([2, 3, 4, 5, -4, -3]);
@@ -1341,7 +1371,6 @@
             distractors = Array.from(candSet.values()).slice(0, 3);
           }
         } else if (template === 'x_y') {
-          // 2개 x항 + 2개 y항
           const a1 = pick([2, 3, 4, 5, -3, -2]);
           let a2 = pick([1, 2, 3, -4, -1]);
           if (a1 + a2 === 0) a2 = 2;
@@ -1368,7 +1397,6 @@
           addDist(formatSumExprHtml([{ c: sx, vHtml: mv(v1) }, { c: sy - 1, vHtml: mv(v2) }]));
           distractors = Array.from(candSet.values()).slice(0, 3);
         } else {
-          // 심화: x² 항 2개 + x 항 2개
           const a1 = pick([2, 3, 4, -2]);
           let a2 = pick([1, 2, -1, -3]);
           if (a1 + a2 === 0) a2 = 1;
@@ -1426,6 +1454,7 @@
         lobbyRoleBadge: document.getElementById('lobby-role-badge'),
         lobbyCodeText: document.getElementById('lobby-code-text'),
         lobbySyncText: document.getElementById('lobby-sync-text'),
+        lobbyHostWarn: document.getElementById('lobby-host-warn'),
         lobbyPlayers: document.getElementById('lobby-players'),
         lobbySettingsLabel: document.getElementById('lobby-settings-label'),
         lobbyModeBtns: document.querySelectorAll('#lobby-mode-grid .mode-card-btn'),
@@ -1438,6 +1467,7 @@
         btnGameExit: document.getElementById('btn-game-exit'),
         btnGameHelp: document.getElementById('btn-game-help'),
         scoreboard: document.getElementById('scoreboard'),
+        gameHostWarn: document.getElementById('game-host-warn'),
         statusBanner: document.getElementById('status-banner'),
         stageBody: document.getElementById('stage-body'),
         actionDock: document.getElementById('action-dock'),
@@ -1454,14 +1484,31 @@
         confettiCanvas: document.getElementById('confetti-canvas')
       };
 
-      /* ================= 상태 ================= */
-      const myId = 'p_' + Math.random().toString(36).slice(2, 9);
+      /* ================= 세션 ID (튕김 후 20초 내 자동 복구 지원) ================= */
+      function loadOrCreatePlayerId() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.myId) return parsed.myId;
+          }
+        } catch {}
+        return 'p_' + Math.random().toString(36).slice(2, 9);
+      }
+      const myId = loadOrCreatePlayerId();
+
+      function saveSessionRoom(code) {
+        try {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify({ myId, code: code || null, ts: Date.now() }));
+        } catch {}
+      }
+
       let toastTimer = null;
       function showToast(msg) {
         el.toastMsg.textContent = msg;
         el.toastMsg.classList.remove('hidden');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.toastMsg.classList.add('hidden'), 2400);
+        toastTimer = setTimeout(() => el.toastMsg.classList.add('hidden'), 2600);
       }
 
       const state = {
@@ -1471,17 +1518,48 @@
         roomCode: null,
         soloMode: 'halli',
         soloDiff: 'basic',
-        room: null,            // 현재 방 전체 상태 객체 (솔로/멀티 통합!)
-        pollTimer: null,
+        room: null,
+        roomRef: null,
+        roomValueCb: null,
         hostLoopTimer: null,
+        heartbeatTimer: null,
+        hostWatchTimer: null,
         rafTimer: null,
         botTimers: [],
-        processedActionIds: new Set(),
+        // Diff 렌더 키 (버튼 DOM 불필요 재생성 완전 차단!)
         lastPhaseKey: '',
         lastFlipKey: '',
-        myPenaltyUntil: 0,
-        lastTickSec: -1
+        lastScoreboardKey: '',
+        lastStageKey: '',
+        lastActionKey: '',
+        lastTickSec: -1,
+        actionBusyPhase: '',
+        lastHostTickBusy: false
       };
+
+      /* ================= Firebase 실시간 WebSocket 초기화 ================= */
+      try {
+        if (typeof firebase !== 'undefined' && firebase.initializeApp) {
+          if (!firebase.apps.length) {
+            firebase.initializeApp({ databaseURL: DB_BASE });
+          }
+          rtdb = firebase.database();
+          rtdb.ref('.info/serverTimeOffset').on('value', (snap) => {
+            serverOffsetMs = Number(snap.val()) || 0;
+          });
+          rtdb.ref('.info/connected').on('value', (snap) => {
+            fbConnected = !!snap.val();
+            el.lobbySyncText.textContent = fbConnected
+              ? '🟢 실시간 초저지연 동기화 연결됨'
+              : '🟡 실시간 서버 재연결 중...';
+            if (fbConnected && !state.isSolo && state.roomCode) {
+              attachPresenceHooks(state.roomCode, state.isHost);
+            }
+          });
+        }
+      } catch (_) {
+        rtdb = null;
+      }
 
       // 저장된 닉네임 복원
       try {
@@ -1495,43 +1573,80 @@
         return v;
       }
 
-      /* ================= Firebase Room REST 통신 ================= */
-      const roomApi = {
-        url(code, sub = '') { return `${DB_BASE}/${ROOMS_ROOT}/${code}${sub}.json`; },
-        async get(code) {
-          const res = await fetch(`${this.url(code)}?t=${Date.now()}`, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP_${res.status}`);
-          return await res.json();
-        },
-        async put(code, data) {
-          const res = await fetch(this.url(code), {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-          });
-          if (!res.ok) throw new Error(`HTTP_${res.status}`);
-        },
-        async patch(code, sub, data) {
-          const res = await fetch(this.url(code, sub), {
-            method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
-          });
-          if (!res.ok) throw new Error(`HTTP_${res.status}`);
-        },
-        async postAction(code, action) {
-          const res = await fetch(this.url(code, '/actions'), {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(action)
-          });
-          if (!res.ok) throw new Error(`HTTP_${res.status}`);
-        },
-        async del(code, sub = '') {
-          try { await fetch(this.url(code, sub), { method: 'DELETE' }); } catch {}
+      /* ================= 방 DB 헬퍼 & 유령 방 자동 청소 ================= */
+      function getRoomRef(code) {
+        return rtdb ? rtdb.ref(`${ROOMS_ROOT}/${code}`) : null;
+      }
+
+      function detachRoomListener() {
+        if (state.roomRef && state.roomValueCb) {
+          state.roomRef.off('value', state.roomValueCb);
         }
-      };
+        state.roomRef = null;
+        state.roomValueCb = null;
+      }
+
+      function attachPresenceHooks(code, isHost) {
+        if (!rtdb || !code) return;
+        const rRef = getRoomRef(code);
+        try {
+          if (isHost) {
+            rRef.onDisconnect().update({
+              hostOnline: false,
+              hostDisconnectedAt: firebase.database.ServerValue.TIMESTAMP
+            });
+            rRef.update({
+              hostOnline: true,
+              hostDisconnectedAt: null,
+              hostHeartbeat: firebase.database.ServerValue.TIMESTAMP
+            });
+          } else {
+            const pRef = rRef.child(`players/${myId}`);
+            pRef.child('online').onDisconnect().set(false);
+            pRef.child('online').set(true);
+          }
+        } catch (_) {}
+      }
+
+      async function cleanupStaleRooms() {
+        if (!rtdb) return;
+        try {
+          const snap = await rtdb.ref(ROOMS_ROOT).once('value');
+          const all = snap.val();
+          if (!all) return;
+          const now = serverNow();
+          const deletes = [];
+          for (const [code, r] of Object.entries(all)) {
+            if (!r) continue;
+            const disconnectedTooLong = (r.hostOnline === false && r.hostDisconnectedAt && (now - r.hostDisconnectedAt >= HOST_GRACE_MS));
+            const heartbeatDead = (r.hostHeartbeat && (now - r.hostHeartbeat >= HOST_GRACE_MS + 10000));
+            const tooOld = (r.createdAt && (now - r.createdAt >= STALE_ROOM_MS) && (!r.hostHeartbeat || now - r.hostHeartbeat >= 60000));
+            if (disconnectedTooLong || heartbeatDead || tooOld) {
+              deletes.push(rtdb.ref(`${ROOMS_ROOT}/${code}`).remove().catch(() => {}));
+            }
+          }
+          if (deletes.length) await Promise.all(deletes);
+        } catch (_) {}
+      }
 
       function stopAllLoops() {
-        if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+        detachRoomListener();
         if (state.hostLoopTimer) { clearInterval(state.hostLoopTimer); state.hostLoopTimer = null; }
+        if (state.heartbeatTimer) { clearInterval(state.heartbeatTimer); state.heartbeatTimer = null; }
+        if (state.hostWatchTimer) { clearInterval(state.hostWatchTimer); state.hostWatchTimer = null; }
         if (state.rafTimer) { cancelAnimationFrame(state.rafTimer); state.rafTimer = null; }
         state.botTimers.forEach(t => clearTimeout(t));
         state.botTimers = [];
+        state.lastHostTickBusy = false;
+      }
+
+      function resetRenderCaches() {
+        state.lastPhaseKey = '';
+        state.lastFlipKey = '';
+        state.lastScoreboardKey = '';
+        state.lastStageKey = '';
+        state.lastActionKey = '';
+        state.actionBusyPhase = '';
       }
 
       function getSortedPlayers(room) {
@@ -1539,125 +1654,224 @@
         return Object.values(room.players).sort((a, b) => (a.seat || 0) - (b.seat || 0));
       }
 
+      function updateHostDisconnectWarning() {
+        const room = state.room;
+        if (state.isSolo || !room || !state.roomCode) {
+          el.lobbyHostWarn.classList.add('hidden');
+          el.gameHostWarn.classList.add('hidden');
+          return;
+        }
+        const now = serverNow();
+        let downSince = 0;
+        if (room.hostOnline === false && room.hostDisconnectedAt) {
+          downSince = room.hostDisconnectedAt;
+        } else if (room.hostHeartbeat && (now - room.hostHeartbeat > 9000)) {
+          downSince = room.hostHeartbeat + 5000;
+        }
+
+        if (!downSince || state.isHost) {
+          el.lobbyHostWarn.classList.add('hidden');
+          el.gameHostWarn.classList.add('hidden');
+          return;
+        }
+
+        const remainMs = Math.max(0, HOST_GRACE_MS - (now - downSince));
+        const remainSec = Math.ceil(remainMs / 1000);
+        const msg = `⚠️ 방장 연결이 끊겼습니다. ${remainSec}초 내 복귀하지 않으면 방이 자동 정리됩니다.`;
+        el.lobbyHostWarn.textContent = msg;
+        el.gameHostWarn.textContent = msg;
+        el.lobbyHostWarn.classList.remove('hidden');
+        el.gameHostWarn.classList.remove('hidden');
+
+        if (remainMs <= 0) {
+          const deadCode = state.roomCode;
+          showToast('방장이 복귀하지 않아 방이 정리되었습니다.');
+          if (rtdb && deadCode) rtdb.ref(`${ROOMS_ROOT}/${deadCode}`).remove().catch(() => {});
+          leaveToHome(false, true);
+        }
+      }
+
+      /* ================= 멀티 실시간 구독 시작 ================= */
+      function subscribeRoom(code) {
+        if (!rtdb) return;
+        detachRoomListener();
+        const rRef = getRoomRef(code);
+        state.roomRef = rRef;
+
+        attachPresenceHooks(code, state.isHost);
+
+        // 방장 하트비트 (3초마다)
+        if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
+        state.heartbeatTimer = setInterval(() => {
+          if (state.isSolo || !state.roomCode || !rtdb) return;
+          if (state.isHost) {
+            getRoomRef(state.roomCode).update({
+              hostOnline: true,
+              hostDisconnectedAt: null,
+              hostHeartbeat: firebase.database.ServerValue.TIMESTAMP
+            }).catch(() => {});
+          }
+        }, 3000);
+
+        // 방장 연결 끊김 20초 카운트다운 감시 (0.5초마다)
+        if (state.hostWatchTimer) clearInterval(state.hostWatchTimer);
+        state.hostWatchTimer = setInterval(updateHostDisconnectWarning, 500);
+
+        // 실시간 WebSocket 리스너 (변경 즉시 ~50-120ms 도착!)
+        state.roomValueCb = (snap) => {
+          const fresh = snap.val();
+          if (!fresh) {
+            if (state.roomCode) {
+              showToast('방장이 방을 종료했습니다.');
+              leaveToHome(false, true);
+            }
+            return;
+          }
+          state.room = fresh;
+          state.isHost = (fresh.hostId === myId);
+          updateHostDisconnectWarning();
+
+          if (fresh.status === 'lobby') {
+            if (state.screen !== 'lobby') enterLobbyScreen();
+            else renderLobby();
+          } else if (fresh.status === 'playing') {
+            if (state.screen !== 'game') enterGameScreen();
+            renderGame();
+            if (state.isHost && !state.hostLoopTimer) startHostTickLoop();
+          } else if (fresh.status === 'finished') {
+            if (state.screen !== 'game') enterGameScreen();
+            renderGame();
+            showResultModal();
+          }
+        };
+        rRef.on('value', state.roomValueCb);
+      }
+
       /* ================= 멀티 방 만들기 & 입장 ================= */
       async function createMultiRoom() {
         sound.ensureCtx();
+        if (!rtdb) {
+          showToast('⚠️ 실시간 서버를 불러오지 못했습니다. 새로고침해 주세요.');
+          return;
+        }
         if (el.btnCreateRoom.disabled) return;
         el.btnCreateRoom.disabled = true;
+        cleanupStaleRooms(); // 백그라운드 유령 방 청소
+
         const nick = getMyNick();
-        const code = String(randInt(1000, 9999));
-        const roomData = {
-          code,
-          hostId: myId,
-          status: 'lobby',
-          mode: state.soloMode,
-          diff: state.soloDiff,
-          createdAt: Date.now(),
-          players: {
-            [myId]: { id: myId, name: nick, seat: 0, score: 0, lives: 3, alive: true, isBot: false }
-          },
-          game: null,
-          actions: null
-        };
+        let code = String(randInt(1000, 9999));
         try {
-          await roomApi.put(code, roomData);
+          // 중복 방 코드 간단 회피
+          for (let tries = 0; tries < 5; tries++) {
+            const existsSnap = await getRoomRef(code).once('value');
+            if (!existsSnap.exists()) break;
+            code = String(randInt(1000, 9999));
+          }
+          const now = serverNow();
+          const roomData = {
+            code,
+            hostId: myId,
+            hostOnline: true,
+            hostDisconnectedAt: null,
+            hostHeartbeat: now,
+            status: 'lobby',
+            mode: state.soloMode,
+            diff: state.soloDiff,
+            createdAt: now,
+            players: {
+              [myId]: { id: myId, name: nick, seat: 0, score: 0, lives: 3, alive: true, isBot: false, online: true }
+            },
+            game: null
+          };
+          await getRoomRef(code).set(roomData);
           state.isSolo = false;
           state.isHost = true;
           state.roomCode = code;
           state.room = roomData;
-          state.processedActionIds.clear();
+          saveSessionRoom(code);
           enterLobbyScreen();
-          startMultiSync();
+          subscribeRoom(code);
         } catch (err) {
-          const msg = (err && err.message && err.message.startsWith('HTTP_'))
-            ? `⚠️ 서버 오류 (${err.message.replace('HTTP_', '')})`
-            : '⚠️ 네트워크 연결을 확인해 주세요.';
-          showToast(msg);
+          showToast(`⚠️ 방 생성 실패: ${(err && err.code) || '네트워크 확인'}`);
         } finally {
           el.btnCreateRoom.disabled = false;
         }
       }
 
-      async function joinMultiRoom() {
+      async function joinMultiRoom(codeOverride = null) {
         sound.ensureCtx();
-        if (el.btnJoinConfirm.disabled) return;
+        if (!rtdb) {
+          showToast('⚠️ 실시간 서버를 불러오지 못했습니다. 새로고침해 주세요.');
+          return;
+        }
+        if (el.btnJoinConfirm.disabled && !codeOverride) return;
         const nick = getMyNick();
-        const code = el.roomCodeInput.value.trim();
+        const code = codeOverride || el.roomCodeInput.value.trim();
         if (!/^\d{4}$/.test(code)) {
           showToast('4자리 숫자 방 코드를 입력해 주세요!');
           return;
         }
         el.btnJoinConfirm.disabled = true;
         try {
-          const data = await roomApi.get(code);
+          const snap = await getRoomRef(code).once('value');
+          const data = snap.val();
           if (!data || !data.players) {
-            showToast('존재하지 않는 방 코드입니다.');
+            if (!codeOverride) showToast('존재하지 않는 방 코드입니다.');
+            saveSessionRoom(null);
             return;
           }
-          const list = Object.values(data.players);
-          if (list.length >= 4 && !data.players[myId]) {
-            showToast('이미 4명이 가득 찬 방입니다!');
+          // 방장이 이미 20초 이상 끊긴 방이면 정리
+          const now = serverNow();
+          if (data.hostOnline === false && data.hostDisconnectedAt && (now - data.hostDisconnectedAt >= HOST_GRACE_MS) && data.hostId !== myId) {
+            await getRoomRef(code).remove().catch(() => {});
+            if (!codeOverride) showToast('종료된 방입니다. 새 방을 만들어 주세요.');
+            saveSessionRoom(null);
             return;
           }
-          if (data.status === 'playing' && !data.players[myId]) {
-            showToast('이미 게임이 진행 중인 방입니다!');
-            return;
-          }
-          const usedSeats = new Set(list.map(p => p.seat));
-          let seat = 0;
-          while (usedSeats.has(seat)) seat++;
 
-          const me = { id: myId, name: nick, seat, score: 0, lives: 3, alive: true, isBot: false };
-          await roomApi.patch(code, `/players/${myId}`, me);
-          data.players[myId] = me;
+          const list = Object.values(data.players);
+          const alreadyIn = !!data.players[myId];
+          if (!alreadyIn) {
+            if (list.length >= 4) {
+              showToast('이미 4명이 가득 찬 방입니다!');
+              return;
+            }
+            if (data.status === 'playing') {
+              showToast('이미 게임이 진행 중인 방입니다!');
+              return;
+            }
+            const usedSeats = new Set(list.map(p => p.seat));
+            let seat = 0;
+            while (usedSeats.has(seat)) seat++;
+            const me = { id: myId, name: nick, seat, score: 0, lives: 3, alive: true, isBot: false, online: true };
+            await getRoomRef(code).child(`players/${myId}`).set(me);
+            data.players[myId] = me;
+          } else {
+            await getRoomRef(code).child(`players/${myId}/online`).set(true);
+            if (data.hostId === myId) {
+              await getRoomRef(code).update({
+                hostOnline: true,
+                hostDisconnectedAt: null,
+                hostHeartbeat: firebase.database.ServerValue.TIMESTAMP
+              });
+            }
+          }
 
           state.isSolo = false;
           state.isHost = (data.hostId === myId);
           state.roomCode = code;
           state.room = data;
-          enterLobbyScreen();
-          startMultiSync();
+          saveSessionRoom(code);
+
+          if (data.status === 'playing') enterGameScreen();
+          else enterLobbyScreen();
+          subscribeRoom(code);
+          if (codeOverride) showToast('🔄 이전 방에 자동 재연결되었습니다!');
         } catch (err) {
-          const msg = (err && err.message && err.message.startsWith('HTTP_'))
-            ? `⚠️ 방 입장 서버 오류 (${err.message.replace('HTTP_', '')})`
-            : '⚠️ 방 입장에 실패했습니다. 네트워크를 확인하세요.';
-          showToast(msg);
+          if (!codeOverride) showToast(`⚠️ 방 입장 실패: ${(err && err.code) || '네트워크 확인'}`);
         } finally {
           el.btnJoinConfirm.disabled = false;
         }
-      }
-
-      function startMultiSync() {
-        if (state.pollTimer) clearInterval(state.pollTimer);
-        state.pollTimer = setInterval(async () => {
-          if (!state.roomCode || state.isSolo) return;
-          try {
-            const fresh = await roomApi.get(state.roomCode);
-            if (!fresh) {
-              showToast('방장이 방을 종료했습니다.');
-              leaveToHome();
-              return;
-            }
-            state.room = fresh;
-            state.isHost = (fresh.hostId === myId);
-
-            if (state.isHost && fresh.status === 'playing') {
-              await hostProcessIncomingActions(fresh);
-            }
-
-            if (fresh.status === 'lobby') {
-              if (state.screen !== 'lobby') enterLobbyScreen();
-              renderLobby();
-            } else if (fresh.status === 'playing') {
-              if (state.screen !== 'game') enterGameScreen();
-              renderGame();
-            } else if (fresh.status === 'finished') {
-              if (state.screen !== 'game') enterGameScreen();
-              renderGame();
-              showResultModal();
-            }
-          } catch (_) {}
-        }, 380);
       }
 
       /* ================= 솔로 (AI 봇 3명) 시작 ================= */
@@ -1692,6 +1906,7 @@
       /* ================= 화면 전환 ================= */
       function enterLobbyScreen() {
         state.screen = 'lobby';
+        resetRenderCaches();
         el.homeScreen.classList.add('hidden');
         el.gameScreen.classList.add('hidden');
         el.modalResult.classList.add('hidden');
@@ -1702,9 +1917,7 @@
 
       function enterGameScreen() {
         state.screen = 'game';
-        state.lastPhaseKey = '';
-        state.lastFlipKey = '';
-        state.myPenaltyUntil = 0;
+        resetRenderCaches();
         el.homeScreen.classList.add('hidden');
         el.lobbyScreen.classList.add('hidden');
         el.modalResult.classList.add('hidden');
@@ -1713,17 +1926,32 @@
         startClientRaf();
       }
 
-      async function leaveToHome(fromPopstate = false) {
+      async function leaveToHome(fromPopstate = false, skipRemoteDelete = false) {
+        const code = state.roomCode;
+        const wasHost = state.isHost;
+        const wasSolo = state.isSolo;
+        state.roomCode = null;
         stopAllLoops();
-        if (!state.isSolo && state.roomCode) {
-          const code = state.roomCode;
-          const wasHost = state.isHost;
-          state.roomCode = null;
-          if (wasHost) await roomApi.del(code);
-          else await roomApi.del(code, `/players/${myId}`);
+        saveSessionRoom(null);
+
+        if (!wasSolo && code && rtdb && !skipRemoteDelete) {
+          try {
+            const rRef = getRoomRef(code);
+            if (wasHost) {
+              await rRef.onDisconnect().cancel().catch(() => {});
+              await rRef.remove();
+            } else {
+              await rRef.child(`players/${myId}/online`).onDisconnect().cancel().catch(() => {});
+              await rRef.child(`players/${myId}`).remove();
+            }
+          } catch (_) {}
         }
+
         state.room = null;
         state.screen = 'home';
+        resetRenderCaches();
+        el.lobbyHostWarn.classList.add('hidden');
+        el.gameHostWarn.classList.add('hidden');
         el.lobbyScreen.classList.add('hidden');
         el.gameScreen.classList.add('hidden');
         el.modalResult.classList.add('hidden');
@@ -1746,8 +1974,9 @@
           const p = players[i];
           const div = document.createElement('div');
           if (p) {
+            const isOff = (p.online === false);
             div.className = 'p-slot filled' + (p.id === myId ? ' is-me' : '');
-            div.innerHTML = `<span>${p.id === room.hostId ? '👑 ' : '😀 '}${escapeHtml(p.name)}</span><span style="font-size:0.7rem; color:#7dd3fc;">${p.id === myId ? '나' : '준비'}</span>`;
+            div.innerHTML = `<span>${p.id === room.hostId ? '👑 ' : '😀 '}${escapeHtml(p.name)}</span><span style="font-size:0.7rem; color:${isOff ? '#fbbf24' : '#7dd3fc'};">${p.id === myId ? '나' : (isOff ? '재연결중' : '준비')}</span>`;
           } else {
             div.className = 'p-slot empty';
             div.textContent = '빈 자리 (대기 중)';
@@ -1776,20 +2005,23 @@
         return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
 
-      /* ================= 호스트 게임 엔진 (솔로 + 멀티 공용!) ================= */
-      async function syncRoomState() {
+      /* ================= 호스트 게임 엔진 (솔로 + 멀티 공용) ================= */
+      async function pushFullRoomState() {
         if (!state.room) return;
         if (state.isSolo) {
           renderGame();
           if (state.room.status === 'finished') showResultModal();
           return;
         }
+        if (!rtdb || !state.roomCode) return;
         try {
-          await roomApi.patch(state.roomCode, '', {
+          await getRoomRef(state.roomCode).update({
             status: state.room.status,
             players: state.room.players,
             game: state.room.game,
-            actions: null
+            hostOnline: true,
+            hostDisconnectedAt: null,
+            hostHeartbeat: firebase.database.ServerValue.TIMESTAMP
           });
         } catch (_) {}
       }
@@ -1804,9 +2036,7 @@
         if (!room) return;
         clearBotTimers();
         if (state.hostLoopTimer) clearInterval(state.hostLoopTimer);
-        state.processedActionIds.clear();
 
-        // 플레이어 스탯 초기화
         Object.values(room.players).forEach(p => {
           p.score = 0;
           p.lives = 3;
@@ -1817,55 +2047,61 @@
 
         const players = getSortedPlayers(room);
         if (room.mode === 'halli') {
-          startHalliRound(1);
+          room.game = buildHalliRound(room, 1);
         } else if (room.mode === 'kkutu') {
-          startKkutuTurn(players.map(p => p.id), 0, 0);
+          room.game = buildKkutuTurn(room, players.map(p => p.id), 0, 0);
         } else {
-          startSumRound(1);
+          room.game = buildSumRound(room, 1);
         }
 
-        await syncRoomState();
+        await pushFullRoomState();
+        if (state.isSolo) scheduleSoloBots();
         startHostTickLoop();
       }
 
       function startHostTickLoop() {
         if (state.hostLoopTimer) clearInterval(state.hostLoopTimer);
         state.hostLoopTimer = setInterval(async () => {
-          if (!state.isHost || !state.room || state.room.status !== 'playing') return;
+          if (!state.isHost || !state.room || state.room.status !== 'playing' || state.lastHostTickBusy) return;
           const g = state.room.game;
           if (!g) return;
-          const now = Date.now();
+          const now = serverNow();
 
-          if (state.room.mode === 'halli') {
-            if (g.phase === 'active' && now >= g.nextFlipTs) {
-              await hostFlipNextHalliCard();
-            } else if (g.phase === 'reveal' && now >= g.revealUntilTs) {
-              await hostAdvanceAfterHalliReveal();
+          state.lastHostTickBusy = true;
+          try {
+            if (state.room.mode === 'halli') {
+              if (g.phase === 'active' && now >= g.nextFlipTs) {
+                await hostFlipNextHalliCard(g.phaseId, g.flipCount);
+              } else if (g.phase === 'reveal' && now >= g.revealUntilTs) {
+                await hostAdvanceAfterHalliReveal(g.phaseId);
+              }
+            } else if (state.room.mode === 'kkutu') {
+              // 350ms 네트워크 여유를 주어 마지막 순간 입력이 항상 학생에게 유리하게 판정!
+              if (g.phase === 'active' && now >= g.turnStartTs + g.turnLimitMs + (state.isSolo ? 30 : 350)) {
+                await applyKkutuAnswer(g.currentPid, null, true, g.phaseId);
+              } else if (g.phase === 'reveal' && now >= g.revealUntilTs) {
+                await hostAdvanceKkutuTurn(g.phaseId);
+              }
+            } else if (state.room.mode === 'sum') {
+              if (g.phase === 'active' && now >= g.roundStartTs + SUM_TIMEOUT_MS) {
+                await hostTimeoutSumRound(g.phaseId);
+              } else if (g.phase === 'reveal' && now >= g.revealUntilTs) {
+                await hostAdvanceSumRound(g.phaseId);
+              }
             }
-          } else if (state.room.mode === 'kkutu') {
-            if (g.phase === 'active' && now >= g.turnStartTs + g.turnLimitMs) {
-              await hostResolveKkutu(g.currentPid, null, true);
-            } else if (g.phase === 'reveal' && now >= g.revealUntilTs) {
-              await hostAdvanceKkutuTurn();
-            }
-          } else if (state.room.mode === 'sum') {
-            if (g.phase === 'active' && now >= g.roundStartTs + SUM_TIMEOUT_MS) {
-              await hostTimeoutSumRound();
-            } else if (g.phase === 'reveal' && now >= g.revealUntilTs) {
-              await hostAdvanceSumRound();
-            }
+          } finally {
+            state.lastHostTickBusy = false;
           }
-        }, 120);
+        }, 90);
       }
 
-      /* ----- 모드 1: 할리갈리 호스트 로직 ----- */
-      function startHalliRound(roundNum) {
-        const players = getSortedPlayers(state.room);
+      /* ----- 모드 1: 할리갈리 ----- */
+      function buildHalliRound(room, roundNum) {
+        const players = getSortedPlayers(room);
         const slots = Array(players.length).fill(null);
-        // 첫 카드 1장은 즉시 오픈
-        slots[0] = drawRandomTerm(state.room.diff, [], false);
-        const now = Date.now();
-        state.room.game = {
+        slots[0] = drawRandomTerm(room.diff, [], false);
+        const now = serverNow();
+        return {
           round: roundNum,
           phase: 'active',
           phaseId: `h_${roundNum}_${now}`,
@@ -1880,85 +2116,119 @@
           matchIndices: null,
           revealUntilTs: 0
         };
-        scheduleSoloBots();
       }
 
-      async function hostFlipNextHalliCard() {
-        const g = state.room.game;
-        const players = getSortedPlayers(state.room);
-        const seat = g.nextSeat;
-        const alreadyHasMatch = !!findLikePairIndices(g.slots);
-        // 너무 오래 동류항이 안 나오면 4장째부터 확률 높여 강제 매칭 유도
-        const forceLike = !alreadyHasMatch && (g.noMatchStreak >= 3 || (g.flipCount >= 2 && Math.random() < 0.42));
-        const others = g.slots.filter((_, idx) => idx !== seat);
-        g.slots[seat] = drawRandomTerm(state.room.diff, others, forceLike);
-        g.lastFlipSeat = seat;
-        g.nextSeat = (seat + 1) % players.length;
-        g.flipCount++;
-        g.nextFlipTs = Date.now() + HALLI_FLIP_MS;
+      async function hostFlipNextHalliCard(expectedPhaseId, expectedFlipCount) {
+        const mutate = (room) => {
+          if (!room || room.status !== 'playing' || !room.game) return;
+          const g = room.game;
+          if (g.phase !== 'active' || g.phaseId !== expectedPhaseId || g.flipCount !== expectedFlipCount) return;
+          const players = getSortedPlayers(room);
+          const slotsArr = toSlotsArray(g.slots, players.length);
+          const seat = g.nextSeat % players.length;
+          const alreadyHasMatch = !!findLikePairIndices(slotsArr);
+          const forceLike = !alreadyHasMatch && (g.noMatchStreak >= 3 || (g.flipCount >= 2 && Math.random() < 0.42));
+          const others = slotsArr.filter((_, idx) => idx !== seat);
+          slotsArr[seat] = drawRandomTerm(room.diff, others, forceLike);
+          g.slots = slotsArr;
+          g.lastFlipSeat = seat;
+          g.nextSeat = (seat + 1) % players.length;
+          g.flipCount++;
+          g.nextFlipTs = serverNow() + HALLI_FLIP_MS;
+          if (findLikePairIndices(slotsArr)) g.noMatchStreak = 0;
+          else g.noMatchStreak = (g.noMatchStreak || 0) + 1;
+          return room;
+        };
 
-        if (findLikePairIndices(g.slots)) g.noMatchStreak = 0;
-        else g.noMatchStreak++;
-
-        await syncRoomState();
-        scheduleSoloBots();
-      }
-
-      async function hostHandleHalliRing(pid) {
-        const g = state.room.game;
-        if (!g || g.phase !== 'active') return;
-        const p = state.room.players[pid];
-        if (!p) return;
-        const now = Date.now();
-        if (p.lockUntil && now < p.lockUntil) return;
-
-        const match = findLikePairIndices(g.slots);
-        if (match) {
-          clearBotTimers();
-          p.score = (p.score || 0) + 1;
-          g.phase = 'reveal';
-          g.matchIndices = match;
-          g.banner = `🔔 ${p.name} 정답 (+1점)! ${explainPair(g.slots[match[0]], g.slots[match[1]])}`;
-          g.bannerCls = 'ok';
-          g.revealUntilTs = now + 2200;
-          await syncRoomState();
-        } else {
-          // 헛종 페널티
-          p.score = Math.max(0, (p.score || 0) - 1);
-          p.lockUntil = now + HALLI_PENALTY_MS;
-          g.banner = `❌ ${p.name} 헛종! 동류항이 없습니다 (−1점 · 2.5초 잠금)`;
-          g.bannerCls = 'ng';
-          await syncRoomState();
+        if (state.isSolo) {
+          mutate(state.room);
+          renderGame();
+          scheduleSoloBots();
+        } else if (rtdb && state.roomCode) {
+          await getRoomRef(state.roomCode).transaction(mutate);
         }
       }
 
-      async function hostAdvanceAfterHalliReveal() {
-        const players = getSortedPlayers(state.room);
-        const winner = players.find(p => p.score >= HALLI_TARGET_SCORE);
-        if (winner) {
-          state.room.status = 'finished';
-          state.room.game.phase = 'gameover';
-          state.room.game.winnerName = winner.name;
-          await syncRoomState();
-          return;
+      // 할리갈리 종 치기: 호스트/게스트 구분 없이 Firebase transaction으로 1-hop 즉시 판정!
+      async function applyHalliRing(pid, expectedPhaseId) {
+        const now = serverNow();
+        const mutate = (room) => {
+          if (!room || room.status !== 'playing' || !room.game) return;
+          const g = room.game;
+          if (g.phase !== 'active' || g.phaseId !== expectedPhaseId) return;
+          const p = room.players && room.players[pid];
+          if (!p) return;
+          if (p.lockUntil && now < p.lockUntil) return;
+
+          const players = getSortedPlayers(room);
+          const slotsArr = toSlotsArray(g.slots, players.length);
+          const match = findLikePairIndices(slotsArr);
+          if (match) {
+            p.score = (p.score || 0) + 1;
+            g.phase = 'reveal';
+            g.matchIndices = match;
+            g.banner = `🔔 ${p.name} 정답 (+1점)! ${explainPair(slotsArr[match[0]], slotsArr[match[1]])}`;
+            g.bannerCls = 'ok';
+            g.revealUntilTs = now + 2000;
+          } else {
+            p.score = Math.max(0, (p.score || 0) - 1);
+            p.lockUntil = now + HALLI_PENALTY_MS;
+            g.banner = `❌ ${p.name} 헛종! 동류항이 없습니다 (−1점 · 2.5초 잠금)`;
+            g.bannerCls = 'ng';
+          }
+          return room;
+        };
+
+        if (state.isSolo) {
+          const prevPhase = state.room.game.phase;
+          mutate(state.room);
+          if (prevPhase === 'active' && state.room.game.phase === 'reveal') clearBotTimers();
+          renderGame();
+        } else if (rtdb && state.roomCode) {
+          await getRoomRef(state.roomCode).transaction(mutate);
         }
-        startHalliRound(state.room.game.round + 1);
-        await syncRoomState();
       }
 
-      /* ----- 모드 2: 끄투 서바이벌 호스트 로직 ----- */
-      function startKkutuTurn(turnOrder, turnIdx, streak) {
-        const aliveList = turnOrder.filter(pid => state.room.players[pid] && state.room.players[pid].alive);
+      async function hostAdvanceAfterHalliReveal(expectedPhaseId) {
+        const mutate = (room) => {
+          if (!room || room.status !== 'playing' || !room.game) return;
+          const g = room.game;
+          if (g.phase !== 'reveal' || g.phaseId !== expectedPhaseId) return;
+          const players = getSortedPlayers(room);
+          const winner = players.find(p => (p.score || 0) >= HALLI_TARGET_SCORE);
+          if (winner) {
+            room.status = 'finished';
+            g.phase = 'gameover';
+            g.winnerName = winner.name;
+          } else {
+            room.game = buildHalliRound(room, (g.round || 1) + 1);
+          }
+          return room;
+        };
+
+        if (state.isSolo) {
+          mutate(state.room);
+          renderGame();
+          if (state.room.status === 'finished') showResultModal();
+          else scheduleSoloBots();
+        } else if (rtdb && state.roomCode) {
+          await getRoomRef(state.roomCode).transaction(mutate);
+        }
+      }
+
+      /* ----- 모드 2: 끄투 서바이벌 (1-hop 즉시 판정!) ----- */
+      function buildKkutuTurn(room, turnOrder, turnIdx, streak) {
+        const aliveList = turnOrder.filter(pid => room.players[pid] && room.players[pid].alive);
         const pid = aliveList[turnIdx % aliveList.length];
-        const { pair, isLike } = generateKkutuPair(state.room.diff);
+        const { pair, isLike } = generateKkutuPair(room.diff);
         const limitMs = Math.max(KKUTU_MIN_MS, KKUTU_START_MS - streak * KKUTU_STEP_MS);
-        const now = Date.now();
-        const curPlayer = state.room.players[pid];
+        const now = serverNow();
+        const curPlayer = room.players[pid];
 
-        state.room.game = {
+        return {
           phase: 'active',
           phaseId: `k_${streak}_${now}`,
-          turnOrder,
+          turnOrder: aliveList,
           turnIdx: turnIdx % aliveList.length,
           currentPid: pid,
           streak,
@@ -1970,57 +2240,82 @@
           bannerCls: '',
           revealUntilTs: 0
         };
-        scheduleSoloBots();
       }
 
-      async function hostResolveKkutu(pid, answerBool, isTimeout = false) {
-        const g = state.room.game;
-        if (!g || g.phase !== 'active' || g.currentPid !== pid) return;
-        clearBotTimers();
-        const p = state.room.players[pid];
-        const ok = (!isTimeout && answerBool === g.isLike);
-        const explain = explainPair(g.pair[0], g.pair[1]);
+      // 끄투 응답: 현재 턴 플레이어가 1-hop transaction으로 즉시 반영!
+      async function applyKkutuAnswer(pid, answerBool, isTimeout, expectedPhaseId) {
+        const now = serverNow();
+        const mutate = (room) => {
+          if (!room || room.status !== 'playing' || !room.game) return;
+          const g = room.game;
+          if (g.phase !== 'active' || g.phaseId !== expectedPhaseId || g.currentPid !== pid) return;
+          const p = room.players && room.players[pid];
+          if (!p) return;
 
-        g.phase = 'reveal';
-        if (ok) {
-          p.score = (p.score || 0) + 1;
-          g.streak += 1;
-          g.banner = `⭕ ${p.name} 통과! ${explain}`;
-          g.bannerCls = 'ok';
-          g.revealUntilTs = Date.now() + 1350;
-        } else {
-          p.lives = Math.max(0, p.lives - 1);
-          if (p.lives <= 0) p.alive = false;
-          const why = isTimeout ? '⏰ 시간 초과!' : '❌ 오답!';
-          g.banner = `${why} ${p.name} ❤️−1${p.alive ? '' : ' (탈락!)'} · ${explain}`;
-          g.bannerCls = 'ng';
-          g.revealUntilTs = Date.now() + 2100;
+          const ok = (!isTimeout && answerBool === g.isLike);
+          const explain = explainPair(g.pair[0], g.pair[1]);
+
+          g.phase = 'reveal';
+          if (ok) {
+            p.score = (p.score || 0) + 1;
+            g.streak = (g.streak || 0) + 1;
+            g.banner = `⭕ ${p.name} 통과! ${explain}`;
+            g.bannerCls = 'ok';
+            g.revealUntilTs = now + 1150;
+          } else {
+            p.lives = Math.max(0, (p.lives ?? 3) - 1);
+            if (p.lives <= 0) p.alive = false;
+            const why = isTimeout ? '⏰ 시간 초과!' : '❌ 오답!';
+            g.banner = `${why} ${p.name} ❤️−1${p.alive ? '' : ' (탈락!)'} · ${explain}`;
+            g.bannerCls = 'ng';
+            g.revealUntilTs = now + 1900;
+          }
+          return room;
+        };
+
+        if (state.isSolo) {
+          clearBotTimers();
+          mutate(state.room);
+          renderGame();
+        } else if (rtdb && state.roomCode) {
+          await getRoomRef(state.roomCode).transaction(mutate);
         }
-        await syncRoomState();
       }
 
-      async function hostAdvanceKkutuTurn() {
-        const g = state.room.game;
-        const alivePlayers = getSortedPlayers(state.room).filter(p => p.alive);
-        if (alivePlayers.length <= 1) {
-          state.room.status = 'finished';
-          g.phase = 'gameover';
-          g.winnerName = alivePlayers[0] ? alivePlayers[0].name : '무승부';
-          await syncRoomState();
-          return;
+      async function hostAdvanceKkutuTurn(expectedPhaseId) {
+        const mutate = (room) => {
+          if (!room || room.status !== 'playing' || !room.game) return;
+          const g = room.game;
+          if (g.phase !== 'reveal' || g.phaseId !== expectedPhaseId) return;
+          const alivePlayers = getSortedPlayers(room).filter(p => p.alive);
+          if (alivePlayers.length <= 1) {
+            room.status = 'finished';
+            g.phase = 'gameover';
+            g.winnerName = alivePlayers[0] ? alivePlayers[0].name : '무승부';
+          } else {
+            const nextOrder = alivePlayers.map(p => p.id);
+            const curPos = nextOrder.indexOf(g.currentPid);
+            const nextIdx = (curPos >= 0) ? (curPos + 1) % nextOrder.length : ((g.turnIdx || 0) % nextOrder.length);
+            room.game = buildKkutuTurn(room, nextOrder, nextIdx, g.streak || 0);
+          }
+          return room;
+        };
+
+        if (state.isSolo) {
+          mutate(state.room);
+          renderGame();
+          if (state.room.status === 'finished') showResultModal();
+          else scheduleSoloBots();
+        } else if (rtdb && state.roomCode) {
+          await getRoomRef(state.roomCode).transaction(mutate);
         }
-        const nextOrder = alivePlayers.map(p => p.id);
-        const curPos = nextOrder.indexOf(g.currentPid);
-        const nextIdx = (curPos >= 0) ? (curPos + 1) % nextOrder.length : (g.turnIdx % nextOrder.length);
-        startKkutuTurn(nextOrder, nextIdx, g.streak);
-        await syncRoomState();
       }
 
-      /* ----- 모드 3: 동류항 합 4지선다 호스트 로직 ----- */
-      function startSumRound(roundNum) {
-        const prob = generateSumRound(state.room.diff);
-        const now = Date.now();
-        state.room.game = {
+      /* ----- 모드 3: 동류항 합 4지선다 (1-hop transaction!) ----- */
+      function buildSumRound(room, roundNum) {
+        const prob = generateSumRound(room.diff);
+        const now = serverNow();
+        return {
           round: roundNum,
           totalRounds: SUM_ROUNDS,
           phase: 'active',
@@ -2028,96 +2323,105 @@
           cards: prob.cards,
           choices: prob.choices,
           explain: prob.explain,
-          usedPlayers: {}, // pid -> { idx, correct }
+          usedPlayers: {},
           roundStartTs: now,
           banner: `라운드 ${roundNum}/${SUM_ROUNDS} · 4장을 모두 더한 식을 1번만 고르세요!`,
           bannerCls: '',
           revealUntilTs: 0
         };
-        scheduleSoloBots();
       }
 
-      async function hostHandleSumChoice(pid, choiceIdx) {
-        const g = state.room.game;
-        if (!g || g.phase !== 'active') return;
-        const p = state.room.players[pid];
-        if (!p) return;
-        if (!g.usedPlayers) g.usedPlayers = {};
-        if (g.usedPlayers[pid] !== undefined) return; // 라운드당 1회만!
+      async function applySumChoice(pid, choiceIdx, expectedPhaseId) {
+        const now = serverNow();
+        const mutate = (room) => {
+          if (!room || room.status !== 'playing' || !room.game) return;
+          const g = room.game;
+          if (g.phase !== 'active' || g.phaseId !== expectedPhaseId) return;
+          const p = room.players && room.players[pid];
+          if (!p) return;
+          if (!g.usedPlayers) g.usedPlayers = {};
+          if (g.usedPlayers[pid] !== undefined) return;
 
-        const ch = g.choices[choiceIdx];
-        if (!ch) return;
-        g.usedPlayers[pid] = { idx: choiceIdx, correct: !!ch.correct };
+          const ch = g.choices && g.choices[choiceIdx];
+          if (!ch) return;
+          g.usedPlayers[pid] = { idx: choiceIdx, correct: !!ch.correct };
 
-        if (ch.correct) {
-          clearBotTimers();
-          p.score = (p.score || 0) + 1;
-          g.phase = 'reveal';
-          g.banner = `🎉 ${p.name} 선착순 정답 (+1점)! ${g.explain}`;
-          g.bannerCls = 'ok';
-          g.revealUntilTs = Date.now() + 2200;
-          await syncRoomState();
-        } else {
-          // 전원 오답 체크
-          const allCount = Object.keys(state.room.players).length;
-          const usedCount = Object.keys(g.usedPlayers).length;
-          if (usedCount >= allCount) {
-            clearBotTimers();
+          if (ch.correct) {
+            p.score = (p.score || 0) + 1;
             g.phase = 'reveal';
-            g.banner = `😅 전원 오답! 정답 확인: ${g.explain}`;
-            g.bannerCls = 'ng';
-            g.revealUntilTs = Date.now() + 2200;
+            g.banner = `🎉 ${p.name} 선착순 정답 (+1점)! ${g.explain}`;
+            g.bannerCls = 'ok';
+            g.revealUntilTs = now + 2000;
           } else {
-            g.banner = `❌ ${p.name} 오답! (이번 라운드 기회 소진 — 남은 도전자 계속!)`;
-            g.bannerCls = 'warn';
+            const allCount = Object.keys(room.players).length;
+            const usedCount = Object.keys(g.usedPlayers).length;
+            if (usedCount >= allCount) {
+              g.phase = 'reveal';
+              g.banner = `😅 전원 오답! 정답 확인: ${g.explain}`;
+              g.bannerCls = 'ng';
+              g.revealUntilTs = now + 2000;
+            } else {
+              g.banner = `❌ ${p.name} 오답! (이번 라운드 기회 소진 — 남은 도전자 계속!)`;
+              g.bannerCls = 'warn';
+            }
           }
-          await syncRoomState();
+          return room;
+        };
+
+        if (state.isSolo) {
+          const prevPhase = state.room.game.phase;
+          mutate(state.room);
+          if (prevPhase === 'active' && state.room.game.phase === 'reveal') clearBotTimers();
+          renderGame();
+        } else if (rtdb && state.roomCode) {
+          await getRoomRef(state.roomCode).transaction(mutate);
         }
       }
 
-      async function hostTimeoutSumRound() {
-        const g = state.room.game;
-        clearBotTimers();
-        g.phase = 'reveal';
-        g.banner = `⏰ 시간 종료! ${g.explain}`;
-        g.bannerCls = 'ng';
-        g.revealUntilTs = Date.now() + 2000;
-        await syncRoomState();
-      }
+      async function hostTimeoutSumRound(expectedPhaseId) {
+        const mutate = (room) => {
+          if (!room || room.status !== 'playing' || !room.game) return;
+          const g = room.game;
+          if (g.phase !== 'active' || g.phaseId !== expectedPhaseId) return;
+          g.phase = 'reveal';
+          g.banner = `⏰ 시간 종료! ${g.explain}`;
+          g.bannerCls = 'ng';
+          g.revealUntilTs = serverNow() + 1900;
+          return room;
+        };
 
-      async function hostAdvanceSumRound() {
-        const g = state.room.game;
-        if (g.round >= g.totalRounds) {
-          const sorted = getSortedPlayers(state.room).sort((a, b) => b.score - a.score);
-          state.room.status = 'finished';
-          g.phase = 'gameover';
-          g.winnerName = sorted[0].name;
-          await syncRoomState();
-          return;
+        if (state.isSolo) {
+          clearBotTimers();
+          mutate(state.room);
+          renderGame();
+        } else if (rtdb && state.roomCode) {
+          await getRoomRef(state.roomCode).transaction(mutate);
         }
-        startSumRound(g.round + 1);
-        await syncRoomState();
       }
 
-      /* ----- 멀티 액션 수신 처리 (호스트 전용) ----- */
-      async function hostProcessIncomingActions(room) {
-        if (!room.actions || !room.game || room.game.phase !== 'active') return;
-        const entries = Object.entries(room.actions);
-        for (const [actId, act] of entries) {
-          if (state.processedActionIds.has(actId)) continue;
-          state.processedActionIds.add(actId);
-          if (!act || act.phaseId !== room.game.phaseId) continue;
-
-          if (room.mode === 'halli' && act.type === 'ring') {
-            await hostHandleHalliRing(act.pid);
-            if (room.game.phase !== 'active') break;
-          } else if (room.mode === 'kkutu' && act.type === 'ox') {
-            await hostResolveKkutu(act.pid, !!act.value, false);
-            break;
-          } else if (room.mode === 'sum' && act.type === 'sum') {
-            await hostHandleSumChoice(act.pid, Number(act.value));
-            if (room.game.phase !== 'active') break;
+      async function hostAdvanceSumRound(expectedPhaseId) {
+        const mutate = (room) => {
+          if (!room || room.status !== 'playing' || !room.game) return;
+          const g = room.game;
+          if (g.phase !== 'reveal' || g.phaseId !== expectedPhaseId) return;
+          if (g.round >= g.totalRounds) {
+            const sorted = getSortedPlayers(room).sort((a, b) => (b.score || 0) - (a.score || 0));
+            room.status = 'finished';
+            g.phase = 'gameover';
+            g.winnerName = sorted[0].name;
+          } else {
+            room.game = buildSumRound(room, g.round + 1);
           }
+          return room;
+        };
+
+        if (state.isSolo) {
+          mutate(state.room);
+          renderGame();
+          if (state.room.status === 'finished') showResultModal();
+          else scheduleSoloBots();
+        } else if (rtdb && state.roomCode) {
+          await getRoomRef(state.roomCode).transaction(mutate);
         }
       }
 
@@ -2136,15 +2440,14 @@
               const delay = randInt(950, 2100);
               const tid = setTimeout(() => {
                 if (state.room && state.room.game && state.room.game.phaseId === g.phaseId) {
-                  hostHandleHalliRing(bot.id);
+                  applyHalliRing(bot.id, g.phaseId);
                 }
               }, delay);
               state.botTimers.push(tid);
             } else if (Math.random() < 0.05) {
-              // 아주 가끔 봇도 헛종 실수!
               const tid = setTimeout(() => {
                 if (state.room && state.room.game && state.room.game.phaseId === g.phaseId) {
-                  hostHandleHalliRing(bot.id);
+                  applyHalliRing(bot.id, g.phaseId);
                 }
               }, randInt(700, 1400));
               state.botTimers.push(tid);
@@ -2153,13 +2456,13 @@
         } else if (state.room.mode === 'kkutu') {
           const cur = state.room.players[g.currentPid];
           if (cur && cur.isBot) {
-            const delay = Math.min(g.turnLimitMs - 300, randInt(900, 1950));
+            const delay = Math.min(g.turnLimitMs - 300, randInt(850, 1850));
             const tid = setTimeout(() => {
               if (state.room && state.room.game && state.room.game.phaseId === g.phaseId) {
                 const botCorrect = Math.random() < 0.8;
-                hostResolveKkutu(cur.id, botCorrect ? g.isLike : !g.isLike, false);
+                applyKkutuAnswer(cur.id, botCorrect ? g.isLike : !g.isLike, false, g.phaseId);
               }
-            }, Math.max(450, delay));
+            }, Math.max(420, delay));
             state.botTimers.push(tid);
           }
         } else if (state.room.mode === 'sum') {
@@ -2171,44 +2474,69 @@
               const correctIdx = g.choices.findIndex(c => c.correct);
               const wrongIdxs = g.choices.map((c, i) => c.correct ? -1 : i).filter(i => i >= 0);
               const pickIdx = (Math.random() < 0.72) ? correctIdx : pick(wrongIdxs);
-              hostHandleSumChoice(bot.id, pickIdx);
+              applySumChoice(bot.id, pickIdx, g.phaseId);
             }, delay);
             state.botTimers.push(tid);
           });
         }
       }
 
-      /* ================= 클라이언트 액션 전송 ================= */
+      /* ================= 클라이언트 즉시 입력 처리 (0초 체감!) ================= */
       async function sendMyAction(type, value) {
         if (!state.room || state.room.status !== 'playing') return;
         const g = state.room.game;
         if (!g || g.phase !== 'active') return;
+        const actionTag = `${g.phaseId}_${type}_${value}`;
+        if (state.actionBusyPhase === actionTag) return;
+
         sound.ensureCtx();
 
-        if (state.isSolo) {
-          if (type === 'ring') { sound.sfxBell(); await hostHandleHalliRing(myId); }
-          else if (type === 'ox') { await hostResolveKkutu(myId, value, false); }
-          else if (type === 'sum') { await hostHandleSumChoice(myId, value); }
+        if (type === 'ring') {
+          const me = state.room.players && state.room.players[myId];
+          if (me && me.lockUntil && serverNow() < me.lockUntil) return;
+          state.actionBusyPhase = actionTag;
+          sound.sfxBell();
+          await applyHalliRing(myId, g.phaseId);
+          setTimeout(() => { if (state.actionBusyPhase === actionTag) state.actionBusyPhase = ''; }, 250);
           return;
         }
 
-        if (type === 'ring') sound.sfxBell();
-        const act = { pid: myId, type, value, phaseId: g.phaseId, ts: Date.now() };
-        if (state.isHost) {
-          if (type === 'ring') await hostHandleHalliRing(myId);
-          else if (type === 'ox') await hostResolveKkutu(myId, value, false);
-          else if (type === 'sum') await hostHandleSumChoice(myId, value);
-        } else {
-          try { await roomApi.postAction(state.roomCode, act); } catch (_) {}
+        if (type === 'ox') {
+          if (g.currentPid !== myId) return;
+          state.actionBusyPhase = actionTag;
+          // 0초 체감 즉시 피드백 (사운드 + 버튼 잠금)
+          const ok = (value === g.isLike);
+          if (ok) sound.sfxOk();
+          else sound.sfxNg();
+          el.actionDock.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          await applyKkutuAnswer(myId, value, false, g.phaseId);
+          return;
+        }
+
+        if (type === 'sum') {
+          if (g.usedPlayers && g.usedPlayers[myId] !== undefined) return;
+          state.actionBusyPhase = actionTag;
+          el.actionDock.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          await applySumChoice(myId, value, g.phaseId);
         }
       }
 
-      /* ================= 인게임 화면 렌더링 ================= */
+      /* ================= 인게임 화면 렌더링 (Diff 최적화 — 버튼 터치 씹힘 0%!) ================= */
+      function bindInstantTap(btn, handler) {
+        if (!btn) return;
+        btn.addEventListener('pointerdown', (e) => {
+          if (btn.disabled) return;
+          e.preventDefault();
+          handler();
+        });
+      }
+
       function renderGame() {
         const room = state.room;
         if (!room || !room.game) return;
         const g = room.game;
         const players = getSortedPlayers(room);
+        const now = serverNow();
 
         // HUD pill
         const modeLabels = {
@@ -2218,20 +2546,24 @@
         };
         el.hudModePill.textContent = modeLabels[room.mode];
 
-        // 스코어보드
-        el.scoreboard.className = 'scoreboard' + (players.length === 2 ? ' cols-2' : (players.length === 3 ? ' cols-3' : ''));
-        el.scoreboard.innerHTML = players.map(p => {
-          const isTurn = (room.mode === 'kkutu' && g.currentPid === p.id && g.phase === 'active');
-          const statText = (room.mode === 'kkutu')
-            ? ('❤️'.repeat(p.lives) + '🖤'.repeat(Math.max(0, 3 - p.lives)))
-            : `${p.score || 0}점`;
-          return `
-            <div class="sb-card ${p.id === myId ? 'is-me' : ''} ${isTurn ? 'active-turn' : ''} ${!p.alive ? 'eliminated' : ''}">
-              <div class="sb-name">${p.id === myId ? '⭐ ' : ''}${escapeHtml(p.name)}</div>
-              <div class="sb-stat">${statText}</div>
-            </div>
-          `;
-        }).join('');
+        // 스코어보드 (변경 시에만 DOM 갱신)
+        const sbKey = players.map(p => `${p.id}:${p.score}:${p.lives}:${p.alive}:${room.mode === 'kkutu' && g.currentPid === p.id && g.phase === 'active'}`).join('|');
+        if (sbKey !== state.lastScoreboardKey) {
+          state.lastScoreboardKey = sbKey;
+          el.scoreboard.className = 'scoreboard' + (players.length === 2 ? ' cols-2' : (players.length === 3 ? ' cols-3' : ''));
+          el.scoreboard.innerHTML = players.map(p => {
+            const isTurn = (room.mode === 'kkutu' && g.currentPid === p.id && g.phase === 'active');
+            const statText = (room.mode === 'kkutu')
+              ? ('❤️'.repeat(p.lives) + '🖤'.repeat(Math.max(0, 3 - p.lives)))
+              : `${p.score || 0}점`;
+            return `
+              <div class="sb-card ${p.id === myId ? 'is-me' : ''} ${isTurn ? 'active-turn' : ''} ${!p.alive ? 'eliminated' : ''}">
+                <div class="sb-name">${p.id === myId ? '⭐ ' : ''}${escapeHtml(p.name)}</div>
+                <div class="sb-stat">${statText}</div>
+              </div>
+            `;
+          }).join('');
+        }
 
         // 상태 배너 & 사운드 트리거
         el.statusBanner.textContent = g.banner || '';
@@ -2241,12 +2573,16 @@
         if (phaseKey !== state.lastPhaseKey) {
           state.lastPhaseKey = phaseKey;
           if (g.phase === 'reveal') {
-            if (g.bannerCls === 'ok') sound.sfxOk();
-            else if (g.bannerCls === 'ng') sound.sfxNg();
+            // 끄투 내 턴에서는 이미 pointerdown에서 즉시 사운드를 재생했으므로 중복 방지
+            const alreadyPlayedMine = (room.mode === 'kkutu' && g.currentPid === myId && state.actionBusyPhase.startsWith(g.phaseId));
+            if (!alreadyPlayedMine) {
+              if (g.bannerCls === 'ok') sound.sfxOk();
+              else if (g.bannerCls === 'ng') sound.sfxNg();
+            }
           }
         }
 
-        // 모드별 스테이지 + 하단 액션 도크 렌더링
+        // 모드별 스테이지 + 하단 액션 도크 (키가 바뀔 때만 갱신!)
         if (room.mode === 'halli') {
           const flipKey = `${g.phaseId}_${g.flipCount}`;
           const isNewFlip = flipKey !== state.lastFlipKey;
@@ -2255,114 +2591,149 @@
             if (g.phase === 'active') sound.sfxFlip();
           }
 
-          el.stageBody.innerHTML = `
-            <div class="halli-grid">
-              ${players.map((p, idx) => {
-                const t = g.slots ? g.slots[idx] : null;
-                const isMatch = g.matchIndices && g.matchIndices.includes(idx);
-                const isFresh = isNewFlip && g.lastFlipSeat === idx && g.phase === 'active';
-                if (!t) {
-                  return `<div class="term-card card-empty"><span class="term-owner">${escapeHtml(p.name)}</span><span>대기</span></div>`;
-                }
-                return `
-                  <div class="term-card ${isFresh ? 'card-fresh' : ''} ${isMatch ? 'match-glow' : ''}">
-                    <span class="term-owner">${escapeHtml(p.name)}</span>
-                    <div class="term-math">${t.html}</div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `;
+          const stageKey = `h_${g.phaseId}_${g.flipCount}_${g.phase}_${(g.matchIndices || []).join(',')}`;
+          if (stageKey !== state.lastStageKey) {
+            state.lastStageKey = stageKey;
+            const slotsArr = toSlotsArray(g.slots, players.length);
+            el.stageBody.innerHTML = `
+              <div class="halli-grid">
+                ${players.map((p, idx) => {
+                  const t = slotsArr[idx];
+                  const isMatch = g.matchIndices && g.matchIndices.includes(idx);
+                  const isFresh = isNewFlip && g.lastFlipSeat === idx && g.phase === 'active';
+                  if (!t) {
+                    return `<div class="term-card card-empty"><span class="term-owner">${escapeHtml(p.name)}</span><span>대기</span></div>`;
+                  }
+                  return `
+                    <div class="term-card ${isFresh ? 'card-fresh' : ''} ${isMatch ? 'match-glow' : ''}">
+                      <span class="term-owner">${escapeHtml(p.name)}</span>
+                      <div class="term-math">${t.html}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }
 
           const me = room.players[myId];
-          const locked = me && me.lockUntil && Date.now() < me.lockUntil;
-          el.actionDock.innerHTML = `
-            <button type="button" class="bell-btn" id="btn-bell" ${(g.phase !== 'active' || locked) ? 'disabled' : ''}>
-              <span>🔔</span><span>${locked ? '헛종 잠금 중...' : '동류항 종 치기!'}</span>
-            </button>
-          `;
-          const btnBell = document.getElementById('btn-bell');
-          if (btnBell) btnBell.addEventListener('click', () => sendMyAction('ring', true));
+          const locked = !!(me && me.lockUntil && now < me.lockUntil);
+          const canRing = (g.phase === 'active' && !locked);
+          const actionKey = `h_${canRing}_${locked}`;
+          if (actionKey !== state.lastActionKey) {
+            state.lastActionKey = actionKey;
+            el.actionDock.innerHTML = `
+              <button type="button" class="bell-btn" id="btn-bell" ${!canRing ? 'disabled' : ''}>
+                <span>🔔</span><span>${locked ? '헛종 잠금 중...' : '동류항 종 치기!'}</span>
+              </button>
+            `;
+            bindInstantTap(document.getElementById('btn-bell'), () => sendMyAction('ring', true));
+          }
 
         } else if (room.mode === 'kkutu') {
           const isMyTurn = (g.currentPid === myId && g.phase === 'active');
-          el.stageBody.innerHTML = `
-            <div class="kkutu-timer-wrap">
-              <div class="kkutu-track"><div class="kkutu-fill" id="kkutu-fill"></div></div>
-              <span class="kkutu-time-num" id="kkutu-time-num">${(g.turnLimitMs / 1000).toFixed(1)}s</span>
-            </div>
-            <div class="kkutu-pair">
-              <div class="term-card kkutu-card ${g.phase === 'reveal' && g.isLike ? 'match-glow' : ''}">
-                <div class="term-math">${g.pair[0].html}</div>
+          const stageKey = `k_${g.phaseId}_${g.phase}`;
+          if (stageKey !== state.lastStageKey) {
+            state.lastStageKey = stageKey;
+            el.stageBody.innerHTML = `
+              <div class="kkutu-timer-wrap">
+                <div class="kkutu-track"><div class="kkutu-fill" id="kkutu-fill"></div></div>
+                <span class="kkutu-time-num" id="kkutu-time-num">${(g.turnLimitMs / 1000).toFixed(1)}s</span>
               </div>
-              <div style="text-align:center; font-size:1.1rem; font-weight:900; color:#94a3b8;">VS</div>
-              <div class="term-card kkutu-card ${g.phase === 'reveal' && g.isLike ? 'match-glow' : ''}">
-                <div class="term-math">${g.pair[1].html}</div>
+              <div class="kkutu-pair">
+                <div class="term-card kkutu-card ${g.phase === 'reveal' && g.isLike ? 'match-glow' : ''}">
+                  <div class="term-math">${g.pair[0].html}</div>
+                </div>
+                <div style="text-align:center; font-size:1.1rem; font-weight:900; color:#94a3b8;">VS</div>
+                <div class="term-card kkutu-card ${g.phase === 'reveal' && g.isLike ? 'match-glow' : ''}">
+                  <div class="term-math">${g.pair[1].html}</div>
+                </div>
               </div>
-            </div>
-          `;
+            `;
+          }
 
-          el.actionDock.innerHTML = `
-            <div class="ox-grid">
-              <button type="button" class="ox-btn yes" id="btn-ox-yes" ${!isMyTurn ? 'disabled' : ''}>
-                <span>⭕ 동류항이다!</span>
-                <span class="ox-sub">${isMyTurn ? '문자·차수 같음' : '다른 플레이어 차례'}</span>
-              </button>
-              <button type="button" class="ox-btn no" id="btn-ox-no" ${!isMyTurn ? 'disabled' : ''}>
-                <span>❌ 아니다!</span>
-                <span class="ox-sub">${isMyTurn ? '문자·차수 다름' : '관전 중...'}</span>
-              </button>
-            </div>
-          `;
-          document.getElementById('btn-ox-yes').addEventListener('click', () => sendMyAction('ox', true));
-          document.getElementById('btn-ox-no').addEventListener('click', () => sendMyAction('ox', false));
+          const actionKey = `k_${g.phaseId}_${isMyTurn}`;
+          if (actionKey !== state.lastActionKey) {
+            state.lastActionKey = actionKey;
+            el.actionDock.innerHTML = `
+              <div class="ox-grid">
+                <button type="button" class="ox-btn yes" id="btn-ox-yes" ${!isMyTurn ? 'disabled' : ''}>
+                  <span>⭕ 동류항이다!</span>
+                  <span class="ox-sub">${isMyTurn ? '문자·차수 같음' : '다른 플레이어 차례'}</span>
+                </button>
+                <button type="button" class="ox-btn no" id="btn-ox-no" ${!isMyTurn ? 'disabled' : ''}>
+                  <span>❌ 아니다!</span>
+                  <span class="ox-sub">${isMyTurn ? '문자·차수 다름' : '관전 중...'}</span>
+                </button>
+              </div>
+            `;
+            bindInstantTap(document.getElementById('btn-ox-yes'), () => sendMyAction('ox', true));
+            bindInstantTap(document.getElementById('btn-ox-no'), () => sendMyAction('ox', false));
+          }
 
         } else if (room.mode === 'sum') {
           const myUsed = g.usedPlayers && g.usedPlayers[myId];
           const canPick = (g.phase === 'active' && !myUsed);
 
-          el.stageBody.innerHTML = `
-            <div style="font-size:0.8rem; font-weight:800; color:#c4b5fd;">👇 4장의 항을 모두 더해서 간단히 정리하면?</div>
-            <div class="sum-cards-row">
-              ${g.cards.map(c => `<div class="sum-mini-card">${c.html}</div>`).join('')}
-            </div>
-          `;
+          const stageKey = `s_${g.phaseId}`;
+          if (stageKey !== state.lastStageKey) {
+            state.lastStageKey = stageKey;
+            el.stageBody.innerHTML = `
+              <div style="font-size:0.8rem; font-weight:800; color:#c4b5fd;">👇 4장의 항을 모두 더해서 간단히 정리하면?</div>
+              <div class="sum-cards-row">
+                ${g.cards.map(c => `<div class="sum-mini-card">${c.html}</div>`).join('')}
+              </div>
+            `;
+          }
 
-          el.actionDock.innerHTML = `
-            <div class="sum-choices-grid">
-              ${g.choices.map((ch, idx) => {
-                let cls = 'sum-choice-btn';
-                if (g.phase === 'reveal' && ch.correct) cls += ' picked-ok';
-                else if (myUsed && myUsed.idx === idx && !myUsed.correct) cls += ' picked-ng';
-                return `<button type="button" class="${cls}" data-cidx="${idx}" ${!canPick ? 'disabled' : ''}>${ch.html}</button>`;
-              }).join('')}
-            </div>
-          `;
-          el.actionDock.querySelectorAll('[data-cidx]').forEach(btn => {
-            btn.addEventListener('click', () => sendMyAction('sum', Number(btn.dataset.cidx)));
-          });
+          const actionKey = `s_${g.phaseId}_${g.phase}_${myUsed ? myUsed.idx : -1}`;
+          if (actionKey !== state.lastActionKey) {
+            state.lastActionKey = actionKey;
+            el.actionDock.innerHTML = `
+              <div class="sum-choices-grid">
+                ${g.choices.map((ch, idx) => {
+                  let cls = 'sum-choice-btn';
+                  if (g.phase === 'reveal' && ch.correct) cls += ' picked-ok';
+                  else if (myUsed && myUsed.idx === idx && !myUsed.correct) cls += ' picked-ng';
+                  return `<button type="button" class="${cls}" data-cidx="${idx}" ${!canPick ? 'disabled' : ''}>${ch.html}</button>`;
+                }).join('')}
+              </div>
+            `;
+            el.actionDock.querySelectorAll('[data-cidx]').forEach(btn => {
+              bindInstantTap(btn, () => sendMyAction('sum', Number(btn.dataset.cidx)));
+            });
+          }
         }
       }
 
-      /* ================= 부드러운 타이머 바 애니메이션 (끄투) ================= */
+      /* ================= 부드러운 서버시간 기준 타이머 & 헛종 잠금 해제 감시 ================= */
       function startClientRaf() {
         if (state.rafTimer) cancelAnimationFrame(state.rafTimer);
         function loop() {
-          if (state.screen === 'game' && state.room && state.room.mode === 'kkutu' && state.room.game) {
+          if (state.screen === 'game' && state.room && state.room.game) {
             const g = state.room.game;
-            const fill = document.getElementById('kkutu-fill');
-            const num = document.getElementById('kkutu-time-num');
-            if (fill && num && g.phase === 'active') {
-              const left = Math.max(0, (g.turnStartTs + g.turnLimitMs) - Date.now());
-              const ratio = left / g.turnLimitMs;
-              fill.style.width = `${(ratio * 100).toFixed(1)}%`;
-              fill.classList.toggle('warn', ratio <= 0.45 && ratio > 0.22);
-              fill.classList.toggle('danger', ratio <= 0.22);
-              num.textContent = `${(left / 1000).toFixed(1)}s`;
-              const sec = Math.ceil(left / 1000);
-              if (sec <= 2 && sec > 0 && sec !== state.lastTickSec) {
-                state.lastTickSec = sec;
-                sound.sfxTick();
+            const now = serverNow();
+
+            if (state.room.mode === 'kkutu') {
+              const fill = document.getElementById('kkutu-fill');
+              const num = document.getElementById('kkutu-time-num');
+              if (fill && num && g.phase === 'active') {
+                const left = Math.max(0, (g.turnStartTs + g.turnLimitMs) - now);
+                const ratio = left / g.turnLimitMs;
+                fill.style.width = `${(ratio * 100).toFixed(1)}%`;
+                fill.classList.toggle('warn', ratio <= 0.45 && ratio > 0.22);
+                fill.classList.toggle('danger', ratio <= 0.22);
+                num.textContent = `${(left / 1000).toFixed(1)}s`;
+                const sec = Math.ceil(left / 1000);
+                if (sec <= 2 && sec > 0 && sec !== state.lastTickSec) {
+                  state.lastTickSec = sec;
+                  sound.sfxTick();
+                }
+              }
+            } else if (state.room.mode === 'halli' && g.phase === 'active') {
+              // 헛종 잠금 시간이 끝나면 즉시 버튼 재활성화!
+              const me = state.room.players && state.room.players[myId];
+              if (me && me.lockUntil && now >= me.lockUntil && state.lastActionKey === 'h_false_true') {
+                renderGame();
               }
             }
           }
@@ -2457,25 +2828,25 @@
         el.joinRow.classList.toggle('hidden');
         if (!el.joinRow.classList.contains('hidden')) el.roomCodeInput.focus();
       });
-      el.btnJoinConfirm.addEventListener('click', joinMultiRoom);
+      el.btnJoinConfirm.addEventListener('click', () => joinMultiRoom());
       el.roomCodeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinMultiRoom(); });
       el.btnStartSolo.addEventListener('click', startSoloGame);
 
       // 대기실 설정 변경 (방장)
       el.lobbyModeBtns.forEach(b => {
         b.addEventListener('click', async () => {
-          if (!state.isHost || !state.room) return;
+          if (!state.isHost || !state.room || !rtdb || !state.roomCode) return;
           state.room.mode = b.dataset.mode;
           renderLobby();
-          try { await roomApi.patch(state.roomCode, '', { mode: state.room.mode }); } catch {}
+          try { await getRoomRef(state.roomCode).update({ mode: state.room.mode }); } catch {}
         });
       });
       el.lobbyDiffBtns.forEach(b => {
         b.addEventListener('click', async () => {
-          if (!state.isHost || !state.room) return;
+          if (!state.isHost || !state.room || !rtdb || !state.roomCode) return;
           state.room.diff = b.dataset.diff;
           renderLobby();
-          try { await roomApi.patch(state.roomCode, '', { diff: state.room.diff }); } catch {}
+          try { await getRoomRef(state.roomCode).update({ diff: state.room.diff }); } catch {}
         });
       });
       el.btnHostStart.addEventListener('click', async () => {
@@ -2498,9 +2869,9 @@
         resultShownForMatch = '';
         if (state.isSolo) {
           startSoloGame();
-        } else if (state.isHost && state.room) {
+        } else if (state.isHost && state.room && rtdb && state.roomCode) {
           state.room.status = 'lobby';
-          await roomApi.patch(state.roomCode, '', { status: 'lobby', game: null, actions: null });
+          await getRoomRef(state.roomCode).update({ status: 'lobby', game: null });
           enterLobbyScreen();
         }
       });
@@ -2550,6 +2921,32 @@
         if (!el.modalHelp.classList.contains('hidden')) { el.modalHelp.classList.add('hidden'); return; }
         if (state.screen !== 'home') leaveToHome(true);
       });
+
+      // 브라우저 탭 닫기 / 이탈 시 방장 연결 끊김 즉시 기록 (20초 유예 후 자동 정리)
+      window.addEventListener('pagehide', () => {
+        if (!state.isSolo && state.roomCode && state.isHost) {
+          try {
+            fetch(`${DB_BASE}/${ROOMS_ROOT}/${state.roomCode}.json`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ hostOnline: false, hostDisconnectedAt: serverNow() }),
+              keepalive: true
+            });
+          } catch (_) {}
+        }
+      });
+
+      // 방장이 실수로 새로고침/튕겼을 때 20초 내 자동 복귀 + 유령 방 정리
+      cleanupStaleRooms();
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (raw && rtdb) {
+          const prev = JSON.parse(raw);
+          if (prev && prev.code && prev.ts && (Date.now() - prev.ts < HOST_GRACE_MS + 10000)) {
+            setTimeout(() => joinMultiRoom(prev.code), 250);
+          }
+        }
+      } catch {}
     })();
   </script>
 </body>
