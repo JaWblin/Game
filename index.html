@@ -33,11 +33,8 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
-      position: fixed;
-      inset: 0;
       touch-action: manipulation;
       background: linear-gradient(155deg, #ecfdf5 0%, #eff6ff 50%, #f5f3ff 100%);
       color: var(--text-main);
@@ -45,13 +42,19 @@
     }
 
     .page-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
       width: 100%;
-      height: 100%;
+      height: var(--app-h, 100%);
+      max-height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      padding: max(12px, env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
       overflow: hidden;
     }
 
@@ -254,8 +257,8 @@
     .game-card.factor:hover { border-color: #f59e0b; }
     .game-card.factor-class { border-color: #a7f3d0; }
     .game-card.factor-class:hover { border-color: #10b981; }
-    .game-card.dongryu { border-color: #fda4af; }
-    .game-card.dongryu:hover { border-color: #f43f5e; }
+    .game-card.heungryu { border-color: #fda4af; }
+    .game-card.heungryu:hover { border-color: #f43f5e; }
 
     .card-thumb {
       width: 40%;
@@ -273,7 +276,7 @@
     .game-card.renzoku .card-thumb { background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); }
     .game-card.factor .card-thumb { background: radial-gradient(circle at top, #fffbeb 0%, #fef3c7 100%); }
     .game-card.factor-class .card-thumb { background: radial-gradient(circle at top, #134e4a 0%, #0f172a 100%); }
-    .game-card.dongryu .card-thumb { background: radial-gradient(circle at top, #4c0519 0%, #1e1b4b 100%); }
+    .game-card.heungryu .card-thumb { background: radial-gradient(circle at top, #4c0519 0%, #1e1b4b 100%); }
 
     .card-thumb svg {
       width: 100%;
@@ -310,7 +313,7 @@
     .game-card.renzoku .tag { background: #e0f2fe; color: #075985; }
     .game-card.factor .tag { background: #fef3c7; color: #b45309; }
     .game-card.factor-class .tag { background: #d1fae5; color: #065f46; }
-    .game-card.dongryu .tag { background: #ffe4e6; color: #9f1239; }
+    .game-card.heungryu .tag { background: #ffe4e6; color: #9f1239; }
 
     .card-name {
       margin: 0 0 6px;
@@ -346,7 +349,7 @@
     .game-card.renzoku .play-cta { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 3px 0 #075985; }
     .game-card.factor .play-cta { background: linear-gradient(180deg, #fbbf24, #d97706); box-shadow: 0 3px 0 #b45309; }
     .game-card.factor-class .play-cta { background: linear-gradient(180deg, #34d399, #059669); box-shadow: 0 3px 0 #047857; }
-    .game-card.dongryu .play-cta { background: linear-gradient(180deg, #fb7185, #e11d48); box-shadow: 0 3px 0 #9f1239; }
+    .game-card.heungryu .play-cta { background: linear-gradient(180deg, #fb7185, #e11d48); box-shadow: 0 3px 0 #9f1239; }
 
     /* 흥수학교실 전용 학년 필터 & 그리드 */
     .grade-bar {
@@ -778,8 +781,8 @@
         </div>
 
         <div class="classroom-grid" id="classroom-grid">
-          <!-- 중1: 동류갈리 -->
-          <a href="./dongryu.html" class="game-card dongryu" data-grade-item="m1">
+          <!-- 중1: 흥류갈리 -->
+          <a href="./heungryu.html" class="game-card heungryu" data-grade-item="m1">
             <div class="card-thumb">
               <svg viewBox="0 0 240 130" aria-hidden="true">
                 <!-- 왼쪽 카드: 3x -->
@@ -800,9 +803,9 @@
                 <span class="tag">중1 동류항</span>
                 <span class="tag">최대 4인 실시간</span>
               </div>
-              <h2 class="card-name">🔔 동류갈리</h2>
+              <h2 class="card-name">🔔 흥류갈리</h2>
               <p class="card-desc">할리갈리 종 치기 · 끄투 가속 O/X · 동류항 합 4지선다! 친구 4명 멀티 &amp; AI 봇 대전.</p>
-              <div class="play-cta">▶️ 중1 동류갈리 입장</div>
+              <div class="play-cta">▶️ 중1 흥류갈리 입장</div>
             </div>
           </a>
 
@@ -869,6 +872,18 @@
     (() => {
       'use strict';
 
+      function syncViewportHeight() {
+        const innerH = window.innerHeight || 0;
+        const docH = (document.documentElement && document.documentElement.clientHeight) || innerH;
+        const vvH = window.visualViewport ? Math.round(window.visualViewport.height) : innerH;
+        const h = Math.min(innerH || docH, docH || innerH, vvH || innerH);
+        if (h > 200) document.documentElement.style.setProperty('--app-h', `${h}px`);
+      }
+      syncViewportHeight();
+      window.addEventListener('resize', syncViewportHeight);
+      window.addEventListener('orientationchange', () => setTimeout(syncViewportHeight, 120));
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
+
       const tabBtns = document.querySelectorAll('.hub-tab-btn');
       const panelPlayground = document.getElementById('panel-playground');
       const panelClassroom = document.getElementById('panel-classroom');
@@ -918,7 +933,7 @@
         if (visibleGames === 0) {
           comingCard.classList.remove('hidden');
           comingTitle.textContent = `${GRADE_LABELS[grade] || ''} 게임 준비 중!`;
-          comingDesc.textContent = `${GRADE_LABELS[grade] || ''} 단원 게임이 곧 업데이트될 예정입니다. 중1 「동류갈리」 · 중3 「흥수분해」를 먼저 체험해 보세요!`;
+          comingDesc.textContent = `${GRADE_LABELS[grade] || ''} 단원 게임이 곧 업데이트될 예정입니다. 중1 「흥류갈리」 · 중3 「흥수분해」를 먼저 체험해 보세요!`;
         } else {
           comingCard.classList.add('hidden');
         }
