@@ -784,6 +784,135 @@
       100% { transform: scale(1.1); box-shadow: 0 0 0 3px #ffffff, 0 0 20px rgba(250, 204, 21, 0.95); }
     }
 
+    /* ===== 튜토리얼 UI & 불가 칸 피드백 ===== */
+    .tut-banner-btn {
+      width: 100%;
+      border: 1.5px solid rgba(52, 211, 153, 0.55);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(14, 165, 233, 0.22));
+      color: #ecfdf5;
+      border-radius: 15px;
+      padding: 11px 14px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.16);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .tut-banner-btn:hover { filter: brightness(1.08); }
+    .tut-banner-btn:active { transform: scale(0.98); }
+    .tut-banner-title { font-size: 0.9rem; font-weight: 900; color: #ffffff; }
+    .tut-banner-sub { font-size: 0.72rem; font-weight: 700; color: #a7f3d0; margin-top: 2px; }
+    .tut-banner-go {
+      flex-shrink: 0;
+      background: #10b981;
+      color: #052e16;
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .tut-card {
+      flex: 0 0 auto;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.96));
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 15px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+    }
+    .tut-card.ok {
+      border-color: #34d399;
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.7), rgba(15, 23, 42, 0.95));
+    }
+    .tut-card.ng {
+      border-color: #f87171;
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.55), rgba(15, 23, 42, 0.95));
+    }
+    .tut-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tut-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(250, 204, 21, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      color: #fde047;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .tut-title {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin: 0;
+    }
+    .tut-desc {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.42;
+      margin: 0;
+      word-break: keep-all;
+    }
+    .tut-desc strong { color: #fde047; }
+    .tut-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 3px;
+    }
+    .tut-actions .primary-btn,
+    .tut-actions .icon-btn {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .cell.tut-target {
+      background: rgba(250, 204, 21, 0.34) !important;
+      border-color: #fde047 !important;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.75), inset 0 0 8px rgba(250, 204, 21, 0.45) !important;
+      animation: tutPulse 0.85s ease-in-out infinite alternate;
+    }
+    .cell.tut-target::before {
+      content: '★';
+      width: auto;
+      height: auto;
+      background: transparent !important;
+      color: #fef08a;
+      font-size: clamp(0.75rem, 2.5vw, 1.05rem);
+      font-weight: 900;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+    @keyframes tutPulse {
+      from { transform: scale(0.98); }
+      to { transform: scale(1.06); }
+    }
+
+    .cell.cell-denied {
+      background: rgba(239, 68, 68, 0.38) !important;
+      border-color: #f87171 !important;
+      animation: cellShake 0.32s ease;
+    }
+    @keyframes cellShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      55% { transform: translateX(3px); }
+      80% { transform: translateX(-2px); }
+    }
+
     /* 하단 정보 바 */
     .game-footer {
       flex: 0 0 auto;
@@ -967,6 +1096,15 @@
           <p class="hero-sub">가로·세로 슬라이더 중 <strong>딱 1개만</strong> 움직여 교차점에 내 돌을 놓으세요!<br />2·3인은 <strong>딱 4목</strong>, 4인은 <strong>딱 3목</strong> 완성 시 승리! (장목은 승리 아님)</p>
         </div>
 
+        <!-- 처음이라면 1분 체험 튜토리얼 -->
+        <button type="button" class="tut-banner-btn" id="btn-start-tutorial">
+          <div>
+            <div class="tut-banner-title">🎓 1분 조작 튜토리얼 (4단계 체험)</div>
+            <div class="tut-banner-sub">"왜 여기만 놓을 수 있지?" 직접 눌러보며 바로 이해해요!</div>
+          </div>
+          <span class="tut-banner-go">체험하기 →</span>
+        </button>
+
         <!-- 닉네임 -->
         <div class="card-box">
           <div class="card-title-row">
@@ -1085,6 +1223,19 @@
 
       <div class="players-strip" id="players-strip"></div>
 
+      <div class="tut-card hidden" id="tut-card">
+        <div class="tut-top-row">
+          <span class="tut-step-pill" id="tut-step-pill">🎓 튜토리얼 1 / 4</span>
+          <button type="button" class="mini-act-btn" id="btn-tut-next-skip">다음 단계 →</button>
+        </div>
+        <h3 class="tut-title" id="tut-title">1단계: 슬라이더 1개만 이동!</h3>
+        <p class="tut-desc" id="tut-desc"></p>
+        <div class="tut-actions hidden" id="tut-finish-actions">
+          <button type="button" class="primary-btn" id="btn-tut-play-ai">🤖 바로 AI와 대결!</button>
+          <button type="button" class="icon-btn" id="btn-tut-home">🏠 홈으로</button>
+        </div>
+      </div>
+
       <div class="turn-banner" id="turn-banner">게임을 준비 중입니다...</div>
 
       <div class="board-stage" id="board-stage">
@@ -1120,7 +1271,10 @@
         <li><strong>3. 인원수별 승리 조건 (정확히 일치!)</strong><br />• <strong>2인 / 3인</strong>: 가로·세로·대각선 <strong>딱 4목</strong> 완성 시 승리! (5목 이상 장목은 승리 아님 · 60칸 가득 차면 <strong>3목 개수</strong> 최다 승리)<br />• <strong>4인</strong>: 가로·세로·대각선 <strong>딱 3목</strong> 완성 시 승리! (4목 이상 장목은 승리 아님 · 60칸 가득 차면 <strong>2목 개수</strong> 최다 승리)</li>
         <li><strong>4. 예외 규칙</strong><br />만약 현재 슬라이더의 가로줄과 세로줄이 모두 꽉 차서 놓을 빈칸이 없다면, 그 차례에 한해 <strong>빈칸 어디든(슬라이더 2개 동시 이동)</strong> 놓을 수 있습니다.</li>
       </ul>
-      <button type="button" class="primary-btn" id="btn-close-rules">확인했어요!</button>
+      <div class="dual-btn-row">
+        <button type="button" class="primary-btn emerald-btn" id="btn-rules-tutorial">🎓 1분 튜토리얼</button>
+        <button type="button" class="primary-btn" id="btn-close-rules">확인했어요!</button>
+      </div>
     </div>
   </div>
 
@@ -1656,6 +1810,16 @@
         soloDiffGroup: document.getElementById('solo-diff-group'),
         btnStartAi: document.getElementById('btn-start-ai'),
         btnStartLocal: document.getElementById('btn-start-local'),
+        btnStartTutorial: document.getElementById('btn-start-tutorial'),
+        btnRulesTutorial: document.getElementById('btn-rules-tutorial'),
+        tutCard: document.getElementById('tut-card'),
+        tutStepPill: document.getElementById('tut-step-pill'),
+        tutTitle: document.getElementById('tut-title'),
+        tutDesc: document.getElementById('tut-desc'),
+        btnTutNextSkip: document.getElementById('btn-tut-next-skip'),
+        tutFinishActions: document.getElementById('tut-finish-actions'),
+        btnTutPlayAi: document.getElementById('btn-tut-play-ai'),
+        btnTutHome: document.getElementById('btn-tut-home'),
         btnCreateRoom: document.getElementById('btn-create-room'),
         inputRoomCode: document.getElementById('input-room-code'),
         btnJoinRoom: document.getElementById('btn-join-room'),
@@ -1709,13 +1873,15 @@
 
       let soloCount = 2;
       let soloDiff = 'normal';
-      let mode = 'home'; // 'home' | 'ai' | 'local' | 'online'
+      let mode = 'home'; // 'home' | 'ai' | 'local' | 'online' | 'tutorial'
       let gameState = null;
       let undoStack = [];
       let aiTimer = null;
       let toastTimer = null;
       let resultShownMove = -1;
       let overlineToastMove = -1;
+      let tutState = null;
+      let tutNextTimer = null;
       let boardDomBuilt = false;
       let cellButtons = [];
       let notchXBtns = [];
@@ -1846,32 +2012,40 @@
         const validSet = new Set(myTurn ? moves.map(m => `${m.r},${m.c}`) : []);
         const winSet = new Set((winLine || []).map(([r, c]) => `${r},${c}`));
 
-        // 상단 모드 뱃지
-        const modeLabel = mode === 'online'
-          ? `🌐 방 ${currentRoomCode} · ${playerCount}인 ${targetLen}목`
-          : mode === 'ai'
-            ? `🤖 AI(${DIFF_LABELS[gameState.diff]}) · ${playerCount}인 ${targetLen}목`
-            : `📱 한 기기 · ${playerCount}인 ${targetLen}목`;
+        // 상단 모드 뱃지 & 튜토리얼 UI 전환
+        const isTut = (mode === 'tutorial');
+        const modeLabel = isTut
+          ? `🎓 체험 튜토리얼 · ${tutState ? tutState.step + 1 : 1}/4`
+          : mode === 'online'
+            ? `🌐 방 ${currentRoomCode} · ${playerCount}인 ${targetLen}목`
+            : mode === 'ai'
+              ? `🤖 AI(${DIFF_LABELS[gameState.diff]}) · ${playerCount}인 ${targetLen}목`
+              : `📱 한 기기 · ${playerCount}인 ${targetLen}목`;
         el.gameModePill.textContent = modeLabel;
-        el.btnUndo.classList.toggle('hidden', mode === 'online');
+        el.btnUndo.classList.toggle('hidden', mode === 'online' || isTut);
         el.btnUndo.disabled = undoStack.length === 0 || status !== 'playing';
+        el.playersStrip.classList.toggle('hidden', isTut);
+        el.turnBanner.classList.toggle('hidden', isTut);
+        el.tutCard.classList.toggle('hidden', !isTut);
 
         // 플레이어 스트립
-        el.playersStrip.style.setProperty('--p-cols', String(playerCount));
-        el.playersStrip.innerHTML = players.map((p, idx) => {
-          const stones = countPlayerStones(board, idx);
-          const isAct = status === 'playing' && idx === turnIndex;
-          const isMe = mode === 'online' && p.id === myId;
-          return `
-            <div class="p-badge p${idx}${isAct ? ' active' : ''}">
-              <span class="stone-dot p${idx}">${PLAYER_SHAPES[idx]}</span>
-              <div class="p-meta">
-                <span class="p-name">${escapeHtml(p.name)}${isMe ? ' (나)' : ''}</span>
-                <span class="p-count">${PLAYER_COLOR_NAMES[idx]} · ${stones}개</span>
+        if (!isTut) {
+          el.playersStrip.style.setProperty('--p-cols', String(playerCount));
+          el.playersStrip.innerHTML = players.map((p, idx) => {
+            const stones = countPlayerStones(board, idx);
+            const isAct = status === 'playing' && idx === turnIndex;
+            const isMe = mode === 'online' && p.id === myId;
+            return `
+              <div class="p-badge p${idx}${isAct ? ' active' : ''}">
+                <span class="stone-dot p${idx}">${PLAYER_SHAPES[idx]}</span>
+                <div class="p-meta">
+                  <span class="p-name">${escapeHtml(p.name)}${isMe ? ' (나)' : ''}</span>
+                  <span class="p-count">${PLAYER_COLOR_NAMES[idx]} · ${stones}개</span>
+                </div>
               </div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
 
         // 턴 배너
         el.turnBanner.classList.remove('free-move', 'win-banner');
@@ -1945,6 +2119,8 @@
             cell.classList.toggle('valid', isValid);
             cell.classList.toggle('free-valid', isValid && freeMove);
             cell.classList.toggle('win-cell', isWin);
+            const isTutTarget = !!(isTut && tutState && !tutState.stepDone && tutState.showTarget && tutState.target && tutState.target.r === r && tutState.target.c === c);
+            cell.classList.toggle('tut-target', isTutTarget);
 
             const isLast = !!(lastMove && lastMove.r === r && lastMove.c === c);
             const expectedStoneKey = val === -1 ? '' : `${val}:${isLast ? 1 : 0}`;
@@ -1964,7 +2140,7 @@
         el.movesLeftDisplay.textContent = `남은 빈칸 ${countEmptyPlayable(board)}칸`;
 
         // 장목(초과 연속) 발생 시 안내 토스트 (1회)
-        if (status === 'playing' && lastMove && overlineToastMove !== gameState.moveCount) {
+        if (!isTut && status === 'playing' && lastMove && overlineToastMove !== gameState.moveCount) {
           const ovLen = findOverlineLengthAt(board, lastMove.r, lastMove.c, lastMove.pIdx, targetLen);
           if (ovLen > targetLen) {
             overlineToastMove = gameState.moveCount;
@@ -1972,8 +2148,8 @@
           }
         }
 
-        // 게임 종료 시 결과 모달 표시 (1회)
-        if (status === 'finished' && resultShownMove !== gameState.moveCount) {
+        // 게임 종료 시 결과 모달 표시 (1회, 튜토리얼 제외)
+        if (!isTut && status === 'finished' && resultShownMove !== gameState.moveCount) {
           resultShownMove = gameState.moveCount;
           sfxWin();
           setTimeout(() => showResultModal(), 450);
@@ -2039,11 +2215,32 @@
         handleCellTap(r, c);
       }
 
+      function flashDeniedCell(r, c) {
+        const cell = cellButtons[r] && cellButtons[r][c];
+        if (!cell) return;
+        cell.classList.remove('cell-denied');
+        void cell.offsetWidth;
+        cell.classList.add('cell-denied');
+        setTimeout(() => cell.classList.remove('cell-denied'), 360);
+      }
+
       function handleCellTap(r, c) {
+        if (mode === 'tutorial') {
+          handleTutorialTap(r, c);
+          return;
+        }
         if (!canHumanActNow()) return;
-        const { moves } = getLegalMoves(gameState.board, gameState.sliderRow, gameState.sliderCol);
+        const { moves, freeMove } = getLegalMoves(gameState.board, gameState.sliderRow, gameState.sliderCol);
         if (!moves.some(m => m.r === r && m.c === c)) {
           sfxError();
+          flashDeniedCell(r, c);
+          if (gameState.board[r][c] !== -1) {
+            showToast('이미 돌이 놓인 칸이에요! 빈칸을 선택해 주세요.', 1800);
+          } else if (!freeMove) {
+            const sx = gameState.sliderCol + 1;
+            const sy = 8 - gameState.sliderRow;
+            showToast(`💡 슬라이더 1개만 이동! (${sx}, ${sy})의 가로·세로 빛나는 칸만 놓을 수 있어요!`, 2600);
+          }
           return;
         }
 
@@ -2068,6 +2265,227 @@
           renderGame();
           scheduleOfflineAIIfNeeded();
         }
+      }
+
+      /* ================= 4단계 인터랙티브 체험 튜토리얼 ================= */
+      function clearTutTimer() {
+        if (tutNextTimer) {
+          clearTimeout(tutNextTimer);
+          tutNextTimer = null;
+        }
+      }
+
+      function makeTutorialStepConfig(stepIdx) {
+        const empty = () => Array.from({ length: 8 }, () => Array(8).fill(-1));
+        if (stepIdx === 0) {
+          const b = empty();
+          b[4][3] = 0; // (4, 4)
+          b[3][4] = 1; // (5, 5)
+          return {
+            step: 0,
+            title: '1단계 · 왜 빛나는 칸에만 놓을 수 있을까?',
+            desc: '현재 노란 슬라이더가 <strong>(4, 4)</strong>를 가리키고 있어요. 내 차례엔 가로·세로 중 <strong>딱 1개만</strong> 옮길 수 있어 십자선 위 빛나는 칸만 가능해요! <strong>★ (6, 4)</strong>를 눌러보세요.',
+            board: b,
+            sliderRow: 4,
+            sliderCol: 3,
+            lastMove: null,
+            target: { r: 4, c: 5 },
+            showTarget: true,
+            trap: null,
+            anyFree: false
+          };
+        }
+        if (stepIdx === 1) {
+          const b = empty();
+          b[4][3] = 0; // (4, 4)
+          b[3][4] = 1; // (5, 5)
+          b[4][5] = 0; // (6, 4)
+          b[1][5] = 1; // (6, 7) 상대가 방금 놓음
+          return {
+            step: 1,
+            title: '2단계 · 상대가 놓은 자리에서 출발!',
+            desc: '방금 상대(빨강)가 <strong>(6, 7)</strong>에 놓아 슬라이더가 이동했어요. 이제 <strong>x=6 세로줄</strong>이나 <strong>y=7 가로줄</strong>에서만 고를 수 있어요! 세로로 내려와 <strong>★ (6, 5)</strong>를 눌러보세요.',
+            board: b,
+            sliderRow: 1,
+            sliderCol: 5,
+            lastMove: { r: 1, c: 5, pIdx: 1 },
+            target: { r: 3, c: 5 },
+            showTarget: true,
+            trap: null,
+            anyFree: false
+          };
+        }
+        if (stepIdx === 2) {
+          const b = empty();
+          b[6][3] = 1; // (4, 2) 슬라이더 출발
+          // y=5 (r=3): 5목 함정 -> (4,5)=r3c3 채우면 5목!
+          b[3][1] = 0; b[3][2] = 0; b[3][4] = 0; b[3][5] = 0;
+          // y=7 (r=1): 딱 4목 정답 -> (4,7)=r1c3 채우면 딱 4목!
+          b[1][4] = 0; b[1][5] = 0; b[1][6] = 0;
+          return {
+            step: 2,
+            title: '3단계 · 딱 4목만 승리! (5목 장목 함정)',
+            desc: '5개 이상 이어지는 <strong>장목은 승리가 아니에요!</strong> 가운데 5목 함정을 피해서 <strong>딱 4목</strong>이 완성되는 칸을 찾아 눌러보세요.',
+            board: b,
+            sliderRow: 6,
+            sliderCol: 3,
+            lastMove: { r: 6, c: 3, pIdx: 1 },
+            target: { r: 1, c: 3 },
+            showTarget: false,
+            trap: { r: 3, c: 3 },
+            anyFree: false
+          };
+        }
+        // Step 3: 자유 이동 예외 규칙
+        const b = empty();
+        const rowPat = [0, 1, 0, 1, 0, 1, 0, 1];
+        const colPat = [0, 1, 0, 1, 1, 0, 1, 0];
+        for (let c = 0; c < 8; c++) b[4][c] = rowPat[c];
+        for (let r = 0; r < 8; r++) b[r][3] = colPat[r];
+        return {
+          step: 3,
+          title: '4단계 · 예외 규칙: 줄이 꽉 찼을 때!',
+          desc: '현재 슬라이더 <strong>(4, 4)</strong>의 가로줄과 세로줄이 모두 꽉 찼어요! 이럴 때만 예외로 <strong>빈칸 어디든</strong> 놓을 수 있어요. 아무 노란 빈칸이나 눌러 마무리해 보세요!',
+          board: b,
+          sliderRow: 4,
+          sliderCol: 3,
+          lastMove: { r: 4, c: 3, pIdx: 1 },
+          target: null,
+          showTarget: false,
+          trap: null,
+          anyFree: true
+        };
+      }
+
+      function updateTutorialCard(tone = '', customDesc = null) {
+        if (!tutState) return;
+        el.tutCard.classList.remove('ok', 'ng');
+        if (tone) el.tutCard.classList.add(tone);
+        el.tutStepPill.textContent = `🎓 튜토리얼 ${tutState.step + 1} / 4`;
+        el.tutTitle.textContent = tutState.title;
+        el.tutDesc.innerHTML = customDesc !== null ? customDesc : tutState.desc;
+        const isLastDone = (tutState.step === 3 && tutState.stepDone);
+        el.tutFinishActions.classList.toggle('hidden', !isLastDone);
+        el.btnTutNextSkip.classList.toggle('hidden', isLastDone);
+        el.btnTutNextSkip.textContent = tutState.step < 3 ? (tutState.stepDone ? '다음 단계 →' : '건너뛰기 →') : '완료하기';
+      }
+
+      function loadTutorialStep(stepIdx) {
+        clearTutTimer();
+        const cfg = makeTutorialStepConfig(stepIdx);
+        tutState = { ...cfg, stepDone: false };
+        gameState = {
+          status: 'playing',
+          playerCount: 2,
+          diff: soloDiff,
+          players: [
+            { id: myId, name: getMyNickname(), isBot: false },
+            { id: 'tut_bot', name: '🤖 홍진이', isBot: true }
+          ],
+          board: cfg.board,
+          sliderRow: cfg.sliderRow,
+          sliderCol: cfg.sliderCol,
+          turnIndex: 0,
+          lastMove: cfg.lastMove,
+          moveCount: stepIdx,
+          winLine: null,
+          winners: null,
+          winReason: ''
+        };
+        updateTutorialCard('');
+        renderGame();
+        setTimeout(() => { fitBoardSize(); renderGame(); }, 40);
+      }
+
+      function startTutorial() {
+        clearAITimer();
+        clearTutTimer();
+        if (mode === 'online') detachRoom(true);
+        mode = 'tutorial';
+        resultShownMove = -1;
+        overlineToastMove = -1;
+        undoStack = [];
+        el.modalRules.classList.add('hidden');
+        el.modalResult.classList.add('hidden');
+        showScreen('game');
+        loadTutorialStep(0);
+      }
+
+      function handleTutorialTap(r, c) {
+        if (!tutState || !gameState || tutState.stepDone) return;
+        const { moves, freeMove } = getLegalMoves(gameState.board, gameState.sliderRow, gameState.sliderCol);
+        const isLegal = moves.some(m => m.r === r && m.c === c);
+
+        if (!isLegal) {
+          sfxError();
+          flashDeniedCell(r, c);
+          if (gameState.board[r][c] !== -1) {
+            updateTutorialCard('ng', '❌ 이미 돌이 놓인 칸이에요! <strong>빛나는 빈칸</strong>을 눌러보세요.');
+          } else {
+            const sx = gameState.sliderCol + 1;
+            const sy = 8 - gameState.sliderRow;
+            updateTutorialCard('ng', `❌ 이 칸은 가로·세로 <strong>슬라이더 2개를 동시에</strong> 움직여야 해서 못 놓아요! 현재 슬라이더 <strong>(${sx}, ${sy})</strong>의 가로줄·세로줄(빛나는 칸)만 놓을 수 있어요.`);
+          }
+          return;
+        }
+
+        // 3단계: 5목 장목 함정 체험
+        if (tutState.trap && tutState.trap.r === r && tutState.trap.c === c) {
+          sfxError();
+          flashDeniedCell(r, c);
+          tutState.showTarget = true; // 함정 체험 후 정답 칸 ★ 힌트 표시!
+          updateTutorialCard('ng', '⚠️ <strong>(4, 5)</strong>에 놓으면 <strong>5목(장목)</strong>이 되어 승리할 수 없어요! 위쪽 <strong>★ (4, 7)</strong>을 눌러 <strong>딱 4목</strong>을 완성해 보세요!');
+          renderGame();
+          return;
+        }
+
+        // 4단계: 자유 이동 (아무 빈칸이나 정답!)
+        if (tutState.anyFree && freeMove) {
+          const next = applyMoveToState(gameState, r, c);
+          if (!next) return;
+          gameState = next;
+          tutState.stepDone = true;
+          sfxWin();
+          updateTutorialCard('ok', '🎉 <strong>튜토리얼 완료!</strong> 이제 슬라이더 규칙·딱 4목(4인 3목)·자유 이동까지 완벽히 익히셨어요!');
+          renderGame();
+          return;
+        }
+
+        // 1~3단계: 목표 칸 확인
+        if (tutState.target && (tutState.target.r !== r || tutState.target.c !== c)) {
+          sfxNotify();
+          const tx = tutState.target.c + 1;
+          const ty = 8 - tutState.target.r;
+          if (tutState.step === 2) {
+            tutState.showTarget = true;
+            updateTutorialCard('ng', `💡 여기도 놓을 수는 있지만 4목이 아니에요! 위쪽 <strong>★ (${tx}, ${ty})</strong>를 눌러 딱 4목을 완성해 보세요!`);
+            renderGame();
+          } else {
+            updateTutorialCard('', `👍 여기도 놓을 수 있는 칸이에요! 이번 연습에서는 반짝이는 <strong>★ (${tx}, ${ty})</strong>를 눌러보세요!`);
+          }
+          return;
+        }
+
+        // 목표 칸 정답!
+        const next = applyMoveToState(gameState, r, c);
+        if (!next) return;
+        gameState = next;
+        tutState.stepDone = true;
+        if (tutState.step === 2) sfxWin();
+        else sfxPlace();
+
+        const okMsgs = [
+          '⭕ <strong>정답!</strong> 가로 슬라이더만 4→6으로 옮겨 <strong>(6, 4)</strong>에 놓았어요! 잠시 후 다음 단계로 넘어갑니다.',
+          '⭕ <strong>완벽해요!</strong> 직전에 돌이 놓인 자리에서 1축만 이동하는 게 흥셀의 핵심이에요! 다음 단계로 갑니다.',
+          '🏆 <strong>딱 4목 완성!</strong> 5목(장목)은 승리가 아니며, 4인전에서는 <strong>딱 3목</strong>만 승리해요! 마지막 단계로 갑니다.'
+        ];
+        updateTutorialCard('ok', okMsgs[tutState.step] || '⭕ 정답!');
+        renderGame();
+        tutNextTimer = setTimeout(() => {
+          if (mode === 'tutorial' && tutState && tutState.step < 3) {
+            loadTutorialStep(tutState.step + 1);
+          }
+        }, 1650);
       }
 
       function scheduleOfflineAIIfNeeded() {
@@ -2648,6 +3066,24 @@
 
       el.btnStartAi.addEventListener('click', () => startOfflineGame('ai'));
       el.btnStartLocal.addEventListener('click', () => startOfflineGame('local'));
+      el.btnStartTutorial.addEventListener('click', startTutorial);
+      el.btnRulesTutorial.addEventListener('click', startTutorial);
+      el.btnTutNextSkip.addEventListener('click', () => {
+        if (mode !== 'tutorial' || !tutState) return;
+        if (tutState.step < 3) {
+          loadTutorialStep(tutState.step + 1);
+        } else {
+          tutState.stepDone = true;
+          updateTutorialCard('ok', '🎉 <strong>튜토리얼 완료!</strong> 바로 AI와 대결해 보세요!');
+          renderGame();
+        }
+      });
+      el.btnTutPlayAi.addEventListener('click', () => {
+        clearTutTimer();
+        tutState = null;
+        startOfflineGame('ai');
+      });
+      el.btnTutHome.addEventListener('click', () => el.btnExitGame.click());
       el.btnCreateRoom.addEventListener('click', createOnlineRoom);
       el.btnJoinRoom.addEventListener('click', joinOnlineRoom);
       el.inputRoomCode.addEventListener('keydown', (e) => {
@@ -2693,6 +3129,8 @@
 
       el.btnExitGame.addEventListener('click', () => {
         clearAITimer();
+        clearTutTimer();
+        tutState = null;
         el.modalResult.classList.add('hidden');
         if (mode === 'online') detachRoom(true);
         mode = 'home';
