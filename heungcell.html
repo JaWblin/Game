@@ -538,7 +538,7 @@
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: grid;
       grid-template-columns: 34px 1fr;
-      grid-template-rows: 34px 1fr;
+      grid-template-rows: 1fr 34px;
       gap: 6px;
       position: relative;
     }
@@ -547,13 +547,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.68rem;
+      font-size: 0.62rem;
       font-weight: 900;
-      color: #7dd3fc;
-      background: rgba(15, 23, 42, 0.7);
+      color: #fde047;
+      background: rgba(15, 23, 42, 0.82);
       border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      letter-spacing: -0.02em;
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      letter-spacing: -0.04em;
     }
 
     /* 가로 슬라이더 트랙 (상단, x=1..8) */
@@ -632,11 +632,11 @@
       content: '';
       position: absolute;
       left: 50%;
-      bottom: -6px;
+      top: -6px;
       transform: translateX(-50%);
       border-left: 5px solid transparent;
       border-right: 5px solid transparent;
-      border-top: 6px solid #f59e0b;
+      border-bottom: 6px solid #f59e0b;
     }
 
     .slider-thumb-y {
@@ -928,10 +928,11 @@
       .pixel-frame {
         padding: 6px;
         grid-template-columns: 28px 1fr;
-        grid-template-rows: 28px 1fr;
+        grid-template-rows: 1fr 28px;
         gap: 4px;
         border-radius: 18px;
       }
+      .axis-corner { font-size: 0.54rem; }
       .slider-track-x, .slider-track-y { gap: 3px; padding: 2px; }
       .slider-thumb-x { top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px - 21px) / 8); }
       .slider-thumb-y { left: 2px; right: 2px; top: 2px; height: calc((100% - 4px - 21px) / 8); }
@@ -992,8 +993,8 @@
 
           <div class="seg-group" id="solo-diff-group">
             <button type="button" class="seg-btn" data-diff="easy"><span>쉬움</span><small>입문 봇</small></button>
-            <button type="button" class="seg-btn active" data-diff="normal"><span>보통</span><small>도전 봇</small></button>
-            <button type="button" class="seg-btn" data-diff="hard"><span>어려움</span><small>수읽기 고수</small></button>
+            <button type="button" class="seg-btn active" data-diff="normal"><span>보통</span><small>적당한 실력</small></button>
+            <button type="button" class="seg-btn" data-diff="hard"><span>어려움</span><small>수읽기 도전</small></button>
           </div>
 
           <div class="dual-btn-row">
@@ -1053,8 +1054,8 @@
           </div>
           <div class="seg-group" id="lobby-diff-group">
             <button type="button" class="seg-btn" data-diff="easy"><span>AI 쉬움</span><small>입문</small></button>
-            <button type="button" class="seg-btn active" data-diff="normal"><span>AI 보통</span><small>도전</small></button>
-            <button type="button" class="seg-btn" data-diff="hard"><span>AI 어려움</span><small>고수</small></button>
+            <button type="button" class="seg-btn active" data-diff="normal"><span>AI 보통</span><small>적당함</small></button>
+            <button type="button" class="seg-btn" data-diff="hard"><span>AI 어려움</span><small>도전</small></button>
           </div>
           <div class="dual-btn-row">
             <button type="button" class="icon-btn" id="btn-add-bot" style="padding:11px;">🤖 AI 봇 추가</button>
@@ -1088,22 +1089,22 @@
 
       <div class="board-stage" id="board-stage">
         <div class="pixel-frame" id="pixel-frame">
-          <div class="axis-corner">(x,y)</div>
-
-          <div class="slider-track-x" id="slider-track-x">
-            <div class="slider-thumb-x" id="slider-thumb-x"></div>
-          </div>
-
           <div class="slider-track-y" id="slider-track-y">
             <div class="slider-thumb-y" id="slider-thumb-y"></div>
           </div>
 
           <div class="pixel-grid" id="pixel-grid"></div>
+
+          <div class="axis-corner" title="원점 (0, 0)">(0,0)</div>
+
+          <div class="slider-track-x" id="slider-track-x">
+            <div class="slider-thumb-x" id="slider-thumb-x"></div>
+          </div>
         </div>
       </div>
 
       <div class="game-footer">
-        <span>현재 슬라이더 <strong class="coord-pill" id="coord-display">(4, 4)</strong></span>
+        <span>현재 좌표 <strong class="coord-pill" id="coord-display">(4, 4)</strong></span>
         <span id="moves-left-display">남은 빈칸 58칸</span>
       </div>
     </section>
@@ -1115,7 +1116,7 @@
       <h2 class="modal-title">🧩 흥셀 (Pixel) 공식 규칙</h2>
       <ul class="rule-list">
         <li><strong>1. 게임판 &amp; 시작 배치</strong><br />네 모서리가 잘린 8×8 격자(총 60칸)의 정중앙에 참가자 돌을 1개씩 놓고, 가로·세로 슬라이더가 1번 플레이어의 돌을 가리킨 채 시작합니다.</li>
-        <li><strong>2. 슬라이더 1개만 이동!</strong><br />내 차례에는 <strong>가로(x) 또는 세로(y) 슬라이더 중 딱 1개만</strong> 움직여서, 두 슬라이더가 교차하는 <strong>빈칸</strong>에 내 돌을 놓습니다.<br />💡 화면에서 <strong>빛나는 칸</strong>이나 테두리 숫자를 터치하면 슬라이더가 자동으로 움직이며 놓여요!</li>
+        <li><strong>2. 슬라이더 1개만 이동! (좌표평면 방식)</strong><br />왼쪽 아래 원점 <strong>(0, 0)</strong>을 기준으로 오른쪽이 <strong>x축(1~8)</strong>, 위쪽이 <strong>y축(1~8)</strong>입니다. 내 차례에는 두 슬라이더 중 <strong>딱 1개만</strong> 움직여 교차점 빈칸에 돌을 놓습니다.<br />💡 화면에서 <strong>빛나는 칸</strong>이나 테두리 숫자를 터치하면 슬라이더가 자동으로 움직이며 놓여요!</li>
         <li><strong>3. 인원수별 승리 조건</strong><br />• <strong>2인 / 3인</strong>: 가로·세로·대각선 <strong>4목</strong> 먼저 완성 시 승리! (60칸이 다 차면 <strong>3목 개수</strong>가 가장 많은 사람 승리)<br />• <strong>4인</strong>: 가로·세로·대각선 <strong>3목</strong> 먼저 완성 시 승리! (60칸이 다 차면 <strong>2목 개수</strong>가 가장 많은 사람 승리)</li>
         <li><strong>4. 예외 규칙</strong><br />만약 현재 슬라이더의 가로줄과 세로줄이 모두 꽉 차서 놓을 빈칸이 없다면, 그 차례에 한해 <strong>빈칸 어디든(슬라이더 2개 동시 이동)</strong> 놓을 수 있습니다.</li>
       </ul>
@@ -1240,18 +1241,19 @@
 
       function createInitialBoard(playerCount) {
         const board = Array.from({ length: 8 }, () => Array(8).fill(-1));
+        // 좌하단 (0,0) 기준 중앙 2x2: (4,4)=r4c3, (5,4)=r4c4, (4,5)=r3c3, (5,5)=r3c4
         if (playerCount === 2) {
-          board[3][3] = 0;
-          board[4][4] = 1;
+          board[4][3] = 0; // (4, 4)
+          board[3][4] = 1; // (5, 5)
         } else if (playerCount === 3) {
-          board[3][3] = 0;
-          board[3][4] = 1;
-          board[4][3] = 2;
+          board[4][3] = 0; // (4, 4)
+          board[4][4] = 1; // (5, 4)
+          board[3][3] = 2; // (4, 5)
         } else {
-          board[3][3] = 0;
-          board[3][4] = 1;
-          board[4][3] = 2;
-          board[4][4] = 3;
+          board[4][3] = 0; // (4, 4)
+          board[4][4] = 1; // (5, 4)
+          board[3][3] = 2; // (4, 5)
+          board[3][4] = 3; // (5, 5)
         }
         return board;
       }
@@ -1557,60 +1559,30 @@
           const isWin = !!findWinningLine(board, pIdx, targetLen);
           board[m.r][m.c] = -1;
           if (isWin) {
-            if (diff === 'easy' && Math.random() < 0.12) continue;
+            if (diff === 'easy' && Math.random() < 0.22) continue;
             return m;
           }
         }
 
         const nextP = (pIdx + 1) % playerCount;
 
-        // 2. 2인 어려움: 3-ply 알파베타 수읽기 (분기 최대 14개라 < 5ms)
-        if (diff === 'hard' && playerCount === 2) {
-          let bestScore = -Infinity;
-          let bestMoves = [];
-          for (const m of moves) {
-            board[m.r][m.c] = pIdx;
-            const sc = alphabeta2P(board, m.r, m.c, nextP, pIdx, 3, -Infinity, Infinity, targetLen);
-            board[m.r][m.c] = -1;
-            if (sc > bestScore) {
-              bestScore = sc;
-              bestMoves = [m];
-            } else if (sc === bestScore) {
-              bestMoves.push(m);
-            }
-          }
-          return bestMoves[Math.floor(Math.random() * bestMoves.length)];
-        }
+        // 2. 난이도별 평가
+        // - easy  : 입문 (가끔 실수, 자살수 거의 못 봄)
+        // - normal: 어중간한 보통 (즉시 승리 OK, 자살수·위협 차단은 약 55~65%만 인식해 빈틈 존재)
+        // - hard  : 기존 보통 난이도 승격 (자살수 100% 회피 + 위협 적극 차단 + 정교한 휴리스틱)
+        const noticeBlunder = (diff === 'hard') ? true : (diff === 'normal' ? Math.random() < 0.62 : Math.random() < 0.22);
+        const noticeBlock = (diff === 'hard') ? true : (diff === 'normal' ? Math.random() < 0.58 : Math.random() < 0.25);
 
-        // 3. 일반 평가 (쉬움 / 보통 / 3~4인 어려움)
         const scored = moves.map(m => {
           board[m.r][m.c] = pIdx;
           let s = scoreBoardForPlayer(board, pIdx, playerCount, targetLen);
 
-          // 다음 차례 상대에게 즉시 승리를 넘겨주는 자살수 방지!
+          // 다음 차례 상대에게 즉시 승리를 넘겨주는 자살수 판별
           const givesNextWin = !!hasImmediateWin(board, m.r, m.c, nextP, targetLen);
           if (givesNextWin) {
-            if (diff === 'hard') s -= 80000;
-            else if (diff === 'normal') s -= 60000;
-            else s -= 250;
-          }
-
-          // 3~4인 어려움: 다음 차례 상대가 최선수를 뒀을 때의 위협도 1단계 더 확인
-          if (diff === 'hard' && !givesNextWin) {
-            const nextLegal = getLegalMoves(board, m.r, m.c).moves;
-            let worstReply = 0;
-            for (const nm of nextLegal) {
-              board[nm.r][nm.c] = nextP;
-              const nextNextP = (nextP + 1) % playerCount;
-              // 내 턴으로 돌아올 때 내가 이길 수 있으면 보너스, 다른 상대가 이기면 패널티
-              if (nextNextP === pIdx) {
-                if (hasImmediateWin(board, nm.r, nm.c, pIdx, targetLen)) worstReply += 35;
-              } else if (hasImmediateWin(board, nm.r, nm.c, nextNextP, targetLen)) {
-                worstReply -= 220;
-              }
-              board[nm.r][nm.c] = -1;
-            }
-            s += worstReply / Math.max(1, nextLegal.length);
+            if (diff === 'hard') s -= 65000;
+            else if (diff === 'normal') s -= (noticeBlunder ? 45000 : 180);
+            else s -= (noticeBlunder ? 320 : 40);
           }
 
           // 상대가 지금 막아야 하는 위협 칸을 내가 먼저 차단했는지 보너스
@@ -1619,14 +1591,16 @@
             if (op === pIdx) continue;
             board[m.r][m.c] = op;
             if (findWinningLine(board, op, targetLen)) {
-              s += (diff === 'easy' ? 80 : 950);
+              if (diff === 'hard') s += 950;
+              else if (diff === 'normal') s += (noticeBlock ? 480 : 60);
+              else s += (noticeBlock ? 120 : 20);
             }
             board[m.r][m.c] = -1;
           }
 
-          if (diff === 'easy') s += (Math.random() - 0.5) * 900;
-          else if (diff === 'normal') s += (Math.random() - 0.5) * 140;
-          else s += (Math.random() - 0.5) * 12;
+          if (diff === 'easy') s += (Math.random() - 0.5) * 950;
+          else if (diff === 'normal') s += (Math.random() - 0.5) * 420;
+          else s += (Math.random() - 0.5) * 120;
 
           return { m, s };
         });
@@ -1783,12 +1757,12 @@
           notchXBtns.push(btn);
         }
 
-        // Y 트랙 노치 1..8
+        // Y 트랙 노치 8..1 (아래가 1, 위가 8 — 좌하단 (0,0) 기준 좌표평면)
         for (let r = 0; r < 8; r++) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'track-notch';
-          btn.textContent = String(r + 1);
+          btn.textContent = String(8 - r);
           btn.dataset.row = String(r);
           btn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
@@ -1954,8 +1928,8 @@
           }
         }
 
-        // 하단 좌표 & 남은 칸
-        el.coordDisplay.textContent = `(${sliderCol + 1}, ${sliderRow + 1})`;
+        // 하단 좌표 (좌하단 원점 기준: 오른쪽 x=1..8, 위쪽 y=1..8) & 남은 칸
+        el.coordDisplay.textContent = `(${sliderCol + 1}, ${8 - sliderRow})`;
         el.movesLeftDisplay.textContent = `남은 빈칸 ${countEmptyPlayable(board)}칸`;
 
         // 게임 종료 시 결과 모달 표시 (1회)
@@ -2112,7 +2086,7 @@
           diff: soloDiff,
           players,
           board: createInitialBoard(soloCount),
-          sliderRow: 3,
+          sliderRow: 4,
           sliderCol: 3,
           turnIndex: 0,
           lastMove: null,
@@ -2334,7 +2308,7 @@
               diff: data.diff || 'normal',
               players,
               board: flatToBoard(data.board),
-              sliderRow: typeof data.sliderRow === 'number' ? data.sliderRow : 3,
+              sliderRow: typeof data.sliderRow === 'number' ? data.sliderRow : 4,
               sliderCol: typeof data.sliderCol === 'number' ? data.sliderCol : 3,
               turnIndex: typeof data.turnIndex === 'number' ? data.turnIndex : 0,
               lastMove: data.lastMove || null,
@@ -2538,7 +2512,7 @@
           status: 'playing',
           players,
           board: boardToFlat(board),
-          sliderRow: 3,
+          sliderRow: 4,
           sliderCol: 3,
           turnIndex: 0,
           lastMove: null,
