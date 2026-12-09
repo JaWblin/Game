@@ -964,7 +964,7 @@
         <div class="hero-box">
           <div class="hero-badge">🧩 멘사 셀렉트 좌표 전략 · 2~4인</div>
           <h1 class="hero-title">흥셀 (Pixel)</h1>
-          <p class="hero-sub">가로·세로 슬라이더 중 <strong>딱 1개만</strong> 움직여 교차점에 내 돌을 놓으세요!<br />2·3인은 <strong>4목</strong>, 4인은 <strong>3목</strong> 완성 시 승리!</p>
+          <p class="hero-sub">가로·세로 슬라이더 중 <strong>딱 1개만</strong> 움직여 교차점에 내 돌을 놓으세요!<br />2·3인은 <strong>딱 4목</strong>, 4인은 <strong>딱 3목</strong> 완성 시 승리! (장목은 승리 아님)</p>
         </div>
 
         <!-- 닉네임 -->
@@ -1117,7 +1117,7 @@
       <ul class="rule-list">
         <li><strong>1. 게임판 &amp; 시작 배치</strong><br />네 모서리가 잘린 8×8 격자(총 60칸)의 정중앙에 참가자 돌을 1개씩 놓고, 가로·세로 슬라이더가 1번 플레이어의 돌을 가리킨 채 시작합니다.</li>
         <li><strong>2. 슬라이더 1개만 이동! (좌표평면 방식)</strong><br />왼쪽 아래 원점 <strong>(0, 0)</strong>을 기준으로 오른쪽이 <strong>x축(1~8)</strong>, 위쪽이 <strong>y축(1~8)</strong>입니다. 내 차례에는 두 슬라이더 중 <strong>딱 1개만</strong> 움직여 교차점 빈칸에 돌을 놓습니다.<br />💡 화면에서 <strong>빛나는 칸</strong>이나 테두리 숫자를 터치하면 슬라이더가 자동으로 움직이며 놓여요!</li>
-        <li><strong>3. 인원수별 승리 조건</strong><br />• <strong>2인 / 3인</strong>: 가로·세로·대각선 <strong>4목</strong> 먼저 완성 시 승리! (60칸이 다 차면 <strong>3목 개수</strong>가 가장 많은 사람 승리)<br />• <strong>4인</strong>: 가로·세로·대각선 <strong>3목</strong> 먼저 완성 시 승리! (60칸이 다 차면 <strong>2목 개수</strong>가 가장 많은 사람 승리)</li>
+        <li><strong>3. 인원수별 승리 조건 (정확히 일치!)</strong><br />• <strong>2인 / 3인</strong>: 가로·세로·대각선 <strong>딱 4목</strong> 완성 시 승리! (5목 이상 장목은 승리 아님 · 60칸 가득 차면 <strong>3목 개수</strong> 최다 승리)<br />• <strong>4인</strong>: 가로·세로·대각선 <strong>딱 3목</strong> 완성 시 승리! (4목 이상 장목은 승리 아님 · 60칸 가득 차면 <strong>2목 개수</strong> 최다 승리)</li>
         <li><strong>4. 예외 규칙</strong><br />만약 현재 슬라이더의 가로줄과 세로줄이 모두 꽉 차서 놓을 빈칸이 없다면, 그 차례에 한해 <strong>빈칸 어디든(슬라이더 2개 동시 이동)</strong> 놓을 수 있습니다.</li>
       </ul>
       <button type="button" class="primary-btn" id="btn-close-rules">확인했어요!</button>
@@ -1344,11 +1344,29 @@
                 nr += dr;
                 nc += dc;
               }
-              if (line.length >= targetLen) return line;
+              if (line.length === targetLen) return line;
             }
           }
         }
         return null;
+      }
+
+      function findOverlineLengthAt(board, r, c, pIdx, targetLen) {
+        if (!isPlayable(r, c) || board[r][c] !== pIdx) return 0;
+        let maxOver = 0;
+        for (const [dr, dc] of DIRS) {
+          let len = 1;
+          let nr = r + dr, nc = c + dc;
+          while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && board[nr][nc] === pIdx) {
+            len++; nr += dr; nc += dc;
+          }
+          nr = r - dr; nc = c - dc;
+          while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && board[nr][nc] === pIdx) {
+            len++; nr -= dr; nc -= dc;
+          }
+          if (len > targetLen && len > maxOver) maxOver = len;
+        }
+        return maxOver;
       }
 
       function countLinesOfLength(board, pIdx, exactLen) {
@@ -1463,14 +1481,26 @@
                 nr += dr;
                 nc += dc;
               }
-              if (len >= targetLen) {
+              if (len === targetLen) {
                 score += (cell === pIdx ? 100000 : -100000);
                 continue;
               }
-              // 양 끝이 열려 있는지(잠재적 완성 가능성) 확인
+              if (len > targetLen) {
+                // 장목(초과 연속)은 승리 아님
+                continue;
+              }
+              // 양 끝이 열려 있는지(잠재적 완성 가능성 + 장목 함정 제외) 확인
               let openEnds = 0;
-              if (isPlayable(pr, pc) && board[pr][pc] === -1) openEnds++;
-              if (isPlayable(nr, nc) && board[nr][nc] === -1) openEnds++;
+              if (isPlayable(pr, pc) && board[pr][pc] === -1) {
+                const pr2 = pr - dr, pc2 = pc - dc;
+                const makesOver = (len === subLen) && pr2 >= 0 && pr2 < 8 && pc2 >= 0 && pc2 < 8 && board[pr2][pc2] === cell;
+                if (!makesOver) openEnds++;
+              }
+              if (isPlayable(nr, nc) && board[nr][nc] === -1) {
+                const nr2 = nr + dr, nc2 = nc + dc;
+                const makesOver = (len === subLen) && nr2 >= 0 && nr2 < 8 && nc2 >= 0 && nc2 < 8 && board[nr2][nc2] === cell;
+                if (!makesOver) openEnds++;
+              }
 
               let val = 0;
               if (len === subLen) {
@@ -1685,6 +1715,7 @@
       let aiTimer = null;
       let toastTimer = null;
       let resultShownMove = -1;
+      let overlineToastMove = -1;
       let boardDomBuilt = false;
       let cellButtons = [];
       let notchXBtns = [];
@@ -1932,6 +1963,15 @@
         el.coordDisplay.textContent = `(${sliderCol + 1}, ${8 - sliderRow})`;
         el.movesLeftDisplay.textContent = `남은 빈칸 ${countEmptyPlayable(board)}칸`;
 
+        // 장목(초과 연속) 발생 시 안내 토스트 (1회)
+        if (status === 'playing' && lastMove && overlineToastMove !== gameState.moveCount) {
+          const ovLen = findOverlineLengthAt(board, lastMove.r, lastMove.c, lastMove.pIdx, targetLen);
+          if (ovLen > targetLen) {
+            overlineToastMove = gameState.moveCount;
+            showToast(`⚠️ ${ovLen}목(장목)! 딱 ${targetLen}목만 승리하므로 계속 진행됩니다!`);
+          }
+        }
+
         // 게임 종료 시 결과 모달 표시 (1회)
         if (status === 'finished' && resultShownMove !== gameState.moveCount) {
           resultShownMove = gameState.moveCount;
@@ -2060,6 +2100,7 @@
         clearAITimer();
         mode = kind;
         resultShownMove = -1;
+        overlineToastMove = -1;
         undoStack = [];
         el.modalResult.classList.add('hidden');
 
@@ -2264,6 +2305,7 @@
         currentRoomCode = code;
         currentRoomRef = db.ref(`${ROOMS_PATH}/${code}`);
         resultShownMove = -1;
+        overlineToastMove = -1;
 
         currentRoomListener = (snap) => {
           const data = snap.val();
@@ -2297,6 +2339,7 @@
             clearAITimer();
             el.modalResult.classList.add('hidden');
             resultShownMove = -1;
+            overlineToastMove = -1;
             showScreen('lobby');
             renderLobby(data);
           } else if (data.status === 'playing' || data.status === 'finished') {
