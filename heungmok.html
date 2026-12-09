@@ -12,14 +12,16 @@
   <style>
     :root {
       --bg-top: #0f172a;
-      --bg-bot: #070b16;
-      --panel: rgba(30, 41, 59, 0.88);
+      --bg-bot: #070d1c;
+      --panel: rgba(30, 41, 59, 0.9);
       --panel-border: rgba(148, 163, 184, 0.25);
       --text-main: #f8fafc;
       --text-sub: #cbd5e1;
-      --accent: #38bdf8;
-      --gold: #facc15;
-      --p0: #3b82f6;
+      --board-blue-1: #2563eb;
+      --board-blue-2: #1d4ed8;
+      --board-blue-3: #1e3a8a;
+      --hole-bg: #0b1326;
+      --p0: #facc15;
       --p1: #ef4444;
     }
 
@@ -65,15 +67,15 @@
       flex-direction: column;
       align-items: center;
       background:
-        radial-gradient(circle at 20% 10%, rgba(14, 165, 233, 0.16), transparent 44%),
-        radial-gradient(circle at 82% 88%, rgba(239, 68, 68, 0.12), transparent 46%),
+        radial-gradient(circle at 20% 10%, rgba(37, 99, 235, 0.22), transparent 46%),
+        radial-gradient(circle at 82% 88%, rgba(250, 204, 21, 0.14), transparent 44%),
         linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bot) 100%);
       overflow: hidden;
     }
 
     .screen {
       width: 100%;
-      max-width: 680px;
+      max-width: 660px;
       height: 100%;
       min-height: 0;
       display: flex;
@@ -81,11 +83,6 @@
       padding: max(10px, env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom, 0px));
       gap: 8px;
       overflow: hidden;
-    }
-
-    #game-screen {
-      max-width: 1080px;
-      gap: 6px;
     }
 
     /* ===== 공통 버튼 ===== */
@@ -145,7 +142,7 @@
       box-shadow: 0 6px 18px rgba(217, 119, 6, 0.3);
     }
 
-    /* ===== 홈 / 로비 공통 ===== */
+    /* ===== 홈 / 로비 ===== */
     .home-scroll {
       flex: 1 1 auto;
       min-height: 0;
@@ -182,9 +179,9 @@
       gap: 5px;
       font-size: 0.72rem;
       font-weight: 800;
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.34);
       padding: 3px 10px;
       border-radius: 999px;
       margin-bottom: 5px;
@@ -195,7 +192,7 @@
       font-size: clamp(1.75rem, 5vw, 2.3rem);
       font-weight: 900;
       letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #fb7185 100%);
+      background: linear-gradient(135deg, #fde047 0%, #60a5fa 52%, #f87171 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -289,11 +286,7 @@
       gap: 2px;
       transition: all 0.14s ease;
     }
-    .seg-btn small {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #94a3b8;
-    }
+    .seg-btn small { font-size: 0.68rem; font-weight: 700; color: #94a3b8; }
     .seg-btn.active {
       background: rgba(37, 99, 235, 0.28);
       border-color: #60a5fa;
@@ -378,7 +371,8 @@
     .slot-name { font-size: 0.88rem; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .slot-role { font-size: 0.7rem; color: #94a3b8; font-weight: 700; }
 
-    .bead-dot {
+    /* 노랑 / 빨강 커넥트4 칩 뱃지 */
+    .chip-dot {
       width: 24px;
       height: 24px;
       border-radius: 50%;
@@ -388,151 +382,62 @@
       justify-content: center;
       font-size: 0.68rem;
       font-weight: 900;
-      color: rgba(255, 255, 255, 0.94);
-      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.55), inset 0 -2px 4px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.4);
     }
-    .bead-dot.p0 { background: radial-gradient(circle at 32% 28%, #93c5fd, #2563eb 62%, #1d4ed8); }
-    .bead-dot.p1 { background: radial-gradient(circle at 32% 28%, #fca5a5, #ef4444 62%, #b91c1c); }
-
-    /* ===== 게임 화면 본체 (PC: 좌 3D + 우 컨트롤 / 모바일: 상 3D + 하 컨트롤) ===== */
-    .game-layout {
-      flex: 1 1 0;
-      min-height: 0;
-      width: 100%;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 10px;
-      overflow: hidden;
+    .chip-dot.p0 {
+      background: radial-gradient(circle at 32% 28%, #fef9c3, #facc15 58%, #ca8a04);
+      color: #713f12;
+      border: 1.5px solid #eab308;
+    }
+    .chip-dot.p1 {
+      background: radial-gradient(circle at 32% 28%, #fecaca, #ef4444 58%, #b91c1c);
+      color: #ffffff;
+      border: 1.5px solid #dc2626;
     }
 
-    /* 3D 캔버스 무대 */
-    .stage-wrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 0;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(30, 58, 138, 0.28) 0%, rgba(15, 23, 42, 0.92) 72%);
-      border: 1.5px solid rgba(148, 163, 184, 0.28);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 34px rgba(0, 0, 0, 0.42);
-    }
-
-    #board-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-      cursor: grab;
-    }
-    #board-canvas:active { cursor: grabbing; }
-
-    /* 3D 무대 위 오버레이 컨트롤 (0px 레이아웃 차지!) */
-    .stage-overlay-top {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 8px;
-      display: flex;
-      align-items: center;
+    /* ===== 게임 화면 (PC·모바일 모두 1화면 완벽 고정) ===== */
+    #game-screen {
       justify-content: space-between;
       gap: 6px;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .floor-bar, .cam-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 999px;
-      padding: 3px;
-      backdrop-filter: blur(6px);
-      pointer-events: auto;
-    }
-
-    .mini-chip {
-      border: none;
-      background: transparent;
-      color: #cbd5e1;
-      border-radius: 999px;
-      padding: 4px 8px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background 0.14s ease, color 0.14s ease;
-      white-space: nowrap;
-    }
-    .mini-chip:hover { color: #ffffff; background: rgba(148, 163, 184, 0.18); }
-    .mini-chip.active {
-      background: linear-gradient(135deg, #2563eb, #0ea5e9);
-      color: #ffffff;
-    }
-
-    .stage-hint {
-      position: absolute;
-      left: 10px;
-      bottom: 8px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: rgba(203, 213, 225, 0.78);
-      background: rgba(15, 23, 42, 0.68);
-      padding: 3px 9px;
-      border-radius: 999px;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    /* 우측(PC) / 하단(모바일) 컨트롤 사이드바 */
-    .side-dock {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 0;
-      overflow: hidden;
     }
 
     .players-strip {
       flex: 0 0 auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
     }
 
     .p-badge {
       background: rgba(15, 23, 42, 0.82);
       border: 2px solid rgba(148, 163, 184, 0.22);
       border-radius: 13px;
-      padding: 7px 9px;
+      padding: 7px 10px;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       min-width: 0;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .p-badge.active { background: rgba(30, 41, 59, 0.98); transform: translateY(-1px); }
-    .p-badge.active.p0 { border-color: #60a5fa; box-shadow: 0 0 14px rgba(59, 130, 246, 0.35); }
-    .p-badge.active.p1 { border-color: #f87171; box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
+    .p-badge.active.p0 { border-color: #facc15; box-shadow: 0 0 16px rgba(250, 204, 21, 0.35); }
+    .p-badge.active.p1 { border-color: #f87171; box-shadow: 0 0 16px rgba(239, 68, 68, 0.38); }
 
     .p-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; }
-    .p-name { font-size: 0.78rem; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .p-count { font-size: 0.68rem; font-weight: 700; color: #94a3b8; }
+    .p-name { font-size: 0.82rem; font-weight: 900; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-count { font-size: 0.7rem; font-weight: 700; color: #94a3b8; }
 
     .turn-banner {
       flex: 0 0 auto;
       background: rgba(30, 41, 59, 0.92);
       border: 1.5px solid rgba(148, 163, 184, 0.26);
       border-radius: 12px;
-      padding: 7px 10px;
+      padding: 7px 12px;
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: #f8fafc;
-      min-height: 34px;
+      min-height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -544,284 +449,242 @@
       cursor: pointer;
     }
 
-    /* 4x4 기둥 선택 패드 + 착수 버튼 묶음 */
-    .pad-panel {
-      flex: 1 1 auto;
+    /* ===== 클래식 파란 7×6 커넥트4 보드 무대 ===== */
+    .board-stage {
+      flex: 1 1 0;
       min-height: 0;
-      background: var(--panel);
-      border: 1.5px solid var(--panel-border);
-      border-radius: 18px;
-      padding: 10px 11px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .pad-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: #cbd5e1;
-    }
-
-    .peg-pad-wrap {
-      display: grid;
-      grid-template-columns: 16px 1fr;
-      grid-template-rows: 1fr 16px;
-      gap: 3px;
       width: 100%;
-      max-width: min(230px, 32vh);
-      aspect-ratio: 1 / 1;
-      margin: 0 auto;
-    }
-
-    .pad-y-labels {
-      display: grid;
-      grid-template-rows: repeat(4, 1fr);
-      align-items: center;
-      justify-items: center;
-      font-size: 0.62rem;
-      font-weight: 900;
-      color: #94a3b8;
-    }
-    .pad-x-labels {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      align-items: center;
-      justify-items: center;
-      font-size: 0.62rem;
-      font-weight: 900;
-      color: #94a3b8;
-    }
-    .pad-origin {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.56rem;
-      font-weight: 900;
-      color: #fde047;
+      padding: 2px 0;
     }
 
-    .peg-pad {
+    .c4-assembly {
+      --board-w: 360px;
+      width: var(--board-w);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 상단 칩 투입 미리보기 레일 (7열) */
+    .drop-rail {
+      width: calc(100% - 16px);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(4, 1fr);
-      gap: 5px;
-      background: rgba(15, 23, 42, 0.75);
-      border-radius: 12px;
-      padding: 5px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      padding: 0 8px 4px;
+      height: calc(var(--board-w) / 9.2);
+      min-height: 34px;
+      max-height: 54px;
+      align-items: center;
     }
 
-    .peg-btn {
+    .rail-slot {
+      height: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
       position: relative;
-      border: 1.5px solid rgba(148, 163, 184, 0.24);
-      background: rgba(30, 41, 59, 0.92);
-      border-radius: 9px;
-      padding: 3px 2px;
+    }
+    .rail-slot:disabled { cursor: default; }
+
+    .rail-arrow {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: rgba(148, 163, 184, 0.45);
+      transition: transform 0.14s ease, color 0.14s ease;
+    }
+
+    .rail-preview {
+      width: 78%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.85);
+      transition: opacity 0.14s ease, transform 0.16s ease;
+      pointer-events: none;
+      position: absolute;
+    }
+    .rail-preview.p0 {
+      background: radial-gradient(circle at 32% 28%, #fef9c3, #facc15 58%, #ca8a04);
+      box-shadow: inset 0 0 0 3px rgba(202, 138, 4, 0.55), 0 4px 12px rgba(250, 204, 21, 0.45);
+    }
+    .rail-preview.p1 {
+      background: radial-gradient(circle at 32% 28%, #fecaca, #ef4444 58%, #b91c1c);
+      box-shadow: inset 0 0 0 3px rgba(153, 27, 27, 0.55), 0 4px 12px rgba(239, 68, 68, 0.45);
+    }
+    .rail-slot.hovered .rail-preview {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .rail-slot.hovered .rail-arrow { opacity: 0; }
+
+    /* 사진 속 파란색 입체 세로 보드 본체 (7×6) */
+    .c4-board-shell {
+      width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .c4-board {
+      width: calc(100% - 16px);
+      aspect-ratio: 7 / 6;
+      background: linear-gradient(160deg, #2563eb 0%, #1d4ed8 50%, #1e40af 100%);
+      border-radius: 16px 16px 8px 8px;
+      padding: 8px;
+      border: 2.5px solid #60a5fa;
+      box-shadow:
+        inset 0 2px 6px rgba(191, 219, 254, 0.45),
+        inset 0 -4px 10px rgba(15, 23, 42, 0.55),
+        0 14px 32px rgba(0, 0, 0, 0.5);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .c4-cell {
+      position: relative;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, #0d172e 0%, #070c18 82%);
+      box-shadow:
+        inset 0 4px 8px rgba(0, 0, 0, 0.72),
+        0 1.5px 0 rgba(147, 197, 253, 0.42);
+      border: none;
+      padding: 0;
       cursor: pointer;
       display: flex;
-      flex-direction: column-reverse;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+      transition: box-shadow 0.14s ease, filter 0.14s ease;
     }
-    .peg-btn:hover:not(:disabled) {
-      border-color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.18);
+    .c4-cell.col-hover {
+      box-shadow:
+        inset 0 0 0 2.5px rgba(253, 224, 71, 0.55),
+        inset 0 4px 8px rgba(0, 0, 0, 0.65),
+        0 1.5px 0 rgba(147, 197, 253, 0.5);
     }
-    .peg-btn:active:not(:disabled) { transform: scale(0.94); }
-    .peg-btn.selected {
-      border-color: #fde047;
-      background: rgba(250, 204, 21, 0.2);
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
-    }
-    .peg-btn.last-peg {
-      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75);
-    }
-    .peg-btn.win-peg {
-      border-color: #34d399;
-      background: rgba(16, 185, 129, 0.24);
-    }
-    .peg-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .c4-cell.target-landing::after {
+      content: '';
+      width: 44%;
+      height: 44%;
+      border-radius: 50%;
+      border: 2px dashed rgba(253, 224, 71, 0.75);
+      pointer-events: none;
     }
 
-    .mini-stack {
+    /* 구멍 안에 들어간 노랑/빨강 커넥트4 디스크 (물리 낙하 + 튕김!) */
+    .disc {
+      width: 92%;
+      height: 92%;
+      border-radius: 50%;
+      position: relative;
+      pointer-events: none;
+    }
+    .disc.p0 {
+      background: radial-gradient(circle at 30% 28%, #fef9c3 0%, #facc15 52%, #ca8a04 100%);
+      box-shadow:
+        inset 0 0 0 3px rgba(234, 179, 8, 0.8),
+        inset 0 3px 6px rgba(255, 255, 255, 0.65),
+        inset 0 -3px 6px rgba(113, 63, 18, 0.48),
+        0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+    .disc.p1 {
+      background: radial-gradient(circle at 30% 28%, #fecaca 0%, #ef4444 52%, #b91c1c 100%);
+      box-shadow:
+        inset 0 0 0 3px rgba(220, 38, 38, 0.8),
+        inset 0 3px 6px rgba(255, 255, 255, 0.48),
+        inset 0 -3px 6px rgba(127, 29, 29, 0.55),
+        0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+    /* 실제 커넥트4 칩 가운데 오목한 원 테두리 디테일 */
+    .disc::after {
+      content: '';
+      position: absolute;
+      inset: 19%;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .disc.drop-anim {
+      animation: discBounce var(--drop-dur, 0.36s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    @keyframes discBounce {
+      0% { transform: translateY(var(--drop-from, -240px)); }
+      68% { transform: translateY(0); }
+      82% { transform: translateY(-10px); }
+      92% { transform: translateY(0); }
+      96% { transform: translateY(-3px); }
+      100% { transform: translateY(0); }
+    }
+
+    .disc.last-disc {
+      box-shadow:
+        0 0 0 2.5px #ffffff,
+        0 0 12px rgba(255, 255, 255, 0.8),
+        inset 0 3px 6px rgba(255, 255, 255, 0.55);
+    }
+
+    .c4-cell.win-cell {
+      z-index: 4;
+    }
+    .c4-cell.win-cell .disc {
+      animation: winGlow 0.7s ease-in-out infinite alternate;
+    }
+
+    @keyframes winGlow {
+      0% { transform: scale(1); box-shadow: 0 0 0 3px #fde047, 0 0 14px rgba(250, 204, 21, 0.85); }
+      100% { transform: scale(1.09); box-shadow: 0 0 0 4px #ffffff, 0 0 22px rgba(250, 204, 21, 1); }
+    }
+
+    /* 사진 속 파란색 바닥 받침 트레이 */
+    .c4-tray {
+      width: 100%;
+      height: 22px;
+      background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 60%, #172554 100%);
+      border: 2px solid #3b82f6;
+      border-top: 2px solid #93c5fd;
+      border-radius: 6px 6px 14px 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
       display: flex;
-      flex-direction: column-reverse;
       align-items: center;
-      justify-content: center;
-      gap: 2px;
-      width: 100%;
-      height: 100%;
-    }
-    .mini-pip {
-      width: 10px;
-      height: 6px;
-      border-radius: 3px;
-      background: rgba(148, 163, 184, 0.2);
-    }
-    .mini-pip.p0 { background: #60a5fa; box-shadow: 0 0 4px rgba(96, 165, 250, 0.7); }
-    .mini-pip.p1 { background: #f87171; box-shadow: 0 0 4px rgba(248, 113, 113, 0.7); }
-    .mini-pip.ghost { background: #fde047; animation: pipBlink 0.7s infinite alternate; }
-
-    @keyframes pipBlink {
-      from { opacity: 0.45; }
-      to { opacity: 1; }
+      justify-content: space-around;
+      padding: 0 14px;
     }
 
-    .drop-action-box {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .drop-btn {
-      width: 100%;
-      padding: 11px 12px;
-      font-size: 0.92rem;
-      border-radius: 13px;
-    }
-
-    .quick-tip {
-      font-size: 0.7rem;
-      color: #94a3b8;
+    .tray-num {
+      font-size: 0.66rem;
+      font-weight: 900;
+      color: rgba(191, 219, 254, 0.85);
+      width: calc(100% / 7);
       text-align: center;
-      line-height: 1.35;
-      word-break: keep-all;
     }
 
-    /* ===== 모바일 세로 1화면 완벽 고정 레이아웃 (360x640 ~ 430x932 모두 잘림 제로!) ===== */
-    @media (max-width: 780px) {
-      #game-screen {
-        max-width: 560px;
-        padding: max(7px, env(safe-area-inset-top)) 8px calc(7px + env(safe-area-inset-bottom, 0px));
-        gap: 5px;
-      }
-
-      .icon-btn {
-        padding: 5px 8px;
-        font-size: 0.74rem;
-        border-radius: 10px;
-      }
-      .mode-pill {
-        padding: 4px 9px;
-        font-size: 0.71rem;
-      }
-
-      .game-layout {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-
-      /* 모바일에서는 플레이어+배너를 맨 위, 3D 무대가 남은 공간 100% 차지, 하단 컨트롤 도크 컴팩트 고정! */
-      .stage-wrap {
-        order: 2;
-        flex: 1 1 0;
-        min-height: 180px;
-        border-radius: 16px;
-      }
-
-      .side-dock {
-        display: contents; /* 모바일에서 내부 블록을 상단(플레이어/배너)과 하단(패드/착수)으로 자연 분리! */
-      }
-
-      .players-strip {
-        order: 0;
-        gap: 5px;
-      }
-      .p-badge {
-        padding: 5px 7px;
-        border-radius: 11px;
-        gap: 6px;
-      }
-      .bead-dot { width: 20px; height: 20px; font-size: 0.6rem; }
-      .p-name { font-size: 0.74rem; }
-      .p-count { font-size: 0.64rem; }
-
-      .turn-banner {
-        order: 1;
-        padding: 5px 8px;
-        min-height: 29px;
-        font-size: 0.75rem;
-        border-radius: 10px;
-      }
-
-      .pad-panel {
-        order: 3;
-        flex: 0 0 auto;
-        padding: 7px 9px;
-        border-radius: 15px;
-        flex-direction: row;
-        align-items: center;
-        gap: 9px;
-      }
-
-      .pad-header { display: none; }
-
-      .peg-pad-wrap {
-        width: 138px;
-        height: 138px;
-        max-width: 138px;
-        margin: 0;
-        flex-shrink: 0;
-        grid-template-columns: 12px 1fr;
-        grid-template-rows: 1fr 12px;
-        gap: 2px;
-      }
-      .peg-pad { gap: 3px; padding: 3px; border-radius: 9px; }
-      .peg-btn { border-radius: 6px; padding: 2px 1px; }
-      .mini-pip { width: 8px; height: 4px; border-radius: 2px; }
-      .pad-x-labels, .pad-y-labels { font-size: 0.56rem; }
-      .pad-origin { font-size: 0.5rem; }
-
-      .drop-action-box {
-        flex: 1;
-        min-width: 0;
-        gap: 6px;
-      }
-      .drop-btn {
-        padding: 12px 8px;
-        font-size: 0.86rem;
-        border-radius: 12px;
-      }
-      .quick-tip {
-        font-size: 0.65rem;
-        text-align: left;
-      }
-
-      .stage-overlay-top {
-        top: 6px;
-        left: 6px;
-        right: 6px;
-      }
-      .mini-chip {
-        padding: 3px 6px;
-        font-size: 0.64rem;
-      }
-      .stage-hint {
-        font-size: 0.62rem;
-        left: 7px;
-        bottom: 6px;
-        padding: 2px 7px;
-      }
-    }
-
-    /* 초소형 세로 화면 (height <= 670px) 추가 컴팩트 최적화 */
-    @media (max-width: 780px) and (max-height: 670px) {
-      .peg-pad-wrap { width: 120px; height: 120px; max-width: 120px; }
-      .pad-panel { padding: 5px 8px; }
-      .drop-btn { padding: 9px 7px; font-size: 0.82rem; }
-      .p-badge { padding: 4px 6px; }
-      .turn-banner { min-height: 26px; padding: 4px 7px; font-size: 0.72rem; }
-      .stage-hint { display: none; }
+    .game-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.74);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 700;
     }
 
     /* ===== 모달 ===== */
@@ -878,7 +741,7 @@
       border-radius: 12px;
       padding: 9px 11px;
     }
-    .rule-list strong { color: #7dd3fc; }
+    .rule-list strong { color: #fde047; }
 
     .result-winner-box {
       background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(16, 185, 129, 0.16));
@@ -910,6 +773,21 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    @media (max-width: 520px) {
+      .screen { padding: max(8px, env(safe-area-inset-top)) 9px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 5px; }
+      .icon-btn { padding: 5px 8px; font-size: 0.74rem; }
+      .mode-pill { padding: 4px 9px; font-size: 0.72rem; }
+      .p-badge { padding: 5px 8px; gap: 6px; }
+      .chip-dot { width: 20px; height: 20px; font-size: 0.6rem; }
+      .p-name { font-size: 0.75rem; }
+      .p-count { font-size: 0.64rem; }
+      .turn-banner { font-size: 0.76rem; padding: 5px 9px; min-height: 31px; }
+      .c4-board { padding: 6px; gap: 5px; border-radius: 13px 13px 6px 6px; }
+      .drop-rail { gap: 5px; padding: 0 6px 3px; min-height: 28px; }
+      .c4-tray { height: 19px; padding: 0 11px; }
+      .game-footer { font-size: 0.7rem; padding: 5px 9px; }
+    }
   </style>
 </head>
 <body>
@@ -927,9 +805,9 @@
 
       <div class="home-scroll">
         <div class="hero-box">
-          <div class="hero-badge">🧊 4×4×4 공간지각 전략 · 76가지 4목</div>
+          <div class="hero-badge">🔴🟡 클래식 7×6 커넥트4 · 1:1 두뇌 전략</div>
           <h1 class="hero-title">흥목 (입체 4목)</h1>
-          <p class="hero-sub">16개 기둥에 구슬을 4층까지 쌓아 올리세요!<br />가로·세로·높이·<strong>입체 대각선</strong> 중 먼저 <strong>4목</strong> 완성 시 승리!</p>
+          <p class="hero-sub">위에서 노랑·빨강 칩을 톡톡 떨어뜨려<br />가로·세로·대각선으로 <strong>4개</strong>를 먼저 연결하세요!</p>
         </div>
 
         <div class="card-box">
@@ -938,20 +816,20 @@
             <span class="card-hint">친구와 실시간 방에서 표시돼요</span>
           </div>
           <div class="input-row">
-            <input type="text" id="input-nickname" class="text-input" maxlength="10" placeholder="닉네임 입력 (예: 지민)" />
+            <input type="text" id="input-nickname" class="text-input" maxlength="10" placeholder="닉네임 입력 (예: zl존흥진)" />
           </div>
         </div>
 
         <div class="card-box">
           <div class="card-title-row">
             <h2 class="card-title">🤖 혼자 AI 대결 / 📱 한 기기 대전</h2>
-            <span class="card-hint">2인 4×4×4 입체 대결</span>
+            <span class="card-hint">7열 × 6행 클래식 4목</span>
           </div>
 
           <div class="seg-group" id="solo-diff-group">
             <button type="button" class="seg-btn" data-diff="easy"><span>쉬움</span><small>입문 봇</small></button>
             <button type="button" class="seg-btn active" data-diff="normal"><span>보통</span><small>적당한 실력</small></button>
-            <button type="button" class="seg-btn" data-diff="hard"><span>어려움</span><small>공간 수읽기</small></button>
+            <button type="button" class="seg-btn" data-diff="hard"><span>어려움</span><small>수읽기 도전</small></button>
           </div>
 
           <div class="dual-btn-row">
@@ -963,7 +841,7 @@
         <div class="card-box">
           <div class="card-title-row">
             <h2 class="card-title">🌐 친구와 1:1 실시간 대전</h2>
-            <span class="card-hint">방 코드로 바로 연결</span>
+            <span class="card-hint">4자리 방 코드로 바로 연결</span>
           </div>
 
           <button type="button" class="primary-btn violet-btn" id="btn-create-room">🏠 새 방 만들기 (방장)</button>
@@ -981,7 +859,7 @@
       <div class="top-bar">
         <button type="button" class="icon-btn" id="btn-leave-lobby">← 방 나가기</button>
         <div class="top-bar-right">
-          <span class="mode-pill">🧊 1:1 입체 4목</span>
+          <span class="mode-pill">🔴🟡 1:1 입체 4목</span>
           <button type="button" class="icon-btn" id="btn-rules-lobby">❓ 규칙</button>
         </div>
       </div>
@@ -1018,10 +896,10 @@
       </div>
     </section>
 
-    <!-- ==================== 3. 게임 화면 (PC 2열 / 모바일 상하 1화면 완벽 고정) ==================== -->
+    <!-- ==================== 3. 게임 화면 (PC & 핸드폰 1화면 완벽 맞춤) ==================== -->
     <section id="game-screen" class="screen hidden">
       <div class="top-bar">
-        <span class="mode-pill" id="game-mode-pill">🤖 AI(보통) · 입체 4목</span>
+        <span class="mode-pill" id="game-mode-pill">🤖 AI(보통) · 7×6 4목</span>
         <div class="top-bar-right">
           <button type="button" class="icon-btn" id="btn-undo">↩️ 무르기</button>
           <button type="button" class="icon-btn" id="btn-sound-game">🔊</button>
@@ -1030,56 +908,31 @@
         </div>
       </div>
 
-      <div class="game-layout">
-        <!-- 3D 입체 보드 캔버스 -->
-        <div class="stage-wrap" id="stage-wrap">
-          <div class="stage-overlay-top">
-            <div class="floor-bar" id="floor-bar" role="group" aria-label="층별 단면 보기">
-              <button type="button" class="mini-chip active" data-floor="all">전체</button>
-              <button type="button" class="mini-chip" data-floor="0">1층</button>
-              <button type="button" class="mini-chip" data-floor="1">2층</button>
-              <button type="button" class="mini-chip" data-floor="2">3층</button>
-              <button type="button" class="mini-chip" data-floor="3">4층</button>
-            </div>
-            <div class="cam-bar">
-              <button type="button" class="mini-chip" id="btn-cam-reset" title="기본 입체 각도">↙️ 3D</button>
-              <button type="button" class="mini-chip" id="btn-cam-top" title="위에서 내려다보기">⬇️ 위</button>
-            </div>
-          </div>
+      <div class="players-strip" id="players-strip"></div>
 
-          <canvas id="board-canvas"></canvas>
+      <div class="turn-banner" id="turn-banner">게임을 준비 중입니다...</div>
 
-          <div class="stage-hint">👆 드래그로 360° 회전 · 기둥 탭 또는 아래 4×4 패드 선택</div>
-        </div>
-
-        <!-- 컨트롤 사이드바 (모바일에서는 플레이어/배너가 위로, 4×4 패드/착수 버튼이 아래로 자동 배치) -->
-        <div class="side-dock">
-          <div class="players-strip" id="players-strip"></div>
-          <div class="turn-banner" id="turn-banner">게임을 준비 중입니다...</div>
-
-          <div class="pad-panel">
-            <div class="pad-header">
-              <span>📍 기둥 선택 (4×4)</span>
-              <span id="pad-coord-label" style="color:#fde047;">기둥을 선택하세요</span>
-            </div>
-
-            <div class="peg-pad-wrap">
-              <div class="pad-y-labels"><span>4</span><span>3</span><span>2</span><span>1</span></div>
-              <div class="peg-pad" id="peg-pad"></div>
-              <div class="pad-origin">(0,0)</div>
-              <div class="pad-x-labels"><span>1</span><span>2</span><span>3</span><span>4</span></div>
-            </div>
-
-            <div class="drop-action-box">
-              <button type="button" class="primary-btn drop-btn" id="btn-drop-bead" disabled>
-                ⬇️ 기둥을 선택하세요
-              </button>
-              <div class="quick-tip" id="quick-tip">
-                기둥을 한 번 누르면 3D 미리보기,<br />같은 기둥을 한 번 더 누르면 바로 착수!
-              </div>
+      <div class="board-stage" id="board-stage">
+        <div class="c4-assembly" id="c4-assembly">
+          <div class="drop-rail" id="drop-rail"></div>
+          <div class="c4-board-shell">
+            <div class="c4-board" id="c4-board"></div>
+            <div class="c4-tray">
+              <span class="tray-num">1</span>
+              <span class="tray-num">2</span>
+              <span class="tray-num">3</span>
+              <span class="tray-num">4</span>
+              <span class="tray-num">5</span>
+              <span class="tray-num">6</span>
+              <span class="tray-num">7</span>
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="game-footer">
+        <span>원하는 열(1~7)을 누르면 칩이 아래로 떨어집니다</span>
+        <span id="moves-left-display">남은 칸 42칸</span>
       </div>
     </section>
   </div>
@@ -1087,12 +940,12 @@
   <!-- ==================== 규칙 모달 ==================== -->
   <div id="modal-rules" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h2 class="modal-title">🧊 흥목 (입체 4목) 규칙</h2>
+      <h2 class="modal-title">🔴🟡 흥목 (입체 4목) 규칙</h2>
       <ul class="rule-list">
-        <li><strong>1. 4×4×4 입체 게임판</strong><br />가로 4줄(x: 1~4), 세로 4줄(y: 1~4) 바닥 위에 <strong>16개의 기둥</strong>이 서 있고, 각 기둥에는 구슬을 <strong>아래 1층부터 위 4층까지</strong> 최대 4개 쌓을 수 있습니다.</li>
-        <li><strong>2. 번갈아 구슬 1개 놓기</strong><br />3D 화면을 드래그해 자유롭게 돌려 보며, 원하는 기둥을 3D 화면이나 <strong>4×4 미니 패드</strong>에서 선택해 구슬을 떨어뜨립니다.</li>
-        <li><strong>3. 76가지 승리 라인!</strong><br />가로·세로·수직 기둥·평면 대각선·<strong>입체(공간) 대각선</strong>까지 총 76가지 일직선 중 어느 방향이든 내 색 구슬 <strong>4개</strong>를 먼저 일렬로 만들면 즉시 승리합니다!</li>
-        <li><strong>4. 꿀팁: 층별 X-레이 보기</strong><br />3D 화면 위쪽의 <strong>[전체 | 1층 | 2층 | 3층 | 4층]</strong> 버튼을 누르면 해당 층 구슬만 선명하게 보여서 입체 대각선을 찾기 훨씬 쉬워요!</li>
+        <li><strong>1. 7열 × 6행 중력 격자판</strong><br />세워진 파란색 게임판 위에서 노랑(선공)과 빨강(후공) 칩을 번갈아 1개씩 떨어뜨립니다.</li>
+        <li><strong>2. 중력 낙하 규칙</strong><br />원하는 열(1~7번)을 터치하면 칩이 그 열의 <strong>가장 아래 빈칸</strong>까지 톡 떨어져 쌓입니다.</li>
+        <li><strong>3. 4목 완성 시 즉시 승리!</strong><br />가로·세로·대각선 어느 방향으로든 내 색깔 칩 <strong>4개</strong>를 먼저 일렬로 연결하면 승리! (42칸이 다 차면 무승부)</li>
+        <li><strong>4. 필승 팁</strong><br />가운데 4번 열을 잡으면 양쪽 대각선과 가로로 뻗어 나가기 유리하고, 상대에게 <strong>바로 위칸을 주지 않는 수읽기</strong>가 핵심입니다!</li>
       </ul>
       <button type="button" class="primary-btn" id="btn-close-rules">확인했어요!</button>
     </div>
@@ -1104,11 +957,11 @@
       <h2 class="modal-title">🏆 게임 종료!</h2>
       <div class="result-winner-box">
         <p class="result-winner-name" id="result-winner-name">승리!</p>
-        <p class="result-reason" id="result-reason">입체 4목 완성!</p>
+        <p class="result-reason" id="result-reason">4목 완성!</p>
       </div>
       <div class="dual-btn-row">
         <button type="button" class="primary-btn" id="btn-rematch">🔄 다시 하기</button>
-        <button type="button" class="icon-btn" id="btn-result-board" style="padding:12px;">👀 3D 판 돌려보기</button>
+        <button type="button" class="icon-btn" id="btn-result-board" style="padding:12px;">👀 판 다시 보기</button>
       </div>
       <button type="button" class="icon-btn" id="btn-result-home" style="padding:10px;">🏠 홈으로 나가기</button>
     </div>
@@ -1120,8 +973,7 @@
     (() => {
       'use strict';
 
-      /* ================= 뷰포트 안전 높이 동기화 (PC & Android PWA 완벽 맞춤) ================= */
-      let resizeCanvasFn = null;
+      /* ================= PC & 핸드폰 1화면 완벽 맞춤 크기 계산 ================= */
       function syncViewportHeight() {
         const innerH = window.innerHeight || 0;
         const docH = (document.documentElement && document.documentElement.clientHeight) || innerH;
@@ -1130,7 +982,22 @@
         if (h > 200) {
           document.documentElement.style.setProperty('--app-h', `${h}px`);
         }
-        if (resizeCanvasFn) requestAnimationFrame(resizeCanvasFn);
+        fitBoardSize();
+      }
+
+      function fitBoardSize() {
+        const stage = document.getElementById('board-stage');
+        const asm = document.getElementById('c4-assembly');
+        if (!stage || !asm) return;
+        const rect = stage.getBoundingClientRect();
+        if (rect.width < 50 || rect.height < 50) return;
+
+        // c4-assembly 전체 높이 ≈ (boardW - 16) * (6/7) + rail(~boardW/9.2) + tray(22) + 여백(8)
+        // ≈ boardW * 0.966 + 16  =>  boardW <= (rect.height - 18) / 0.98
+        const maxByW = rect.width - 4;
+        const maxByH = (rect.height - 20) / 0.99;
+        const boardW = Math.floor(Math.max(220, Math.min(maxByW, maxByH, 540)));
+        asm.style.setProperty('--board-w', `${boardW}px`);
       }
 
       window.addEventListener('resize', syncViewportHeight);
@@ -1138,13 +1005,16 @@
       if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
 
       /* ================= 상수 ================= */
+      const ROWS = 6;
+      const COLS = 7;
       const DB_URL = 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app';
       const ROOMS_PATH = 'ssagwa_rankings/heungmok_rooms';
       const HOST_GRACE_MS = 20000;
       const BOT_NAME = '🤖 홍진이';
       const DIFF_LABELS = { easy: '쉬움', normal: '보통', hard: '어려움' };
-      const PLAYER_SHAPES = ['●', '◆'];
-      const PLAYER_COLOR_NAMES = ['파랑', '빨강'];
+      const PLAYER_COLOR_NAMES = ['노랑', '빨강'];
+      const PLAYER_ICONS = ['🟡', '🔴'];
+      const COL_ORDER = [3, 2, 4, 1, 5, 0, 6]; // 중앙 열 우선 탐색
 
       /* ================= 사운드 (Web Audio API) ================= */
       let soundOn = true;
@@ -1157,7 +1027,7 @@
         if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         return audioCtx;
       }
-      function playTone(freq, dur = 0.09, type = 'sine', vol = 0.12, delay = 0) {
+      function playTone(freq, dur = 0.08, type = 'sine', vol = 0.12, delay = 0) {
         if (!soundOn) return;
         const ctx = getAudio();
         if (!ctx) return;
@@ -1173,135 +1043,96 @@
         osc.start(now);
         osc.stop(now + dur);
       }
-      function sfxDrop(z) {
-        const base = 360 + z * 85;
-        playTone(base, 0.06, 'triangle', 0.14, 0);
-        playTone(base * 1.4, 0.08, 'sine', 0.12, 0.05);
-      }
-      function sfxSelect() {
-        playTone(540, 0.04, 'sine', 0.07, 0);
+      function sfxDrop(row) {
+        // 바닥에 부딪히며 톡-톡 튀는 플라스틱 칩 효과음
+        const delay = 0.08 + row * 0.025;
+        playTone(320, 0.055, 'triangle', 0.16, delay);
+        playTone(460, 0.04, 'sine', 0.09, delay + 0.075);
       }
       function sfxWin() {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.14, i * 0.09));
       }
-      function sfxNotify() {
-        playTone(620, 0.07, 'sine', 0.1, 0);
-      }
-      function sfxError() {
-        playTone(210, 0.11, 'sawtooth', 0.08, 0);
-      }
+      function sfxNotify() { playTone(620, 0.07, 'sine', 0.1, 0); }
+      function sfxError() { playTone(210, 0.11, 'sawtooth', 0.08, 0); }
 
-      /* ================= 4×4×4 입체 4목 순수 규칙 엔진 (76가지 승리 라인) ================= */
-      // 보드 인덱스: idx = z * 16 + y * 4 + x  (x: 0..3 좌->우, y: 0..3 앞->뒤, z: 0..3 1층->4층)
-      function toIdx(x, y, z) {
-        return z * 16 + y * 4 + x;
-      }
-      function fromIdx(idx) {
-        const z = Math.floor(idx / 16);
-        const rem = idx % 16;
-        return { x: rem % 4, y: Math.floor(rem / 4), z };
-      }
-
-      const LINES_76 = (() => {
-        const lines = [];
-        const addLine = (coords, kind) => lines.push({ cells: coords.map(([x, y, z]) => toIdx(x, y, z)), coords, kind });
-
-        // 1. 가로 X축 (16)
-        for (let z = 0; z < 4; z++)
-          for (let y = 0; y < 4; y++)
-            addLine([[0, y, z], [1, y, z], [2, y, z], [3, y, z]], '가로 4목');
-
-        // 2. 세로 Y축 (16)
-        for (let z = 0; z < 4; z++)
-          for (let x = 0; x < 4; x++)
-            addLine([[x, 0, z], [x, 1, z], [x, 2, z], [x, 3, z]], '세로 4목');
-
-        // 3. 수직 기둥 Z축 (16)
-        for (let y = 0; y < 4; y++)
-          for (let x = 0; x < 4; x++)
-            addLine([[x, y, 0], [x, y, 1], [x, y, 2], [x, y, 3]], '수직 기둥 4목');
-
-        // 4. 평면 XY 대각선 (8)
-        for (let z = 0; z < 4; z++) {
-          addLine([[0, 0, z], [1, 1, z], [2, 2, z], [3, 3, z]], '평면 대각선 4목');
-          addLine([[0, 3, z], [1, 2, z], [2, 1, z], [3, 0, z]], '평면 대각선 4목');
-        }
-
-        // 5. 수직 XZ 대각선 (8)
-        for (let y = 0; y < 4; y++) {
-          addLine([[0, y, 0], [1, y, 1], [2, y, 2], [3, y, 3]], '계단 대각선 4목');
-          addLine([[0, y, 3], [1, y, 2], [2, y, 1], [3, y, 0]], '계단 대각선 4목');
-        }
-
-        // 6. 수직 YZ 대각선 (8)
-        for (let x = 0; x < 4; x++) {
-          addLine([[x, 0, 0], [x, 1, 1], [x, 2, 2], [x, 3, 3]], '계단 대각선 4목');
-          addLine([[x, 0, 3], [x, 1, 2], [x, 2, 1], [x, 3, 0]], '계단 대각선 4목');
-        }
-
-        // 7. 3D 공간 대각선 (4)
-        addLine([[0, 0, 0], [1, 1, 1], [2, 2, 2], [3, 3, 3]], '입체 공간 대각선 4목!');
-        addLine([[3, 0, 0], [2, 1, 1], [1, 2, 2], [0, 3, 3]], '입체 공간 대각선 4목!');
-        addLine([[0, 3, 0], [1, 2, 1], [2, 1, 2], [3, 0, 3]], '입체 공간 대각선 4목!');
-        addLine([[3, 3, 0], [2, 2, 1], [1, 1, 2], [0, 0, 3]], '입체 공간 대각선 4목!');
-
-        return lines;
-      })();
+      /* ================= 클래식 7×6 커넥트4 순수 규칙 엔진 ================= */
+      // board: length 42 flat array, idx = r * 7 + c (r=0 맨위, r=5 맨아래)
+      function toIdx(r, c) { return r * COLS + c; }
 
       function createEmptyBoard() {
-        return new Array(64).fill(-1);
+        return new Array(ROWS * COLS).fill(-1);
       }
 
-      function getPegHeight(board, x, y) {
-        for (let z = 0; z < 4; z++) {
-          if (board[toIdx(x, y, z)] === -1) return z;
+      function getDropRow(board, col) {
+        if (col < 0 || col >= COLS) return -1;
+        for (let r = ROWS - 1; r >= 0; r--) {
+          if (board[toIdx(r, col)] === -1) return r;
         }
-        return 4;
+        return -1;
       }
 
-      function getLegalPegs(board) {
+      function getLegalCols(board) {
+        const cols = [];
+        for (const c of COL_ORDER) {
+          if (board[toIdx(0, c)] === -1) cols.push(c);
+        }
+        return cols;
+      }
+
+      // 모든 69개 4칸 윈도우 사전 생성 (가로24 + 세로21 + 우하대각12 + 우상대각12 = 69)
+      const WINDOWS_69 = (() => {
         const list = [];
-        for (let y = 0; y < 4; y++) {
-          for (let x = 0; x < 4; x++) {
-            const z = getPegHeight(board, x, y);
-            if (z < 4) list.push({ x, y, z });
-          }
-        }
+        // 가로
+        for (let r = 0; r < ROWS; r++)
+          for (let c = 0; c <= COLS - 4; c++)
+            list.push({ cells: [toIdx(r, c), toIdx(r, c + 1), toIdx(r, c + 2), toIdx(r, c + 3)], coords: [[r, c], [r, c + 1], [r, c + 2], [r, c + 3]], kind: '가로 4목!' });
+        // 세로
+        for (let r = 0; r <= ROWS - 4; r++)
+          for (let c = 0; c < COLS; c++)
+            list.push({ cells: [toIdx(r, c), toIdx(r + 1, c), toIdx(r + 2, c), toIdx(r + 3, c)], coords: [[r, c], [r + 1, c], [r + 2, c], [r + 3, c]], kind: '세로 4목!' });
+        // 대각선 ↘
+        for (let r = 0; r <= ROWS - 4; r++)
+          for (let c = 0; c <= COLS - 4; c++)
+            list.push({ cells: [toIdx(r, c), toIdx(r + 1, c + 1), toIdx(r + 2, c + 2), toIdx(r + 3, c + 3)], coords: [[r, c], [r + 1, c + 1], [r + 2, c + 2], [r + 3, c + 3]], kind: '대각선 4목!' });
+        // 대각선 ↗
+        for (let r = 3; r < ROWS; r++)
+          for (let c = 0; c <= COLS - 4; c++)
+            list.push({ cells: [toIdx(r, c), toIdx(r - 1, c + 1), toIdx(r - 2, c + 2), toIdx(r - 3, c + 3)], coords: [[r, c], [r - 1, c + 1], [r - 2, c + 2], [r - 3, c + 3]], kind: '대각선 4목!' });
         return list;
-      }
+      })();
 
-      function findWinningLine(board, pIdx) {
-        for (const line of LINES_76) {
-          const [a, b, c, d] = line.cells;
+      function findWinningWindow(board, pIdx) {
+        for (const w of WINDOWS_69) {
+          const [a, b, c, d] = w.cells;
           if (board[a] === pIdx && board[b] === pIdx && board[c] === pIdx && board[d] === pIdx) {
-            return line;
+            return w;
           }
         }
         return null;
       }
 
-      function countPlayerBeads(board, pIdx) {
+      function countDiscs(board, pIdx) {
         let n = 0;
-        for (let i = 0; i < 64; i++) if (board[i] === pIdx) n++;
+        for (let i = 0; i < board.length; i++) if (board[i] === pIdx) n++;
         return n;
       }
 
-      function applyMoveToState(state, x, y) {
+      function applyMoveToState(state, col) {
         if (!state || state.status !== 'playing') return null;
-        const z = getPegHeight(state.board, x, y);
-        if (z >= 4) return null;
+        const row = getDropRow(state.board, col);
+        if (row === -1) return null;
 
         const nextBoard = state.board.slice();
         const pIdx = state.turnIndex;
-        nextBoard[toIdx(x, y, z)] = pIdx;
+        nextBoard[toIdx(row, col)] = pIdx;
 
-        const win = findWinningLine(nextBoard, pIdx);
+        const win = findWinningWindow(nextBoard, pIdx);
         const moveCount = (state.moveCount || 0) + 1;
 
         const next = {
           ...state,
           board: nextBoard,
-          lastMove: { x, y, z, pIdx },
+          lastMove: { r: row, c: col, pIdx },
           moveCount,
           winLine: null,
           winner: -1,
@@ -1313,161 +1144,160 @@
           next.winLine = win.coords;
           next.winner = pIdx;
           next.winReason = win.kind;
-        } else if (moveCount >= 64) {
+        } else if (moveCount >= ROWS * COLS) {
           next.status = 'finished';
           next.winner = -1;
-          next.winReason = '64칸 모두 가득 참 · 무승부!';
+          next.winReason = '42칸 모두 가득 참 · 무승부!';
         } else {
           next.turnIndex = 1 - pIdx;
         }
         return next;
       }
 
-      /* ================= 입체 4목 AI 엔진 (쉬움 / 보통 / 어려움 균형 사다리) ================= */
-      const CELL_WEIGHT = (() => {
-        const w = new Array(64).fill(0);
-        for (const line of LINES_76) {
-          for (const idx of line.cells) w[idx] += 2;
-        }
-        return w;
-      })();
-
+      /* ================= 커넥트4 AI 엔진 (쉬움 / 보통 / 어려움 3단계 사다리) ================= */
       function evaluateBoard(board, aiP) {
         const opP = 1 - aiP;
         let score = 0;
 
-        for (let i = 0; i < 64; i++) {
-          if (board[i] === aiP) score += CELL_WEIGHT[i];
-          else if (board[i] === opP) score -= CELL_WEIGHT[i];
+        // 중앙 열(3번 열) 장악 가중치
+        for (let r = 0; r < ROWS; r++) {
+          const c3 = board[toIdx(r, 3)];
+          if (c3 === aiP) score += 26;
+          else if (c3 === opP) score -= 26;
+          for (const c of [2, 4]) {
+            const v = board[toIdx(r, c)];
+            if (v === aiP) score += 10;
+            else if (v === opP) score -= 10;
+          }
         }
 
-        for (const line of LINES_76) {
-          let aiCnt = 0, opCnt = 0, emptyIdx = -1;
-          for (const idx of line.cells) {
+        for (const w of WINDOWS_69) {
+          let aiCnt = 0, opCnt = 0;
+          for (const idx of w.cells) {
             const v = board[idx];
             if (v === aiP) aiCnt++;
             else if (v === opP) opCnt++;
-            else emptyIdx = idx;
           }
-          if (aiCnt > 0 && opCnt > 0) continue; // 막힌 라인
-
+          if (aiCnt > 0 && opCnt > 0) continue;
           if (aiCnt === 4) return 100000;
           if (opCnt === 4) return -100000;
-
-          if (aiCnt === 3) {
-            const { x, y, z } = fromIdx(emptyIdx);
-            const playableNow = (z === 0 || board[toIdx(x, y, z - 1)] !== -1);
-            score += playableNow ? 1800 : 520;
-          } else if (opCnt === 3) {
-            const { x, y, z } = fromIdx(emptyIdx);
-            const playableNow = (z === 0 || board[toIdx(x, y, z - 1)] !== -1);
-            score -= playableNow ? 2200 : 620;
-          } else if (aiCnt === 2) {
-            score += 65;
-          } else if (opCnt === 2) {
-            score -= 72;
-          }
+          if (aiCnt === 3) score += 180;
+          else if (aiCnt === 2) score += 24;
+          else if (opCnt === 3) score -= 210;
+          else if (opCnt === 2) score -= 26;
         }
         return score;
       }
 
-      function findImmediateWinningMove(board, pIdx) {
-        const legal = getLegalPegs(board);
-        for (const m of legal) {
-          const idx = toIdx(m.x, m.y, m.z);
-          board[idx] = pIdx;
-          const win = !!findWinningLine(board, pIdx);
-          board[idx] = -1;
-          if (win) return m;
+      function findImmediateWinCol(board, pIdx) {
+        const cols = getLegalCols(board);
+        for (const c of cols) {
+          const r = getDropRow(board, c);
+          board[toIdx(r, c)] = pIdx;
+          const win = !!findWinningWindow(board, pIdx);
+          board[toIdx(r, c)] = -1;
+          if (win) return c;
         }
-        return null;
+        return -1;
+      }
+
+      function minimax(board, depth, alpha, beta, isMax, aiP) {
+        const opP = 1 - aiP;
+        if (findWinningWindow(board, aiP)) return 50000 + depth * 100;
+        if (findWinningWindow(board, opP)) return -50000 - depth * 100;
+        const cols = getLegalCols(board);
+        if (cols.length === 0) return 0;
+        if (depth === 0) return evaluateBoard(board, aiP);
+
+        if (isMax) {
+          let best = -Infinity;
+          for (const c of cols) {
+            const r = getDropRow(board, c);
+            board[toIdx(r, c)] = aiP;
+            const val = minimax(board, depth - 1, alpha, beta, false, aiP);
+            board[toIdx(r, c)] = -1;
+            if (val > best) best = val;
+            if (best > alpha) alpha = best;
+            if (beta <= alpha) break;
+          }
+          return best;
+        } else {
+          let best = Infinity;
+          for (const c of cols) {
+            const r = getDropRow(board, c);
+            board[toIdx(r, c)] = opP;
+            const val = minimax(board, depth - 1, alpha, beta, true, aiP);
+            board[toIdx(r, c)] = -1;
+            if (val < best) best = val;
+            if (best < beta) beta = best;
+            if (beta <= alpha) break;
+          }
+          return best;
+        }
       }
 
       function chooseAIMove(state, diff) {
         const board = state.board.slice();
         const aiP = state.turnIndex;
         const opP = 1 - aiP;
-        const legal = getLegalPegs(board);
-        if (legal.length === 0) return null;
-        if (legal.length === 1) return legal[0];
+        const cols = getLegalCols(board);
+        if (cols.length === 0) return -1;
+        if (cols.length === 1) return cols[0];
 
-        // 1. 즉시 승리 수 확인
-        const winMove = findImmediateWinningMove(board, aiP);
-        if (winMove) {
-          if (diff === 'easy' && Math.random() < 0.25) {
+        // 1. 즉시 승리 수
+        const winCol = findImmediateWinCol(board, aiP);
+        if (winCol !== -1) {
+          if (diff === 'easy' && Math.random() < 0.28) {
             // 쉬움은 가끔 놓침
           } else {
-            return winMove;
+            return winCol;
           }
         }
 
-        // 2. 상대 즉시 승리 수 차단 확인
-        const blockMove = findImmediateWinningMove(board, opP);
-        if (blockMove) {
-          if (diff === 'hard') return blockMove;
-          if (diff === 'normal' && Math.random() < 0.65) return blockMove;
-          if (diff === 'easy' && Math.random() < 0.30) return blockMove;
+        // 2. 상대 즉시 승리 차단
+        const blockCol = findImmediateWinCol(board, opP);
+        if (blockCol !== -1) {
+          if (diff === 'hard') return blockCol;
+          if (diff === 'normal' && Math.random() < 0.72) return blockCol;
+          if (diff === 'easy' && Math.random() < 0.32) return blockCol;
         }
 
-        // 3. 후보 수 평가
-        const noticeUpperTrap = (diff === 'hard') ? true : (diff === 'normal' ? Math.random() < 0.55 : Math.random() < 0.15);
-        const scored = legal.map(m => {
-          const idx = toIdx(m.x, m.y, m.z);
-          board[idx] = aiP;
+        // 3. 어려움: 4-ply 알파베타 미니맥스 (가볍고 빠르면서 똑똑한 도전 난이도)
+        if (diff === 'hard') {
+          let bestScore = -Infinity;
+          let bestCols = [];
+          for (const c of cols) {
+            const r = getDropRow(board, c);
+            board[toIdx(r, c)] = aiP;
+            const val = minimax(board, 3, -Infinity, Infinity, false, aiP) + (Math.random() - 0.5) * 18;
+            board[toIdx(r, c)] = -1;
+            if (val > bestScore) {
+              bestScore = val;
+              bestCols = [c];
+            } else if (val === bestScore) {
+              bestCols.push(c);
+            }
+          }
+          return bestCols[Math.floor(Math.random() * bestCols.length)];
+        }
+
+        // 4. 보통 / 쉬움 평가
+        const avoidGift = diff === 'normal' ? (Math.random() < 0.62) : (Math.random() < 0.18);
+        const scored = cols.map(c => {
+          const r = getDropRow(board, c);
+          board[toIdx(r, c)] = aiP;
           let s = evaluateBoard(board, aiP);
-
-          // 내가 이 기둥에 두면 바로 위 칸(z+1)에서 상대가 즉시 4목 승리하는지 확인!
-          const opWinAfter = !!findImmediateWinningMove(board, opP);
-          if (opWinAfter) {
-            if (diff === 'hard') s -= 75000;
-            else if (diff === 'normal') s -= (noticeUpperTrap ? 48000 : 100);
-            else s -= (noticeUpperTrap ? 240 : 20);
+          // 바로 위 칸을 내주어 상대가 즉시 이기는 자살수 확인
+          if (findImmediateWinCol(board, opP) !== -1) {
+            s -= avoidGift ? 40000 : 120;
           }
-
-          // 어려움: 2수 앞 양수(포크) 공격 & 상대 양수(포크) 사전 차단!
-          if (diff === 'hard' && !opWinAfter) {
-            let myImmediateThreats = 0;
-            const nextLegal = getLegalPegs(board);
-            for (const nm of nextLegal) {
-              const nIdx = toIdx(nm.x, nm.y, nm.z);
-              board[nIdx] = aiP;
-              if (findWinningLine(board, aiP)) myImmediateThreats++;
-              board[nIdx] = -1;
-            }
-            if (myImmediateThreats >= 2) s += 14000;
-            else if (myImmediateThreats === 1) s += 550;
-
-            // 상대가 다음 수에 양수(2중 4목 위협)를 만들 수 있는지 1수 더 감시
-            let opCanFork = false;
-            for (const nm of nextLegal) {
-              const nIdx = toIdx(nm.x, nm.y, nm.z);
-              board[nIdx] = opP;
-              let opThreats = 0;
-              const afterOp = getLegalPegs(board);
-              for (const am of afterOp) {
-                const aIdx = toIdx(am.x, am.y, am.z);
-                board[aIdx] = opP;
-                if (findWinningLine(board, opP)) opThreats++;
-                board[aIdx] = -1;
-                if (opThreats >= 2) break;
-              }
-              board[nIdx] = -1;
-              if (opThreats >= 2) { opCanFork = true; break; }
-            }
-            if (opCanFork) s -= 9500;
-          }
-
-          board[idx] = -1;
-
-          if (diff === 'easy') s += (Math.random() - 0.5) * 1200;
-          else if (diff === 'normal') s += (Math.random() - 0.5) * 520;
-          else s += (Math.random() - 0.5) * 35;
-
-          return { m, s };
+          board[toIdx(r, c)] = -1;
+          s += (Math.random() - 0.5) * (diff === 'easy' ? 760 : 280);
+          return { c, s };
         });
 
         scored.sort((a, b) => b.s - a.s);
-        return scored[0].m;
+        return scored[0].c;
       }
 
       /* ================= UI 참조 ================= */
@@ -1500,16 +1330,11 @@
         gameModePill: document.getElementById('game-mode-pill'),
         btnUndo: document.getElementById('btn-undo'),
         btnExitGame: document.getElementById('btn-exit-game'),
-        stageWrap: document.getElementById('stage-wrap'),
-        canvas: document.getElementById('board-canvas'),
-        floorBar: document.getElementById('floor-bar'),
-        btnCamReset: document.getElementById('btn-cam-reset'),
-        btnCamTop: document.getElementById('btn-cam-top'),
         playersStrip: document.getElementById('players-strip'),
         turnBanner: document.getElementById('turn-banner'),
-        padCoordLabel: document.getElementById('pad-coord-label'),
-        pegPad: document.getElementById('peg-pad'),
-        btnDropBead: document.getElementById('btn-drop-bead'),
+        dropRail: document.getElementById('drop-rail'),
+        c4Board: document.getElementById('c4-board'),
+        movesLeftDisplay: document.getElementById('moves-left-display'),
         modalRules: document.getElementById('modal-rules'),
         btnCloseRules: document.getElementById('btn-close-rules'),
         modalResult: document.getElementById('modal-result'),
@@ -1538,21 +1363,14 @@
       let mode = 'home'; // 'home' | 'ai' | 'local' | 'online'
       let gameState = null;
       let undoStack = [];
-      let selectedPeg = null; // { x, y }
-      let floorFilter = 'all'; // 'all' | 0 | 1 | 2 | 3
+      let hoverCol = -1;
       let aiTimer = null;
       let toastTimer = null;
       let resultShownMove = -1;
-
-      // 3D 카메라 & 애니메이션 상태
-      let camYaw = -0.62;   // 좌우 회전 각도 (라디안)
-      let camPitch = 0.56;  // 상하 기울기 (0.28 ~ 1.32)
-      let targetYaw = -0.62;
-      let targetPitch = 0.56;
-      let dropAnim = null;  // { x, y, z, pIdx, startTime, duration }
-      let projectedPegTops = []; // 3D 탭 히트 테스트용
-      let pegButtons = [];
-      let padDomBuilt = false;
+      let boardDomBuilt = false;
+      let railSlots = [];
+      let cellButtons = [];
+      let animatedMoveCount = -1;
 
       // Firebase 멀티 상태
       let db = null;
@@ -1564,7 +1382,7 @@
       let hostHeartbeatTimer = null;
       let hostGraceCheckTimer = null;
 
-      /* ================= 공통 유틸 ================= */
+      /* ================= 유틸 ================= */
       function showToast(msg, ms = 2400) {
         el.toast.textContent = msg;
         el.toast.classList.remove('hidden');
@@ -1576,9 +1394,7 @@
         el.homeScreen.classList.toggle('hidden', name !== 'home');
         el.lobbyScreen.classList.toggle('hidden', name !== 'lobby');
         el.gameScreen.classList.toggle('hidden', name !== 'game');
-        if (name === 'game') {
-          requestAnimationFrame(() => resizeCanvas());
-        }
+        if (name === 'game') requestAnimationFrame(() => fitBoardSize());
       }
 
       function updateSoundUI() {
@@ -1614,61 +1430,93 @@
         return true;
       }
 
-      /* ================= 4×4 미니 기둥 선택 패드 구축 ================= */
-      function buildPegPadDom() {
-        if (padDomBuilt) return;
-        padDomBuilt = true;
-        pegButtons = Array.from({ length: 4 }, () => Array(4).fill(null));
-        // 화면 위쪽이 y=3(4줄), 아래쪽이 y=0(1줄) — 좌하단 (1,1) 수학 좌표계!
-        for (let row = 0; row < 4; row++) {
-          const y = 3 - row;
-          for (let x = 0; x < 4; x++) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'peg-btn';
-            btn.dataset.x = String(x);
-            btn.dataset.y = String(y);
-            btn.setAttribute('aria-label', `기둥 (${x + 1}, ${y + 1})`);
-            btn.innerHTML = `<div class="mini-stack"><span class="mini-pip"></span><span class="mini-pip"></span><span class="mini-pip"></span><span class="mini-pip"></span></div>`;
-            btn.addEventListener('pointerdown', (e) => {
+      /* ================= 보드 DOM 1회 구축 ================= */
+      function buildBoardDom() {
+        if (boardDomBuilt) return;
+        boardDomBuilt = true;
+
+        // 상단 7개 투입 레일
+        for (let c = 0; c < COLS; c++) {
+          const slot = document.createElement('button');
+          slot.type = 'button';
+          slot.className = 'rail-slot';
+          slot.dataset.col = String(c);
+          slot.innerHTML = `<span class="rail-arrow">▼</span><div class="rail-preview"></div>`;
+          slot.addEventListener('mouseenter', () => setHoverCol(c));
+          slot.addEventListener('mouseleave', () => setHoverCol(-1));
+          slot.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleColumnTap(c);
+          });
+          el.dropRail.appendChild(slot);
+          railSlots.push(slot);
+        }
+
+        // 6×7 = 42개 구멍
+        cellButtons = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'c4-cell';
+            cell.dataset.r = String(r);
+            cell.dataset.c = String(c);
+            cell.setAttribute('aria-label', `${c + 1}번 열`);
+            cell.addEventListener('mouseenter', () => setHoverCol(c));
+            cell.addEventListener('mouseleave', () => setHoverCol(-1));
+            cell.addEventListener('pointerdown', (e) => {
               e.preventDefault();
-              handlePegTap(x, y);
+              handleColumnTap(c);
             });
-            el.pegPad.appendChild(btn);
-            pegButtons[y][x] = btn;
+            el.c4Board.appendChild(cell);
+            cellButtons[r][c] = cell;
           }
         }
       }
 
-      function handlePegTap(x, y) {
-        if (!canHumanActNow()) return;
-        const h = getPegHeight(gameState.board, x, y);
-        if (h >= 4) {
-          sfxError();
-          showToast(`(${x + 1}, ${y + 1}) 기둥은 4층까지 가득 찼어요!`);
-          return;
+      function setHoverCol(c) {
+        if (hoverCol === c) return;
+        hoverCol = c;
+        updateHoverHighlight();
+      }
+
+      function updateHoverHighlight() {
+        if (!gameState || !boardDomBuilt) return;
+        const myTurn = canHumanActNow();
+        const curP = gameState.turnIndex;
+        const dropR = (myTurn && hoverCol >= 0) ? getDropRow(gameState.board, hoverCol) : -1;
+
+        for (let c = 0; c < COLS; c++) {
+          const slot = railSlots[c];
+          const canDrop = myTurn && getDropRow(gameState.board, c) !== -1;
+          slot.disabled = !canDrop;
+          const isHov = canDrop && c === hoverCol;
+          slot.classList.toggle('hovered', isHov);
+          const prev = slot.querySelector('.rail-preview');
+          prev.className = `rail-preview p${curP}`;
         }
-        // 이미 선택된 같은 기둥을 한 번 더 누르면 즉시 착수!
-        if (selectedPeg && selectedPeg.x === x && selectedPeg.y === y) {
-          commitDrop(x, y);
-        } else {
-          selectedPeg = { x, y };
-          sfxSelect();
-          renderUI();
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = cellButtons[r][c];
+            cell.classList.toggle('col-hover', dropR !== -1 && c === hoverCol);
+            cell.classList.toggle('target-landing', dropR === r && c === hoverCol);
+          }
         }
       }
 
-      function commitDrop(x, y) {
+      function handleColumnTap(col) {
         if (!canHumanActNow()) return;
-        const h = getPegHeight(gameState.board, x, y);
-        if (h >= 4) {
+        const row = getDropRow(gameState.board, col);
+        if (row === -1) {
           sfxError();
+          showToast(`${col + 1}번 열은 가득 찼어요!`);
           return;
         }
-        selectedPeg = null;
+        hoverCol = -1;
 
         if (mode === 'online') {
-          submitOnlineMove(x, y);
+          submitOnlineMove(col);
         } else {
           undoStack.push({
             board: gameState.board.slice(),
@@ -1676,445 +1524,41 @@
             lastMove: gameState.lastMove ? { ...gameState.lastMove } : null,
             moveCount: gameState.moveCount
           });
-          if (undoStack.length > 32) undoStack.shift();
+          if (undoStack.length > 30) undoStack.shift();
 
-          const pIdx = gameState.turnIndex;
-          const next = applyMoveToState(gameState, x, y);
+          const next = applyMoveToState(gameState, col);
           if (!next) return;
           gameState = next;
-          triggerDropAnim(x, y, h, pIdx);
-          sfxDrop(h);
-          renderUI();
+          sfxDrop(row);
+          renderGame();
           scheduleOfflineAIIfNeeded();
         }
       }
 
-      function triggerDropAnim(x, y, z, pIdx) {
-        dropAnim = { x, y, z, pIdx, startTime: performance.now(), duration: 240 };
-      }
-
-      /* ================= 3D 입체 Canvas 렌더러 (순수 3D 원근 투영 + 60fps) ================= */
-      const ctx = el.canvas.getContext('2d');
-      let canvasW = 300;
-      let canvasH = 300;
-
-      function resizeCanvas() {
-        const rect = el.stageWrap.getBoundingClientRect();
-        if (rect.width < 40 || rect.height < 40) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvasW = Math.floor(rect.width);
-        canvasH = Math.floor(rect.height);
-        el.canvas.width = Math.floor(canvasW * dpr);
-        el.canvas.height = Math.floor(canvasH * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      resizeCanvasFn = resizeCanvas;
-
-      function project3D(wx, wy, wz) {
-        // 월드 중심: x,y ∈ [-2.28, 2.28], z ∈ [-0.24, 2.86]
-        const cy = Math.cos(camYaw);
-        const sy = Math.sin(camYaw);
-        const cp = Math.cos(camPitch);
-        const sp = Math.sin(camPitch);
-
-        // 1. Yaw 회전 (Z축 기준)
-        const rx = wx * cy - wy * sy;
-        const ry = wx * sy + wy * cy;
-        const rz = wz - 1.25;
-
-        // 2. Pitch 회전 (X축 기준, 위에서 내려다봄)
-        const py = ry * cp - rz * sp;
-        const pz = ry * sp + rz * cp;
-
-        const fov = 11.2;
-        const camDist = 12.6;
-        const depth = camDist - py;
-
-        // 상단 오버레이(42px)와 하단 힌트(22px)를 피해서 PC/모바일 어떤 비율에서도 잘림 제로!
-        const topSafe = 42;
-        const botSafe = 22;
-        const usableW = Math.max(120, canvasW - 22);
-        const usableH = Math.max(120, canvasH - topSafe - botSafe);
-        const baseScale = Math.min(usableW, usableH) / 6.7;
-        const scale = baseScale * (fov / Math.max(4.0, depth));
-
-        const sx = canvasW * 0.5 + rx * scale;
-        const syScreen = topSafe + usableH * 0.52 - pz * scale;
-        return { x: sx, y: syScreen, depth, scale };
-      }
-
-      function worldCoords(gx, gy, gz) {
-        // gx: 0..3 -> -1.5..+1.5, gy: 0..3 (앞->뒤) -> -1.5..+1.5, gz: 0..3 -> 0.32..2.42
-        return {
-          wx: (gx - 1.5) * 1.08,
-          wy: (gy - 1.5) * 1.08,
-          wz: 0.34 + gz * 0.72
-        };
-      }
-
-      function drawBead(sx, sy, radius, pIdx, alpha, isLast, isWin, isGhost) {
-        ctx.save();
-        ctx.globalAlpha = alpha;
-
-        if (isGhost) {
-          ctx.beginPath();
-          ctx.arc(sx, sy, radius, 0, Math.PI * 2);
-          ctx.fillStyle = pIdx === 0 ? 'rgba(96, 165, 250, 0.38)' : 'rgba(248, 113, 113, 0.38)';
-          ctx.fill();
-          ctx.lineWidth = 2.2;
-          ctx.setLineDash([4, 3]);
-          ctx.strokeStyle = '#fde047';
-          ctx.stroke();
-          ctx.restore();
-          return;
-        }
-
-        // 승리 광채
-        if (isWin) {
-          ctx.beginPath();
-          ctx.arc(sx, sy, radius * 1.28, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(250, 204, 21, 0.34)';
-          ctx.fill();
-        }
-
-        // 3D 구슬 그라데이션
-        const grad = ctx.createRadialGradient(
-          sx - radius * 0.32, sy - radius * 0.34, radius * 0.1,
-          sx, sy, radius
-        );
-        if (pIdx === 0) {
-          grad.addColorStop(0, '#dbeafe');
-          grad.addColorStop(0.28, '#60a5fa');
-          grad.addColorStop(0.75, '#2563eb');
-          grad.addColorStop(1, '#1e3a8a');
-        } else {
-          grad.addColorStop(0, '#fee2e2');
-          grad.addColorStop(0.28, '#f87171');
-          grad.addColorStop(0.75, '#dc2626');
-          grad.addColorStop(1, '#7f1d1d');
-        }
-
-        ctx.beginPath();
-        ctx.arc(sx, sy, radius, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // 하이라이트 반사점
-        ctx.beginPath();
-        ctx.ellipse(sx - radius * 0.3, sy - radius * 0.32, radius * 0.24, radius * 0.14, -0.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-        ctx.fill();
-
-        // 직전 수 흰색 링 또는 승리 황금 링
-        if (isWin) {
-          ctx.lineWidth = 2.8;
-          ctx.strokeStyle = '#fde047';
-          ctx.stroke();
-        } else if (isLast) {
-          ctx.lineWidth = 2.4;
-          ctx.strokeStyle = '#ffffff';
-          ctx.stroke();
-        }
-
-        ctx.restore();
-      }
-
-      function render3DFrame(now) {
-        requestAnimationFrame(render3DFrame);
-        if (el.gameScreen.classList.contains('hidden') || !gameState) return;
-
-        // 부드러운 카메라 보간
-        camYaw += (targetYaw - camYaw) * 0.18;
-        camPitch += (targetPitch - camPitch) * 0.18;
-
-        ctx.clearRect(0, 0, canvasW, canvasH);
-
-        // 1. 3D 바닥판 (4x4 베이스) 그리기
-        const padEdge = 2.28;
-        const baseCorners = [
-          project3D(-padEdge, -padEdge, 0),
-          project3D(padEdge, -padEdge, 0),
-          project3D(padEdge, padEdge, 0),
-          project3D(-padEdge, padEdge, 0)
-        ];
-        const baseBotCorners = [
-          project3D(-padEdge, -padEdge, -0.24),
-          project3D(padEdge, -padEdge, -0.24),
-          project3D(padEdge, padEdge, -0.24),
-          project3D(-padEdge, padEdge, -0.24)
-        ];
-
-        // 바닥판 옆면 (두께감)
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-        ctx.lineWidth = 1.2;
-        for (let i = 0; i < 4; i++) {
-          const j = (i + 1) % 4;
-          ctx.beginPath();
-          ctx.moveTo(baseCorners[i].x, baseCorners[i].y);
-          ctx.lineTo(baseCorners[j].x, baseCorners[j].y);
-          ctx.lineTo(baseBotCorners[j].x, baseBotCorners[j].y);
-          ctx.lineTo(baseBotCorners[i].x, baseBotCorners[i].y);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        // 바닥판 윗면
-        const boardGrad = ctx.createLinearGradient(
-          baseCorners[0].x, baseCorners[0].y,
-          baseCorners[2].x, baseCorners[2].y
-        );
-        boardGrad.addColorStop(0, '#1e293b');
-        boardGrad.addColorStop(1, '#334155');
-        ctx.beginPath();
-        ctx.moveTo(baseCorners[0].x, baseCorners[0].y);
-        for (let i = 1; i < 4; i++) ctx.lineTo(baseCorners[i].x, baseCorners[i].y);
-        ctx.closePath();
-        ctx.fillStyle = boardGrad;
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
-        ctx.stroke();
-
-        // 바닥 격자선 + (x, y) 좌표 눈금 (1~4)
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 4; i++) {
-          const coord = (i - 1.5) * 1.08;
-          const a = project3D(coord, -1.9, 0.01);
-          const b = project3D(coord, 1.9, 0.01);
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-
-          const c = project3D(-1.9, coord, 0.01);
-          const d = project3D(1.9, coord, 0.01);
-          ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
-        }
-
-        // X축(1~4), Y축(1~4) 숫자 표기 (좌하단 (1,1) 기준)
-        ctx.font = '800 11px Pretendard, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        for (let i = 0; i < 4; i++) {
-          const coord = (i - 1.5) * 1.08;
-          const px = project3D(coord, -2.06, 0.02);
-          ctx.fillStyle = '#7dd3fc';
-          ctx.fillText(`x${i + 1}`, px.x, px.y);
-
-          const py = project3D(-2.06, coord, 0.02);
-          ctx.fillStyle = '#fda4af';
-          ctx.fillText(`y${i + 1}`, py.x, py.y);
-        }
-
-        // 2. 깊이 정렬용 렌더 아이템 수집 (기둥 + 구슬 + 고스트)
-        const winSet = new Set((gameState.winLine || []).map(([x, y, z]) => toIdx(x, y, z)));
-        const items = [];
-        projectedPegTops = [];
-
-        for (let y = 0; y < 4; y++) {
-          for (let x = 0; x < 4; x++) {
-            const { wx, wy } = worldCoords(x, y, 0);
-            const baseP = project3D(wx, wy, 0.02);
-            const topP = project3D(wx, wy, 2.86);
-            const isSel = !!(selectedPeg && selectedPeg.x === x && selectedPeg.y === y);
-            const pegH = getPegHeight(gameState.board, x, y);
-
-            // 히트 테스트용 기둥 선분 저장
-            projectedPegTops.push({ x, y, x1: baseP.x, y1: baseP.y, x2: topP.x, y2: topP.y, depth: (baseP.depth + topP.depth) * 0.5 });
-
-            // 기둥 자체를 painter 아이템으로 등록
-            items.push({
-              depth: (baseP.depth + topP.depth) * 0.5 + 0.05,
-              draw: () => {
-                // 바닥 소켓 링
-                ctx.beginPath();
-                ctx.ellipse(baseP.x, baseP.y, baseP.scale * 0.28, baseP.scale * 0.16, 0, 0, Math.PI * 2);
-                ctx.fillStyle = isSel ? 'rgba(250, 204, 21, 0.5)' : 'rgba(15, 23, 42, 0.72)';
-                ctx.fill();
-                ctx.lineWidth = isSel ? 2 : 1;
-                ctx.strokeStyle = isSel ? '#fde047' : 'rgba(148, 163, 184, 0.35)';
-                ctx.stroke();
-
-                // 수직 기둥 막대
-                ctx.beginPath();
-                ctx.moveTo(baseP.x, baseP.y);
-                ctx.lineTo(topP.x, topP.y);
-                ctx.lineWidth = isSel ? 5.5 : 3.6;
-                ctx.lineCap = 'round';
-                ctx.strokeStyle = isSel ? '#fde047' : (pegH >= 4 ? 'rgba(100, 116, 139, 0.4)' : 'rgba(203, 213, 225, 0.55)');
-                ctx.stroke();
-
-                // 기둥 꼭대기 캡
-                ctx.beginPath();
-                ctx.arc(topP.x, topP.y, isSel ? 4.2 : 2.6, 0, Math.PI * 2);
-                ctx.fillStyle = isSel ? '#fef08a' : '#94a3b8';
-                ctx.fill();
-              }
-            });
-
-            // 기둥 위 구슬들 (z = 0..3)
-            for (let z = 0; z < 4; z++) {
-              const idx = toIdx(x, y, z);
-              const val = gameState.board[idx];
-              if (val === -1) continue;
-
-              let wz = worldCoords(x, y, z).wz;
-              // 낙하 애니메이션 적용
-              if (dropAnim && dropAnim.x === x && dropAnim.y === y && dropAnim.z === z) {
-                const t = Math.min(1, (now - dropAnim.startTime) / dropAnim.duration);
-                const ease = 1 - Math.pow(1 - t, 3);
-                const startZ = 3.1;
-                wz = startZ + (wz - startZ) * ease;
-                if (t >= 1) dropAnim = null;
-              }
-
-              const p = project3D(wx, wy, wz);
-              const isLast = !!(gameState.lastMove && gameState.lastMove.x === x && gameState.lastMove.y === y && gameState.lastMove.z === z);
-              const isWin = winSet.has(idx);
-              const alpha = (floorFilter === 'all' || Number(floorFilter) === z || isWin) ? 1 : 0.16;
-              const radius = p.scale * 0.34;
-
-              items.push({
-                depth: p.depth,
-                draw: () => drawBead(p.x, p.y, radius, val, alpha, isLast, isWin, false)
-              });
-            }
-
-            // 선택된 기둥 미리보기 고스트 구슬
-            if (isSel && pegH < 4 && canHumanActNow()) {
-              const pulse = Math.sin(now * 0.008) * 0.06;
-              const wz = worldCoords(x, y, pegH).wz + pulse;
-              const p = project3D(wx, wy, wz);
-              const radius = p.scale * 0.34;
-              const curP = gameState.turnIndex;
-              items.push({
-                depth: p.depth - 0.02,
-                draw: () => drawBead(p.x, p.y, radius, curP, 0.95, false, false, true)
-              });
-            }
-          }
-        }
-
-        // 먼 것부터 가까운 순으로 Painter 정렬 후 그리기
-        items.sort((a, b) => b.depth - a.depth);
-        for (const it of items) it.draw();
-
-        // 3. 승리 4목 황금 레이저 빔 연결!
-        if (gameState.winLine && gameState.winLine.length === 4) {
-          const first = gameState.winLine[0];
-          const last = gameState.winLine[3];
-          const w1 = worldCoords(first[0], first[1], first[2]);
-          const w2 = worldCoords(last[0], last[1], last[2]);
-          const p1 = project3D(w1.wx, w1.wy, w1.wz);
-          const p2 = project3D(w2.wx, w2.wy, w2.wz);
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.lineWidth = 6;
-          ctx.lineCap = 'round';
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
-          ctx.shadowColor = '#facc15';
-          ctx.shadowBlur = 16;
-          ctx.stroke();
-          ctx.lineWidth = 2.2;
-          ctx.strokeStyle = '#ffffff';
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      /* ================= 3D 캔버스 드래그 회전 & 기둥 직접 탭 ================= */
-      let dragging = false;
-      let dragMoved = false;
-      let lastPtrX = 0;
-      let lastPtrY = 0;
-      let downPtrX = 0;
-      let downPtrY = 0;
-
-      function distToSegment(px, py, x1, y1, x2, y2) {
-        const dx = x2 - x1;
-        const dy = y2 - y1;
-        const lenSq = dx * dx + dy * dy;
-        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
-        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
-        t = Math.max(0, Math.min(1, t));
-        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-      }
-
-      el.canvas.addEventListener('pointerdown', (e) => {
-        dragging = true;
-        dragMoved = false;
-        lastPtrX = downPtrX = e.clientX;
-        lastPtrY = downPtrY = e.clientY;
-        el.canvas.setPointerCapture(e.pointerId);
-      });
-
-      el.canvas.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - lastPtrX;
-        const dy = e.clientY - lastPtrY;
-        if (Math.hypot(e.clientX - downPtrX, e.clientY - downPtrY) > 7) {
-          dragMoved = true;
-        }
-        targetYaw += dx * 0.011;
-        targetPitch = Math.max(0.26, Math.min(1.36, targetPitch + dy * 0.009));
-        lastPtrX = e.clientX;
-        lastPtrY = e.clientY;
-      });
-
-      el.canvas.addEventListener('pointerup', (e) => {
-        if (!dragging) return;
-        dragging = false;
-        if (!dragMoved && canHumanActNow()) {
-          const rect = el.canvas.getBoundingClientRect();
-          const lx = e.clientX - rect.left;
-          const ly = e.clientY - rect.top;
-          let best = null;
-          let bestScore = Infinity;
-          for (const peg of projectedPegTops) {
-            const d = distToSegment(lx, ly, peg.x1, peg.y1, peg.x2, peg.y2);
-            if (d < 22) {
-              // 가까이 있는 기둥 우선
-              const score = d + peg.depth * 0.35;
-              if (score < bestScore) {
-                bestScore = score;
-                best = peg;
-              }
-            }
-          }
-          if (best) handlePegTap(best.x, best.y);
-        }
-      });
-
-      el.canvas.addEventListener('pointercancel', () => { dragging = false; });
-
-      /* ================= UI 상태 렌더링 ================= */
-      function renderUI() {
+      /* ================= 렌더링 ================= */
+      function renderGame() {
         if (!gameState) return;
-        buildPegPadDom();
+        buildBoardDom();
 
-        const { board, players, turnIndex, status, lastMove, winLine } = gameState;
+        const { board, players, turnIndex, status, lastMove, winLine, moveCount } = gameState;
         const myTurn = canHumanActNow();
-        const winPegSet = new Set((winLine || []).map(([x, y]) => `${x},${y}`));
+        const winSet = new Set((winLine || []).map(([r, c]) => `${r},${c}`));
 
-        // 상단 뱃지
         el.gameModePill.textContent = mode === 'online'
-          ? `🌐 방 ${currentRoomCode} · 입체 4목`
+          ? `🌐 방 ${currentRoomCode} · 7×6 4목`
           : mode === 'ai'
-            ? `🤖 AI(${DIFF_LABELS[gameState.diff]}) · 입체 4목`
-            : `📱 한 기기 · 입체 4목`;
+            ? `🤖 AI(${DIFF_LABELS[gameState.diff]}) · 7×6 4목`
+            : `📱 한 기기 · 7×6 4목`;
         el.btnUndo.classList.toggle('hidden', mode === 'online');
         el.btnUndo.disabled = undoStack.length === 0 || status !== 'playing';
 
-        // 플레이어 스트립
         el.playersStrip.innerHTML = players.map((p, idx) => {
-          const cnt = countPlayerBeads(board, idx);
+          const cnt = countDiscs(board, idx);
           const isAct = status === 'playing' && idx === turnIndex;
           const isMe = mode === 'online' && p.id === myId;
           return `
             <div class="p-badge p${idx}${isAct ? ' active' : ''}">
-              <span class="bead-dot p${idx}">${PLAYER_SHAPES[idx]}</span>
+              <span class="chip-dot p${idx}"></span>
               <div class="p-meta">
                 <span class="p-name">${escapeHtml(p.name)}${isMe ? ' (나)' : ''}</span>
                 <span class="p-count">${PLAYER_COLOR_NAMES[idx]} · ${cnt}개</span>
@@ -2123,72 +1567,55 @@
           `;
         }).join('');
 
-        // 턴 배너
         el.turnBanner.classList.remove('win-banner');
         if (status === 'finished') {
           el.turnBanner.classList.add('win-banner');
           const winTitle = gameState.winner >= 0 ? `${players[gameState.winner].name} 승리!` : '무승부!';
-          el.turnBanner.textContent = `🏆 ${winTitle} — ${gameState.winReason} (결과 보기)`;
+          el.turnBanner.textContent = `🏆 ${winTitle} — ${gameState.winReason} (눌러서 결과 보기)`;
         } else {
           const cur = players[turnIndex];
           if (cur.isBot) {
-            el.turnBanner.textContent = `${cur.name} 3D 공간 수읽기 중...`;
+            el.turnBanner.textContent = `${cur.name} 수읽기 중...`;
           } else if (myTurn) {
-            el.turnBanner.textContent = `${PLAYER_SHAPES[turnIndex]} ${cur.name} 차례 · 기둥을 골라 구슬을 쌓으세요!`;
+            el.turnBanner.textContent = `${PLAYER_ICONS[turnIndex]} ${cur.name} 차례 · 원하는 열을 눌러 칩을 떨어뜨리세요!`;
           } else {
             el.turnBanner.textContent = `⏳ ${cur.name}의 차례를 기다리는 중...`;
           }
         }
 
-        // 4×4 미니 패드 갱신
-        for (let y = 0; y < 4; y++) {
-          for (let x = 0; x < 4; x++) {
-            const btn = pegButtons[y][x];
-            const h = getPegHeight(board, x, y);
-            const isSel = !!(selectedPeg && selectedPeg.x === x && selectedPeg.y === y);
-            const isLast = !!(lastMove && lastMove.x === x && lastMove.y === y);
-            const isWinPeg = winPegSet.has(`${x},${y}`);
+        const shouldAnimateLast = (lastMove && animatedMoveCount !== moveCount);
+        if (shouldAnimateLast) animatedMoveCount = moveCount;
+        const boardHeight = el.c4Board.clientHeight || 300;
+        const cellStep = boardHeight / ROWS;
 
-            btn.disabled = !myTurn || h >= 4;
-            btn.classList.toggle('selected', isSel);
-            btn.classList.toggle('last-peg', isLast);
-            btn.classList.toggle('win-peg', isWinPeg);
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = cellButtons[r][c];
+            const val = board[toIdx(r, c)];
+            const isWin = winSet.has(`${r},${c}`);
+            const isLast = !!(lastMove && lastMove.r === r && lastMove.c === c);
 
-            const pips = btn.querySelectorAll('.mini-pip');
-            for (let z = 0; z < 4; z++) {
-              const v = board[toIdx(x, y, z)];
-              const pip = pips[z];
-              pip.className = 'mini-pip';
-              if (v === 0) pip.classList.add('p0');
-              else if (v === 1) pip.classList.add('p1');
-              else if (isSel && z === h) pip.classList.add('ghost');
+            cell.classList.toggle('win-cell', isWin);
+            const expectedKey = val === -1 ? '' : `${val}:${isLast ? 1 : 0}`;
+            if (cell.dataset.discKey !== expectedKey) {
+              cell.dataset.discKey = expectedKey;
+              if (val === -1) {
+                cell.innerHTML = '';
+              } else {
+                const animClass = (isLast && shouldAnimateLast) ? ' drop-anim' : '';
+                const dropDist = Math.round((r + 1.35) * cellStep);
+                const dropDur = (0.24 + r * 0.045).toFixed(2);
+                cell.innerHTML = `<div class="disc p${val}${isLast ? ' last-disc' : ''}${animClass}" style="--drop-from:-${dropDist}px; --drop-dur:${dropDur}s;"></div>`;
+              }
             }
           }
         }
 
-        // 선택 좌표 & 착수 버튼
-        if (selectedPeg && myTurn) {
-          const z = getPegHeight(board, selectedPeg.x, selectedPeg.y);
-          if (z < 4) {
-            const label = `(${selectedPeg.x + 1}, ${selectedPeg.y + 1}) · ${z + 1}층`;
-            el.padCoordLabel.textContent = label;
-            el.btnDropBead.disabled = false;
-            el.btnDropBead.textContent = `⬇️ ${label} 놓기`;
-          } else {
-            selectedPeg = null;
-            el.padCoordLabel.textContent = '기둥을 선택하세요';
-            el.btnDropBead.disabled = true;
-            el.btnDropBead.textContent = '⬇️ 기둥을 선택하세요';
-          }
-        } else {
-          el.padCoordLabel.textContent = myTurn ? '기둥을 선택하세요' : '대기 중';
-          el.btnDropBead.disabled = true;
-          el.btnDropBead.textContent = myTurn ? '⬇️ 기둥을 선택하세요' : (status === 'finished' ? '🏁 게임 종료' : '⏳ 상대 차례');
-        }
+        updateHoverHighlight();
+        el.movesLeftDisplay.textContent = `남은 칸 ${ROWS * COLS - moveCount}칸`;
 
-        // 게임 종료 모달 (1회)
-        if (status === 'finished' && resultShownMove !== gameState.moveCount) {
-          resultShownMove = gameState.moveCount;
+        if (status === 'finished' && resultShownMove !== moveCount) {
+          resultShownMove = moveCount;
           sfxWin();
           setTimeout(() => showResultModal(), 520);
         }
@@ -2203,7 +1630,6 @@
         const isGuestOnline = mode === 'online' && currentRoomData && currentRoomData.hostId !== myId;
         el.btnRematch.disabled = !!isGuestOnline;
         el.btnRematch.textContent = isGuestOnline ? '⏳ 방장 재시작 대기' : '🔄 다시 하기';
-
         el.modalResult.classList.remove('hidden');
       }
 
@@ -2219,27 +1645,24 @@
         if (!cur || !cur.isBot) return;
         aiTimer = setTimeout(() => {
           if (!gameState || gameState.status !== 'playing') return;
-          const m = chooseAIMove(gameState, gameState.diff || 'normal');
-          if (!m) return;
-          const pIdx = gameState.turnIndex;
-          const next = applyMoveToState(gameState, m.x, m.y);
+          const col = chooseAIMove(gameState, gameState.diff || 'normal');
+          if (col === -1) return;
+          const row = getDropRow(gameState.board, col);
+          const next = applyMoveToState(gameState, col);
           if (!next) return;
           gameState = next;
-          triggerDropAnim(m.x, m.y, m.z, pIdx);
-          sfxDrop(m.z);
-          renderUI();
-        }, 620);
+          sfxDrop(row);
+          renderGame();
+        }, 560);
       }
 
       function startOfflineGame(kind) {
         clearAITimer();
         mode = kind;
         resultShownMove = -1;
+        animatedMoveCount = 0;
         undoStack = [];
-        selectedPeg = null;
-        dropAnim = null;
-        floorFilter = 'all';
-        updateFloorButtons();
+        hoverCol = -1;
         el.modalResult.classList.add('hidden');
 
         const nick = getMyNickname();
@@ -2260,17 +1683,9 @@
           winReason: ''
         };
 
-        targetYaw = -0.62;
-        targetPitch = 0.56;
         showScreen('game');
-        renderUI();
-        setTimeout(() => resizeCanvas(), 50);
-      }
-
-      function updateFloorButtons() {
-        el.floorBar.querySelectorAll('.mini-chip').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.floor === String(floorFilter));
-        });
+        renderGame();
+        setTimeout(() => fitBoardSize(), 40);
       }
 
       /* ================= Firebase 실시간 1:1 멀티플레이 ================= */
@@ -2380,6 +1795,7 @@
         currentRoomCode = code;
         currentRoomRef = db.ref(`${ROOMS_PATH}/${code}`);
         resultShownMove = -1;
+        animatedMoveCount = 0;
 
         currentRoomListener = (snap) => {
           const data = snap.val();
@@ -2414,7 +1830,7 @@
           } else {
             const players = normalizePlayers(data.players);
             const prevMove = gameState ? gameState.moveCount : -1;
-            const board = Array.isArray(data.board) && data.board.length === 64
+            const board = Array.isArray(data.board) && data.board.length === ROWS * COLS
               ? data.board.map(v => (typeof v === 'number' ? v : -1))
               : createEmptyBoard();
 
@@ -2432,20 +1848,16 @@
             };
 
             if (prevMove >= 0 && gameState.moveCount > prevMove && gameState.lastMove) {
-              const lm = gameState.lastMove;
-              triggerDropAnim(lm.x, lm.y, lm.z, lm.pIdx);
-              sfxDrop(lm.z);
-              selectedPeg = null;
+              sfxDrop(gameState.lastMove.r);
             }
 
             if (el.gameScreen.classList.contains('hidden')) {
               el.modalResult.classList.add('hidden');
-              floorFilter = 'all';
-              updateFloorButtons();
               showScreen('game');
-              setTimeout(() => resizeCanvas(), 50);
+              setTimeout(() => { fitBoardSize(); renderGame(); }, 40);
+            } else {
+              renderGame();
             }
-            renderUI();
 
             if (isHost && gameState.status === 'playing') {
               const cur = gameState.players[gameState.turnIndex];
@@ -2532,7 +1944,7 @@
             html.push(`
               <div class="slot-card">
                 <div class="slot-left">
-                  <span class="bead-dot p${i}">${PLAYER_SHAPES[i]}</span>
+                  <span class="chip-dot p${i}"></span>
                   <div style="min-width:0;">
                     <div class="slot-name">${escapeHtml(p.name)}${p.id === myId ? ' (나)' : ''}</div>
                     <div class="slot-role">${p.id === data.hostId ? '👑 방장' : (p.isBot ? 'AI 봇' : '참가자')} · ${PLAYER_COLOR_NAMES[i]}</div>
@@ -2544,7 +1956,7 @@
             html.push(`
               <div class="slot-card empty">
                 <div class="slot-left">
-                  <span class="bead-dot p${i}" style="opacity:0.35;">${PLAYER_SHAPES[i]}</span>
+                  <span class="chip-dot p${i}" style="opacity:0.35;"></span>
                   <div class="slot-role">빈자리 (${PLAYER_COLOR_NAMES[i]})</div>
                 </div>
               </div>
@@ -2585,7 +1997,7 @@
         });
       }
 
-      async function submitOnlineMove(x, y, expectedMoveCount = null, actorId = myId) {
+      async function submitOnlineMove(col, expectedMoveCount = null, actorId = myId) {
         if (!currentRoomRef) return;
         await currentRoomRef.transaction(room => {
           if (!room || room.status !== 'playing') return;
@@ -2596,10 +2008,10 @@
           if (!curP) return;
           if (curP.isBot ? room.hostId !== actorId : curP.id !== actorId) return;
 
-          const board = Array.isArray(room.board) && room.board.length === 64
+          const board = Array.isArray(room.board) && room.board.length === ROWS * COLS
             ? room.board.map(v => (typeof v === 'number' ? v : -1))
             : createEmptyBoard();
-          const next = applyMoveToState({ status: 'playing', players, board, turnIndex: turnIdx, moveCount: room.moveCount || 0 }, x, y);
+          const next = applyMoveToState({ status: 'playing', players, board, turnIndex: turnIdx, moveCount: room.moveCount || 0 }, col);
           if (!next) return;
 
           room.status = next.status;
@@ -2622,10 +2034,10 @@
           if (!currentRoomData || currentRoomData.hostId !== myId) return;
           const cur = gameState.players[gameState.turnIndex];
           if (!cur || !cur.isBot) return;
-          const m = chooseAIMove(gameState, gameState.diff || 'normal');
-          if (!m) return;
-          submitOnlineMove(m.x, m.y, moveSnapshot, myId);
-        }, 650);
+          const col = chooseAIMove(gameState, gameState.diff || 'normal');
+          if (col === -1) return;
+          submitOnlineMove(col, moveSnapshot, myId);
+        }, 620);
       }
 
       /* ================= 이벤트 바인딩 ================= */
@@ -2651,19 +2063,6 @@
       el.btnAddBot.addEventListener('click', addBotToLobby);
       el.btnStartOnline.addEventListener('click', startOnlineGame);
 
-      el.floorBar.querySelectorAll('.mini-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          floorFilter = btn.dataset.floor;
-          updateFloorButtons();
-        });
-      });
-      el.btnCamReset.addEventListener('click', () => { targetYaw = -0.62; targetPitch = 0.56; });
-      el.btnCamTop.addEventListener('click', () => { targetYaw = 0; targetPitch = 1.32; });
-
-      el.btnDropBead.addEventListener('click', () => {
-        if (selectedPeg) commitDrop(selectedPeg.x, selectedPeg.y);
-      });
-
       el.btnUndo.addEventListener('click', () => {
         if (mode === 'online' || !gameState || gameState.status !== 'playing' || undoStack.length === 0) return;
         clearAITimer();
@@ -2675,8 +2074,8 @@
           lastMove: prev.lastMove,
           moveCount: prev.moveCount
         };
-        selectedPeg = null;
-        renderUI();
+        animatedMoveCount = prev.moveCount;
+        renderGame();
         showToast('한 수 무르기 완료!');
       });
 
@@ -2718,7 +2117,6 @@
       updateSoundUI();
       syncViewportHeight();
       initFirebase();
-      requestAnimationFrame(render3DFrame);
     })();
   </script>
 </body>
