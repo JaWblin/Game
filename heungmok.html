@@ -807,7 +807,7 @@
         <div class="hero-box">
           <div class="hero-badge">🔴🟡 클래식 7×6 커넥트4 · 1:1 두뇌 전략</div>
           <h1 class="hero-title">흥목 (입체 4목)</h1>
-          <p class="hero-sub">위에서 노랑·빨강 칩을 톡톡 떨어뜨려<br />가로·세로·대각선으로 <strong>4개</strong>를 먼저 연결하세요!</p>
+          <p class="hero-sub">위에서 노랑·빨강 칩을 톡톡 떨어뜨려<br />가로·세로·대각선으로 <strong>딱 4개</strong>를 먼저 연결하세요! (5목 이상 장목은 승리 아님)</p>
         </div>
 
         <div class="card-box">
@@ -944,7 +944,7 @@
       <ul class="rule-list">
         <li><strong>1. 7열 × 6행 중력 격자판</strong><br />세워진 파란색 게임판 위에서 노랑(선공)과 빨강(후공) 칩을 번갈아 1개씩 떨어뜨립니다.</li>
         <li><strong>2. 중력 낙하 규칙</strong><br />원하는 열(1~7번)을 터치하면 칩이 그 열의 <strong>가장 아래 빈칸</strong>까지 톡 떨어져 쌓입니다.</li>
-        <li><strong>3. 4목 완성 시 즉시 승리!</strong><br />가로·세로·대각선 어느 방향으로든 내 색깔 칩 <strong>4개</strong>를 먼저 일렬로 연결하면 승리! (42칸이 다 차면 무승부)</li>
+        <li><strong>3. 딱 4목 완성 시 즉시 승리! (장목 불가)</strong><br />가로·세로·대각선 어느 방향으로든 내 색깔 칩 <strong>정확히 4개</strong>를 먼저 일렬로 연결하면 승리! <strong>5개 이상(장목)</strong>은 승리가 아니며 게임이 계속됩니다. (42칸이 다 차면 무승부)</li>
         <li><strong>4. 필승 팁</strong><br />가운데 4번 열을 잡으면 양쪽 대각선과 가로로 뻗어 나가기 유리하고, 상대에게 <strong>바로 위칸을 주지 않는 수읽기</strong>가 핵심입니다!</li>
       </ul>
       <button type="button" class="primary-btn" id="btn-close-rules">확인했어요!</button>
@@ -1080,24 +1080,51 @@
       }
 
       // 모든 69개 4칸 윈도우 사전 생성 (가로24 + 세로21 + 우하대각12 + 우상대각12 = 69)
+      // 각 윈도우의 바로 앞(prev)·바로 뒤(next) 칸도 저장해 정확히 4목만 승리(5목 이상 장목 불가) 판정
+      const DIRS_C4 = [[0, 1], [1, 0], [1, 1], [-1, 1]];
       const WINDOWS_69 = (() => {
         const list = [];
+        const safeIdx = (r, c) => (r >= 0 && r < ROWS && c >= 0 && c < COLS) ? toIdx(r, c) : -1;
         // 가로
         for (let r = 0; r < ROWS; r++)
           for (let c = 0; c <= COLS - 4; c++)
-            list.push({ cells: [toIdx(r, c), toIdx(r, c + 1), toIdx(r, c + 2), toIdx(r, c + 3)], coords: [[r, c], [r, c + 1], [r, c + 2], [r, c + 3]], kind: '가로 4목!' });
+            list.push({
+              cells: [toIdx(r, c), toIdx(r, c + 1), toIdx(r, c + 2), toIdx(r, c + 3)],
+              coords: [[r, c], [r, c + 1], [r, c + 2], [r, c + 3]],
+              prev: safeIdx(r, c - 1),
+              next: safeIdx(r, c + 4),
+              kind: '가로 4목!'
+            });
         // 세로
         for (let r = 0; r <= ROWS - 4; r++)
           for (let c = 0; c < COLS; c++)
-            list.push({ cells: [toIdx(r, c), toIdx(r + 1, c), toIdx(r + 2, c), toIdx(r + 3, c)], coords: [[r, c], [r + 1, c], [r + 2, c], [r + 3, c]], kind: '세로 4목!' });
+            list.push({
+              cells: [toIdx(r, c), toIdx(r + 1, c), toIdx(r + 2, c), toIdx(r + 3, c)],
+              coords: [[r, c], [r + 1, c], [r + 2, c], [r + 3, c]],
+              prev: safeIdx(r - 1, c),
+              next: safeIdx(r + 4, c),
+              kind: '세로 4목!'
+            });
         // 대각선 ↘
         for (let r = 0; r <= ROWS - 4; r++)
           for (let c = 0; c <= COLS - 4; c++)
-            list.push({ cells: [toIdx(r, c), toIdx(r + 1, c + 1), toIdx(r + 2, c + 2), toIdx(r + 3, c + 3)], coords: [[r, c], [r + 1, c + 1], [r + 2, c + 2], [r + 3, c + 3]], kind: '대각선 4목!' });
+            list.push({
+              cells: [toIdx(r, c), toIdx(r + 1, c + 1), toIdx(r + 2, c + 2), toIdx(r + 3, c + 3)],
+              coords: [[r, c], [r + 1, c + 1], [r + 2, c + 2], [r + 3, c + 3]],
+              prev: safeIdx(r - 1, c - 1),
+              next: safeIdx(r + 4, c + 4),
+              kind: '대각선 4목!'
+            });
         // 대각선 ↗
         for (let r = 3; r < ROWS; r++)
           for (let c = 0; c <= COLS - 4; c++)
-            list.push({ cells: [toIdx(r, c), toIdx(r - 1, c + 1), toIdx(r - 2, c + 2), toIdx(r - 3, c + 3)], coords: [[r, c], [r - 1, c + 1], [r - 2, c + 2], [r - 3, c + 3]], kind: '대각선 4목!' });
+            list.push({
+              cells: [toIdx(r, c), toIdx(r - 1, c + 1), toIdx(r - 2, c + 2), toIdx(r - 3, c + 3)],
+              coords: [[r, c], [r - 1, c + 1], [r - 2, c + 2], [r - 3, c + 3]],
+              prev: safeIdx(r + 1, c - 1),
+              next: safeIdx(r - 4, c + 4),
+              kind: '대각선 4목!'
+            });
         return list;
       })();
 
@@ -1105,10 +1132,30 @@
         for (const w of WINDOWS_69) {
           const [a, b, c, d] = w.cells;
           if (board[a] === pIdx && board[b] === pIdx && board[c] === pIdx && board[d] === pIdx) {
-            return w;
+            if ((w.prev === -1 || board[w.prev] !== pIdx) && (w.next === -1 || board[w.next] !== pIdx)) {
+              return w;
+            }
           }
         }
         return null;
+      }
+
+      function findOverlineLengthAt(board, r, c, pIdx) {
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS || board[toIdx(r, c)] !== pIdx) return 0;
+        let maxOver = 0;
+        for (const [dr, dc] of DIRS_C4) {
+          let len = 1;
+          let nr = r + dr, nc = c + dc;
+          while (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && board[toIdx(nr, nc)] === pIdx) {
+            len++; nr += dr; nc += dc;
+          }
+          nr = r - dr; nc = c - dc;
+          while (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && board[toIdx(nr, nc)] === pIdx) {
+            len++; nr -= dr; nc -= dc;
+          }
+          if (len > 4 && len > maxOver) maxOver = len;
+        }
+        return maxOver;
       }
 
       function countDiscs(board, pIdx) {
@@ -1179,12 +1226,20 @@
             else if (v === opP) opCnt++;
           }
           if (aiCnt > 0 && opCnt > 0) continue;
-          if (aiCnt === 4) return 100000;
-          if (opCnt === 4) return -100000;
-          if (aiCnt === 3) score += 180;
-          else if (aiCnt === 2) score += 24;
-          else if (opCnt === 3) score -= 210;
-          else if (opCnt === 2) score -= 26;
+          const aiAdj = (w.prev !== -1 && board[w.prev] === aiP) || (w.next !== -1 && board[w.next] === aiP);
+          const opAdj = (w.prev !== -1 && board[w.prev] === opP) || (w.next !== -1 && board[w.next] === opP);
+          if (aiCnt === 4) {
+            if (!aiAdj) return 100000;
+            continue;
+          }
+          if (opCnt === 4) {
+            if (!opAdj) return -100000;
+            continue;
+          }
+          if (aiCnt === 3 && !aiAdj) score += 180;
+          else if (aiCnt === 2 && !aiAdj) score += 24;
+          else if (opCnt === 3 && !opAdj) score -= 210;
+          else if (opCnt === 2 && !opAdj) score -= 26;
         }
         return score;
       }
@@ -1367,6 +1422,7 @@
       let aiTimer = null;
       let toastTimer = null;
       let resultShownMove = -1;
+      let overlineToastMove = -1;
       let boardDomBuilt = false;
       let railSlots = [];
       let cellButtons = [];
@@ -1614,6 +1670,14 @@
         updateHoverHighlight();
         el.movesLeftDisplay.textContent = `남은 칸 ${ROWS * COLS - moveCount}칸`;
 
+        if (status === 'playing' && lastMove && overlineToastMove !== moveCount) {
+          const ovLen = findOverlineLengthAt(board, lastMove.r, lastMove.c, lastMove.pIdx);
+          if (ovLen > 4) {
+            overlineToastMove = moveCount;
+            showToast(`⚠️ ${ovLen}목(장목)! 딱 4목만 승리하므로 계속 진행됩니다!`);
+          }
+        }
+
         if (status === 'finished' && resultShownMove !== moveCount) {
           resultShownMove = moveCount;
           sfxWin();
@@ -1660,6 +1724,7 @@
         clearAITimer();
         mode = kind;
         resultShownMove = -1;
+        overlineToastMove = -1;
         animatedMoveCount = 0;
         undoStack = [];
         hoverCol = -1;
@@ -1795,6 +1860,7 @@
         currentRoomCode = code;
         currentRoomRef = db.ref(`${ROOMS_PATH}/${code}`);
         resultShownMove = -1;
+        overlineToastMove = -1;
         animatedMoveCount = 0;
 
         currentRoomListener = (snap) => {
@@ -1825,6 +1891,7 @@
             clearAITimer();
             el.modalResult.classList.add('hidden');
             resultShownMove = -1;
+            overlineToastMove = -1;
             showScreen('lobby');
             renderLobby(data);
           } else {
