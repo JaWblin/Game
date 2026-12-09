@@ -288,6 +288,8 @@
     .game-card.heungryu:hover { border-color: #f43f5e; }
     .game-card.heungcell { border-color: #a5b4fc; }
     .game-card.heungcell:hover { border-color: #6366f1; }
+    .game-card.heungmok { border-color: #7dd3fc; }
+    .game-card.heungmok:hover { border-color: #0284c7; }
 
     .card-thumb {
       width: 40%;
@@ -307,6 +309,7 @@
     .game-card.factor-class .card-thumb { background: radial-gradient(circle at top, #134e4a 0%, #0f172a 100%); }
     .game-card.heungryu .card-thumb { background: radial-gradient(circle at top, #4c0519 0%, #1e1b4b 100%); }
     .game-card.heungcell .card-thumb { background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%); }
+    .game-card.heungmok .card-thumb { background: radial-gradient(circle at top, #0c4a6e 0%, #0f172a 100%); }
 
     .card-thumb svg {
       width: 100%;
@@ -345,6 +348,7 @@
     .game-card.factor-class .tag { background: #d1fae5; color: #065f46; }
     .game-card.heungryu .tag { background: #ffe4e6; color: #9f1239; }
     .game-card.heungcell .tag { background: #e0e7ff; color: #3730a3; }
+    .game-card.heungmok .tag { background: #e0f2fe; color: #0369a1; }
 
     .card-name {
       margin: 0 0 6px;
@@ -382,6 +386,7 @@
     .game-card.factor-class .play-cta { background: linear-gradient(180deg, #34d399, #059669); box-shadow: 0 3px 0 #047857; }
     .game-card.heungryu .play-cta { background: linear-gradient(180deg, #fb7185, #e11d48); box-shadow: 0 3px 0 #9f1239; }
     .game-card.heungcell .play-cta { background: linear-gradient(180deg, #818cf8, #4f46e5); box-shadow: 0 3px 0 #3730a3; }
+    .game-card.heungmok .play-cta { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 3px 0 #075985; }
 
     /* 흥수학교실 전용 학년 필터 & 그리드 */
     .grade-bar {
@@ -693,7 +698,7 @@
         <nav class="hub-tabs" role="tablist" aria-label="포털 전환">
           <button type="button" class="hub-tab-btn active" role="tab" aria-selected="true" data-tab="playground" id="tab-playground">
             <span>🎪 흥수학 놀이터</span>
-            <span class="tab-count">5</span>
+            <span class="tab-count">6</span>
           </button>
           <button type="button" class="hub-tab-btn" role="tab" aria-selected="false" data-tab="classroom" id="tab-classroom">
             <span>🏫 흥수학교실</span>
@@ -867,6 +872,43 @@
               <h2 class="card-name">🧩 흥셀</h2>
               <p class="card-desc">슬라이더 1개만 밀어 교차점에 착수! 2·3인은 4목, 4인은 3목 멘사 전략 게임.</p>
               <div class="play-cta">▶️ 흥셀 시작</div>
+            </div>
+          </a>
+
+          <!-- 6. 흥목 (4×4×4 입체 4목 3D 전략 보드게임) -->
+          <a href="./heungmok.html" class="game-card heungmok">
+            <div class="card-thumb">
+              <svg viewBox="0 0 240 130" aria-hidden="true">
+                <!-- 3D 입체 바닥판 -->
+                <polygon points="120,76 206,96 120,118 34,96" fill="#1e293b" stroke="#38bdf8" stroke-width="2.4"/>
+                <!-- 수직 기둥 4개 예시 -->
+                <line x1="74" y1="92" x2="74" y2="28" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="104" y1="86" x2="104" y2="22" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="136" y1="90" x2="136" y2="26" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="166" y1="96" x2="166" y2="32" stroke="#94a3b8" stroke-width="3.2" stroke-linecap="round"/>
+                <!-- 쌓인 구슬들 -->
+                <circle cx="104" cy="76" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <circle cx="136" cy="80" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <circle cx="136" cy="63" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <circle cx="166" cy="86" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <circle cx="166" cy="69" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <circle cx="166" cy="52" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+                <!-- 입체 대각선 4목 (파랑) -->
+                <circle cx="74" cy="82" r="10.5" fill="#3b82f6" stroke="#fde047" stroke-width="2.4"/>
+                <circle cx="104" cy="59" r="10.5" fill="#3b82f6" stroke="#fde047" stroke-width="2.4"/>
+                <circle cx="136" cy="46" r="10.5" fill="#3b82f6" stroke="#fde047" stroke-width="2.4"/>
+                <circle cx="166" cy="35" r="10.5" fill="#3b82f6" stroke="#fde047" stroke-width="2.4"/>
+                <line x1="74" y1="82" x2="166" y2="35" stroke="#fde047" stroke-width="3" stroke-linecap="round" opacity="0.92"/>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="tag">360° 입체 4×4×4</span>
+                <span class="tag">AI · 1:1 실시간</span>
+              </div>
+              <h2 class="card-name">🧊 흥목</h2>
+              <p class="card-desc">16개 기둥에 4층까지 구슬을 쌓아 입체 공간 대각선까지 76가지 4목 완성!</p>
+              <div class="play-cta">▶️ 흥목 시작</div>
             </div>
           </a>
         </div>
