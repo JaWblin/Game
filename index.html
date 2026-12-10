@@ -290,6 +290,21 @@
     .game-card.heungcell:hover { border-color: #6366f1; }
     .game-card.heungmok { border-color: #7dd3fc; }
     .game-card.heungmok:hover { border-color: #0284c7; }
+    .game-card.heunglue { border-color: #d6b98a; }
+    .game-card.heunglue:hover { border-color: #b45309; }
+
+    /* 놀이터 카드 7개 이상 대응: 넓은 PC는 4열, 중간 폭은 3열 + 스크롤 */
+    @media (min-width: 1000px) {
+      .games-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 781px) and (max-width: 999px) {
+      .games-grid {
+        grid-template-rows: none;
+        grid-auto-rows: minmax(210px, auto);
+        max-height: none;
+        overflow-y: auto;
+      }
+    }
 
     .card-thumb {
       width: 40%;
@@ -310,6 +325,7 @@
     .game-card.heungryu .card-thumb { background: radial-gradient(circle at top, #4c0519 0%, #1e1b4b 100%); }
     .game-card.heungcell .card-thumb { background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%); }
     .game-card.heungmok .card-thumb { background: radial-gradient(circle at top, #0c4a6e 0%, #0f172a 100%); }
+    .game-card.heunglue .card-thumb { background: radial-gradient(circle at top, #4a372c 0%, #17120f 100%); }
 
     .card-thumb svg {
       width: 100%;
@@ -349,6 +365,7 @@
     .game-card.heungryu .tag { background: #ffe4e6; color: #9f1239; }
     .game-card.heungcell .tag { background: #e0e7ff; color: #3730a3; }
     .game-card.heungmok .tag { background: #e0f2fe; color: #0369a1; }
+    .game-card.heunglue .tag { background: #fef3c7; color: #92400e; }
 
     .card-name {
       margin: 0 0 6px;
@@ -387,6 +404,7 @@
     .game-card.heungryu .play-cta { background: linear-gradient(180deg, #fb7185, #e11d48); box-shadow: 0 3px 0 #9f1239; }
     .game-card.heungcell .play-cta { background: linear-gradient(180deg, #818cf8, #4f46e5); box-shadow: 0 3px 0 #3730a3; }
     .game-card.heungmok .play-cta { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 3px 0 #075985; }
+    .game-card.heunglue .play-cta { background: linear-gradient(180deg, #d97706, #92400e); box-shadow: 0 3px 0 #78350f; }
 
     /* 흥수학교실 전용 학년 필터 & 그리드 */
     .grade-bar {
@@ -698,7 +716,7 @@
         <nav class="hub-tabs" role="tablist" aria-label="포털 전환">
           <button type="button" class="hub-tab-btn active" role="tab" aria-selected="true" data-tab="playground" id="tab-playground">
             <span>🎪 흥수학 놀이터</span>
-            <span class="tab-count">6</span>
+            <span class="tab-count">7</span>
           </button>
           <button type="button" class="hub-tab-btn" role="tab" aria-selected="false" data-tab="classroom" id="tab-classroom">
             <span>🏫 흥수학교실</span>
@@ -920,6 +938,32 @@
               <h2 class="card-name">🔴 흥목</h2>
               <p class="card-desc">위에서 노랑·빨강 칩을 톡톡 떨어뜨려 가로·세로·대각선 4목 완성!</p>
               <div class="play-cta">▶️ 흥목 시작</div>
+            </div>
+          </a>
+
+          <!-- 7. 흥루 (동물 탐정단 클루 스타일 추리 게임) -->
+          <a href="./heunglue.html" class="game-card heunglue">
+            <div class="card-thumb">
+              <svg viewBox="0 0 240 130" aria-hidden="true">
+                <rect x="52" y="12" width="136" height="106" rx="9" fill="#f6eedc" stroke="#b45309" stroke-width="3"/>
+                <line x1="64" y1="38" x2="176" y2="38" stroke="#cbb894" stroke-width="1.5"/>
+                <line x1="64" y1="58" x2="176" y2="58" stroke="#cbb894" stroke-width="1.5"/>
+                <line x1="64" y1="78" x2="176" y2="78" stroke="#cbb894" stroke-width="1.5"/>
+                <text x="120" y="32" text-anchor="middle" font-size="15" font-weight="800" fill="#7f1d1d">CASE #001</text>
+                <text x="78" y="72" text-anchor="middle" font-size="26">🦉</text>
+                <text x="120" y="72" text-anchor="middle" font-size="26">🦊</text>
+                <text x="162" y="72" text-anchor="middle" font-size="26">🐰</text>
+                <text x="120" y="108" text-anchor="middle" font-size="22">🔍 🍮</text>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="tag">동물 추리 · 4~6인</span>
+                <span class="tag">일반·퀵 · AI·실시간</span>
+              </div>
+              <h2 class="card-name">🔍 흥루</h2>
+              <p class="card-desc">사라진 황금 도토리 푸딩! 용의자·도구·장소를 추리해 먼저 범인을 맞혀라!</p>
+              <div class="play-cta">▶️ 흥루 시작</div>
             </div>
           </a>
         </div>
