@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "gameTitle": "흥루",
+    "caseTitle": "전설의 「황금 도토리 푸딩」 먹튀 사건",
+    "caseSubtitle": "어젯밤 달빛 저택의 특급 황금 도토리 푸딩이 흔적도 없이 사라졌다! 누가, 어떤 도구로, 어디서 푸딩을 빼돌렸을까?",
+    "version": "1.0.0"
+  },
+  "botDifficulties": [
+    { "id": "easy", "name": "초보 탐정", "icon": "🟢", "desc": "직접 본 카드만 기억 · 아직 안 보여준 패를 술술 공개하는 허당 매력" },
+    { "id": "normal", "name": "중급 탐정", "icon": "🟡", "desc": "반박 패스 기록까지 소거하는 탄탄한 추리 실력" },
+    { "id": "hard", "name": "명탐정", "icon": "🔴", "desc": "간접 제약 역추론 + 정보 유출 차단까지 구사하는 최강 AI" }
+  ],
+  "detectives": [
+    { "id": "det_owl", "animal": "올빼미", "name": "부엉 경감", "icon": "🦉", "color": "#7c3aed", "trait": "어둠 속 작은 부스러기도 놓치지 않는 심야 감시관", "quote": "밤눈은 속일 수 없지. 지금 바로 확인해 보자고." },
+    { "id": "det_shepherd", "animal": "셰퍼드", "name": "셰퍼 반장", "icon": "🐕", "color": "#b45309", "trait": "푸딩 향기만 맡고도 현장을 장악하는 베테랑 형사", "quote": "수상한 냄새가 진동하는군! 알리바이를 대 보시지." },
+    { "id": "det_fox", "animal": "여우", "name": "폭스 형사", "icon": "🦊", "color": "#ea580c", "trait": "날카로운 질문으로 거짓말을 파고드는 심리전 고수", "quote": "후후, 눈동자가 흔들렸어. 거기서 무슨 일이 있었지?" },
+    { "id": "det_cat", "animal": "검은 고양이", "name": "누아르 탐정", "icon": "🐈", "color": "#334155", "trait": "소리 없이 진실에 다가가는 냉철한 추리가", "quote": "우연은 없어. 모든 흔적은 하나의 진실로 이어져." },
+    { "id": "det_penguin", "animal": "펭귄", "name": "턱시도 수사관", "icon": "🐧", "color": "#0284c7", "trait": "수첩 줄 간격 하나도 흐트러지지 않는 완벽주의 기록광", "quote": "제 형사 수첩에 따르면, 지금 이 조합이 유력합니다!" },
+    { "id": "det_polarbear", "animal": "북극곰", "name": "프로스트 경위", "icon": "🐻‍❄️", "color": "#0891b2", "trait": "어떤 반전에도 흔들리지 않는 침착한 거구", "quote": "서두를 것 없네. 차분하게 가능성을 지워가면 돼." },
+    { "id": "det_raccoon", "animal": "너구리", "name": "라쿤 감식반", "icon": "🦝", "color": "#4f46e5", "trait": "손재주 하나로 숨겨진 증거를 싹쓸이하는 감식가", "quote": "잠깐! 방금 이 자리에서 수상한 도구를 발견했어!" },
+    { "id": "det_wolf", "animal": "늑대", "name": "루핀 경사", "icon": "🐺", "color": "#475569", "trait": "끝까지 범인의 꼬리를 물고 늘어지는 고독한 추적자", "quote": "도망칠 곳은 없다. 포위망을 좁히지." },
+    { "id": "det_duck", "animal": "오리", "name": "덕스 서기", "icon": "🦆", "color": "#ca8a04", "trait": "엉뚱해 보이지만 결정적 허점을 찌르는 통찰가", "quote": "어라? 꽥! 방금 그 말, 앞뒤가 안 맞는데요?" },
+    { "id": "det_deer", "animal": "사슴", "name": "스태그 교수", "icon": "🦌", "color": "#15803d", "trait": "논리적 소거법의 교과서로 불리는 학자형 탐정", "quote": "남은 가능성을 계산해 보면 답은 명확합니다." }
+  ],
+  "suspects": [
+    { "id": "sus_chinchilla", "category": "suspect", "animal": "친칠라", "name": "친칠라 백작부인", "shortName": "친칠라", "icon": "🐭", "color": "#a855f7", "twist": "보송한 미소 뒤에, 저택 디저트 특허권을 노리는 냉혈 사업가" },
+    { "id": "sus_otter", "category": "suspect", "animal": "수달", "name": "수달 선장", "shortName": "수달", "icon": "🦦", "color": "#0284c7", "twist": "배 위에 조약돌을 올리고 웃지만, 간식 밀수 장부를 숨긴 두 얼굴" },
+    { "id": "sus_hedgehog", "category": "suspect", "animal": "고슴도치", "name": "고슴도치 정원사", "shortName": "고슴도치", "icon": "🦔", "color": "#b45309", "twist": "수줍게 몸을 마는 척하며, 온실 구석에서 졸음버섯을 기르는 원한가" },
+    { "id": "sus_squirrel", "category": "suspect", "animal": "다람쥐", "name": "다람쥐 회계사", "shortName": "다람쥐", "icon": "🐿️", "color": "#d97706", "twist": "볼이 빵빵한 귀요미지만, 도토리 금고를 몰래 빼돌린 횡령 전문가" },
+    { "id": "sus_koala", "category": "suspect", "animal": "코알라", "name": "코알라 주치의", "shortName": "코알라", "icon": "🐨", "color": "#64748b", "twist": "하루 20시간 자는 척하며, 밤마다 몰래 돌아다니는 알리바이 조작범" },
+    { "id": "sus_rabbit", "category": "suspect", "animal": "토끼", "name": "토끼 집사", "shortName": "토끼", "icon": "🐰", "color": "#e11d48", "twist": "순진한 빨간 눈 뒤에, 저택의 모든 포탈 지도를 꿰고 있는 흑막" }
+  ],
+  "weapons": [
+    { "id": "tool_nutcracker", "category": "weapon", "name": "초대형 호두까기", "shortName": "호두까기", "icon": "🥜", "desc": "푸딩 진열장 자물쇠를 한 방에 으깬 묵직한 호두까기" },
+    { "id": "tool_brush", "category": "weapon", "name": "가시 브러시", "shortName": "가시 브러시", "icon": "🪥", "desc": "경비원 발밑에 뿌려 발을 묶은 따끔한 가시 솔" },
+    { "id": "tool_pebble", "category": "weapon", "name": "반짝 조약돌", "shortName": "조약돌", "icon": "🪨", "desc": "자동문 센서를 눌러 고정해 둔 반들반들한 돌멩이" },
+    { "id": "tool_vine", "category": "weapon", "name": "밧줄 덩굴", "shortName": "밧줄 덩굴", "icon": "🌿", "desc": "천장에서 푸딩 접시를 통째로 낚아 올린 질긴 덩굴" },
+    { "id": "tool_mushroom", "category": "weapon", "name": "졸음버섯 가루", "shortName": "졸음버섯", "icon": "🍄", "desc": "한 꼬집만 맡아도 10분간 꾸벅꾸벅 졸게 만드는 수상한 가루" },
+    { "id": "tool_key", "category": "weapon", "name": "갉아놓은 열쇠", "shortName": "갉은 열쇠", "icon": "🗝️", "desc": "앞니 자국이 선명하게 남은 복제 마스터키" }
+  ],
+  "rooms": [
+    { "id": "rm_acorn", "category": "room", "name": "도토리 저장고", "shortName": "도토리 저장고", "icon": "🌰", "quick": true, "portalTo": "rm_cattower", "portalColor": "#a855f7", "portalLabel": "보라 포탈", "rect": { "r": 0, "c": 0, "rows": 3, "cols": 3 }, "entries": [[3, 2], [2, 3]], "quickPos": { "row": 0, "col": 0 } },
+    { "id": "rm_sawdust", "category": "room", "name": "톱밥 공방", "shortName": "톱밥 공방", "icon": "🪵", "quick": true, "portalTo": null, "rect": { "r": 0, "c": 4, "rows": 3, "cols": 3 }, "entries": [[3, 5]], "quickPos": { "row": 0, "col": 1 } },
+    { "id": "rm_greenhouse", "category": "room", "name": "온실 둥지", "shortName": "온실 둥지", "icon": "🌿", "quick": true, "portalTo": "rm_lounge", "portalColor": "#14b8a6", "portalLabel": "청록 포탈", "rect": { "r": 0, "c": 8, "rows": 3, "cols": 3 }, "entries": [[3, 8], [2, 7]], "quickPos": { "row": 0, "col": 2 } },
+    { "id": "rm_hall", "category": "room", "name": "대리석 현관홀", "shortName": "현관홀", "icon": "🏛️", "quick": false, "portalTo": null, "rect": { "r": 4, "c": 0, "rows": 3, "cols": 3 }, "entries": [[5, 3]] },
+    { "id": "rm_dining", "category": "room", "name": "달빛 식당", "shortName": "달빛 식당", "icon": "🍮", "quick": true, "portalTo": null, "rect": { "r": 4, "c": 4, "rows": 3, "cols": 3 }, "entries": [[3, 5], [7, 5]], "quickPos": { "row": 1, "col": 1 } },
+    { "id": "rm_clinic", "category": "room", "name": "유칼립투스 의무실", "shortName": "의무실", "icon": "🩺", "quick": false, "portalTo": null, "rect": { "r": 4, "c": 8, "rows": 3, "cols": 3 }, "entries": [[5, 7]] },
+    { "id": "rm_lounge", "category": "room", "name": "수중 라운지", "shortName": "수중 라운지", "icon": "🫧", "quick": true, "portalTo": "rm_greenhouse", "portalColor": "#14b8a6", "portalLabel": "청록 포탈", "rect": { "r": 8, "c": 0, "rows": 3, "cols": 3 }, "entries": [[7, 2], [8, 3]], "quickPos": { "row": 1, "col": 0 } },
+    { "id": "rm_tower", "category": "room", "name": "시계탑 전망대", "shortName": "시계탑", "icon": "🕰️", "quick": false, "portalTo": null, "rect": { "r": 8, "c": 4, "rows": 3, "cols": 3 }, "entries": [[7, 5]] },
+    { "id": "rm_cattower", "category": "room", "name": "캣타워 서재", "shortName": "캣타워 서재", "icon": "📚", "quick": true, "portalTo": "rm_acorn", "portalColor": "#a855f7", "portalLabel": "보라 포탈", "rect": { "r": 8, "c": 8, "rows": 3, "cols": 3 }, "entries": [[7, 8], [8, 7]], "quickPos": { "row": 1, "col": 2 } }
+  ],
+  "classicMap": {
+    "size": 11,
+    "corridorRows": [3, 7],
+    "corridorCols": [3, 7],
+    "startTiles": [[0, 3], [0, 7], [3, 10], [10, 7], [10, 3], [3, 0]]
+  }
+}
