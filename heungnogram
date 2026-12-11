@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>흥노그램 - 흥수학 놀이터</title>
+  <style>
+    :root {
+      --bg-dark: #131822;
+      --bg-panel: #1d2534;
+      --bg-panel-soft: #273145;
+      --board-bg: #ffffff;
+      --cell-empty: #ffffff;
+      --cell-fill: #1e293b;
+      --line-thin: #cbd5e1;
+      --line-five: #334155;
+      --line-outer: #0f172a;
+      --clue-bg: #1e293b;
+      --clue-bg-alt: #243247;
+      --clue-text: #f8fafc;
+      --clue-dim: #64748b;
+      --clue-err: #ff3b30;
+      --accent: #38bdf8;
+      --accent-x: #f43f5e;
+      --ok-green: #10b981;
+      --text-light: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cell-size: 32px;
+      --clue-font: 13px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #app-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #1d2739 0%, #10151f 100%);
+    }
+
+    /* ===== 버튼 ===== */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, filter 0.15s ease, background 0.15s ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 3px 0 #075985; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-emerald { background: linear-gradient(180deg, #10b981, #047857); color: #fff; box-shadow: 0 3px 0 #065f46; }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-violet { background: linear-gradient(180deg, #a855f7, #7e22ce); color: #fff; box-shadow: 0 3px 0 #581c87; }
+    .btn-violet:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-amber { background: linear-gradient(180deg, #f59e0b, #b45309); color: #fff; box-shadow: 0 3px 0 #78350f; }
+    .btn-danger { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 3px 0 #7f1d1d; }
+    .btn-secondary { background: var(--bg-panel-soft); color: #e2e8f0; border: 1.5px solid #475569; }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(148,163,184,0.35); padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.16); }
+
+    .hud-help-btn {
+      width: 29px;
+      height: 29px;
+      padding: 0;
+      border-radius: 50%;
+      font-weight: 900;
+      font-size: 0.88rem;
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      border: 1.5px solid #facc15;
+    }
+
+    /* ===== 홈 화면 ===== */
+    #home-screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .home-card {
+      width: 100%;
+      max-width: 560px;
+      margin: auto 0;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-radius: 24px;
+      padding: 20px 16px;
+      border: 2px solid #334155;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .home-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .title-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: clamp(1.9rem, 5vw, 2.5rem);
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .game-sub {
+      margin: 5px 0 14px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .mode-section-label {
+      text-align: left;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #94a3b8;
+      margin: 0 0 6px 2px;
+    }
+
+    .mode-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-btn {
+      padding: 12px 6px;
+      border-radius: 13px;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .mode-btn .m-name { font-size: 0.98rem; font-weight: 900; }
+    .mode-btn .m-sub { font-size: 0.7rem; font-weight: 600; opacity: 0.9; }
+
+    /* 고정 그림 스테이지 그리드 */
+    .pic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .pic-btn {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1.5px solid #475569;
+      background: var(--bg-panel-soft);
+      color: #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .pic-btn:hover { background: #334155; border-color: #38bdf8; }
+    .pic-btn:active { transform: scale(0.96); }
+    .pic-btn.cleared { border-color: #10b981; background: rgba(16, 185, 129, 0.14); }
+    .pic-btn .p-top { font-size: 0.72rem; font-weight: 800; color: #7dd3fc; }
+    .pic-btn .p-name { font-size: 0.88rem; font-weight: 900; }
+    .pic-btn .p-sub { font-size: 0.66rem; color: #94a3b8; }
+
+    .home-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    /* ===== 인게임 / 튜토리얼 화면 (보드 최대화 레이아웃) ===== */
+    #game-screen {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .hud-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: max(5px, env(safe-area-inset-top)) 8px 5px;
+      background: var(--bg-panel);
+      border-bottom: 1.5px solid #334155;
+      z-index: 20;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mode-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      white-space: nowrap;
+    }
+    .mode-pill.tut { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: #10b981; }
+    .mode-pill.pic { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border-color: #a855f7; }
+
+    .timer-pill {
+      font-size: 0.92rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid #475569;
+      padding: 3px 9px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    #tut-banner {
+      flex: 0 0 auto;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.18));
+      border-bottom: 1.5px solid rgba(16, 185, 129, 0.5);
+      padding: 7px 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.42;
+      color: #ecfdf5;
+      word-break: keep-all;
+    }
+    #tut-banner strong { color: #fde047; }
+
+    #toast-msg {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96);
+      color: #fff;
+      border: 2px solid #38bdf8;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 9700;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #toast-msg.ok { border-color: #10b981; color: #a7f3d0; }
+    #toast-msg.err { border-color: #ef4444; color: #fecaca; }
+
+    /* 작업 공간: 보드 최대화 + 컴팩트 하단 컨트롤 */
+    #workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 4px max(8px, env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+
+    #board-stage {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+
+    /* ===== 노노그램 전체 테이블 (좌상단 코너 + 상단 열힌트 + 좌측 행힌트 + 메인 보드) ===== */
+    #ng-wrapper {
+      display: grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: auto auto;
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 4px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    #ng-corner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #141c2b;
+      border-right: 2px solid #475569;
+      border-bottom: 2px solid #475569;
+      border-top-left-radius: 5px;
+      color: #38bdf8;
+      font-size: 0.85rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      padding: 2px;
+      text-align: center;
+    }
+
+    /* 상단 세로줄 힌트 영역 */
+    #ng-col-clues {
+      display: grid;
+      border-bottom: 2px solid #475569;
+      background: var(--clue-bg);
+    }
+
+    .col-clue-strip {
+      width: var(--cell-size);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 1px;
+      padding: 3px 0;
+      border-right: 1px solid #334155;
+      background: var(--clue-bg);
+    }
+    .col-clue-strip.alt { background: var(--clue-bg-alt); }
+    .col-clue-strip.five-right { border-right: 2px solid #94a3b8; }
+    .col-clue-strip.edge-right { border-right: none; }
+    .col-clue-strip.active-line { background: #1e3a5f; }
+
+    /* 좌측 가로줄 힌트 영역 */
+    #ng-row-clues {
+      display: grid;
+      border-right: 2px solid #475569;
+      background: var(--clue-bg);
+    }
+
+    .row-clue-strip {
+      height: var(--cell-size);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      padding: 0 4px;
+      border-bottom: 1px solid #334155;
+      background: var(--clue-bg);
+    }
+    .row-clue-strip.alt { background: var(--clue-bg-alt); }
+    .row-clue-strip.five-bottom { border-bottom: 2px solid #94a3b8; }
+    .row-clue-strip.edge-bottom { border-bottom: none; }
+    .row-clue-strip.active-line { background: #1e3a5f; }
+
+    /* 클릭 가능한 힌트 숫자 버튼 */
+    .clue-num {
+      border: none;
+      background: transparent;
+      color: var(--clue-text);
+      font-size: var(--clue-font);
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1.1;
+      padding: 1px 2px;
+      min-width: calc(var(--clue-font) * 1.15);
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.1s ease, background 0.1s ease, opacity 0.1s ease;
+    }
+    .clue-num:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
+    .clue-num.checked {
+      color: var(--clue-dim);
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+    /* 줄 조건 오류 시 진한 빨간색 경고 표시! */
+    .clue-num.clue-err {
+      color: #ffffff !important;
+      background: var(--clue-err) !important;
+      opacity: 1 !important;
+      text-decoration: none !important;
+      font-weight: 900;
+      box-shadow: 0 0 8px rgba(255, 59, 48, 0.75);
+      animation: errPulse 0.35s ease;
+    }
+    @keyframes errPulse {
+      0% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+
+    /* ===== 메인 픽셀 격자 ===== */
+    #ng-grid {
+      display: grid;
+      background: var(--board-bg);
+      touch-action: none;
+      cursor: crosshair;
+      position: relative;
+    }
+
+    .ng-cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      background: var(--cell-empty);
+      border-right: 1px solid var(--line-thin);
+      border-bottom: 1px solid var(--line-thin);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .ng-cell.five-right { border-right: 2px solid var(--line-five); }
+    .ng-cell.five-bottom { border-bottom: 2px solid var(--line-five); }
+    .ng-cell.edge-right { border-right: none; }
+    .ng-cell.edge-bottom { border-bottom: none; }
+
+    .ng-cell.filled::after {
+      content: '';
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 2px;
+      background: var(--cell-fill);
+    }
+
+    .ng-cell.marked-x::before,
+    .ng-cell.marked-x::after {
+      content: '';
+      position: absolute;
+      width: 62%;
+      height: 2.2px;
+      background: var(--accent-x);
+      border-radius: 2px;
+    }
+    .ng-cell.marked-x::before { transform: rotate(45deg); }
+    .ng-cell.marked-x::after { transform: rotate(-45deg); }
+
+    .ng-cell.kb-cursor {
+      box-shadow: inset 0 0 0 2.5px #38bdf8;
+      z-index: 3;
+    }
+
+    /* ===== 하단 컴팩트 조작 바 (모바일·PC 공통) ===== */
+    #bottom-controls {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 6px;
+    }
+
+    .mode-switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .paint-mode-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 2px solid #475569;
+      background: var(--bg-panel-soft);
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+    .paint-mode-btn.active.fill-mode {
+      background: #0f172a;
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+    .paint-mode-btn.active.x-mode {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: #f43f5e;
+      color: #fecdd3;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.4);
+    }
+
+    .tool-row {
+      display: flex;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .tool-btn {
+      flex: 1 1 0;
+      padding: 7px 3px;
+      border-radius: 9px;
+      border: 1.5px solid #475569;
+      background: var(--bg-panel-soft);
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .tool-btn:hover:not(:disabled) { background: #334155; }
+    .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .pc-hint {
+      text-align: center;
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+    @media (max-width: 780px) {
+      .pc-hint { display: none; }
+      .paint-mode-btn { padding: 8px 6px; font-size: 0.88rem; }
+      .tool-btn { padding: 6px 2px; font-size: 0.7rem; }
+    }
+
+    /* ===== 모달 공통 ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 12, 18, 0.75);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 9800;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--bg-panel);
+      color: var(--text-light);
+      border-radius: 22px;
+      padding: 22px 16px;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .modal-title { margin: 0 0 8px; font-size: 1.38rem; font-weight: 900; }
+
+    .result-preview-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 8px;
+    }
+    .result-preview-grid {
+      display: grid;
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    .result-time-big {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      margin: 6px 0 4px;
+    }
+
+    .result-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+
+    .rank-congrats {
+      background: rgba(245, 158, 11, 0.16);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .rank-congrats-msg {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+
+    .nick-form { display: flex; align-items: stretch; gap: 8px; width: 100%; }
+    .nick-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      outline: none;
+      font-family: inherit;
+      background: #0f172a;
+      color: #fff;
+    }
+    .nick-input:focus { border-color: #38bdf8; }
+    .nick-form .btn { flex: 0 0 auto; white-space: nowrap; }
+
+    @media (max-width: 360px) {
+      .nick-form { flex-direction: column; }
+      .nick-form .btn { width: 100%; }
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .help-box {
+      text-align: left;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    /* 랭킹 3탭 */
+    .rank-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .rank-tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .rank-tab-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1.5px solid #475569;
+      background: #13161d;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .rank-tab-btn.active { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #7dd3fc; }
+
+    .rank-list { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 0.86rem; }
+    .rank-list th { background: #13161d; padding: 7px 4px; font-size: 0.75rem; color: #7dd3fc; }
+    .rank-list td { padding: 8px 4px; border-bottom: 1px solid #283145; font-weight: 700; }
+    .rank-list tr.top1 td { background: rgba(250, 204, 21, 0.14); }
+    .rank-list tr.top2 td { background: rgba(148, 163, 184, 0.12); }
+    .rank-list tr.top3 td { background: rgba(251, 146, 60, 0.12); }
+    .rank-list tr.highlight-me td { background: rgba(56, 189, 248, 0.24) !important; }
+
+    .db-badge { font-size: 0.74rem; color: #94a3b8; margin-bottom: 8px; }
+    .admin-del-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 4px 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .confirm-strip { background: rgba(220, 38, 38, 0.18); border: 1.5px solid #ef4444; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 0.84rem; color: #fecaca; }
+
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9900; }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="toast-msg" class="hidden"></div>
+
+    <!-- ================= 홈 화면 ================= -->
+    <section id="home-screen">
+      <div class="home-card">
+        <div class="home-top-row">
+          <a href="./index.html" class="btn btn-ghost">🎪 흥수학 놀이터 메인</a>
+          <button type="button" class="btn hud-help-btn" id="btn-home-help" title="흥노그램 규칙 보기">?</button>
+        </div>
+
+        <div><span class="title-badge">네모 로직 픽셀 추리 · 그림 스테이지 &amp; 무한 랭킹</span></div>
+        <h1 class="game-title">🖼️ 흥노그램</h1>
+        <p class="game-sub">
+          가로·세로 숫자 힌트를 보고 <strong>100% 확실한 칸만</strong> 칠해 그림을 완성하세요!<br />
+          힌트 숫자를 직접 눌러 정리하면 빈칸에 ✕가 자동으로 채워집니다.
+        </p>
+
+        <div class="mode-section-label">📘 처음이라면 먼저 해보세요! (4 vs 3·1 차이 · 가로↔세로 추리)</div>
+        <button type="button" class="btn btn-emerald" id="btn-start-tutorial" style="width:100%; padding:12px; margin-bottom:12px; border-radius:14px; font-size:0.95rem;">
+          🎓 5단계 흥노그램 튜토리얼 (5×5)
+        </button>
+
+        <div class="mode-section-label">🎨 그림 스테이지 (체험 부스 · 고정 그림 6종)</div>
+        <div class="pic-grid" id="pic-grid"></div>
+
+        <div class="mode-section-label">⚡ 무한 랜덤 도전 (유일해 보장 · 최단시간 Top 10 랭킹)</div>
+        <div class="mode-grid-3">
+          <button type="button" class="btn btn-primary mode-btn" data-random-mode="5r" style="background:linear-gradient(180deg,#14b8a6,#0f766e); box-shadow:0 3px 0 #115e59;">
+            <span class="m-name">5×5 쉬움</span>
+            <span class="m-sub">빠른 속도전</span>
+          </button>
+          <button type="button" class="btn btn-primary mode-btn" data-random-mode="10r">
+            <span class="m-name">10×10 보통</span>
+            <span class="m-sub">본격 논리 추리</span>
+          </button>
+          <button type="button" class="btn btn-danger mode-btn" data-random-mode="15r">
+            <span class="m-name">15×15 어려움</span>
+            <span class="m-sub">고수 도전</span>
+          </button>
+        </div>
+
+        <div class="home-actions">
+          <button type="button" class="btn btn-secondary" id="btn-home-ranking">🏆 랭킹 보드</button>
+          <button type="button" class="btn btn-secondary" id="btn-home-mute">🔊 소리 ON</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 인게임 / 튜토리얼 화면 ================= -->
+    <section id="game-screen" class="hidden">
+      <header class="hud-bar">
+        <div class="hud-left">
+          <span class="mode-pill" id="hud-mode-pill">10×10 보통</span>
+          <span class="timer-pill" id="hud-timer">00:00</span>
+        </div>
+        <div class="hud-right">
+          <button type="button" class="btn btn-ghost" id="btn-game-fs" title="전체화면 (F)">⛶</button>
+          <button type="button" class="btn btn-ghost" id="btn-game-mute" title="소리 켜기/끄기">🔊</button>
+          <button type="button" class="btn btn-ghost" id="btn-game-home" title="홈으로">🏠</button>
+          <button type="button" class="btn hud-help-btn" id="btn-game-help" title="도움말">?</button>
+        </div>
+      </header>
+
+      <div id="tut-banner" class="hidden"></div>
+
+      <main id="workspace">
+        <div id="board-stage">
+          <div id="ng-wrapper">
+            <div id="ng-corner">■</div>
+            <div id="ng-col-clues"></div>
+            <div id="ng-row-clues"></div>
+            <div id="ng-grid"></div>
+          </div>
+        </div>
+
+        <div id="bottom-controls">
+          <div class="mode-switch-row">
+            <button type="button" class="paint-mode-btn active fill-mode" id="btn-tool-fill">■ 칠하기</button>
+            <button type="button" class="paint-mode-btn x-mode" id="btn-tool-x">✕ 엑스(빈칸)</button>
+          </div>
+          <div class="tool-row">
+            <button type="button" class="tool-btn" id="btn-undo" title="되돌리기 (Ctrl+Z)">↩ 취소</button>
+            <button type="button" class="tool-btn" id="btn-redo" title="다시 실행 (Ctrl+Shift+Z)">↪ 다시</button>
+            <button type="button" class="tool-btn" id="btn-check" title="현재 답안 검사">🔍 체크</button>
+            <button type="button" class="tool-btn" id="btn-reset" title="현재 문제 초기화">↺ 초기화</button>
+            <button type="button" class="tool-btn" id="btn-next-puzzle" title="새 문제 풀기">🔀 다음</button>
+          </div>
+          <div class="pc-hint">
+            ⌨️ 마우스 <strong>좌클릭</strong> 칠하기 · <strong>우클릭</strong> ✕ · 드래그 축 자동 고정 · <strong>숫자 클릭</strong> 완료 표시 &amp; 자동 ✕ · <strong>Space/Z</strong> 칠하기 · <strong>X</strong> 엑스 · <strong>F</strong> 전체화면
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <!-- ================= 도움말(? 팝업) 모달 ================= -->
+  <div id="modal-help" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">📖 흥노그램 하는 법</h2>
+
+      <div class="help-box">
+        • <strong>기본 규칙:</strong> 가로·세로에 적힌 숫자는 그 줄에서 <strong>연속으로 칠해야 하는 칸 수</strong>입니다. 숫자가 여러 개면 사이에 <strong>최소 1칸 이상의 빈칸(✕)</strong>이 있어야 합니다.<br />
+        &nbsp;&nbsp;예) <code>4</code> → <code>■■■■</code> (4칸 붙음) / <code>3 1</code> → <code>■■■✕■</code> (3칸·빈칸·1칸)<br />
+        • <strong>힌트 숫자 클릭 &amp; 자동 ✕:</strong> 완성한 블록의 숫자를 <strong>직접 클릭해 어둡게</strong> 표시하세요. 한 줄의 숫자를 모두 어둡게 만들었을 때 <strong>개수가 정확히 맞으면 남은 빈칸이 ✕로 자동 채워지고</strong>, 개수가 틀리면 <strong>틀린 숫자가 진한 빨간색</strong>으로 경고됩니다!<br />
+        • <strong>드래그 축 고정:</strong> 칸을 꾹 누르고 가로 또는 세로로 밀면 그 줄에만 깔끔하게 칠해집니다.<br />
+        • <strong>자동 클리어:</strong> 모든 가로·세로 조건을 만족하면 자동 클리어! 중간 확인은 <code>🔍 체크</code>를 눌러보세요.
+      </div>
+
+      <div class="help-box" style="font-size:0.8rem;">
+        <strong>⌨️ PC 조작:</strong> 좌클릭 드래그(칠하기) · 우클릭 드래그(✕) · 방향키 + <code>Space/Z</code>(칠하기) + <code>X</code>(엑스) · <code>F</code>(전체화면) · <code>Ctrl+Z</code>(취소) · <code>Ctrl+Shift+Z</code>(다시)
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-help-close">확인 (계속하기)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 클리어 결과 모달 ================= -->
+  <div id="modal-result" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <span class="mode-pill" id="result-mode-badge">10×10 보통</span>
+      <h2 class="modal-title" id="result-heading">🎉 완성!</h2>
+      <div class="result-preview-wrap" id="result-preview-wrap"></div>
+      <div class="result-time-big" id="result-time">00:00.0</div>
+      <div class="result-meta" id="result-meta">완벽하게 해결했습니다!</div>
+
+      <div id="result-rank-checking" class="result-meta hidden">실시간 랭킹 확인 중...</div>
+
+      <div id="result-top10-box" class="rank-congrats hidden">
+        <div class="rank-congrats-msg" id="result-congrats-msg">🎉 축하합니다! 최단 시간 1위 달성!</div>
+        <form class="nick-form" id="nick-form">
+          <input type="text" id="nick-input" class="nick-input" maxlength="10" placeholder="닉네임 (10자 이내)" autocomplete="off" required />
+          <button type="submit" class="btn btn-primary">등록</button>
+        </form>
+      </div>
+
+      <div id="result-confirm-box" class="rank-congrats hidden">
+        <div class="rank-congrats-msg" id="result-confirm-text">"닉네임"으로 등록할까요?</div>
+        <div style="font-size:0.78rem; color:#cbd5e1; margin-bottom:8px;">최종 등록 후에는 닉네임을 수정할 수 없습니다.</div>
+        <div style="display:flex; gap:8px; justify-content:center;">
+          <button type="button" class="btn btn-secondary" id="btn-nick-edit">✏️ 수정</button>
+          <button type="button" class="btn btn-primary" id="btn-nick-final">✅ 최종 등록</button>
+        </div>
+      </div>
+
+      <div id="result-registered-msg" class="rank-congrats hidden">
+        <div class="rank-congrats-msg" id="result-registered-text">🏆 등록 완료!</div>
+      </div>
+
+      <div id="result-out-msg" class="result-meta hidden">
+        아쉽지만 Top 10 밖입니다. 다음 문제로 기록 단축에 도전해 보세요!
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-emerald hidden" id="btn-result-tut-next">➡️ 다음 튜토리얼</button>
+        <button type="button" class="btn btn-violet hidden" id="btn-result-pic-next">➡️ 다음 그림 도전</button>
+        <button type="button" class="btn btn-primary" id="btn-result-next">🔀 다음 문제 풀기</button>
+        <button type="button" class="btn btn-secondary" id="btn-result-ranking">🏆 랭킹 보기</button>
+        <button type="button" class="btn btn-secondary" id="btn-result-home">🏠 홈으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 랭킹 보드 모달 (3모드 탭) ================= -->
+  <div id="modal-ranking" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="rank-header">
+        <h2 class="modal-title" style="margin:0;">🏆 흥노그램 최단시간 Top 10</h2>
+        <button type="button" class="btn btn-ghost" id="btn-open-admin">⚙️ 관리자</button>
+      </div>
+
+      <div class="rank-tabs-3">
+        <button type="button" class="rank-tab-btn active" data-rank-tab="5r">5×5 쉬움</button>
+        <button type="button" class="rank-tab-btn" data-rank-tab="10r">10×10 보통</button>
+        <button type="button" class="rank-tab-btn" data-rank-tab="15r">15×15 어려움</button>
+      </div>
+
+      <div class="db-badge" id="rank-db-status">🟢 Firebase 실시간 최단시간 랭킹</div>
+
+      <table class="rank-list">
+        <thead>
+          <tr id="rank-thead-row">
+            <th style="width: 18%;">순위</th>
+            <th style="width: 44%;">닉네임</th>
+            <th style="width: 22%;">기록</th>
+          </tr>
+        </thead>
+        <tbody id="rank-tbody">
+          <tr><td colspan="3">불러오는 중...</td></tr>
+        </tbody>
+      </table>
+
+      <div id="admin-panel" class="hidden" style="margin-bottom: 12px; padding: 12px; background: rgba(220,38,38,0.12); border: 1.5px solid #ef4444; border-radius: 12px;">
+        <div style="font-size: 0.82rem; font-weight: 800; color: #fecaca; margin-bottom: 8px;">관리자 모드 활성화됨</div>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:0.8rem;" id="btn-admin-reset-mode">현재 모드 초기화</button>
+          <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:0.8rem;" id="btn-admin-reset-all">흥노그램 전체 초기화</button>
+          <button type="button" class="btn btn-ghost" id="btn-admin-lock">관리자 잠금</button>
+        </div>
+        <div id="admin-confirm-box" class="confirm-strip hidden">
+          <div id="admin-confirm-text" style="font-weight:700; margin-bottom:8px;">정말 삭제할까요?</div>
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <button type="button" class="btn btn-danger" style="padding:6px 12px; font-size:0.8rem;" id="btn-admin-confirm-yes">예, 삭제합니다</button>
+            <button type="button" class="btn btn-ghost" id="btn-admin-confirm-no">취소</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-rank-refresh">🔄 새로고침</button>
+        <button type="button" class="btn btn-primary" id="btn-rank-close">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 관리자 PIN 모달 ================= -->
+  <div id="modal-pin" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 340px;">
+      <h2 class="modal-title">⚙️ 관리자 인증</h2>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin:0 0 14px;">관리자 PIN 4자리를 입력하세요.</p>
+      <form id="pin-form" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="password" inputmode="numeric" maxlength="4" id="pin-input" class="nick-input" style="text-align:center; letter-spacing:0.4em; font-size:1.3rem;" placeholder="••••" required />
+        <div id="pin-error" class="hidden" style="color:#ef4444; font-size:0.82rem; font-weight:700;">PIN이 일치하지 않습니다.</div>
+        <div style="display:flex; gap:8px; justify-content:center;">
+          <button type="submit" class="btn btn-primary">확인</button>
+          <button type="button" class="btn btn-secondary" id="btn-pin-cancel">취소</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const DB_BASE = 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const ADMIN_PIN = '5198';
+
+      const RANDOM_CONFIG = {
+        '5r':  { label: '5×5 쉬움', n: 5, density: 0.62 },
+        '10r': { label: '10×10 보통', n: 10, density: 0.60 },
+        '15r': { label: '15×15 어려움', n: 15, density: 0.62 }
+      };
+
+      const PICTURE_STAGES = [{"id":"pic1","stage":1,"n":5,"title":"하트","emoji":"❤️","timeHint":"입문 · 약 1분","color":"#ef4444","grid":[[0,1,0,1,0],[1,1,1,1,1],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]]},{"id":"pic2","stage":2,"n":10,"title":"사과","emoji":"🍎","timeHint":"쉬움 · 약 3~5분","color":"#dc2626","grid":[[0,0,0,0,0,1,1,0,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,1,1,0,0,1,1,0,0],[0,1,1,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,0,0,1,1,1,1,0,0,0]]},{"id":"pic3","stage":3,"n":10,"title":"고양이","emoji":"🐱","timeHint":"보통 · 약 5~8분","color":"#f59e0b","grid":[[0,1,0,0,0,0,0,0,1,0],[1,1,1,0,0,0,0,1,1,1],[1,1,1,1,0,0,1,1,1,1],[1,1,1,1,1,1,1,1,1,1],[1,1,0,1,0,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1],[0,1,1,1,0,0,1,1,1,0],[0,0,1,1,1,1,1,1,0,0],[0,1,1,1,1,1,1,1,1,0],[0,1,1,0,1,1,0,1,1,0]]},{"id":"pic4","stage":4,"n":10,"title":"우승 트로피","emoji":"🏆","timeHint":"보통 · 약 6~10분","color":"#eab308","grid":[[0,1,1,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1,1,1],[1,0,1,1,0,0,1,1,0,1],[1,0,0,1,1,1,1,0,0,1],[0,1,1,0,1,1,0,1,1,0],[0,0,0,1,1,1,1,0,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,0,1,1,1,1,0,0,0],[0,0,1,1,1,1,1,1,0,0],[0,1,1,1,1,1,1,1,1,0]]},{"id":"pic5","stage":5,"n":15,"title":"우주 로켓","emoji":"🚀","timeHint":"부스 도전 · 약 10~15분","color":"#38bdf8","grid":[[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],[0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],[0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],[0,0,0,0,1,1,0,0,0,1,1,0,0,0,0],[0,0,0,0,1,1,0,1,0,1,1,0,0,0,0],[0,0,0,0,1,1,0,0,0,1,1,0,0,0,0],[0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],[0,0,0,1,1,1,1,1,1,1,1,1,0,0,0],[0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],[0,1,1,1,0,1,1,1,1,1,0,1,1,1,0],[0,1,1,1,0,1,1,1,1,1,0,1,1,1,0],[0,1,1,0,0,1,1,1,1,1,0,0,1,1,0],[0,0,0,0,1,1,1,1,1,1,1,0,0,0,0],[0,0,0,1,1,1,0,0,0,1,1,1,0,0,0]]},{"id":"pic6","stage":6,"n":15,"title":"숲속 오두막","emoji":"🏡","timeHint":"부스 마스터 · 약 12~20분","color":"#10b981","grid":[[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],[0,0,0,0,0,1,1,1,1,1,0,0,0,0,0],[0,0,0,0,1,1,1,1,1,1,1,0,0,1,1],[0,0,0,1,1,1,1,1,1,1,1,1,0,1,1],[0,0,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],[0,0,1,1,0,0,1,1,1,0,0,1,1,0,0],[0,0,1,1,0,0,1,1,1,0,0,1,1,0,0],[0,0,1,1,1,1,1,1,1,1,1,1,1,0,0],[0,0,1,1,1,1,1,0,0,0,1,1,1,0,0],[0,0,1,1,1,1,1,0,1,0,1,1,1,0,0],[0,0,1,1,1,1,1,0,0,0,1,1,1,0,0]]}];
+      const TUTORIAL_STAGES = [{"step":1,"n":5,"title":"1단계 · '4'와 '3 1'의 차이 알기","guide":"'4'는 4칸이 딱 붙어 있어야 하고, '3 1'은 3칸과 1칸 사이에 반드시 빈칸(✕)이 있어야 합니다! 5칸 줄에서 '3 1'은 [■■■✕■] 딱 한 가지뿐이에요. 직접 칠해보세요!","grid":[[1,1,1,1,1],[1,1,1,0,1],[1,1,1,1,0],[1,1,1,0,1],[1,1,1,1,1]]},{"step":2,"n":5,"title":"2단계 · 추측 금지! 100% 확실한 칸만 먼저","guide":"노노그램은 절대 찍으면 안 됩니다! 5칸 줄에 '4'가 있으면 왼쪽 끝이든 오른쪽 끝이든 가운데 3칸은 100% 확실합니다. 먼저 '5'와 '4'의 확실한 칸만 채운 뒤 나머지를 확정해 보세요.","grid":[[0,1,1,1,1],[0,1,1,1,0],[1,1,1,1,1],[1,1,1,1,0],[0,0,1,0,0]]},{"step":3,"n":5,"title":"3단계 · 가로에서 막히면 세로로 보기!","guide":"맨 윗줄 '1 1'은 가로만 봐서는 어디에 칠할지 알 수 없습니다. 이럴 땐 세로줄의 '5'와 '3'을 먼저 보세요! 세로에서 100% 확실한 칸을 칠하면 가로줄도 자연스럽게 풀립니다.","grid":[[0,1,0,1,0],[0,1,1,1,0],[1,1,0,1,1],[0,1,1,1,0],[0,1,0,1,0]]},{"step":4,"n":5,"title":"4단계 · 힌트 숫자 클릭 & 자동 ✕ 채우기","guide":"한 줄을 완성했으면 해당 줄의 힌트 숫자를 직접 클릭해 어둡게 만드세요! 줄의 모든 숫자를 어둡게 만들었을 때 개수가 맞으면 남은 빈칸에 ✕가 자동 채워지고, 틀리면 빨간 경고가 뜹니다. ('0' 줄도 클릭해 보세요!)","grid":[[1,1,0,1,1],[1,0,1,0,1],[0,0,0,0,0],[0,1,1,1,0],[1,1,1,1,1]]},{"step":5,"n":5,"title":"5단계 · 5×5 미니 그림 완성하기! (귀여운 오리)","guide":"배운 원리를 모두 써서 5×5 픽셀 그림을 직접 완성해 보세요! 100% 확실한 칸만 채우고, 완성한 줄은 숫자를 클릭해 ✕로 정리하면 쉽습니다.","grid":[[0,1,1,0,0],[1,1,1,0,0],[0,1,1,1,1],[0,1,1,1,1],[0,0,1,1,0]]}];
+
+      const state = {
+        screen: 'home',       // 'home' | 'playing' | 'tutorial' | 'result'
+        playKind: 'random',   // 'random' | 'picture' | 'tutorial'
+        modeKey: '10r',
+        picIndex: 0,
+        tutIndex: 0,
+        n: 10,
+        solution: [],         // n x n of 0/1
+        board: [],            // n x n of 0(empty), 1(filled), 2(X)
+        rowClues: [],
+        colClues: [],
+        rowChecked: [],       // boolean[][]
+        colChecked: [],       // boolean[][]
+        rowErrIdx: [],        // Set[] of error clue indices
+        colErrIdx: [],        // Set[] of error clue indices
+        tool: 'fill',         // 'fill' | 'x'
+        kbCursor: { r: 0, c: 0, visible: false },
+        undoStack: [],
+        redoStack: [],
+        elapsedMs: 0,
+        lastTickTs: 0,
+        rafId: null,
+        pausedByHelp: false,
+        toastTimer: null,
+        // 드래그 축 잠금 상태
+        drag: {
+          active: false,
+          pointerId: null,
+          startR: 0,
+          startC: 0,
+          lastR: 0,
+          lastC: 0,
+          axis: null,         // null | 'row' | 'col'
+          action: 1,          // 1(fill) | 2(x) | 0(erase)
+          startVal: 0,
+          changedAny: false,
+          visited: null,
+          snapshot: null
+        },
+        // 랭킹/관리자
+        rankTab: '10r',
+        adminUnlocked: false,
+        pendingAdminAction: null,
+        pendingNick: '',
+        lastSubmittedId: null,
+        isSubmittingRank: false,
+        offlineMode: false
+      };
+
+      const el = {
+        shell: document.getElementById('app-shell'),
+        toast: document.getElementById('toast-msg'),
+        homeScreen: document.getElementById('home-screen'),
+        gameScreen: document.getElementById('game-screen'),
+        btnHomeHelp: document.getElementById('btn-home-help'),
+        btnStartTutorial: document.getElementById('btn-start-tutorial'),
+        picGrid: document.getElementById('pic-grid'),
+        btnHomeRanking: document.getElementById('btn-home-ranking'),
+        btnHomeMute: document.getElementById('btn-home-mute'),
+        hudModePill: document.getElementById('hud-mode-pill'),
+        hudTimer: document.getElementById('hud-timer'),
+        btnGameFs: document.getElementById('btn-game-fs'),
+        btnGameMute: document.getElementById('btn-game-mute'),
+        btnGameHome: document.getElementById('btn-game-home'),
+        btnGameHelp: document.getElementById('btn-game-help'),
+        tutBanner: document.getElementById('tut-banner'),
+        workspace: document.getElementById('workspace'),
+        ngWrapper: document.getElementById('ng-wrapper'),
+        ngCorner: document.getElementById('ng-corner'),
+        ngColClues: document.getElementById('ng-col-clues'),
+        ngRowClues: document.getElementById('ng-row-clues'),
+        ngGrid: document.getElementById('ng-grid'),
+        bottomControls: document.getElementById('bottom-controls'),
+        btnToolFill: document.getElementById('btn-tool-fill'),
+        btnToolX: document.getElementById('btn-tool-x'),
+        btnUndo: document.getElementById('btn-undo'),
+        btnRedo: document.getElementById('btn-redo'),
+        btnCheck: document.getElementById('btn-check'),
+        btnReset: document.getElementById('btn-reset'),
+        btnNextPuzzle: document.getElementById('btn-next-puzzle'),
+        modalHelp: document.getElementById('modal-help'),
+        btnHelpClose: document.getElementById('btn-help-close'),
+        modalResult: document.getElementById('modal-result'),
+        resultModeBadge: document.getElementById('result-mode-badge'),
+        resultHeading: document.getElementById('result-heading'),
+        resultPreviewWrap: document.getElementById('result-preview-wrap'),
+        resultTime: document.getElementById('result-time'),
+        resultMeta: document.getElementById('result-meta'),
+        resultRankChecking: document.getElementById('result-rank-checking'),
+        resultTop10Box: document.getElementById('result-top10-box'),
+        resultCongratsMsg: document.getElementById('result-congrats-msg'),
+        nickForm: document.getElementById('nick-form'),
+        nickInput: document.getElementById('nick-input'),
+        resultConfirmBox: document.getElementById('result-confirm-box'),
+        resultConfirmText: document.getElementById('result-confirm-text'),
+        btnNickEdit: document.getElementById('btn-nick-edit'),
+        btnNickFinal: document.getElementById('btn-nick-final'),
+        resultRegisteredMsg: document.getElementById('result-registered-msg'),
+        resultRegisteredText: document.getElementById('result-registered-text'),
+        resultOutMsg: document.getElementById('result-out-msg'),
+        btnResultTutNext: document.getElementById('btn-result-tut-next'),
+        btnResultPicNext: document.getElementById('btn-result-pic-next'),
+        btnResultNext: document.getElementById('btn-result-next'),
+        btnResultRanking: document.getElementById('btn-result-ranking'),
+        btnResultHome: document.getElementById('btn-result-home'),
+        modalRanking: document.getElementById('modal-ranking'),
+        btnOpenAdmin: document.getElementById('btn-open-admin'),
+        rankDbStatus: document.getElementById('rank-db-status'),
+        rankTheadRow: document.getElementById('rank-thead-row'),
+        rankTbody: document.getElementById('rank-tbody'),
+        adminPanel: document.getElementById('admin-panel'),
+        btnAdminResetMode: document.getElementById('btn-admin-reset-mode'),
+        btnAdminResetAll: document.getElementById('btn-admin-reset-all'),
+        btnAdminLock: document.getElementById('btn-admin-lock'),
+        adminConfirmBox: document.getElementById('admin-confirm-box'),
+        adminConfirmText: document.getElementById('admin-confirm-text'),
+        btnAdminConfirmYes: document.getElementById('btn-admin-confirm-yes'),
+        btnAdminConfirmNo: document.getElementById('btn-admin-confirm-no'),
+        btnRankRefresh: document.getElementById('btn-rank-refresh'),
+        btnRankClose: document.getElementById('btn-rank-close'),
+        modalPin: document.getElementById('modal-pin'),
+        pinForm: document.getElementById('pin-form'),
+        pinInput: document.getElementById('pin-input'),
+        pinError: document.getElementById('pin-error'),
+        btnPinCancel: document.getElementById('btn-pin-cancel'),
+        confettiCanvas: document.getElementById('confetti-canvas')
+      };
+
+      /* ================= 사운드 엔진 ================= */
+      const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      const CALM_SEQ = [
+        64, 67, 71, 76, 71, 67, 64, 0,
+        60, 64, 67, 72, 67, 64, 60, 0,
+        57, 60, 64, 69, 64, 60, 57, 0,
+        59, 62, 67, 71, 67, 62, 59, 0
+      ];
+
+      const sound = {
+        ctx: null, master: null, muted: false, playingBgm: false, timer: null, step: 0, nextTime: 0,
+        ensureCtx() {
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              this.ctx = new AC();
+              this.master = this.ctx.createGain();
+              this.master.gain.value = this.muted ? 0 : 0.7;
+              this.master.connect(this.ctx.destination);
+            }
+            if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            return this.ctx;
+          } catch { return null; }
+        },
+        setMute(val) {
+          this.muted = val;
+          el.btnHomeMute.textContent = val ? '🔇 소리 OFF' : '🔊 소리 ON';
+          el.btnGameMute.textContent = val ? '🔇' : '🔊';
+          if (this.master && this.ctx) this.master.gain.setTargetAtTime(val ? 0 : 0.7, this.ctx.currentTime, 0.02);
+          if (val) this.pauseBgm();
+          else if (this.playingBgm) this.resumeBgm();
+        },
+        startBgm() { this.playingBgm = true; if (!this.muted) this.resumeBgm(); },
+        resumeBgm() {
+          this.pauseBgm();
+          const ctx = this.ensureCtx(); if (!ctx) return;
+          this.nextTime = ctx.currentTime + 0.05;
+          this.timer = setInterval(() => {
+            if (!this.ctx || !this.playingBgm || this.muted) return;
+            while (this.nextTime < this.ctx.currentTime + 0.15) {
+              const m = CALM_SEQ[this.step % CALM_SEQ.length];
+              if (m > 0) {
+                this.playNote(midiToFreq(m), this.nextTime, 0.52, 'sine', 0.048);
+                this.playNote(midiToFreq(m + 12), this.nextTime, 0.3, 'triangle', 0.015);
+              }
+              this.nextTime += 0.38;
+              this.step = (this.step + 1) % CALM_SEQ.length;
+            }
+          }, 40);
+        },
+        pauseBgm() { if (this.timer) { clearInterval(this.timer); this.timer = null; } },
+        stopBgm() { this.playingBgm = false; this.pauseBgm(); },
+        playNote(freq, time, dur = 0.1, type = 'sine', vol = 0.1) {
+          if (!this.ctx || !this.master) return;
+          try {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, time);
+            g.gain.setValueAtTime(0.0001, time);
+            g.gain.linearRampToValueAtTime(vol, time + 0.006);
+            g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+            osc.connect(g); g.connect(this.master);
+            osc.start(time); osc.stop(time + dur + 0.02);
+          } catch {}
+        },
+        sfxFill() { if (this.muted) return; const c = this.ensureCtx(); if (c) this.playNote(520, c.currentTime, 0.055, 'sine', 0.11); },
+        sfxX() { if (this.muted) return; const c = this.ensureCtx(); if (c) this.playNote(760, c.currentTime, 0.045, 'triangle', 0.07); },
+        sfxLineOk() {
+          if (this.muted) return; const c = this.ensureCtx(); if (!c) return;
+          this.playNote(659.25, c.currentTime, 0.08, 'triangle', 0.11);
+          this.playNote(987.77, c.currentTime + 0.05, 0.12, 'triangle', 0.11);
+        },
+        sfxError() {
+          if (this.muted) return; const c = this.ensureCtx(); if (!c) return;
+          this.playNote(220, c.currentTime, 0.08, 'sawtooth', 0.08);
+          this.playNote(175, c.currentTime + 0.085, 0.11, 'sawtooth', 0.08);
+        },
+        sfxClear() {
+          if (this.muted) return; const c = this.ensureCtx(); if (!c) return;
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.playNote(f, c.currentTime + i * 0.075, 0.35, 'triangle', 0.14));
+        },
+        sfxRanking() {
+          if (this.muted) return; const c = this.ensureCtx(); if (!c) return;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playNote(f, c.currentTime + i * 0.06, 0.22, 'triangle', 0.13));
+        }
+      };
+
+      /* ================= 노노그램 논리 솔버 & 유일해 랜덤 생성기 ================= */
+      function computeRuns(line) {
+        const runs = [];
+        let cnt = 0;
+        for (let i = 0; i < line.length; i++) {
+          if (line[i] === 1) cnt++;
+          else if (cnt > 0) { runs.push(cnt); cnt = 0; }
+        }
+        if (cnt > 0) runs.push(cnt);
+        return runs.length ? runs : [0];
+      }
+
+      function solveLinePossibilities(length, clues, current) {
+        if (clues.length === 1 && clues[0] === 0) {
+          for (let i = 0; i < length; i++) if (current[i] === 1) return null;
+          return new Int8Array(length); // all 0
+        }
+        const k = clues.length;
+        const suffixMin = new Int32Array(k + 1);
+        for (let i = k - 1; i >= 0; i--) {
+          suffixMin[i] = suffixMin[i + 1] + clues[i] + (i < k - 1 ? 1 : 0);
+        }
+        const memoOk = new Int8Array((length + 1) * (k + 1)).fill(-1);
+        const memo0 = new Int32Array((length + 1) * (k + 1));
+        const memo1 = new Int32Array((length + 1) * (k + 1));
+
+        function dp(pos, ci) {
+          const key = pos * (k + 1) + ci;
+          if (memoOk[key] !== -1) return memoOk[key] === 1;
+          if (ci === k) {
+            let m0 = 0;
+            for (let i = pos; i < length; i++) {
+              if (current[i] === 1) { memoOk[key] = 0; return false; }
+              m0 |= (1 << i);
+            }
+            memoOk[key] = 1; memo0[key] = m0; memo1[key] = 0;
+            return true;
+          }
+          if (pos + suffixMin[ci] > length) { memoOk[key] = 0; return false; }
+
+          let okAny = false, u0 = 0, u1 = 0;
+          if (current[pos] !== 1) {
+            if (dp(pos + 1, ci)) {
+              const nk = (pos + 1) * (k + 1) + ci;
+              okAny = true;
+              u0 |= memo0[nk] | (1 << pos);
+              u1 |= memo1[nk];
+            }
+          }
+          const L = clues[ci];
+          if (pos + L <= length) {
+            let can = true;
+            for (let i = pos; i < pos + L; i++) if (current[i] === 0) { can = false; break; }
+            if (can) {
+              const blockMask = ((1 << L) - 1) << pos;
+              if (pos + L === length) {
+                if (dp(length, ci + 1)) {
+                  const nk = length * (k + 1) + (ci + 1);
+                  okAny = true;
+                  u0 |= memo0[nk];
+                  u1 |= memo1[nk] | blockMask;
+                }
+              } else if (current[pos + L] !== 1) {
+                if (dp(pos + L + 1, ci + 1)) {
+                  const nk = (pos + L + 1) * (k + 1) + (ci + 1);
+                  okAny = true;
+                  u0 |= memo0[nk] | (1 << (pos + L));
+                  u1 |= memo1[nk] | blockMask;
+                }
+              }
+            }
+          }
+          memoOk[key] = okAny ? 1 : 0;
+          memo0[key] = u0;
+          memo1[key] = u1;
+          return okAny;
+        }
+
+        if (!dp(0, 0)) return null;
+        const u0 = memo0[0], u1 = memo1[0];
+        const out = new Int8Array(length);
+        for (let i = 0; i < length; i++) {
+          const b0 = (u0 >> i) & 1;
+          const b1 = (u1 >> i) & 1;
+          if (b1 && !b0) out[i] = 1;
+          else if (b0 && !b1) out[i] = 0;
+          else out[i] = -1;
+        }
+        return out;
+      }
+
+      function isPureLogicUnique(grid) {
+        const n = grid.length;
+        const rClues = grid.map(row => computeRuns(row));
+        const cClues = Array.from({ length: n }, (_, c) => computeRuns(grid.map(row => row[c])));
+        const board = Array.from({ length: n }, () => new Int8Array(n).fill(-1));
+        const colBuf = new Int8Array(n);
+
+        let changed = true;
+        while (changed) {
+          changed = false;
+          for (let r = 0; r < n; r++) {
+            const res = solveLinePossibilities(n, rClues[r], board[r]);
+            if (!res) return false;
+            for (let c = 0; c < n; c++) {
+              if (res[c] !== -1 && board[r][c] === -1) { board[r][c] = res[c]; changed = true; }
+            }
+          }
+          for (let c = 0; c < n; c++) {
+            for (let r = 0; r < n; r++) colBuf[r] = board[r][c];
+            const res = solveLinePossibilities(n, cClues[c], colBuf);
+            if (!res) return false;
+            for (let r = 0; r < n; r++) {
+              if (res[r] !== -1 && board[r][c] === -1) { board[r][c] = res[r]; changed = true; }
+            }
+          }
+        }
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (board[r][c] !== grid[r][c]) return false;
+          }
+        }
+        return true;
+      }
+
+      function generateRandomNonogram(modeKey) {
+        const { n, density } = RANDOM_CONFIG[modeKey];
+        for (let attempt = 0; attempt < 80; attempt++) {
+          const grid = Array.from({ length: n }, () =>
+            Array.from({ length: n }, () => (Math.random() < density ? 1 : 0))
+          );
+          if (isPureLogicUnique(grid)) return grid;
+        }
+        // 폴백: 그림 스테이지 중 같은 크기 반환
+        const match = PICTURE_STAGES.find(p => p.n === n) || PICTURE_STAGES[0];
+        return match.grid.map(r => r.slice());
+      }
+
+      /* ================= Firebase 최단시간 랭킹 클라이언트 ================= */
+      const rankDB = {
+        pathFor(mode) { return `ssagwa_rankings/heungnogram/${mode}`; },
+        localKey(mode) { return `heungnogram_offline_rank_${mode}`; },
+        sort(list) {
+          return list.sort((a, b) => (a.timeMs !== b.timeMs) ? (a.timeMs - b.timeMs) : ((a.createdAt || 0) - (b.createdAt || 0)));
+        },
+        async fetchAll(mode) {
+          try {
+            const res = await fetch(`${DB_BASE}/${this.pathFor(mode)}.json?t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error('http');
+            const data = await res.json();
+            state.offlineMode = false;
+            if (!data) return [];
+            const list = Object.entries(data).map(([id, item]) => ({
+              id, name: String(item.name || '익명').slice(0, 10),
+              timeMs: Number(item.timeMs) || 9999999, createdAt: Number(item.createdAt) || 0
+            }));
+            return this.sort(list);
+          } catch (_) {
+            state.offlineMode = true;
+            try { return this.sort(JSON.parse(localStorage.getItem(this.localKey(mode)) || '[]')); } catch { return []; }
+          }
+        },
+        async addRecord(mode, name, timeMs) {
+          const payload = { name: name.trim().slice(0, 10), timeMs: Math.round(timeMs), createdAt: Date.now() };
+          try {
+            const res = await fetch(`${DB_BASE}/${this.pathFor(mode)}.json`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('http');
+            const json = await res.json();
+            state.offlineMode = false;
+            return json.name;
+          } catch (_) {
+            state.offlineMode = true;
+            const list = await this.fetchAll(mode);
+            const id = 'local_' + Date.now();
+            list.push({ id, ...payload });
+            this.sort(list);
+            try { localStorage.setItem(this.localKey(mode), JSON.stringify(list)); } catch {}
+            return id;
+          }
+        },
+        async deleteEntry(mode, id) {
+          try { await fetch(`${DB_BASE}/${this.pathFor(mode)}/${encodeURIComponent(id)}.json`, { method: 'DELETE' }); }
+          catch (_) {
+            const list = (await this.fetchAll(mode)).filter(i => i.id !== id);
+            try { localStorage.setItem(this.localKey(mode), JSON.stringify(list)); } catch {}
+          }
+        },
+        async clearMode(mode) {
+          try { await fetch(`${DB_BASE}/${this.pathFor(mode)}.json`, { method: 'DELETE' }); } catch {}
+          try { localStorage.removeItem(this.localKey(mode)); } catch {}
+        },
+        async clearAll() {
+          try { await fetch(`${DB_BASE}/ssagwa_rankings/heungnogram.json`, { method: 'DELETE' }); } catch {}
+          Object.keys(RANDOM_CONFIG).forEach(m => { try { localStorage.removeItem(this.localKey(m)); } catch {} });
+        }
+      };
+
+      /* ================= 유틸리티 ================= */
+      function formatTime(ms, withTenth = false) {
+        const totalSec = Math.floor(ms / 1000);
+        const min = Math.floor(totalSec / 60);
+        const sec = totalSec % 60;
+        const base = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        if (!withTenth) return base;
+        return `${base}.${Math.floor((ms % 1000) / 100)}`;
+      }
+
+      function showToast(msg, type = '') {
+        el.toast.textContent = msg;
+        el.toast.className = type;
+        el.toast.classList.remove('hidden');
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 1900);
+      }
+
+      async function toggleFullscreen() {
+        const doc = document;
+        const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
+        try {
+          if (fsEl) {
+            if (doc.exitFullscreen) await doc.exitFullscreen();
+            else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
+          } else {
+            const req = el.shell.requestFullscreen || el.shell.webkitRequestFullscreen;
+            if (req) await req.call(el.shell);
+          }
+        } catch {}
+      }
+
+      function setTool(t) {
+        state.tool = (t === 'x') ? 'x' : 'fill';
+        el.btnToolFill.classList.toggle('active', state.tool === 'fill');
+        el.btnToolX.classList.toggle('active', state.tool === 'x');
+        if (!state.drag.active) {
+          el.ngCorner.textContent = state.tool === 'fill' ? '■' : '✕';
+          el.ngCorner.style.color = state.tool === 'fill' ? '#38bdf8' : '#f43f5e';
+        }
+      }
+
+      /* ================= 줄 조건 검증 (정답 체크가 아닌 '해당 줄 힌트 조건만' 검증!) ================= */
+      function getLineMismatchedClues(actualRuns, clues) {
+        // Exact match?
+        if (actualRuns.length === clues.length && actualRuns.every((v, i) => v === clues[i])) {
+          return new Set();
+        }
+        const errSet = new Set();
+        if (actualRuns.length === clues.length) {
+          // 1:1 비교: 예) clues=[2,3,5], actual=[2,3,4] -> index 2 ('5')만 진한 빨간색!
+          for (let i = 0; i < clues.length; i++) {
+            if (actualRuns[i] !== clues[i]) errSet.add(i);
+          }
+          return errSet;
+        }
+        // 개수가 다를 때: 왼쪽/오른쪽에서 일치하는 숫자는 제외하고 불일치 구간 강조
+        let l = 0;
+        while (l < actualRuns.length && l < clues.length && actualRuns[l] === clues[l]) l++;
+        let rA = actualRuns.length - 1, rC = clues.length - 1;
+        while (rA >= l && rC >= l && actualRuns[rA] === clues[rC]) { rA--; rC--; }
+        for (let i = l; i <= rC; i++) errSet.add(i);
+        if (errSet.size === 0) {
+          // 블록 수가 더 많은데 모든 힌트가 양쪽에 흡수된 경우 전체 표시
+          for (let i = 0; i < clues.length; i++) errSet.add(i);
+        }
+        return errSet;
+      }
+
+      function evaluateLineOnAllChecked(type, idx, allowAutoFillX = true) {
+        const isRow = (type === 'row');
+        const checkedArr = isRow ? state.rowChecked[idx] : state.colChecked[idx];
+        const clues = isRow ? state.rowClues[idx] : state.colClues[idx];
+        const errStore = isRow ? state.rowErrIdx : state.colErrIdx;
+
+        const allChecked = checkedArr.every(Boolean);
+        if (!allChecked) {
+          errStore[idx] = new Set();
+          return { ok: true, autoFilled: false };
+        }
+
+        const line = isRow
+          ? state.board[idx]
+          : Array.from({ length: state.n }, (_, r) => state.board[r][idx]);
+        const runs = computeRuns(line);
+        const errs = getLineMismatchedClues(runs, clues);
+        errStore[idx] = errs;
+
+        if (errs.size > 0) {
+          // 오류가 있으면 절대 빈칸에 X를 채우지 않음!
+          return { ok: false, autoFilled: false };
+        }
+
+        // 오류가 없을 때만 남은 빈칸을 ✕로 쏵 채움!
+        let filledAny = false;
+        if (allowAutoFillX) {
+          for (let k = 0; k < state.n; k++) {
+            const r = isRow ? idx : k;
+            const c = isRow ? k : idx;
+            if (state.board[r][c] === 0) {
+              state.board[r][c] = 2;
+              filledAny = true;
+            }
+          }
+        }
+        return { ok: true, autoFilled: filledAny };
+      }
+
+      function handleClueClick(type, lineIdx, clueIdx) {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        sound.ensureCtx();
+        pushUndo();
+
+        const checkedArr = (type === 'row') ? state.rowChecked[lineIdx] : state.colChecked[lineIdx];
+        checkedArr[clueIdx] = !checkedArr[clueIdx];
+
+        const res = evaluateLineOnAllChecked(type, lineIdx, true);
+        if (!res.ok) {
+          sound.sfxError();
+          showToast('⚠️ 이 줄의 칠해진 칸 개수가 힌트와 맞지 않습니다!', 'err');
+        } else if (res.autoFilled) {
+          sound.sfxLineOk();
+        } else {
+          sound.sfxX();
+        }
+        renderBoard(false);
+        checkAutoComplete();
+      }
+
+      /* ================= 보드 반응형 사이징 (보드 최대화!) ================= */
+      function resizeBoard() {
+        const n = state.n;
+        const wsW = el.workspace.clientWidth;
+        const wsH = el.workspace.clientHeight;
+        const ctrlH = el.bottomControls.offsetHeight || 96;
+        if (wsW <= 0 || wsH <= 0) return;
+
+        const maxRowClues = Math.max(1, ...state.rowClues.map(a => a.length));
+        const maxColClues = Math.max(1, ...state.colClues.map(a => a.length));
+
+        // 힌트 영역이 차지하는 셀 배수 추정 (숫자 1개당 ~0.62셀 폭/높이)
+        const clueFactorW = Math.max(1.5, maxRowClues * 0.62 + 0.35);
+        const clueFactorH = Math.max(1.5, maxColClues * 0.62 + 0.35);
+
+        const availW = wsW - 14;
+        const availH = wsH - ctrlH - 18;
+
+        const cellW = Math.floor(availW / (n + clueFactorW));
+        const cellH = Math.floor(availH / (n + clueFactorH));
+        const maxCap = (n === 5) ? 58 : (n === 10 ? 38 : 29);
+        const cell = Math.max(15, Math.min(maxCap, cellW, cellH));
+        const clueFont = Math.max(9, Math.min(16, Math.round(cell * 0.48)));
+
+        el.ngWrapper.style.setProperty('--cell-size', `${cell}px`);
+        el.ngWrapper.style.setProperty('--clue-font', `${clueFont}px`);
+        el.ngGrid.style.gridTemplateColumns = `repeat(${n}, ${cell}px)`;
+        el.ngGrid.style.gridTemplateRows = `repeat(${n}, ${cell}px)`;
+        el.ngColClues.style.gridTemplateColumns = `repeat(${n}, ${cell}px)`;
+        el.ngRowClues.style.gridTemplateRows = `repeat(${n}, ${cell}px)`;
+      }
+
+      /* ================= 보드 & 힌트 렌더링 ================= */
+      function renderBoard(masked = false) {
+        const n = state.n;
+
+        // 1) 상단 열 힌트
+        el.ngColClues.innerHTML = '';
+        for (let c = 0; c < n; c++) {
+          const strip = document.createElement('div');
+          strip.className = 'col-clue-strip';
+          if (c % 2 === 1) strip.classList.add('alt');
+          if ((c + 1) % 5 === 0 && c < n - 1) strip.classList.add('five-right');
+          if (c === n - 1) strip.classList.add('edge-right');
+          if (state.kbCursor.visible && state.kbCursor.c === c) strip.classList.add('active-line');
+
+          if (!masked) {
+            state.colClues[c].forEach((num, ci) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'clue-num';
+              if (state.colChecked[c][ci]) btn.classList.add('checked');
+              if (state.colErrIdx[c] && state.colErrIdx[c].has(ci)) btn.classList.add('clue-err');
+              btn.textContent = String(num);
+              btn.addEventListener('click', () => handleClueClick('col', c, ci));
+              strip.appendChild(btn);
+            });
+          } else {
+            const sp = document.createElement('span'); sp.className = 'clue-num'; sp.textContent = '?';
+            strip.appendChild(sp);
+          }
+          el.ngColClues.appendChild(strip);
+        }
+
+        // 2) 좌측 행 힌트
+        el.ngRowClues.innerHTML = '';
+        for (let r = 0; r < n; r++) {
+          const strip = document.createElement('div');
+          strip.className = 'row-clue-strip';
+          if (r % 2 === 1) strip.classList.add('alt');
+          if ((r + 1) % 5 === 0 && r < n - 1) strip.classList.add('five-bottom');
+          if (r === n - 1) strip.classList.add('edge-bottom');
+          if (state.kbCursor.visible && state.kbCursor.r === r) strip.classList.add('active-line');
+
+          if (!masked) {
+            state.rowClues[r].forEach((num, ci) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'clue-num';
+              if (state.rowChecked[r][ci]) btn.classList.add('checked');
+              if (state.rowErrIdx[r] && state.rowErrIdx[r].has(ci)) btn.classList.add('clue-err');
+              btn.textContent = String(num);
+              btn.addEventListener('click', () => handleClueClick('row', r, ci));
+              strip.appendChild(btn);
+            });
+          } else {
+            const sp = document.createElement('span'); sp.className = 'clue-num'; sp.textContent = '?';
+            strip.appendChild(sp);
+          }
+          el.ngRowClues.appendChild(strip);
+        }
+
+        // 3) 메인 격자
+        el.ngGrid.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'ng-cell';
+            if ((c + 1) % 5 === 0 && c < n - 1) cell.classList.add('five-right');
+            if ((r + 1) % 5 === 0 && r < n - 1) cell.classList.add('five-bottom');
+            if (c === n - 1) cell.classList.add('edge-right');
+            if (r === n - 1) cell.classList.add('edge-bottom');
+
+            if (!masked) {
+              const v = state.board[r][c];
+              if (v === 1) cell.classList.add('filled');
+              else if (v === 2) cell.classList.add('marked-x');
+              if (state.kbCursor.visible && state.kbCursor.r === r && state.kbCursor.c === c) {
+                cell.classList.add('kb-cursor');
+              }
+            }
+            frag.appendChild(cell);
+          }
+        }
+        el.ngGrid.appendChild(frag);
+
+        el.btnUndo.disabled = (state.undoStack.length === 0);
+        el.btnRedo.disabled = (state.redoStack.length === 0);
+      }
+
+      /* 빠른 단일 셀 시각 갱신 (드래그 중 DOM 재생성 없이 부드럽게) */
+      function updateCellDOM(r, c) {
+        const node = el.ngGrid.children[r * state.n + c];
+        if (!node) return;
+        const v = state.board[r][c];
+        node.classList.toggle('filled', v === 1);
+        node.classList.toggle('marked-x', v === 2);
+      }
+
+      /* ================= Undo / Redo ================= */
+      function makeSnapshot() {
+        return {
+          board: state.board.map(row => row.slice()),
+          rowChecked: state.rowChecked.map(arr => arr.slice()),
+          colChecked: state.colChecked.map(arr => arr.slice())
+        };
+      }
+
+      function pushUndo(snap = null) {
+        state.undoStack.push(snap || makeSnapshot());
+        if (state.undoStack.length > 150) state.undoStack.shift();
+        state.redoStack = [];
+      }
+
+      function restoreSnapshot(snap) {
+        state.board = snap.board.map(row => row.slice());
+        state.rowChecked = snap.rowChecked.map(arr => arr.slice());
+        state.colChecked = snap.colChecked.map(arr => arr.slice());
+        for (let r = 0; r < state.n; r++) evaluateLineOnAllChecked('row', r, false);
+        for (let c = 0; c < state.n; c++) evaluateLineOnAllChecked('col', c, false);
+        renderBoard(false);
+      }
+
+      function handleUndo() {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        if (state.undoStack.length === 0) return;
+        state.redoStack.push(makeSnapshot());
+        restoreSnapshot(state.undoStack.pop());
+        sound.sfxX();
+      }
+
+      function handleRedo() {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        if (state.redoStack.length === 0) return;
+        state.undoStack.push(makeSnapshot());
+        restoreSnapshot(state.redoStack.pop());
+        sound.sfxX();
+      }
+
+      function handleResetCurrent() {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        pushUndo();
+        state.board = Array.from({ length: state.n }, () => new Array(state.n).fill(0));
+        state.rowChecked = state.rowClues.map(arr => new Array(arr.length).fill(false));
+        state.colChecked = state.colClues.map(arr => new Array(arr.length).fill(false));
+        state.rowErrIdx = Array.from({ length: state.n }, () => new Set());
+        state.colErrIdx = Array.from({ length: state.n }, () => new Set());
+        sound.sfxX();
+        renderBoard(false);
+        showToast('보드를 초기화했습니다.');
+      }
+
+      /* ================= 포인터 드래그 (축 잠금 + 보간 + 카운터 표시) ================= */
+      function pointerToCell(e) {
+        const rect = el.ngGrid.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const c = Math.floor((x / rect.width) * state.n);
+        const r = Math.floor((y / rect.height) * state.n);
+        return {
+          r: Math.max(0, Math.min(state.n - 1, r)),
+          c: Math.max(0, Math.min(state.n - 1, c))
+        };
+      }
+
+      function applyDragCell(r, c, isStart = false) {
+        const d = state.drag;
+        const key = r * state.n + c;
+        if (d.visited.has(key)) return;
+        d.visited.add(key);
+
+        const cur = state.board[r][c];
+        let next = cur;
+        if (d.action === 0) {
+          // 지우기 모드: 시작 칸과 같은 상태만 지움
+          if (cur === d.startVal) next = 0;
+        } else {
+          // 칠하기(1) 또는 엑스(2): 시작 칸은 덮어쓰고, 드래그 중에는 빈칸(0)만 칠함(기존 표시 보호)
+          if (isStart || cur === 0) next = d.action;
+        }
+
+        if (next !== cur) {
+          state.board[r][c] = next;
+          d.changedAny = true;
+          updateCellDOM(r, c);
+        }
+      }
+
+      el.ngGrid.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      el.ngGrid.addEventListener('pointerdown', (e) => {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        if (e.button !== 0 && e.button !== 2) return;
+        e.preventDefault();
+        sound.ensureCtx();
+        state.kbCursor.visible = false;
+
+        const { r, c } = pointerToCell(e);
+        const desired = (e.button === 2) ? 2 : (state.tool === 'x' ? 2 : 1);
+        const cur = state.board[r][c];
+        const action = (cur === desired) ? 0 : desired;
+
+        state.drag = {
+          active: true,
+          pointerId: e.pointerId,
+          startR: r,
+          startC: c,
+          lastR: r,
+          lastC: c,
+          axis: null,
+          action,
+          startVal: cur,
+          changedAny: false,
+          visited: new Set(),
+          snapshot: makeSnapshot()
+        };
+
+        try { el.ngGrid.setPointerCapture(e.pointerId); } catch {}
+        applyDragCell(r, c, true);
+        el.ngCorner.textContent = '1칸';
+        el.ngCorner.style.color = '#fde047';
+        if (action === 1) sound.sfxFill();
+        else sound.sfxX();
+      });
+
+      el.ngGrid.addEventListener('pointermove', (e) => {
+        const d = state.drag;
+        if (!d.active || e.pointerId !== d.pointerId) return;
+        e.preventDefault();
+        const raw = pointerToCell(e);
+
+        // 첫 이동 시 가로/세로 축 잠금!
+        if (d.axis === null && (raw.r !== d.startR || raw.c !== d.startC)) {
+          const dr = Math.abs(raw.r - d.startR);
+          const dc = Math.abs(raw.c - d.startC);
+          d.axis = (dr >= dc) ? 'col' : 'row';
+        }
+
+        const r = (d.axis === 'row') ? d.startR : raw.r;
+        const c = (d.axis === 'col') ? d.startC : raw.c;
+
+        // 빠른 드래그 시 중간 칸 보간
+        if (r !== d.lastR || c !== d.lastC) {
+          const steps = Math.max(Math.abs(r - d.lastR), Math.abs(c - d.lastC));
+          for (let s = 1; s <= steps; s++) {
+            const ir = d.lastR + Math.round(((r - d.lastR) * s) / steps);
+            const ic = d.lastC + Math.round(((c - d.lastC) * s) / steps);
+            applyDragCell(ir, ic, false);
+          }
+          d.lastR = r;
+          d.lastC = c;
+          const span = (d.axis === 'row')
+            ? Math.abs(c - d.startC) + 1
+            : (d.axis === 'col' ? Math.abs(r - d.startR) + 1 : 1);
+          el.ngCorner.textContent = `${span}칸`;
+        }
+      });
+
+      function finishDrag(e) {
+        const d = state.drag;
+        if (!d.active || (e && e.pointerId !== d.pointerId)) return;
+        d.active = false;
+        el.ngCorner.textContent = state.tool === 'fill' ? '■' : '✕';
+        el.ngCorner.style.color = state.tool === 'fill' ? '#38bdf8' : '#f43f5e';
+
+        if (d.changedAny) {
+          pushUndo(d.snapshot);
+          // 변경된 줄에 대해 이미 모든 숫자가 체크되어 있다면 재검증
+          const touchedRows = new Set();
+          const touchedCols = new Set();
+          d.visited.forEach(k => {
+            touchedRows.add(Math.floor(k / state.n));
+            touchedCols.add(k % state.n);
+          });
+          touchedRows.forEach(r => evaluateLineOnAllChecked('row', r, true));
+          touchedCols.forEach(c => evaluateLineOnAllChecked('col', c, true));
+          renderBoard(false);
+          checkAutoComplete();
+        }
+      }
+
+      el.ngGrid.addEventListener('pointerup', finishDrag);
+      el.ngGrid.addEventListener('pointercancel', finishDrag);
+
+      /* ================= 체크 버튼 & 자동 클리어 ================= */
+      function handleCheckButton() {
+        if ((state.screen !== 'playing' && state.screen !== 'tutorial') || state.pausedByHelp) return;
+        sound.ensureCtx();
+        let hasWrong = false;
+        for (let r = 0; r < state.n; r++) {
+          for (let c = 0; c < state.n; c++) {
+            const v = state.board[r][c];
+            if (v === 1 && state.solution[r][c] !== 1) { hasWrong = true; break; }
+            if (v === 2 && state.solution[r][c] === 1) { hasWrong = true; break; }
+          }
+          if (hasWrong) break;
+        }
+        if (hasWrong) {
+          sound.sfxError();
+          showToast('❌ 틀린 칸(잘못 칠했거나 잘못 ✕한 칸)이 있습니다!', 'err');
+        } else {
+          sound.sfxLineOk();
+          showToast('⭕ 현재까지 이상 없습니다!', 'ok');
+        }
+      }
+
+      function checkAutoComplete() {
+        const n = state.n;
+        for (let r = 0; r < n; r++) {
+          const runs = computeRuns(state.board[r]);
+          const cl = state.rowClues[r];
+          if (runs.length !== cl.length || runs.some((v, i) => v !== cl[i])) return;
+        }
+        for (let c = 0; c < n; c++) {
+          const col = Array.from({ length: n }, (_, r) => state.board[r][c]);
+          const runs = computeRuns(col);
+          const cl = state.colClues[c];
+          if (runs.length !== cl.length || runs.some((v, i) => v !== cl[i])) return;
+        }
+        finishPuzzle();
+      }
+
+      /* ================= 시작 & 타이머 ================= */
+      function stopTimer() { if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; } }
+
+      function startTimerLoop() {
+        stopTimer();
+        state.lastTickTs = performance.now();
+        function tick(ts) {
+          if (state.screen !== 'playing') return;
+          if (!state.pausedByHelp) {
+            state.elapsedMs += Math.min(200, ts - state.lastTickTs);
+            el.hudTimer.textContent = formatTime(state.elapsedMs, false);
+          }
+          state.lastTickTs = ts;
+          state.rafId = requestAnimationFrame(tick);
+        }
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function setupPuzzleBoard(solGrid) {
+        const n = solGrid.length;
+        state.n = n;
+        state.solution = solGrid.map(row => row.slice());
+        state.board = Array.from({ length: n }, () => new Array(n).fill(0));
+        state.rowClues = solGrid.map(row => computeRuns(row));
+        state.colClues = Array.from({ length: n }, (_, c) => computeRuns(solGrid.map(row => row[c])));
+        state.rowChecked = state.rowClues.map(arr => new Array(arr.length).fill(false));
+        state.colChecked = state.colClues.map(arr => new Array(arr.length).fill(false));
+        state.rowErrIdx = Array.from({ length: n }, () => new Set());
+        state.colErrIdx = Array.from({ length: n }, () => new Set());
+        state.undoStack = [];
+        state.redoStack = [];
+        state.kbCursor = { r: 0, c: 0, visible: false };
+        state.pausedByHelp = false;
+        state.elapsedMs = 0;
+        setTool('fill');
+      }
+
+      function showGameScreenCommon() {
+        el.homeScreen.classList.add('hidden');
+        el.modalResult.classList.add('hidden');
+        el.modalRanking.classList.add('hidden');
+        el.modalHelp.classList.add('hidden');
+        el.gameScreen.classList.remove('hidden');
+        renderBoard(false);
+        requestAnimationFrame(() => { resizeBoard(); setTimeout(resizeBoard, 60); });
+        sound.startBgm();
+      }
+
+      function startRandomMode(modeKey) {
+        sound.ensureCtx();
+        stopTimer();
+        state.screen = 'playing';
+        state.playKind = 'random';
+        state.modeKey = modeKey;
+
+        const sol = generateRandomNonogram(modeKey);
+        setupPuzzleBoard(sol);
+
+        el.hudModePill.textContent = RANDOM_CONFIG[modeKey].label;
+        el.hudModePill.className = 'mode-pill';
+        el.hudTimer.classList.remove('hidden');
+        el.hudTimer.textContent = '00:00';
+        el.tutBanner.classList.add('hidden');
+        el.btnNextPuzzle.classList.remove('hidden');
+
+        try { if (!history.state || history.state.screen !== 'playing') history.pushState({ screen: 'playing' }, ''); } catch {}
+        showGameScreenCommon();
+        startTimerLoop();
+      }
+
+      function startPictureStage(idx) {
+        sound.ensureCtx();
+        stopTimer();
+        const pic = PICTURE_STAGES[idx] || PICTURE_STAGES[0];
+        state.screen = 'playing';
+        state.playKind = 'picture';
+        state.picIndex = idx;
+
+        setupPuzzleBoard(pic.grid);
+
+        el.hudModePill.textContent = `🎨 그림 ${pic.stage} (${pic.n}×${pic.n})`;
+        el.hudModePill.className = 'mode-pill pic';
+        el.hudTimer.classList.remove('hidden');
+        el.hudTimer.textContent = '00:00';
+        el.tutBanner.classList.add('hidden');
+        el.btnNextPuzzle.classList.add('hidden');
+
+        try { if (!history.state || history.state.screen !== 'playing') history.pushState({ screen: 'playing' }, ''); } catch {}
+        showGameScreenCommon();
+        startTimerLoop();
+      }
+
+      function startTutorial(idx = 0) {
+        sound.ensureCtx();
+        stopTimer();
+        const st = TUTORIAL_STAGES[idx] || TUTORIAL_STAGES[0];
+        state.screen = 'tutorial';
+        state.playKind = 'tutorial';
+        state.tutIndex = idx;
+
+        setupPuzzleBoard(st.grid);
+
+        el.hudModePill.textContent = `🎓 튜토 ${st.step}/${TUTORIAL_STAGES.length}`;
+        el.hudModePill.className = 'mode-pill tut';
+        el.hudTimer.classList.add('hidden');
+        el.tutBanner.classList.remove('hidden');
+        el.tutBanner.innerHTML = `<strong>${st.title}</strong><br />${st.guide}`;
+        el.btnNextPuzzle.classList.add('hidden');
+
+        try { if (!history.state || history.state.screen !== 'tutorial') history.pushState({ screen: 'tutorial' }, ''); } catch {}
+        showGameScreenCommon();
+      }
+
+      /* ================= 클리어 연출 & 랭킹 ================= */
+      function renderPixelPreview(grid, color = '#1e293b') {
+        const n = grid.length;
+        const px = n <= 5 ? 18 : (n <= 10 ? 11 : 8);
+        const box = document.createElement('div');
+        box.className = 'result-preview-grid';
+        box.style.gridTemplateColumns = `repeat(${n}, ${px}px)`;
+        box.style.gridTemplateRows = `repeat(${n}, ${px}px)`;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const d = document.createElement('div');
+            d.style.width = `${px}px`;
+            d.style.height = `${px}px`;
+            d.style.background = grid[r][c] ? color : '#f8fafc';
+            box.appendChild(d);
+          }
+        }
+        el.resultPreviewWrap.innerHTML = '';
+        el.resultPreviewWrap.appendChild(box);
+      }
+
+      function markPictureCleared(picId) {
+        try {
+          const cleared = JSON.parse(localStorage.getItem('heungnogram_cleared_pics') || '[]');
+          if (!cleared.includes(picId)) {
+            cleared.push(picId);
+            localStorage.setItem('heungnogram_cleared_pics', JSON.stringify(cleared));
+          }
+        } catch {}
+      }
+
+      function getClearedPictures() {
+        try { return JSON.parse(localStorage.getItem('heungnogram_cleared_pics') || '[]'); } catch { return []; }
+      }
+
+      async function finishPuzzle() {
+        stopTimer();
+        sound.sfxClear();
+        const kind = state.playKind;
+        state.screen = 'result';
+
+        el.resultRankChecking.classList.add('hidden');
+        el.resultTop10Box.classList.add('hidden');
+        el.resultConfirmBox.classList.add('hidden');
+        el.resultRegisteredMsg.classList.add('hidden');
+        el.resultOutMsg.classList.add('hidden');
+        el.btnResultTutNext.classList.add('hidden');
+        el.btnResultPicNext.classList.add('hidden');
+        el.btnResultNext.classList.add('hidden');
+        el.btnResultRanking.classList.add('hidden');
+        el.nickInput.value = '';
+        state.pendingNick = '';
+        state.isSubmittingRank = false;
+
+        if (kind === 'tutorial') {
+          const st = TUTORIAL_STAGES[state.tutIndex];
+          renderPixelPreview(st.grid, '#10b981');
+          el.resultModeBadge.textContent = `🎓 튜토리얼 ${st.step}/${TUTORIAL_STAGES.length}`;
+          el.resultModeBadge.className = 'mode-pill tut';
+          el.resultHeading.textContent = (state.tutIndex < TUTORIAL_STAGES.length - 1)
+            ? `🎉 ${st.step}단계 완료!`
+            : '🏆 흥노그램 튜토리얼 마스터!';
+          el.resultTime.textContent = 'PASS!';
+          el.resultMeta.textContent = (state.tutIndex < TUTORIAL_STAGES.length - 1)
+            ? '잘하셨어요! 다음 단계로 넘어가 노노그램 요령을 이어서 배워보세요.'
+            : '귀여운 오리 완성! 이제 그림 스테이지나 무한 랜덤 랭킹에 도전해 보세요.';
+
+          if (state.tutIndex < TUTORIAL_STAGES.length - 1) el.btnResultTutNext.classList.remove('hidden');
+          else { el.btnResultNext.textContent = '🎮 5×5 랜덤 시작'; el.btnResultNext.classList.remove('hidden'); }
+          launchConfetti();
+          el.modalResult.classList.remove('hidden');
+          return;
+        }
+
+        if (kind === 'picture') {
+          const pic = PICTURE_STAGES[state.picIndex];
+          markPictureCleared(pic.id);
+          renderHomePictureGrid();
+          renderPixelPreview(pic.grid, pic.color || '#38bdf8');
+          el.resultModeBadge.textContent = `🎨 그림 스테이지 ${pic.stage}`;
+          el.resultModeBadge.className = 'mode-pill pic';
+          el.resultHeading.textContent = `${pic.emoji} 「${pic.title}」 완성!`;
+          el.resultTime.textContent = formatTime(state.elapsedMs, true);
+          el.resultMeta.textContent = `${pic.n}×${pic.n} 그림 퍼즐 클리어!`;
+
+          if (state.picIndex < PICTURE_STAGES.length - 1) el.btnResultPicNext.classList.remove('hidden');
+          launchConfetti();
+          el.modalResult.classList.remove('hidden');
+          return;
+        }
+
+        // 무한 랜덤 모드 클리어 + Top 10 랭킹 판정
+        renderPixelPreview(state.solution, '#38bdf8');
+        el.resultModeBadge.textContent = RANDOM_CONFIG[state.modeKey].label;
+        el.resultModeBadge.className = 'mode-pill';
+        el.resultHeading.textContent = '🎉 퍼즐 클리어!';
+        el.resultTime.textContent = formatTime(state.elapsedMs, true);
+        el.resultMeta.textContent = `${RANDOM_CONFIG[state.modeKey].label} 최단 기록`;
+
+        el.btnResultNext.textContent = '🔀 다음 문제 풀기';
+        el.btnResultNext.classList.remove('hidden');
+        el.btnResultRanking.classList.remove('hidden');
+        el.resultRankChecking.classList.remove('hidden');
+        el.modalResult.classList.remove('hidden');
+
+        const list = await rankDB.fetchAll(state.modeKey);
+        el.resultRankChecking.classList.add('hidden');
+        const clearMs = Math.round(state.elapsedMs);
+        const projectedRank = list.filter(r => r.timeMs <= clearMs).length + 1;
+
+        if (projectedRank <= 10) {
+          el.resultCongratsMsg.textContent = `🎉 축하합니다! 최단 시간 ${projectedRank}위 달성!`;
+          el.resultTop10Box.classList.remove('hidden');
+          launchConfetti();
+          setTimeout(() => el.nickInput.focus(), 140);
+        } else {
+          el.resultOutMsg.classList.remove('hidden');
+        }
+      }
+
+      function handleNickPrecheck(e) {
+        e.preventDefault();
+        const nick = el.nickInput.value.trim();
+        if (!nick) return;
+        state.pendingNick = nick;
+        el.resultTop10Box.classList.add('hidden');
+        el.resultConfirmText.textContent = `"${nick}"(으)로 랭킹에 등록할까요?`;
+        el.resultConfirmBox.classList.remove('hidden');
+      }
+
+      function handleNickEdit() {
+        el.resultConfirmBox.classList.add('hidden');
+        el.resultTop10Box.classList.remove('hidden');
+        el.nickInput.value = state.pendingNick;
+        el.nickInput.focus();
+      }
+
+      async function handleNickFinalSubmit() {
+        if (state.isSubmittingRank || !state.pendingNick) return;
+        state.isSubmittingRank = true;
+        el.btnNickFinal.disabled = true;
+        el.btnNickEdit.disabled = true;
+        el.btnNickFinal.textContent = '등록 중...';
+
+        const nick = state.pendingNick;
+        const insertedId = await rankDB.addRecord(state.modeKey, nick, state.elapsedMs);
+        state.lastSubmittedId = insertedId;
+
+        const updated = await rankDB.fetchAll(state.modeKey);
+        const idx = updated.findIndex(item => item.id === insertedId);
+        const finalRank = idx >= 0 ? idx + 1 : 10;
+
+        el.resultConfirmBox.classList.add('hidden');
+        el.resultRegisteredMsg.classList.remove('hidden');
+        el.resultRegisteredText.textContent = `🏆 "${nick}"님, ${finalRank}위로 명예의 전당에 등록되었습니다!`;
+
+        el.btnNickFinal.disabled = false;
+        el.btnNickEdit.disabled = false;
+        el.btnNickFinal.textContent = '✅ 최종 등록';
+        state.pendingNick = '';
+      }
+
+      /* ================= 홈 그림 버튼 생성 ================= */
+      function renderHomePictureGrid() {
+        const cleared = getClearedPictures();
+        el.picGrid.innerHTML = '';
+        PICTURE_STAGES.forEach((pic, idx) => {
+          const isClr = cleared.includes(pic.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pic-btn' + (isClr ? ' cleared' : '');
+          btn.innerHTML = `
+            <span class="p-top">${pic.n}×${pic.n} ${isClr ? '✅' : ''}</span>
+            <span class="p-name">${isClr ? pic.emoji + ' ' + pic.title : '❓ 그림 ' + pic.stage}</span>
+            <span class="p-sub">${pic.timeHint}</span>
+          `;
+          btn.addEventListener('click', () => startPictureStage(idx));
+          el.picGrid.appendChild(btn);
+        });
+      }
+
+      /* ================= 도움말 & 홈 & 랭킹 ================= */
+      function openHelpModal() {
+        if (state.screen === 'playing') { state.pausedByHelp = true; renderBoard(true); }
+        el.modalHelp.classList.remove('hidden');
+      }
+
+      function closeHelpModal() {
+        el.modalHelp.classList.add('hidden');
+        if (state.pausedByHelp) {
+          state.pausedByHelp = false;
+          renderBoard(false);
+          state.lastTickTs = performance.now();
+        }
+      }
+
+      function goHome(fromPopstate = false) {
+        stopTimer();
+        sound.stopBgm();
+        el.modalResult.classList.add('hidden');
+        el.modalRanking.classList.add('hidden');
+        el.modalHelp.classList.add('hidden');
+        el.gameScreen.classList.add('hidden');
+        el.homeScreen.classList.remove('hidden');
+        el.homeScreen.scrollTop = 0;
+        state.screen = 'home';
+        if (!fromPopstate) {
+          try { if (!history.state || history.state.screen !== 'home') history.pushState({ screen: 'home' }, ''); } catch {}
+        }
+      }
+
+      async function openRankingModal(tab = state.rankTab) {
+        sound.ensureCtx();
+        sound.sfxRanking();
+        state.rankTab = RANDOM_CONFIG[tab] ? tab : '10r';
+        el.modalRanking.classList.remove('hidden');
+        updateRankTabs();
+        await renderRankings();
+      }
+
+      function updateRankTabs() {
+        document.querySelectorAll('[data-rank-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.rankTab === state.rankTab);
+        });
+      }
+
+      async function renderRankings() {
+        const colSpan = state.adminUnlocked ? 4 : 3;
+        el.rankTheadRow.innerHTML = `
+          <th style="width: 18%;">순위</th>
+          <th style="width: 42%;">닉네임</th>
+          <th style="width: 24%;">최단 기록</th>
+          ${state.adminUnlocked ? '<th style="width: 16%;">관리</th>' : ''}
+        `;
+        el.adminPanel.classList.toggle('hidden', !state.adminUnlocked);
+        el.adminConfirmBox.classList.add('hidden');
+        el.rankTbody.innerHTML = `<tr><td colspan="${colSpan}" style="opacity:0.7;">불러오는 중...</td></tr>`;
+
+        const list = await rankDB.fetchAll(state.rankTab);
+        const top10 = list.slice(0, 10);
+        el.rankDbStatus.textContent = state.offlineMode
+          ? '⚠️ 오프라인 모드 (이 기기 임시 저장)'
+          : `🟢 ${RANDOM_CONFIG[state.rankTab].label} 실시간 최단시간 Top 10`;
+
+        if (top10.length === 0) {
+          el.rankTbody.innerHTML = `<tr><td colspan="${colSpan}" style="opacity:0.6; padding:22px 0;">아직 등록된 기록이 없습니다. 첫 1위에 도전하세요!</td></tr>`;
+          return;
+        }
+
+        const medals = ['🥇 1위', '🥈 2위', '🥉 3위'];
+        el.rankTbody.innerHTML = '';
+        top10.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          if (idx === 0) tr.classList.add('top1');
+          else if (idx === 1) tr.classList.add('top2');
+          else if (idx === 2) tr.classList.add('top3');
+          if (item.id === state.lastSubmittedId) tr.classList.add('highlight-me');
+
+          const c1 = document.createElement('td'); c1.textContent = medals[idx] || `${idx + 1}위`;
+          const c2 = document.createElement('td'); c2.textContent = item.name;
+          const c3 = document.createElement('td');
+          c3.style.color = '#38bdf8'; c3.style.fontVariantNumeric = 'tabular-nums';
+          c3.textContent = formatTime(item.timeMs, true);
+          tr.append(c1, c2, c3);
+
+          if (state.adminUnlocked) {
+            const c4 = document.createElement('td');
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'admin-del-btn'; b.textContent = '삭제';
+            b.addEventListener('click', async () => {
+              b.disabled = true;
+              await rankDB.deleteEntry(state.rankTab, item.id);
+              await renderRankings();
+            });
+            c4.appendChild(b); tr.appendChild(c4);
+          }
+          el.rankTbody.appendChild(tr);
+        });
+      }
+
+      function launchConfetti() {
+        const canvas = el.confettiCanvas;
+        canvas.classList.remove('hidden');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const ctx = canvas.getContext('2d');
+        const colors = ['#10b981', '#38bdf8', '#facc15', '#f43f5e', '#a855f7'];
+        const pieces = Array.from({ length: 85 }, () => ({
+          x: canvas.width * (0.2 + Math.random() * 0.6), y: canvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 11 - 4,
+          size: 6 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 14
+        }));
+        let frames = 0;
+        function step() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const p of pieces) {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vrot;
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+            ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+          if (++frames < 110) requestAnimationFrame(step);
+          else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.classList.add('hidden'); }
+        }
+        requestAnimationFrame(step);
+      }
+
+      /* ================= PC 키보드 단축키 ================= */
+      function toggleCellByKeyboard(targetVal) {
+        const { r, c } = state.kbCursor;
+        state.kbCursor.visible = true;
+        sound.ensureCtx();
+        pushUndo();
+        state.board[r][c] = (state.board[r][c] === targetVal) ? 0 : targetVal;
+        if (state.board[r][c] === 1) sound.sfxFill();
+        else sound.sfxX();
+        evaluateLineOnAllChecked('row', r, true);
+        evaluateLineOnAllChecked('col', c, true);
+        renderBoard(false);
+        checkAutoComplete();
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        if (!e.ctrlKey && !e.altKey && !e.metaKey && e.code === 'KeyF') {
+          e.preventDefault(); toggleFullscreen(); return;
+        }
+        if (state.screen !== 'playing' && state.screen !== 'tutorial') return;
+        if (state.pausedByHelp) return;
+
+        if ((e.ctrlKey || e.metaKey) && ((e.key.toLowerCase() === 'z' && e.shiftKey) || e.key.toLowerCase() === 'y')) {
+          e.preventDefault(); handleRedo(); return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          e.preventDefault(); handleUndo(); return;
+        }
+        if (e.key === 'ArrowUp') { e.preventDefault(); state.kbCursor.visible = true; state.kbCursor.r = (state.kbCursor.r + state.n - 1) % state.n; renderBoard(false); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); state.kbCursor.visible = true; state.kbCursor.r = (state.kbCursor.r + 1) % state.n; renderBoard(false); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); state.kbCursor.visible = true; state.kbCursor.c = (state.kbCursor.c + state.n - 1) % state.n; renderBoard(false); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); state.kbCursor.visible = true; state.kbCursor.c = (state.kbCursor.c + 1) % state.n; renderBoard(false); }
+        else if (e.code === 'Space' || e.code === 'KeyZ' || e.key === 'Enter') { e.preventDefault(); toggleCellByKeyboard(1); }
+        else if (e.code === 'KeyX') { e.preventDefault(); toggleCellByKeyboard(2); }
+      });
+
+      /* ================= 이벤트 바인딩 ================= */
+      document.querySelectorAll('[data-random-mode]').forEach(btn => {
+        btn.addEventListener('click', () => startRandomMode(btn.dataset.randomMode));
+      });
+      el.btnStartTutorial.addEventListener('click', () => startTutorial(0));
+      el.btnHomeRanking.addEventListener('click', () => openRankingModal(state.modeKey));
+      el.btnHomeMute.addEventListener('click', () => sound.setMute(!sound.muted));
+      el.btnHomeHelp.addEventListener('click', openHelpModal);
+
+      el.btnGameFs.addEventListener('click', toggleFullscreen);
+      el.btnGameMute.addEventListener('click', () => sound.setMute(!sound.muted));
+      el.btnGameHome.addEventListener('click', () => goHome());
+      el.btnGameHelp.addEventListener('click', openHelpModal);
+      el.btnHelpClose.addEventListener('click', closeHelpModal);
+
+      el.btnToolFill.addEventListener('click', () => { setTool('fill'); sound.sfxFill(); });
+      el.btnToolX.addEventListener('click', () => { setTool('x'); sound.sfxX(); });
+      el.btnUndo.addEventListener('click', handleUndo);
+      el.btnRedo.addEventListener('click', handleRedo);
+      el.btnCheck.addEventListener('click', handleCheckButton);
+      el.btnReset.addEventListener('click', handleResetCurrent);
+      el.btnNextPuzzle.addEventListener('click', () => { if (state.playKind === 'random') startRandomMode(state.modeKey); });
+
+      el.nickForm.addEventListener('submit', handleNickPrecheck);
+      el.btnNickEdit.addEventListener('click', handleNickEdit);
+      el.btnNickFinal.addEventListener('click', handleNickFinalSubmit);
+      el.btnResultTutNext.addEventListener('click', () => startTutorial(state.tutIndex + 1));
+      el.btnResultPicNext.addEventListener('click', () => startPictureStage(state.picIndex + 1));
+      el.btnResultNext.addEventListener('click', () => {
+        if (el.btnResultNext.textContent.includes('5×5')) startRandomMode('5r');
+        else startRandomMode(state.modeKey);
+      });
+      el.btnResultRanking.addEventListener('click', () => openRankingModal(state.modeKey));
+      el.btnResultHome.addEventListener('click', () => goHome());
+
+      document.querySelectorAll('[data-rank-tab]').forEach(btn => {
+        btn.addEventListener('click', () => { state.rankTab = btn.dataset.rankTab; updateRankTabs(); renderRankings(); });
+      });
+      el.btnRankRefresh.addEventListener('click', renderRankings);
+      el.btnRankClose.addEventListener('click', () => el.modalRanking.classList.add('hidden'));
+      el.btnOpenAdmin.addEventListener('click', () => {
+        if (state.adminUnlocked) { state.adminUnlocked = false; renderRankings(); return; }
+        el.pinInput.value = ''; el.pinError.classList.add('hidden');
+        el.modalPin.classList.remove('hidden');
+        setTimeout(() => el.pinInput.focus(), 60);
+      });
+      el.pinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (el.pinInput.value.trim() === ADMIN_PIN) { state.adminUnlocked = true; el.modalPin.classList.add('hidden'); renderRankings(); }
+        else { el.pinError.classList.remove('hidden'); el.pinInput.value = ''; el.pinInput.focus(); }
+      });
+      el.btnPinCancel.addEventListener('click', () => el.modalPin.classList.add('hidden'));
+      el.btnAdminLock.addEventListener('click', () => { state.adminUnlocked = false; renderRankings(); });
+      el.btnAdminResetMode.addEventListener('click', () => {
+        state.pendingAdminAction = 'mode';
+        el.adminConfirmText.textContent = `${RANDOM_CONFIG[state.rankTab].label} 랭킹을 초기화할까요?`;
+        el.adminConfirmBox.classList.remove('hidden');
+      });
+      el.btnAdminResetAll.addEventListener('click', () => {
+        state.pendingAdminAction = 'all';
+        el.adminConfirmText.textContent = '흥노그램 전체 모드 랭킹을 모두 삭제할까요?';
+        el.adminConfirmBox.classList.remove('hidden');
+      });
+      el.btnAdminConfirmNo.addEventListener('click', () => { state.pendingAdminAction = null; el.adminConfirmBox.classList.add('hidden'); });
+      el.btnAdminConfirmYes.addEventListener('click', async () => {
+        const act = state.pendingAdminAction; state.pendingAdminAction = null;
+        el.adminConfirmBox.classList.add('hidden');
+        if (act === 'mode') await rankDB.clearMode(state.rankTab);
+        else if (act === 'all') await rankDB.clearAll();
+        await renderRankings();
+      });
+
+      window.addEventListener('resize', () => { if (state.screen === 'playing' || state.screen === 'tutorial') resizeBoard(); });
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => { if (state.screen === 'playing' || state.screen === 'tutorial') resizeBoard(); }).observe(el.workspace);
+      }
+
+      try { history.replaceState({ screen: 'home' }, ''); } catch {}
+      window.addEventListener('popstate', () => {
+        if (!el.modalPin.classList.contains('hidden')) { el.modalPin.classList.add('hidden'); return; }
+        if (!el.modalHelp.classList.contains('hidden')) { closeHelpModal(); return; }
+        if (!el.modalRanking.classList.contains('hidden')) { el.modalRanking.classList.add('hidden'); return; }
+        if (state.screen !== 'home') goHome(true);
+      });
+
+      renderHomePictureGrid();
+      setTool('fill');
+    })();
+  </script>
+</body>
+</html>
+Refining mathematical puzzle game controls
