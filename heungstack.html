@@ -169,7 +169,7 @@
 
     /* 좌측: 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵/컨셉 정보 카드) */
     .opponents-panel {
-      flex: 1.05 1 0; max-width: 450px; min-width: 260px; min-height: 0;
+      flex: 1.15 1 0; max-width: 500px; min-width: 280px; min-height: 0;
       background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
       padding: 6px; display: flex; flex-direction: column; overflow: hidden;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
@@ -197,20 +197,38 @@
     .opp-card.team-B { border-top: 3.5px solid var(--teamB); }
     .opp-card.team-C { border-top: 3.5px solid var(--teamC); }
 
-    /* 6번째 칸: 현재 맵 컨셉 카드 */
+    /* 6번째 칸: 현재 시각 · 중독방지 이용시간 · 맵 컨셉 카드 */
     .opp-map-info-card {
-      background: linear-gradient(180deg, rgba(16, 44, 108, 0.9), rgba(7, 17, 42, 0.95));
-      border: 1.5px solid rgba(96, 165, 250, 0.45);
-      border-radius: 10px; padding: 6px 5px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; gap: 4px; min-height: 0; overflow: hidden;
+      background: linear-gradient(180deg, rgba(16, 44, 108, 0.94), rgba(7, 17, 42, 0.98));
+      border: 1.5px solid rgba(96, 165, 250, 0.5);
+      border-radius: 10px; padding: 5px 5px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      text-align: center; gap: 3px; min-height: 0; overflow: hidden;
     }
+    .clock-widget {
+      width: 100%;
+      background: rgba(4, 9, 23, 0.88);
+      border: 1px solid rgba(96, 165, 250, 0.36);
+      border-radius: 7px;
+      padding: 4px 3px;
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+    }
+    .clock-now {
+      font-size: 0.78rem; font-weight: 900; color: #ffffff;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    }
+    .clock-session {
+      font-size: 0.62rem; font-weight: 800; color: #86efac;
+      font-variant-numeric: tabular-nums;
+    }
+    .clock-session.warn { color: #fde047; }
+    .clock-session.over { color: #fda4af; }
     .opp-map-info-card .m-tag {
-      font-size: 0.58rem; font-weight: 900; padding: 1px 6px; border-radius: 999px;
+      font-size: 0.56rem; font-weight: 900; padding: 1px 6px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
     }
-    .opp-map-info-card .m-title { font-size: 0.76rem; font-weight: 900; color: #fde047; word-break: keep-all; }
-    .opp-map-info-card .m-desc { font-size: 0.62rem; color: #bfdbfe; line-height: 1.3; word-break: keep-all; }
+    .opp-map-info-card .m-title { font-size: 0.74rem; font-weight: 900; color: #fde047; word-break: keep-all; }
+    .opp-map-info-card .m-desc { font-size: 0.59rem; color: #bfdbfe; line-height: 1.25; word-break: keep-all; }
 
     .opp-hdr {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2px;
@@ -266,19 +284,36 @@
     }
 
     .side-col {
-      width: 94px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; min-height: 0;
+      width: 138px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; min-height: 0;
     }
     .hud-box {
-      background: var(--panel-dark); border: 1.5px solid rgba(96, 165, 250, 0.35);
-      border-radius: 10px; padding: 5px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: var(--panel-dark); border: 1.5px solid rgba(96, 165, 250, 0.38);
+      border-radius: 11px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
     }
-    .hud-lbl { font-size: 0.64rem; font-weight: 900; color: #93c5fd; letter-spacing: 0.05em; }
-    .hud-val { font-size: 0.94rem; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
+    .hud-lbl { font-size: 0.72rem; font-weight: 900; color: #93c5fd; letter-spacing: 0.05em; }
+    .hud-val { font-size: 1.02rem; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
     .hud-val.gold { color: #fde047; }
     .hud-val.cyan { color: #38bdf8; }
 
-    #hold-canvas { width: 82px; height: 66px; background: #040917; border-radius: 7px; display: block; }
-    #next-canvas { width: 84px; height: 194px; background: #040917; border-radius: 7px; display: block; }
+    #hold-canvas { width: 122px; height: 98px; background: #040917; border-radius: 8px; display: block; }
+    #next-canvas { width: 124px; height: 282px; background: #040917; border-radius: 8px; display: block; }
+
+    /* 오리지널 아케이드 마스코트 카드 (흥몽이) */
+    .mascot-box {
+      flex: 1 1 0; min-height: 78px;
+      background: linear-gradient(180deg, rgba(14, 37, 88, 0.9), rgba(7, 17, 42, 0.95));
+      border: 1.5px solid rgba(147, 197, 253, 0.36);
+      border-radius: 11px; padding: 5px 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      overflow: hidden;
+    }
+    .mascot-svg-wrap { width: 80px; height: 64px; display: flex; align-items: center; justify-content: center; }
+    .mascot-svg-wrap svg { width: 100%; height: 100%; display: block; }
+    .mascot-bubble {
+      font-size: 0.64rem; font-weight: 900; color: #fde047;
+      background: rgba(4, 9, 23, 0.85); border: 1px solid rgba(253, 224, 71, 0.4);
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
 
     .my-slot-banner {
       background: rgba(7, 17, 42, 0.9); border: 1.5px solid #fde047; border-radius: 9px;
@@ -552,8 +587,11 @@
       .opp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 3px; }
       .opp-card { padding: 2px; }
       .opp-hdr { font-size: 0.52rem; }
-      .opp-map-info-card .m-desc { display: none; }
-      .opp-map-info-card .m-title { font-size: 0.62rem; }
+      .opp-map-info-card .m-desc, .opp-map-info-card .m-tag { display: none; }
+      .opp-map-info-card .m-title { font-size: 0.56rem; }
+      .clock-now { font-size: 0.6rem; }
+      .clock-session { font-size: 0.5rem; }
+      .mascot-box { display: none; }
       .my-stage-frame { padding: 5px; gap: 5px; }
       .side-col { width: 66px; gap: 4px; }
       #hold-canvas { width: 56px; height: 46px; }
@@ -707,7 +745,7 @@
           <div class="side-col">
             <div class="hud-box">
               <span class="hud-lbl">HOLD (C)</span>
-              <canvas id="hold-canvas" width="96" height="78"></canvas>
+              <canvas id="hold-canvas" width="128" height="102"></canvas>
             </div>
             <div class="hud-box">
               <span class="hud-lbl" id="stat-1-lbl">SCORE</span>
@@ -718,8 +756,8 @@
               <span class="hud-val cyan" id="stat-2-val">0</span>
             </div>
             <div class="hud-box">
-              <span class="hud-lbl">TIME</span>
-              <span class="hud-val" id="stat-3-val">00:00</span>
+              <span class="hud-lbl">SPEED / TIME</span>
+              <span class="hud-val" id="stat-3-val" style="font-size:0.86rem;">Lv.1 · 00:00</span>
             </div>
             <div class="my-slot-banner" id="my-slot-banner">1번 · 나</div>
           </div>
@@ -745,7 +783,11 @@
           <div class="side-col">
             <div class="hud-box" style="flex:0 0 auto;">
               <span class="hud-lbl">NEXT</span>
-              <canvas id="next-canvas" width="96" height="220"></canvas>
+              <canvas id="next-canvas" width="128" height="292"></canvas>
+            </div>
+            <div class="mascot-box" id="mascot-box">
+              <div class="mascot-svg-wrap" id="mascot-svg-wrap"></div>
+              <div class="mascot-bubble" id="mascot-bubble">흥몽이 응원중!</div>
             </div>
           </div>
         </div>
@@ -1302,7 +1344,7 @@
           if (this.canPlace(this.cur.type, this.cur.rot, this.cur.x + dx, this.cur.y + dy)) {
             this.cur.x += dx; this.cur.y += dy;
             if (dx !== 0) this.lastWasRotate = false;
-            if (this.isGrounded() && this.lockMoves < 12) { this.lockTimer = 0; this.lockMoves++; }
+            if (this.isGrounded() && this.lockMoves < this.getMaxLockMoves()) { this.lockTimer = 0; this.lockMoves++; }
             return true;
           }
           return false;
@@ -1317,7 +1359,7 @@
             if (this.canPlace(this.cur.type, to, this.cur.x + kx, this.cur.y + ky)) {
               this.cur.rot = to; this.cur.x += kx; this.cur.y += ky;
               this.lastWasRotate = true;
-              if (this.isGrounded() && this.lockMoves < 12) { this.lockTimer = 0; this.lockMoves++; }
+              if (this.isGrounded() && this.lockMoves < this.getMaxLockMoves()) { this.lockTimer = 0; this.lockMoves++; }
               return true;
             }
           }
@@ -1469,21 +1511,63 @@
           return 0;
         }
 
+        getEffectiveSpeedLevel() {
+          if (this.isPractice || gamePhase !== 'playing' || !gameStartAt) return this.level;
+          const elapsedSec = Math.max(0, (Date.now() - gameStartAt) / 1000);
+          // 25초마다 +1단계, 90초 이후에는 12초마다 급가속!
+          let timeBonus = Math.floor(elapsedSec / 25);
+          if (elapsedSec > 90) timeBonus += Math.floor((elapsedSec - 90) / 12);
+          // 최후의 2인 생존 시 45초 경과 후 서든데스 가속 +2!
+          if (sessionKind !== 'solo' && elapsedSec > 45 && countAliveCompetitors() <= 2) {
+            timeBonus += 2;
+          }
+          return Math.min(20, this.level + timeBonus);
+        }
+
         getGravityMs() {
           const now = Date.now();
-          if (this.debuffs.speedUntil > now) return 75;
+          if (this.debuffs.speedUntil > now) return 45;
           if (this.debuffs.waterUntil > now) return 1850;
-          return Math.max(85, 760 - (this.level - 1) * 52);
+          const lv = this.getEffectiveSpeedLevel();
+          if (lv >= 17) return 0; // 20G 즉시 바닥 낙하!
+          if (lv >= 13) return Math.max(10, 48 - (lv - 13) * 11);
+          return Math.max(55, 760 - (lv - 1) * 58);
+        }
+
+        getLockDelayMs() {
+          const lv = this.getEffectiveSpeedLevel();
+          if (lv >= 17) return 240;
+          if (lv >= 14) return 310;
+          if (lv >= 9)  return 400;
+          return 520;
+        }
+
+        getMaxLockMoves() {
+          const lv = this.getEffectiveSpeedLevel();
+          if (lv >= 17) return 4;
+          if (lv >= 14) return 6;
+          if (lv >= 9)  return 9;
+          return 12;
         }
 
         stepTime(dtMs) {
           if (!this.alive || !this.cur) return null;
-          this.dropTimer += dtMs;
-          if (this.dropTimer >= this.getGravityMs()) { this.dropTimer = 0; this.move(0, 1); }
+          const grav = this.getGravityMs();
+          if (grav === 0) {
+            while (this.move(0, 1)) {}
+          } else {
+            this.dropTimer += dtMs;
+            if (this.dropTimer >= grav) {
+              this.dropTimer = 0;
+              this.move(0, 1);
+            }
+          }
           if (this.isGrounded()) {
             this.lockTimer += dtMs;
-            if (this.lockTimer >= 520) return this.lockPiece();
-          } else this.lockTimer = 0;
+            if (this.lockTimer >= this.getLockDelayMs()) return this.lockPiece();
+          } else {
+            this.lockTimer = 0;
+          }
           return null;
         }
       }
@@ -1633,15 +1717,15 @@
         hCtx.clearRect(0, 0, el.holdCanvas.width, el.holdCanvas.height);
         if (eng && eng.hold && gamePhase !== 'waiting') {
           hCtx.globalAlpha = eng.holdUsed ? 0.4 : 1;
-          renderPieceMini(hCtx, eng.hold, el.holdCanvas.width / 2, el.holdCanvas.height / 2, 20);
+          renderPieceMini(hCtx, eng.hold, el.holdCanvas.width / 2, el.holdCanvas.height / 2, 28);
           hCtx.globalAlpha = 1;
         }
         const nCtx = el.nextCanvas.getContext('2d');
         nCtx.clearRect(0, 0, el.nextCanvas.width, el.nextCanvas.height);
         if (!eng || gamePhase === 'waiting') return;
-        renderPieceMini(nCtx, eng.queue[0], el.nextCanvas.width / 2, 42, 21);
-        renderPieceMini(nCtx, eng.queue[1], el.nextCanvas.width / 2, 118, 17);
-        renderPieceMini(nCtx, eng.queue[2], el.nextCanvas.width / 2, 182, 15);
+        renderPieceMini(nCtx, eng.queue[0], el.nextCanvas.width / 2, 54, 30);
+        renderPieceMini(nCtx, eng.queue[1], el.nextCanvas.width / 2, 154, 23);
+        renderPieceMini(nCtx, eng.queue[2], el.nextCanvas.width / 2, 240, 20);
       }
 
       function renderMiniBoard(board20, canvas) {
@@ -1785,6 +1869,8 @@
         myStageFrame: document.getElementById('my-stage-frame'),
         holdCanvas: document.getElementById('hold-canvas'),
         nextCanvas: document.getElementById('next-canvas'),
+        mascotSvgWrap: document.getElementById('mascot-svg-wrap'),
+        mascotBubble: document.getElementById('mascot-bubble'),
         stat1Lbl: document.getElementById('stat-1-lbl'),
         stat1Val: document.getElementById('stat-1-val'),
         stat2Lbl: document.getElementById('stat-2-lbl'),
@@ -1865,7 +1951,9 @@
       let myEngine = null;
       let botEngines = [];
       let oppCanvases = {};
+      const pageOpenedAt = Date.now();
       let gameStartAt = 0;
+      let lastMascotMood = '';
       let rafId = null;
       let lastTickTs = 0;
       let botAccMs = {};
@@ -1924,8 +2012,8 @@
         const oppH = (isMob && !el.opponentsPanel.classList.contains('hidden')) ? 78 : 0;
         const dockH = el.itemDock.classList.contains('hidden') ? 0 : 62;
         const availH = Math.max(220, wrap.height - oppH - dockH - 22);
-        const hudSideW = isMob ? 156 : 224;
-        const otherPanelsW = (!isMob && !el.opponentsPanel.classList.contains('hidden')) ? 520 : 0;
+        const hudSideW = isMob ? 156 : 314;
+        const otherPanelsW = (!isMob && !el.opponentsPanel.classList.contains('hidden')) ? 540 : 0;
         const availW = Math.max(120, wrap.width - hudSideW - otherPanelsW - 24);
 
         let boardH = Math.floor(Math.min(availH, availW * 2));
@@ -1974,6 +2062,80 @@
       function fmtTime(ms) {
         const sec = Math.max(0, Math.floor(ms / 1000));
         return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      }
+
+      function countAliveCompetitors() {
+        if (sessionKind === 'solo') return 1;
+        if (sessionKind === 'room_online') {
+          return getActivePlayers(room).filter(p => isOnlinePlayerAlive(p.id)).length;
+        }
+        let cnt = (myEngine && gamePhase === 'playing' && myEngine.alive) ? 1 : 0;
+        botEngines.forEach(b => { if (b.alive) cnt++; });
+        return cnt;
+      }
+
+      function formatClockAndSession() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const totalMin = Math.floor((Date.now() - pageOpenedAt) / 60000);
+        const hPart = Math.floor(totalMin / 60);
+        const mPart = totalMin % 60;
+        const durTxt = hPart > 0 ? `이용 ${hPart}시간 ${mPart}분` : `이용 ${mPart}분째`;
+        const cls = totalMin >= 60 ? 'over' : (totalMin >= 40 ? 'warn' : '');
+        return { timeStr: `${hh}:${mm}:${ss}`, durTxt, cls };
+      }
+
+      function getMascotSvg(mood) {
+        // 100% 오리지널 귀여운 날다람쥐 아케이드 마스코트 '흥몽이'
+        const cheek = mood === 'happy' ? '#fb7185' : (mood === 'panic' ? '#38bdf8' : '#fda4af');
+        const eyes = mood === 'happy'
+          ? `<path d="M35 35 L40 31 L45 35" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/><path d="M55 35 L60 31 L65 35" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>`
+          : (mood === 'panic'
+            ? `<circle cx="40" cy="34" r="4.2" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="40" cy="34" r="1.6" fill="#0f172a"/><circle cx="60" cy="34" r="4.2" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="60" cy="34" r="1.6" fill="#0f172a"/><path d="M74 22 Q78 28 74 32 Q70 28 74 22 Z" fill="#38bdf8"/>`
+            : `<circle cx="40" cy="34" r="3.4" fill="#0f172a"/><circle cx="38.8" cy="32.8" r="1.1" fill="#fff"/><circle cx="60" cy="34" r="3.4" fill="#0f172a"/><circle cx="58.8" cy="32.8" r="1.1" fill="#fff"/>`);
+        const mouth = mood === 'happy'
+          ? `<path d="M45 41 Q50 48 55 41 Z" fill="#f43f5e"/>`
+          : (mood === 'panic'
+            ? `<ellipse cx="50" cy="43" rx="4.5" ry="5.5" fill="#f43f5e"/>`
+            : `<path d="M45 40 Q48 43 50 40 Q52 43 55 40" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>`);
+        return `<svg viewBox="0 0 100 80" aria-hidden="true">
+          <path d="M24 56 C4 50, 4 22, 24 18 C34 16, 38 28, 32 42 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+          <ellipse cx="33" cy="18" rx="7" ry="10" transform="rotate(-18 33 18)" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <ellipse cx="67" cy="18" rx="7" ry="10" transform="rotate(18 67 18)" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+          <ellipse cx="50" cy="42" rx="24" ry="22" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M44 21 Q50 15 56 21" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="33" cy="40" rx="4.5" ry="3" fill="${cheek}" opacity="0.75"/>
+          <ellipse cx="67" cy="40" rx="4.5" ry="3" fill="${cheek}" opacity="0.75"/>
+          ${eyes}
+          ${mouth}
+          <ellipse cx="39" cy="54" rx="4.5" ry="3.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
+          <ellipse cx="61" cy="54" rx="4.5" ry="3.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
+        </svg>`;
+      }
+
+      function updateMascotState() {
+        if (!el.mascotSvgWrap) return;
+        let mood = 'idle';
+        let msg = '흥몽이 응원중!';
+        if (gamePhase === 'playing' && myEngine) {
+          const h = myEngine.getStackHeight();
+          if (myEngine.debuffs.waterUntil > Date.now()) { mood = 'panic'; msg = '어푸어푸 수중전!'; }
+          else if (h >= 14) { mood = 'panic'; msg = '으악 너무 높아!!'; }
+          else if (myEngine.combo >= 3) { mood = 'happy'; msg = `${myEngine.combo}연쇄 대박!!`; }
+          else if (myEngine.getEffectiveSpeedLevel() >= 12) { mood = 'panic'; msg = '초고속 스퍼트!!'; }
+          else { mood = 'idle'; msg = '침착하게 쌓자!'; }
+        } else if (gamePhase === 'practice') {
+          mood = 'happy'; msg = '연습 모드 가동!';
+        } else if (gamePhase === 'ko_spectate') {
+          mood = 'panic'; msg = '다음 판 복수하자!';
+        }
+        if (mood !== lastMascotMood) {
+          lastMascotMood = mood;
+          el.mascotSvgWrap.innerHTML = getMascotSvg(mood);
+        }
+        el.mascotBubble.textContent = msg;
       }
 
       /* ================= 콜아웃 & 사망 관전 오버레이 ================= */
@@ -2181,13 +2343,20 @@
           oppCanvases[p.id] = { card, canvas, koBadge: card.querySelector('.opp-ko-badge') };
         }
 
-        // 6번째 칸: 현재 맵 컨셉 정보 카드!
+        // 6번째 칸: 현재 시각 · 중독방지 이용시간 · 맵 컨셉 카드!
+        const clk = formatClockAndSession();
         const infoCard = document.createElement('div');
         infoCard.className = 'opp-map-info-card';
         infoCard.innerHTML = `
-          <span class="m-tag">${room.itemMode ? '🎁 아이템전' : '⚔️ 노템전'}</span>
-          <div class="m-title">🗺️ ${mInfo.name}</div>
-          <div class="m-desc">${mInfo.concept}</div>
+          <div class="clock-widget">
+            <div class="clock-now" id="live-clock-now">🕒 ${clk.timeStr}</div>
+            <div class="clock-session ${clk.cls}" id="live-clock-session">${clk.durTxt}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:2px; min-height:0;">
+            <span class="m-tag">${room.itemMode ? '🎁 아이템전' : '⚔️ 노템전'}</span>
+            <div class="m-title">🗺️ ${mInfo.name}</div>
+            <div class="m-desc">${mInfo.concept}</div>
+          </div>
         `;
         el.oppGrid.appendChild(infoCard);
 
@@ -2611,10 +2780,12 @@
 
       function updateBots(dt) {
         const speedMap = { easy: 1150, normal: 650, hard: 330 };
+        const elapsedSec = gameStartAt ? Math.max(0, (Date.now() - gameStartAt) / 1000) : 0;
+        const rushFactor = Math.max(0.45, 1 - Math.floor(elapsedSec / 30) * 0.14);
         botEngines.forEach(b => {
           if (!b.alive) return;
           botAccMs[b.id] = (botAccMs[b.id] || 0) + dt;
-          const mult = b.debuffs.waterUntil > Date.now() ? 1.8 : 1;
+          const mult = (b.debuffs.waterUntil > Date.now() ? 1.8 : 1) * rushFactor;
           if (botAccMs[b.id] >= (speedMap[b.botDiff] || 650) * mult) {
             botAccMs[b.id] = 0;
             const res = botStep(b);
@@ -2626,21 +2797,42 @@
         });
       }
 
+      let prevShownSpeedLv = 1;
       function updateStatsHUD() {
+        const clk = formatClockAndSession();
+        const cNowEl = document.getElementById('live-clock-now');
+        const cSesEl = document.getElementById('live-clock-session');
+        if (cNowEl) cNowEl.textContent = `🕒 ${clk.timeStr}`;
+        if (cSesEl) {
+          cSesEl.textContent = clk.durTxt;
+          cSesEl.className = `clock-session ${clk.cls}`;
+        }
+        updateMascotState();
+
         if (!myEngine) return;
         const elapsed = (gamePhase === 'playing' || gamePhase === 'practice') ? (Date.now() - gameStartAt) : 0;
+        const spdLv = myEngine.getEffectiveSpeedLevel();
+        if (gamePhase === 'playing' && spdLv > prevShownSpeedLv) {
+          prevShownSpeedLv = spdLv;
+          if (spdLv >= 4) {
+            showSimpleCallout(spdLv >= 17 ? '🔥 MAX 20G!!' : `⚡ SPEED UP! (Lv.${spdLv})`, 850);
+          }
+        } else if (gamePhase !== 'playing') {
+          prevShownSpeedLv = 1;
+        }
+
         if (myEngine.soloMode === 'sprint40') {
           el.stat1Lbl.textContent = '남은줄'; el.stat1Val.textContent = String(Math.max(0, 40 - myEngine.lines));
           el.stat2Lbl.textContent = 'LINES'; el.stat2Val.textContent = `${myEngine.lines}/40`;
-          el.stat3Val.textContent = fmtTime(elapsed);
+          el.stat3Val.textContent = `Lv.${spdLv} · ${fmtTime(elapsed)}`;
         } else if (myEngine.soloMode === 'ultra2m') {
           el.stat1Lbl.textContent = 'SCORE'; el.stat1Val.textContent = myEngine.score.toLocaleString();
           el.stat2Lbl.textContent = 'LINES'; el.stat2Val.textContent = String(myEngine.lines);
-          el.stat3Val.textContent = fmtTime(Math.max(0, 120000 - elapsed));
+          el.stat3Val.textContent = `Lv.${spdLv} · ${fmtTime(Math.max(0, 120000 - elapsed))}`;
         } else {
           el.stat1Lbl.textContent = 'SCORE'; el.stat1Val.textContent = myEngine.score.toLocaleString();
           el.stat2Lbl.textContent = 'LINES'; el.stat2Val.textContent = String(myEngine.lines);
-          el.stat3Val.textContent = fmtTime(elapsed);
+          el.stat3Val.textContent = `Lv.${spdLv} · ${fmtTime(elapsed)}`;
         }
       }
 
