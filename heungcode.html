@@ -1,4 +1,5 @@
-
+r" />
+  <title>흥코드 - 흥수학 놀이터</title>
   <meta name="theme-color" content="#0b1120" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
@@ -401,13 +402,29 @@
       border: 2px dashed #334155; border-radius: 14px; padding: 16px; gap: 6px;
     }
 
-    /* 하단 고정 액션 바 */
-    .bottom-action-bar {
+    /* 질문 패널 하단 확정 버튼 */
+    .ask-confirm-bar {
       flex: 0 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      display: flex;
     }
+    .ask-confirm-bar .primary-btn { width: 100%; }
+
+    .mini-submit-btn {
+      border: none;
+      background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(225, 29, 72, 0.35);
+      transition: transform 0.1s ease, filter 0.14s ease;
+    }
+    .mini-submit-btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .mini-submit-btn:active:not(:disabled) { transform: scale(0.96); }
+    .mini-submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     /* ===== 우측 추리노트 (컴팩트 메모장 + 내/상대 질문 로그) ===== */
     .note-col {
@@ -451,18 +468,34 @@
     .mini-btn.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
 
     .tracker-wrap { display: flex; flex-direction: column; gap: 3px; }
-    .tracker-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+    .tracker-grid { display: grid; grid-template-columns: 32px repeat(10, minmax(0, 1fr)); gap: 3px; align-items: center; }
+    .tracker-grid.no-bulk { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .tk-bulk-btn {
+      height: 25px; border-radius: 5px; font-size: 0.62rem; font-weight: 900;
+      font-family: inherit; cursor: pointer; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.08s ease, opacity 0.12s ease;
+    }
+    .tk-bulk-btn:active { transform: scale(0.92); }
+    .tk-bulk-btn.B { background: #0f172a; color: #f87171; border: 1.5px solid #64748b; }
+    .tk-bulk-btn.W { background: #e2e8f0; color: #dc2626; border: 1.5px solid #94a3b8; }
+    .tk-bulk-btn.all-elim { opacity: 0.55; box-shadow: inset 0 0 0 1.5px #f59e0b; }
+
     .tk-tile {
       height: 25px; border-radius: 5px; font-size: 0.72rem; font-weight: 900;
       font-family: inherit; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.1s ease, transform 0.08s ease;
     }
+    .tk-tile:active:not(:disabled) { transform: scale(0.92); }
     .tk-tile.B { background: #1e293b; color: #ffffff; border: 1.5px solid #64748b; }
     .tk-tile.W { background: #f8fafc; color: #0f172a; border: 1.5px solid #94a3b8; }
     .tk-tile.G { background: #10b981; color: #ffffff; border: 1.5px solid #6ee7b7; }
     .tk-tile.elim { opacity: 0.2; text-decoration: line-through; }
-    .tk-tile.mine { opacity: 0.26; outline: 1.5px dashed #f59e0b; outline-offset: -2px; }
-    .tk-tile.in-slot { box-shadow: 0 0 0 2px #fde047; }
+    .tk-tile.fixed-used { opacity: 0.28; outline: 1.5px solid #38bdf8; outline-offset: -2px; }
+    .tk-tile.mine { opacity: 0.22; outline: 1.5px dashed #f59e0b; outline-offset: -2px; }
+    .tk-tile.in-slot { opacity: 1 !important; box-shadow: 0 0 0 2px #fde047; }
+    .tk-tile:disabled { cursor: not-allowed; }
 
     /* ===== 질문·답변 로그 (PC: 내 질문 | 상대 질문 2열 분할, 모바일/솔로: 탭 전환) ===== */
     .logs-pane { flex: 1 1 0; min-height: 0; padding: 8px 9px; gap: 6px; }
@@ -564,23 +597,35 @@
     }
     .rule-list strong { color: #7dd3fc; }
 
-    .guess-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .guess-slot {
-      height: 60px; border-radius: 11px; border: 2px dashed rgba(148, 163, 184, 0.35);
-      background: rgba(10, 15, 28, 0.85);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      cursor: pointer;
+    .guess-warn {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid #ef4444;
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-align: center;
+      word-break: keep-all;
     }
-    .guess-slot.active { border-style: solid; border-color: #fde047; background: rgba(250, 204, 21, 0.1); }
-    .guess-picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-    .gp-btn {
-      height: 36px; border-radius: 8px; font-size: 0.86rem; font-weight: 900; font-family: inherit;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    .guess-log-box {
+      background: rgba(10, 15, 28, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 11px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 128px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
-    .gp-btn.B { background: #1e293b; color: #ffffff; border: 1.5px solid #64748b; }
-    .gp-btn.W { background: #f8fafc; color: #0f172a; border: 1.5px solid #94a3b8; }
-    .gp-btn.G { background: #10b981; color: #ffffff; border: 1.5px solid #6ee7b7; }
-    .gp-btn:disabled { opacity: 0.24; cursor: not-allowed; }
+    .guess-log-hdr {
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #7dd3fc;
+      margin-bottom: 2px;
+    }
 
     .result-box {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(16, 185, 129, 0.16));
@@ -786,9 +831,12 @@
             <span style="font-size:0.72rem; color:#94a3b8;" id="opp-status-badge"></span>
           </div>
           <div class="q-grid" id="q-grid"></div>
+          <div class="ask-confirm-bar">
+            <button type="button" class="primary-btn" id="btn-confirm-q" disabled>📨 선택한 질문 확정</button>
+          </div>
         </div>
 
-        <!-- 우측: 추리노트 (컴팩트 메모장 + 내 질문/상대 질문 로그) -->
+        <!-- 우측: 추리노트 (컴팩트 메모장 + 제출 버튼 + 내/상대 로그) -->
         <div class="note-col">
           <div class="pane notepad-pane" id="pane-memo">
             <div class="pane-head">
@@ -796,6 +844,7 @@
               <div class="mini-seg">
                 <button type="button" class="mini-btn" id="btn-memo-slot-clear">칸 비우기</button>
                 <button type="button" class="mini-btn" id="btn-memo-clear">↺ 초기화</button>
+                <button type="button" class="mini-submit-btn" id="btn-open-guess">🔓 제출</button>
               </div>
             </div>
             <div class="slots-row" id="memo-slots"></div>
@@ -805,7 +854,7 @@
                 <button type="button" class="mini-btn" id="btn-memo-fix">확정 지정</button>
                 <button type="button" class="mini-btn" id="btn-memo-elim">소거(✕)</button>
               </div>
-              <span style="font-size:0.66rem; color:#64748b; font-weight:700;">칸 클릭 후 아래 타일 선택</span>
+              <span style="font-size:0.65rem; color:#64748b; font-weight:700;">검✕/흰✕: 색 일괄소거</span>
             </div>
             <div class="tracker-wrap">
               <div class="tracker-grid" id="tracker-row-top"></div>
@@ -837,12 +886,6 @@
           </div>
         </div>
       </div>
-
-      <!-- 하단 고정 액션 바 (어느 탭에 있든 바로 확정/정답 제출 가능) -->
-      <div class="bottom-action-bar">
-        <button type="button" class="primary-btn" id="btn-confirm-q" disabled>📨 선택한 질문 확정</button>
-        <button type="button" class="primary-btn rose-btn" id="btn-open-guess">🔓 정답 제출 (5개)</button>
-      </div>
     </section>
   </div>
 
@@ -856,25 +899,39 @@
     </div>
   </div>
 
-  <!-- ==================== 정답 제출 모달 ==================== -->
+  <!-- ==================== 정답 제출 모달 (메모장 그대로 복사 + 내 로그) ==================== -->
   <div id="modal-guess" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h2 class="modal-title">🔓 정답 제출 (타일 5개)</h2>
-      <p style="margin:0; font-size:0.78rem; color:#94a3b8; text-align:center; word-break:keep-all;">
-        왼쪽부터 <strong>오름차순</strong> (같은 숫자는 <strong>검정 → 흰색</strong>)으로 자동 정렬됩니다.<br />
-        오답이어도 내 패는 공개되지 않고 이번 턴만 소모됩니다.
+    <div class="modal-card" style="max-width: 500px;">
+      <h2 class="modal-title">🔓 정답 제출 (추리 메모장 확인)</h2>
+      <p style="margin:0; font-size:0.76rem; color:#94a3b8; text-align:center; word-break:keep-all;">
+        칸을 누르고 아래 타일을 누르면 <strong>확정</strong>으로 덮어씌워집니다. (취소/오답 시 원래 메모장 후보 유지)
       </p>
-      <div class="guess-slots" id="guess-slots"></div>
+
+      <!-- 메모장과 동일한 5칸 슬롯 -->
+      <div class="slots-row" id="guess-slots"></div>
+
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:0.74rem; color:#cbd5e1; font-weight:800;">타일 5장을 고르세요</span>
-        <div style="display:flex; gap:5px;">
-          <button type="button" class="mini-btn" id="btn-guess-from-memo">📝 메모 확정값 불러오기</button>
-          <button type="button" class="mini-btn" id="btn-guess-clear">초기화</button>
+        <span style="font-size:0.72rem; color:#cbd5e1; font-weight:800;">선택한 칸에 확정할 타일 선택</span>
+        <div class="mini-seg">
+          <button type="button" class="mini-btn" id="btn-guess-slot-clear">선택 칸 비우기</button>
+          <button type="button" class="mini-btn" id="btn-guess-reset-memo">↺ 메모 상태 복원</button>
         </div>
       </div>
-      <div class="guess-picker" id="guess-picker"></div>
+
+      <!-- 메모장과 동일한 10×2 타일판 -->
+      <div class="tracker-wrap">
+        <div class="tracker-grid no-bulk" id="guess-row-top"></div>
+        <div class="tracker-grid no-bulk" id="guess-row-bot"></div>
+      </div>
+
+      <!-- 오름차순 / 중복 경고 배너 -->
+      <div id="guess-warn" class="guess-warn hidden"></div>
+
+      <!-- 내 질문·답변 로그 요약 (마지막 결정 참고용) -->
+      <div class="guess-log-box" id="guess-log-box"></div>
+
       <div class="dual-btn-row">
-        <button type="button" class="icon-btn" id="btn-guess-cancel" style="padding:11px;">취소</button>
+        <button type="button" class="icon-btn" id="btn-guess-cancel" style="padding:10px;">취소</button>
         <button type="button" class="primary-btn rose-btn" id="btn-guess-submit" disabled>✅ 이 5장으로 제출!</button>
       </div>
     </div>
@@ -1139,7 +1196,7 @@
         {
           step: 1,
           title: '1단계 · 타일 구성과 오름차순 정렬 익히기',
-          guide: '타일은 오름차순 정렬이며, 같은 숫자면 검정이 왼쪽·흰색이 오른쪽입니다(5는 초록!). 아래 정답 [1검, 3검, 3흰, 5초, 8흰]을 「🔓 정답 제출」로 직접 입력해 보세요!',
+          guide: '타일은 오름차순 정렬이며, 같은 숫자면 검정이 왼쪽·흰색이 오른쪽입니다(5는 초록!). 오른쪽(또는 추리노트 탭) 메모장의 「🔓 제출」을 눌러 [1검, 3검, 3흰, 5초, 8흰]을 입력해 보세요!',
           target: [2, 6, 7, 10, 17],
           table: ['q04', 'q07', 'q13', 'q14', 'q17', 'q18'],
           preLog: [{ round: 0, q: '튜토리얼 힌트', a: '1검 · 3검 · 3흰 · 5초 · 8흰 순서대로 제출해 보세요!' }]
@@ -1165,7 +1222,7 @@
         {
           step: 4,
           title: '4단계 · 실전 미니 암호 해독!',
-          guide: '이제 힌트 없이 직접 질문을 골라 숨겨진 5개 타일을 해독해 보세요! 메모장에 확정해 두면 정답 제출 시 「메모 확정값 불러오기」로 한 번에 입력할 수 있습니다.',
+          guide: '이제 힌트 없이 직접 질문을 골라 숨겨진 5개 타일을 해독해 보세요! 메모장에 후보·확정을 정리한 뒤 메모장 우측 상단의 「🔓 제출」을 누르면 그대로 불러와 제출할 수 있습니다.',
           target: [4, 7, 10, 16, 19],
           table: ['q02', 'q03', 'q04', 'q06', 'q07', 'q13'],
           preLog: []
@@ -1350,9 +1407,12 @@
         btnChoiceCancel: document.getElementById('btn-choice-cancel'),
         modalGuess: document.getElementById('modal-guess'),
         guessSlots: document.getElementById('guess-slots'),
-        btnGuessFromMemo: document.getElementById('btn-guess-from-memo'),
-        btnGuessClear: document.getElementById('btn-guess-clear'),
-        guessPicker: document.getElementById('guess-picker'),
+        btnGuessSlotClear: document.getElementById('btn-guess-slot-clear'),
+        btnGuessResetMemo: document.getElementById('btn-guess-reset-memo'),
+        guessRowTop: document.getElementById('guess-row-top'),
+        guessRowBot: document.getElementById('guess-row-bot'),
+        guessWarn: document.getElementById('guess-warn'),
+        guessLogBox: document.getElementById('guess-log-box'),
         btnGuessCancel: document.getElementById('btn-guess-cancel'),
         btnGuessSubmit: document.getElementById('btn-guess-submit'),
         modalRules: document.getElementById('modal-rules'),
@@ -1389,7 +1449,7 @@
       let game = null;
       let aiCandidates = [];
       let selectedQ = null;
-      let guessSelection = [];
+      let guessDraft = null;
       let timerRafId = null;
       let timeoutHandledRound = -1;
       let toastTimer = null;
@@ -1480,6 +1540,27 @@
         el.btnMemoElim.classList.toggle('active', memo.mode === 'elim');
       }
 
+      function getFixedSet(slotsArr) {
+        const s = new Set();
+        slotsArr.forEach(sl => { if (sl.fixed !== null) s.add(sl.fixed); });
+        return s;
+      }
+
+      function toggleColorBulkElim(colorCode) {
+        // 해당 색(B 또는 W) 타일 중 내 패와 확정 지정된 타일을 제외한 나머지를 한 번에 소거/복구 토글!
+        const myHandSet = new Set((game && game.gmode === 'duel') ? getMyHandIds() : []);
+        const fixedSet = getFixedSet(memo.slots);
+        const targets = ALL_TILES
+          .filter(t => t.color === colorCode && !myHandSet.has(t.id) && !fixedSet.has(t.id))
+          .map(t => t.id);
+        if (targets.length === 0) return;
+        const allElim = targets.every(id => memo.eliminated.has(id));
+        if (allElim) targets.forEach(id => memo.eliminated.delete(id));
+        else targets.forEach(id => memo.eliminated.add(id));
+        sfxTap();
+        renderMemo();
+      }
+
       function renderMemo() {
         el.memoSlots.innerHTML = '';
         memo.slots.forEach((sl, idx) => {
@@ -1500,12 +1581,26 @@
         });
 
         const myHandSet = new Set((game && game.gmode === 'duel') ? getMyHandIds() : []);
+        const fixedSet = getFixedSet(memo.slots);
         const activeSl = memo.slots[memo.activeSlot];
         const topIds = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18];
         const botIds = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
 
-        const buildRow = (container, ids) => {
+        const buildRow = (container, ids, colorCode, bulkLabel) => {
           container.innerHTML = '';
+          // 0 왼쪽에 색 일괄 소거 토글 버튼 배치
+          const targets = ALL_TILES
+            .filter(t => t.color === colorCode && !myHandSet.has(t.id) && !fixedSet.has(t.id))
+            .map(t => t.id);
+          const allElim = targets.length > 0 && targets.every(id => memo.eliminated.has(id));
+          const bulkBtn = document.createElement('button');
+          bulkBtn.type = 'button';
+          bulkBtn.className = `tk-bulk-btn ${colorCode}` + (allElim ? ' all-elim' : '');
+          bulkBtn.textContent = bulkLabel;
+          bulkBtn.title = `${colorCode === 'B' ? '검정' : '흰색'} 타일(내 패·확정 제외) 일괄 소거/복구`;
+          bulkBtn.addEventListener('click', () => toggleColorBulkElim(colorCode));
+          container.appendChild(bulkBtn);
+
           ids.forEach(id => {
             const t = ALL_TILES[id];
             const btn = document.createElement('button');
@@ -1513,9 +1608,10 @@
             btn.className = `tk-tile ${t.color}`;
             if (myHandSet.has(id)) btn.classList.add('mine');
             if (memo.eliminated.has(id)) btn.classList.add('elim');
+            if (fixedSet.has(id)) btn.classList.add('fixed-used');
             if (activeSl.fixed === id || activeSl.cands.has(id)) btn.classList.add('in-slot');
             btn.textContent = String(t.num);
-            btn.title = myHandSet.has(id) ? `${t.label} (내 패)` : t.label;
+            btn.title = myHandSet.has(id) ? `${t.label} (내 패)` : (fixedSet.has(id) ? `${t.label} (확정됨)` : t.label);
             btn.addEventListener('click', () => {
               sfxTap();
               if (memo.mode === 'elim') {
@@ -1534,8 +1630,8 @@
             container.appendChild(btn);
           });
         };
-        buildRow(el.trackerRowTop, topIds);
-        buildRow(el.trackerRowBot, botIds);
+        buildRow(el.trackerRowTop, topIds, 'B', '검✕');
+        buildRow(el.trackerRowBot, botIds, 'W', '흰✕');
       }
 
       /* ================= 플레이어 헬퍼 ================= */
@@ -1738,53 +1834,139 @@
         }
       }
 
-      /* ================= 정답 제출 모달 ================= */
+      /* ================= 정답 제출 모달 (메모장 복사 + 순서/중복 검증 + 내 로그) ================= */
+      function cloneMemoToGuessDraft() {
+        const firstEmpty = memo.slots.findIndex(sl => sl.fixed === null);
+        guessDraft = {
+          activeSlot: firstEmpty >= 0 ? firstEmpty : 0,
+          slots: memo.slots.map(sl => ({
+            fixed: sl.fixed,
+            cands: new Set(sl.cands)
+          }))
+        };
+      }
+
       function openGuessModal() {
         if (!game || game.status !== 'playing') return;
-        guessSelection = [];
+        cloneMemoToGuessDraft();
         renderGuessModal();
         el.modalGuess.classList.remove('hidden');
       }
 
-      function renderGuessModal() {
-        const sorted = sortTileIds(guessSelection);
-        el.guessSlots.innerHTML = '';
-        for (let i = 0; i < 5; i++) {
-          const sl = document.createElement('div');
-          sl.className = 'guess-slot' + (i === sorted.length ? ' active' : '');
-          if (sorted[i] !== undefined) {
-            sl.innerHTML = `<span style="font-size:0.62rem; color:#7dd3fc; font-weight:800;">${i + 1}번</span>${tileBadgeHtml(sorted[i], 'xs')}`;
-            sl.addEventListener('click', () => {
-              guessSelection = guessSelection.filter(id => id !== sorted[i]);
-              sfxTap();
-              renderGuessModal();
-            });
-          } else {
-            sl.innerHTML = `<span style="font-size:0.65rem; color:#64748b; font-weight:800;">${i + 1}번</span>`;
-          }
-          el.guessSlots.appendChild(sl);
+      function validateGuessDraft() {
+        const ids = guessDraft.slots.map(s => s.fixed);
+        if (ids.some(id => id === null)) {
+          const left = ids.filter(id => id === null).length;
+          return { ok: false, warn: `아직 확정되지 않은 칸이 ${left}개 있습니다. 각 칸을 눌러 타일을 확정하세요.` };
         }
+        // 중복 타일 검사
+        if (new Set(ids).size !== 5) {
+          return { ok: false, warn: '⚠️ 같은 타일이 중복으로 들어 있습니다! (초록 5는 윗줄·아랫줄 각 1장씩 따로 선택)' };
+        }
+        // 오름차순 + 동일 숫자는 검정→흰색 검사
+        for (let i = 0; i < 4; i++) {
+          const a = ALL_TILES[ids[i]];
+          const b = ALL_TILES[ids[i + 1]];
+          if (a.num > b.num) {
+            return { ok: false, warn: `⚠️ ${i + 1}번(${a.label})보다 ${i + 2}번(${b.label})이 작습니다! 왼쪽부터 오름차순으로 배치하세요.` };
+          }
+          if (a.num === b.num && a.color === 'W' && b.color === 'B') {
+            return { ok: false, warn: `⚠️ 같은 숫자 ${a.num}은 검정이 왼쪽, 흰색이 오른쪽이어야 합니다!` };
+          }
+        }
+        return { ok: true, warn: '', ids };
+      }
 
-        const myHandSet = new Set((game && game.gmode === 'duel') ? getMyHandIds() : []);
-        el.guessPicker.innerHTML = '';
-        ALL_TILES.forEach(t => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `gp-btn ${t.color}`;
-          const picked = guessSelection.includes(t.id);
-          const blocked = myHandSet.has(t.id);
-          btn.disabled = blocked || (!picked && guessSelection.length >= 5);
-          btn.style.outline = picked ? '2.5px solid #fde047' : '';
-          btn.textContent = `${t.num}${t.color === 'B' ? '검' : (t.color === 'W' ? '흰' : '초')}`;
-          btn.addEventListener('click', () => {
+      function renderGuessModal() {
+        if (!guessDraft) return;
+
+        // 1) 메모장과 완전 동일한 5칸 슬롯 (확정값 + 기존 후보 그대로 표시)
+        el.guessSlots.innerHTML = '';
+        guessDraft.slots.forEach((sl, idx) => {
+          const div = document.createElement('div');
+          div.className = 'memo-slot' + (guessDraft.activeSlot === idx ? ' active' : '');
+          let inner = `<span class="slot-num-hdr">${idx + 1}번</span>`;
+          if (sl.fixed !== null) {
+            inner += tileBadgeHtml(sl.fixed, 'xs');
+          } else if (sl.cands.size > 0) {
+            const sorted = sortTileIds(Array.from(sl.cands));
+            inner += `<div class="slot-cands">${sorted.map(id => `<span class="cand-pill ${ALL_TILES[id].color}">${ALL_TILES[id].num}</span>`).join('')}</div>`;
+          } else {
+            inner += `<span style="font-size:0.64rem; color:#475569; margin-top:6px;">?</span>`;
+          }
+          div.innerHTML = inner;
+          div.addEventListener('click', () => {
+            guessDraft.activeSlot = idx;
             sfxTap();
-            if (picked) guessSelection = guessSelection.filter(x => x !== t.id);
-            else if (guessSelection.length < 5) guessSelection.push(t.id);
             renderGuessModal();
           });
-          el.guessPicker.appendChild(btn);
+          el.guessSlots.appendChild(div);
         });
-        el.btnGuessSubmit.disabled = (guessSelection.length !== 5);
+
+        // 2) 메모장과 동일한 10×2 타일판 (누르면 선택 칸을 확정으로 덮어씀)
+        const myHandSet = new Set((game && game.gmode === 'duel') ? getMyHandIds() : []);
+        const fixedSet = getFixedSet(guessDraft.slots);
+        const activeSl = guessDraft.slots[guessDraft.activeSlot];
+        const topIds = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18];
+        const botIds = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+
+        const buildGuessRow = (container, ids) => {
+          container.innerHTML = '';
+          ids.forEach(id => {
+            const t = ALL_TILES[id];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `tk-tile ${t.color}`;
+            const isMine = myHandSet.has(id);
+            if (isMine) btn.classList.add('mine');
+            if (memo.eliminated.has(id)) btn.classList.add('elim');
+            if (fixedSet.has(id)) btn.classList.add('fixed-used');
+            if (activeSl.fixed === id) btn.classList.add('in-slot');
+            btn.disabled = isMine;
+            btn.textContent = String(t.num);
+            btn.title = isMine ? `${t.label} (내 패)` : t.label;
+            btn.addEventListener('click', () => {
+              sfxTap();
+              if (activeSl.fixed === id) {
+                activeSl.fixed = null;
+              } else {
+                activeSl.fixed = id;
+                // 다음 빈칸으로 자동 포커스 이동해 빠른 입력 지원
+                const nextEmpty = guessDraft.slots.findIndex((s, i) => i > guessDraft.activeSlot && s.fixed === null);
+                if (nextEmpty >= 0) guessDraft.activeSlot = nextEmpty;
+              }
+              renderGuessModal();
+            });
+            container.appendChild(btn);
+          });
+        };
+        buildGuessRow(el.guessRowTop, topIds);
+        buildGuessRow(el.guessRowBot, botIds);
+
+        // 3) 순서 및 중복 검증
+        const v = validateGuessDraft();
+        el.btnGuessSubmit.disabled = !v.ok;
+        const allFiveFilled = guessDraft.slots.every(s => s.fixed !== null);
+        if (!v.ok && allFiveFilled) {
+          el.guessWarn.textContent = v.warn;
+          el.guessWarn.classList.remove('hidden');
+        } else {
+          el.guessWarn.classList.add('hidden');
+        }
+
+        // 4) 내 질문·답변 로그 함께 표시
+        const myLog = (game && game.logs && game.logs[getMyPlayerIdx()]) ? game.logs[getMyPlayerIdx()] : [];
+        if (myLog.length === 0) {
+          el.guessLogBox.innerHTML = `<div class="guess-log-hdr">🔎 내 질문 · 답변 로그 (0건)</div><div style="font-size:0.72rem; color:#64748b;">아직 질문 기록이 없습니다.</div>`;
+        } else {
+          el.guessLogBox.innerHTML = `<div class="guess-log-hdr">🔎 내 질문 · 답변 로그 (${myLog.length}건)</div>` +
+            myLog.slice().reverse().map(item => `
+              <div class="log-item${item.isWrongGuess ? ' guess-wrong' : ''}" style="padding:4px 7px;">
+                <div class="log-q">${item.round > 0 ? `[R${item.round}] ` : ''}${escapeHtml(item.q)}</div>
+                <div class="log-a" style="font-size:0.75rem;">➜ ${escapeHtml(item.a)}</div>
+              </div>
+            `).join('');
+        }
       }
 
       /* ================= 동시 라운드 해결 엔진 ================= */
@@ -2409,19 +2591,25 @@
       });
       el.btnMemoClear.addEventListener('click', () => { resetMemo(); showToast('메모장을 초기화했습니다.'); });
 
-      el.btnGuessFromMemo.addEventListener('click', () => {
-        const fixed = memo.slots.map(s => s.fixed).filter(id => id !== null);
-        const uniq = Array.from(new Set(fixed));
-        if (uniq.length === 0) { showToast('메모장에 확정 지정된 타일이 없어요.'); return; }
-        guessSelection = uniq.slice(0, 5);
+      el.btnGuessSlotClear.addEventListener('click', () => {
+        if (!guessDraft) return;
+        guessDraft.slots[guessDraft.activeSlot].fixed = null;
+        sfxTap();
         renderGuessModal();
       });
-      el.btnGuessClear.addEventListener('click', () => { guessSelection = []; renderGuessModal(); });
+      el.btnGuessResetMemo.addEventListener('click', () => {
+        cloneMemoToGuessDraft();
+        sfxTap();
+        renderGuessModal();
+        showToast('추리 메모장 상태로 복원했습니다.');
+      });
       el.btnGuessCancel.addEventListener('click', () => el.modalGuess.classList.add('hidden'));
       el.btnGuessSubmit.addEventListener('click', () => {
-        if (guessSelection.length !== 5) return;
+        if (!guessDraft) return;
+        const v = validateGuessDraft();
+        if (!v.ok) { showToast(v.warn); return; }
         el.modalGuess.classList.add('hidden');
-        submitMyAction({ type: 'guess', guess: sortTileIds(guessSelection) });
+        submitMyAction({ type: 'guess', guess: v.ids });
       });
 
       el.btnExitGame.addEventListener('click', () => {
