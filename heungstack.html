@@ -11,12 +11,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      /* 딥 코발트 블루 아케이드 테마 */
       --bg-top: #15357a;
       --bg-mid: #0e2558;
       --bg-bot: #071433;
       --panel: linear-gradient(180deg, rgba(24, 58, 130, 0.94) 0%, rgba(13, 35, 84, 0.96) 100%);
-      --panel-dark: rgba(7, 17, 42, 0.88);
+      --panel-dark: rgba(7, 17, 42, 0.9);
       --border: rgba(96, 165, 250, 0.42);
       --border-hi: #60a5fa;
       --text-main: #f8fafc;
@@ -56,7 +55,7 @@
     }
 
     .screen {
-      width: 100%; max-width: 1320px; height: 100%; min-height: 0;
+      width: 100%; max-width: 1360px; height: 100%; min-height: 0;
       display: flex; flex-direction: column;
       padding: max(5px, env(safe-area-inset-top)) 8px calc(5px + env(safe-area-inset-bottom, 0px));
       gap: 5px; overflow: hidden;
@@ -159,7 +158,7 @@
     .seg-btn.active { background: rgba(14, 165, 233, 0.32); border-color: #38bdf8; color: #ffffff; }
     .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* ===== 통합 경기장 (딥 코발트 블루 3열: 좌 5슬롯 / 중 내 보드(최대화)+NEXT+HOLD / 우 방패널) ===== */
+    /* ===== 통합 경기장 (좌: 3×2 넷마블 상대슬롯 / 중: 내 보드(최대화) / 우: 방·채팅 패널) ===== */
     #game-screen { gap: 5px; }
 
     .arena-wrap {
@@ -168,17 +167,19 @@
       overflow: hidden;
     }
 
-    /* 좌측: 다른 5개 고정 슬롯 (상대방) */
+    /* 좌측: 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵/컨셉 정보 카드) */
     .opponents-panel {
-      flex: 0.95 1 0; max-width: 390px; min-width: 220px; min-height: 0;
+      flex: 1.05 1 0; max-width: 450px; min-width: 260px; min-height: 0;
       background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
       padding: 6px; display: flex; flex-direction: column; overflow: hidden;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
     }
     .opp-grid {
       flex: 1 1 0; min-height: 0;
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 6px;
     }
     .opp-card {
       background: var(--panel-dark); border: 1.5px solid rgba(96, 165, 250, 0.34);
@@ -196,16 +197,31 @@
     .opp-card.team-B { border-top: 3.5px solid var(--teamB); }
     .opp-card.team-C { border-top: 3.5px solid var(--teamC); }
 
+    /* 6번째 칸: 현재 맵 컨셉 카드 */
+    .opp-map-info-card {
+      background: linear-gradient(180deg, rgba(16, 44, 108, 0.9), rgba(7, 17, 42, 0.95));
+      border: 1.5px solid rgba(96, 165, 250, 0.45);
+      border-radius: 10px; padding: 6px 5px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 4px; min-height: 0; overflow: hidden;
+    }
+    .opp-map-info-card .m-tag {
+      font-size: 0.58rem; font-weight: 900; padding: 1px 6px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
+    }
+    .opp-map-info-card .m-title { font-size: 0.76rem; font-weight: 900; color: #fde047; word-break: keep-all; }
+    .opp-map-info-card .m-desc { font-size: 0.62rem; color: #bfdbfe; line-height: 1.3; word-break: keep-all; }
+
     .opp-hdr {
-      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 3px;
-      font-size: 0.65rem; font-weight: 800; color: #e2e8f0;
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2px;
+      font-size: 0.62rem; font-weight: 800; color: #e2e8f0;
     }
     .opp-slot-num {
-      background: #fde047; color: #0f172a; font-size: 0.62rem; font-weight: 900;
-      padding: 0 5px; border-radius: 4px; flex-shrink: 0;
+      background: #fde047; color: #0f172a; font-size: 0.6rem; font-weight: 900;
+      padding: 0 4px; border-radius: 4px; flex-shrink: 0;
     }
     .opp-team-tag {
-      font-size: 0.58rem; font-weight: 900; padding: 0 4px; border-radius: 4px; color: #0f172a; flex-shrink: 0;
+      font-size: 0.56rem; font-weight: 900; padding: 0 3px; border-radius: 4px; color: #0f172a; flex-shrink: 0;
     }
     .opp-team-tag.A { background: var(--teamA); }
     .opp-team-tag.B { background: var(--teamB); }
@@ -213,7 +229,7 @@
     .opp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .opp-del-bot {
       border: none; background: rgba(239, 68, 68, 0.32); color: #fecaca;
-      border-radius: 4px; font-size: 0.6rem; font-weight: 900; padding: 0 4px; cursor: pointer;
+      border-radius: 4px; font-size: 0.58rem; font-weight: 900; padding: 0 4px; cursor: pointer;
     }
     .opp-canvas {
       flex: 1 1 0; min-height: 0; max-width: 100%; aspect-ratio: 1 / 2;
@@ -221,13 +237,13 @@
     }
     .opp-ko-badge {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 0.78rem; font-weight: 900;
-      padding: 2px 8px; border-radius: 6px;
+      background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 0.74rem; font-weight: 900;
+      padding: 2px 7px; border-radius: 6px;
     }
     .opp-hit-label {
       position: absolute; top: 24%; left: 50%; transform: translateX(-50%);
       background: rgba(7, 17, 42, 0.94); border: 1px solid #fde047; color: #fde047;
-      font-size: 0.62rem; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+      font-size: 0.6rem; font-weight: 900; padding: 2px 5px; border-radius: 999px;
       white-space: nowrap; pointer-events: none; z-index: 6;
       animation: hitFade 1.2s ease forwards;
     }
@@ -238,7 +254,7 @@
       100% { opacity: 0; transform: translate(-50%, -14px); }
     }
 
-    /* 중앙: [HOLD + 스탯] + [최대화 내 보드 + 하단 12칸 아이템바] + [큼직한 NEXT] (한게임/넷마블 블루 프레임!) */
+    /* 중앙: 내 경기장 프레임 (상하 최대화!) */
     .my-stage-frame {
       flex: 0 1 auto;
       background: linear-gradient(180deg, rgba(29, 78, 176, 0.92) 0%, rgba(16, 44, 108, 0.96) 100%);
@@ -250,19 +266,19 @@
     }
 
     .side-col {
-      width: 98px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; min-height: 0;
+      width: 94px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; min-height: 0;
     }
     .hud-box {
       background: var(--panel-dark); border: 1.5px solid rgba(96, 165, 250, 0.35);
       border-radius: 10px; padding: 5px; display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
     .hud-lbl { font-size: 0.64rem; font-weight: 900; color: #93c5fd; letter-spacing: 0.05em; }
-    .hud-val { font-size: 0.95rem; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
+    .hud-val { font-size: 0.94rem; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
     .hud-val.gold { color: #fde047; }
     .hud-val.cyan { color: #38bdf8; }
 
-    #hold-canvas { width: 84px; height: 68px; background: #040917; border-radius: 7px; display: block; }
-    #next-canvas { width: 86px; height: 196px; background: #040917; border-radius: 7px; display: block; }
+    #hold-canvas { width: 82px; height: 66px; background: #040917; border-radius: 7px; display: block; }
+    #next-canvas { width: 84px; height: 194px; background: #040917; border-radius: 7px; display: block; }
 
     .my-slot-banner {
       background: rgba(7, 17, 42, 0.9); border: 1.5px solid #fde047; border-radius: 9px;
@@ -270,7 +286,6 @@
       margin-top: auto;
     }
 
-    /* 메인 보드 + 하단 최대 12칸 아이템 바 */
     .board-and-items {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 0;
     }
@@ -296,13 +311,16 @@
     .board-canvas-box.danger     { border-color: #ef4444; box-shadow: 0 0 26px rgba(239, 68, 68, 0.65); }
     .board-canvas-box.shielded   { border-color: #38bdf8; box-shadow: 0 0 24px rgba(56, 189, 248, 0.65); }
     .board-canvas-box.underwater { border-color: #0ea5e9; box-shadow: 0 0 24px rgba(14, 165, 233, 0.7); }
+    .board-canvas-box.ko-dark    { border-color: #64748b; box-shadow: none; }
     #main-canvas { display: block; }
 
-    /* 보드 중앙 콜아웃 (콤보 단계별 화려한 색 연출 + 카운트다운) */
+    /* 보드 중앙 콜아웃 & 사망 관전 오버레이 */
     .board-overlay {
       position: absolute; inset: 0; pointer-events: none;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; z-index: 5;
     }
+    .board-overlay.ko-dim { background: rgba(4, 9, 23, 0.76); }
+
     .countdown-text {
       font-size: clamp(2.8rem, 8vw, 4.4rem); font-weight: 900; color: #fde047;
       text-shadow: 0 0 24px rgba(251, 191, 36, 0.95), 0 4px 10px #000;
@@ -348,11 +366,19 @@
     }
 
     .wait-hint-box {
-      background: rgba(7, 17, 42, 0.86); border: 1.5px solid #60a5fa;
+      background: rgba(7, 17, 42, 0.88); border: 1.5px solid #60a5fa;
       border-radius: 12px; padding: 9px 12px; text-align: center;
       font-size: 0.76rem; font-weight: 800; color: #e2e8f0; line-height: 1.45; max-width: 90%;
     }
     .wait-hint-box strong { color: #fde047; }
+
+    .ko-rank-box {
+      background: rgba(15, 23, 42, 0.94); border: 2px solid #f43f5e;
+      border-radius: 14px; padding: 12px 14px; text-align: center;
+      max-width: 88%; box-shadow: 0 10px 26px rgba(0,0,0,0.7);
+    }
+    .ko-rank-title { font-size: 1.45rem; font-weight: 900; color: #fda4af; margin-bottom: 4px; }
+    .ko-rank-sub   { font-size: 0.76rem; font-weight: 800; color: #e2e8f0; line-height: 1.4; }
 
     .buff-strip {
       position: absolute; top: 5px; left: 5px; right: 5px;
@@ -364,16 +390,14 @@
     }
     .buff-pill.debuff { border-color: #f43f5e; color: #fecdd3; background: rgba(136, 19, 55, 0.88); }
 
-    /* ===== 하단 최대 12칸 아이템 바 (넷마블식, 맨 왼쪽부터 발사!) ===== */
+    /* ===== 하단 최대 12칸 아이템 바 ===== */
     .item-dock {
       width: 100%;
       background: #040917; border: 1.5px solid rgba(96, 165, 250, 0.45);
       border-radius: 9px; padding: 4px 5px;
       display: flex; flex-direction: column; gap: 3px; flex-shrink: 0;
     }
-    .item-dock-row {
-      display: flex; align-items: center; gap: 3px; min-height: 28px; overflow-x: auto;
-    }
+    .item-dock-row { display: flex; align-items: center; gap: 3px; min-height: 28px; overflow-x: auto; }
     .item-chip {
       width: 26px; height: 26px; flex: 0 0 auto; border-radius: 6px;
       display: inline-flex; align-items: center; justify-content: center;
@@ -387,21 +411,22 @@
       text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* ===== 최우측: 넷마블/한게임식 방 컨트롤 패널 (옵션/봇 버튼 제거 -> 바로 배치!) ===== */
+    /* ===== 최우측: 방 설정 · 팀 · 시작 · 실시간 채팅창 패널 (PC) ===== */
     .room-panel {
-      width: 226px; flex: 0 0 auto;
+      width: 244px; flex: 0 0 auto;
       background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
-      padding: 9px; display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow-y: auto;
+      padding: 8px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden;
     }
     .room-code-mini {
+      flex: 0 0 auto;
       background: var(--panel-dark); border: 1.5px solid rgba(96, 165, 250, 0.45);
-      border-radius: 10px; padding: 6px 9px;
+      border-radius: 10px; padding: 5px 9px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
-    .room-code-mini strong { font-size: 1.2rem; letter-spacing: 0.12em; color: #fde047; }
+    .room-code-mini strong { font-size: 1.15rem; letter-spacing: 0.12em; color: #fde047; }
 
-    /* 맵 ◀ 이전 / 다음 ▶ 선택기 */
     .map-stepper {
+      flex: 0 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
       background: var(--panel-dark); border: 1.5px solid rgba(96, 165, 250, 0.35);
       border-radius: 9px; padding: 4px 5px;
@@ -416,12 +441,11 @@
     }
     .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    /* 팀 선택 바 [개인] [A] [B] [C] */
     .team-btn-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 4px; }
     .team-btn {
       border: 1.5px solid rgba(147, 197, 253, 0.32); background: var(--panel-dark);
-      color: #cbd5e1; border-radius: 8px; padding: 6px 2px;
-      font-size: 0.76rem; font-weight: 900; font-family: inherit; cursor: pointer;
+      color: #cbd5e1; border-radius: 8px; padding: 5px 2px;
+      font-size: 0.75rem; font-weight: 900; font-family: inherit; cursor: pointer;
     }
     .team-btn.active.ffa { background: #22c55e; border-color: #86efac; color: #052e16; }
     .team-btn.active.A   { background: var(--teamA); border-color: #bae6fd; color: #082f49; }
@@ -429,17 +453,37 @@
     .team-btn.active.C   { background: var(--teamC); border-color: #fbcfe8; color: #500724; }
     .team-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* 축소된 전투 로그 */
+    /* 실시간 채팅 + 전투 알림 통합창 */
+    .chat-box {
+      flex: 1 1 0; min-height: 70px;
+      background: var(--panel-dark); border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 9px; padding: 5px;
+      display: flex; flex-direction: column; gap: 4px; overflow: hidden;
+    }
     .feed-box {
-      flex: 1 1 0; min-height: 54px; max-height: 150px; overflow-y: auto;
-      background: var(--panel-dark); border: 1px solid rgba(96, 165, 250, 0.25);
-      border-radius: 9px; padding: 5px 7px;
-      display: flex; flex-direction: column; gap: 3px; font-size: 0.68rem; line-height: 1.32;
+      flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 3px; font-size: 0.69rem; line-height: 1.34;
     }
     .feed-line { color: #cbd5e1; word-break: keep-all; }
     .feed-line.good { color: #7dd3fc; }
     .feed-line.bad  { color: #fda4af; }
     .feed-line.sys  { color: #fde047; font-weight: 800; }
+    .feed-line.chat { color: #ffffff; }
+    .feed-line.chat strong { color: #38bdf8; }
+
+    .chat-input-row {
+      flex: 0 0 auto; display: flex; gap: 4px; align-items: center;
+    }
+    .chat-input {
+      flex: 1; min-width: 0; background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(96, 165, 250, 0.4); border-radius: 7px;
+      padding: 5px 7px; color: #ffffff; font-size: 0.72rem; font-weight: 700; font-family: inherit; outline: none;
+    }
+    .chat-input:focus { border-color: #38bdf8; }
+    .chat-send-btn {
+      border: none; background: #0284c7; color: #fff; border-radius: 7px;
+      padding: 5px 8px; font-size: 0.7rem; font-weight: 900; font-family: inherit; cursor: pointer;
+    }
 
     /* 날아가는 투사체 FX */
     #fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 8500; overflow: hidden; }
@@ -452,7 +496,7 @@
     .fx-proj.good { background: radial-gradient(circle, #bae6fd, #0284c7); box-shadow: 0 0 18px #38bdf8, 0 0 6px #fff; }
     .fx-proj.bad  { background: radial-gradient(circle, #fecdd3, #e11d48); box-shadow: 0 0 18px #f43f5e, 0 0 6px #fff; }
 
-    /* ===== 모바일 터치 컨트롤러 (180° 없음! 큰 4버튼) ===== */
+    /* ===== 모바일 터치 컨트롤러 ===== */
     .touch-controls {
       flex: 0 0 auto; display: none; align-items: center; justify-content: space-between;
       gap: 10px; padding: 2px 4px; touch-action: none;
@@ -490,7 +534,7 @@
     .ctrl-btn.drop-btn { background: linear-gradient(180deg, #f43f5e, #be123c); border-color: #fda4af; }
     .ctrl-btn.rot-btn  { background: linear-gradient(180deg, #0ea5e9, #0369a1); border-color: #7dd3fc; }
 
-    /* 모바일 대기 전용 바 (경기 시작되면 자동 숨김 -> 보드 공간 최대화!) */
+    /* 모바일 대기 전용 바 */
     .mobile-wait-bar {
       display: none; flex: 0 0 auto; flex-direction: column; gap: 4px;
       background: var(--panel); border: 1.5px solid var(--border); border-radius: 10px; padding: 5px 6px;
@@ -505,9 +549,11 @@
       .mobile-wait-bar.playing-hide { display: none; }
       .arena-wrap { flex-direction: column; gap: 4px; align-items: center; }
       .opponents-panel { width: 100%; max-width: none; min-width: 0; flex: 0 0 auto; height: 74px; padding: 3px 5px; }
-      .opp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 4px; }
+      .opp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 3px; }
       .opp-card { padding: 2px; }
-      .opp-hdr { font-size: 0.54rem; }
+      .opp-hdr { font-size: 0.52rem; }
+      .opp-map-info-card .m-desc { display: none; }
+      .opp-map-info-card .m-title { font-size: 0.62rem; }
       .my-stage-frame { padding: 5px; gap: 5px; }
       .side-col { width: 66px; gap: 4px; }
       #hold-canvas { width: 56px; height: 46px; }
@@ -561,6 +607,7 @@
         <a href="./index.html" class="icon-btn">🏠 놀이터</a>
         <div class="top-bar-right">
           <span id="net-status" class="net-pill">🟢 온라인</span>
+          <button type="button" class="icon-btn" id="btn-fs-home" title="전체화면 (F)">⛶ 전체화면</button>
           <button type="button" class="icon-btn active" id="btn-bgm-home">🎵 BGM</button>
           <button type="button" class="icon-btn active" id="btn-sfx-home">🔊 효과음</button>
           <button type="button" class="icon-btn active" id="btn-vox-home">🎙️ 음성</button>
@@ -571,9 +618,9 @@
 
       <div class="home-scroll">
         <div class="hero-box">
-          <div class="hero-badge">🧱 최대 6인 실시간 · 오리지널 10맵 · 콤보 아나운서</div>
+          <div class="hero-badge">🧱 최대 6인 실시간 · 컨셉 전략 10맵 · 콤보 아나운서</div>
           <h1 class="hero-title">흥스택</h1>
-          <p class="hero-sub">방을 만들면 바로 경기장으로 입장! 빈자리를 클릭해 봇을 배치하고 실시간으로 맵을 고르며 대전하세요.</p>
+          <p class="hero-sub">방을 만들면 바로 경기장으로 입장! 맵별 전략 아이템 공략과 실시간 채팅까지 한 화면에서 즐기세요.</p>
         </div>
 
         <div class="card-box">
@@ -615,6 +662,7 @@
       <div class="top-bar">
         <span class="mode-pill" id="game-mode-pill">🧱 흥스택</span>
         <div class="top-bar-right">
+          <button type="button" class="icon-btn" id="btn-fs-game" title="전체화면 (F)">⛶</button>
           <button type="button" class="icon-btn" id="btn-pad-mode">🕹️ 조이스틱</button>
           <button type="button" class="icon-btn" id="btn-toggle-touch">📱 패드</button>
           <button type="button" class="icon-btn active" id="btn-bgm-game">🎵</button>
@@ -625,7 +673,7 @@
         </div>
       </div>
 
-      <!-- 모바일 대기 전용 방 컨트롤 바 (경기 시작 시 자동 숨김) -->
+      <!-- 모바일 대기 전용 방 컨트롤 바 -->
       <div class="mobile-wait-bar" id="mobile-wait-bar">
         <div class="mob-row">
           <button type="button" class="icon-btn" id="mob-btn-code" style="padding:3px 7px; font-size:0.68rem;">🔑 ----</button>
@@ -649,14 +697,13 @@
       </div>
 
       <div class="arena-wrap" id="arena-wrap">
-        <!-- 좌측: 다른 5개 고정 슬롯 (번호 유지! 빈자리 클릭 시 그 번호에 봇 추가) -->
+        <!-- 좌측: 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) -->
         <div class="opponents-panel" id="opponents-panel">
           <div class="opp-grid" id="opp-grid"></div>
         </div>
 
-        <!-- 중앙-우측: 내 경기장 프레임 (최대한 크게!) -->
+        <!-- 중앙: 내 경기장 프레임 (상하 최대화!) -->
         <div class="my-stage-frame" id="my-stage-frame">
-          <!-- 좌측 HUD: HOLD + 점수/줄/시간 + 내 번호 -->
           <div class="side-col">
             <div class="hud-box">
               <span class="hud-lbl">HOLD (C)</span>
@@ -677,7 +724,6 @@
             <div class="my-slot-banner" id="my-slot-banner">1번 · 나</div>
           </div>
 
-          <!-- 내 메인 보드 (세로 최대화!) + 하단 최대 12칸 아이템 바 -->
           <div class="board-and-items">
             <div class="main-stage-wrap">
               <div class="garbage-meter" id="garbage-meter">
@@ -690,14 +736,12 @@
               </div>
             </div>
 
-            <!-- 하단 최대 12칸 아이템 바 (맨 왼쪽부터 발사, 파랑=긍정/빨강=부정) -->
             <div class="item-dock hidden" id="item-dock">
               <div class="item-dock-row" id="item-slots"></div>
               <div class="item-desc-line" id="item-desc-line">아이템 블록을 지우면 최대 12개 보관 · 맨 왼쪽부터 발사!</div>
             </div>
           </div>
 
-          <!-- 우측 HUD: 큼직한 NEXT -->
           <div class="side-col">
             <div class="hud-box" style="flex:0 0 auto;">
               <span class="hud-lbl">NEXT</span>
@@ -706,7 +750,7 @@
           </div>
         </div>
 
-        <!-- 최우측: 방 설정·팀·시작·축소 로그 패널 (PC) -->
+        <!-- 최우측: 방 설정 · 팀 · 채팅창 · Start(Enter) 패널 (PC) -->
         <div class="room-panel" id="room-panel">
           <div class="room-code-mini">
             <div>
@@ -716,22 +760,19 @@
             <button type="button" class="icon-btn" id="pc-btn-copy" style="padding:4px 7px;">📋</button>
           </div>
 
-          <!-- 노템전 / 아이템전 바로 선택 -->
           <div class="seg-group-2" id="pc-item-group">
             <button type="button" class="seg-btn active" data-imode="notem">⚔️ 노템전</button>
             <button type="button" class="seg-btn" data-imode="item">🎁 아이템전</button>
           </div>
 
-          <!-- 맵 ◀ 이전 / 다음 ▶ (실시간 전원 미리보기!) -->
           <div class="map-stepper">
             <button type="button" class="step-btn" id="pc-map-prev">◀</button>
             <span class="map-stepper-name" id="pc-map-name">클래식 평지</span>
             <button type="button" class="step-btn" id="pc-map-next">▶</button>
           </div>
 
-          <!-- 팀 선택 바 [개인] [A] [B] [C] -->
           <div>
-            <div style="font-size:0.64rem; color:#93c5fd; font-weight:800; margin-bottom:3px;">팀 선택 (빈자리 클릭 시 봇 배치)</div>
+            <div style="font-size:0.63rem; color:#93c5fd; font-weight:800; margin-bottom:3px;">팀 선택 (빈자리 클릭 시 봇 배치)</div>
             <div class="team-btn-row" id="pc-team-bar">
               <button type="button" class="team-btn active ffa" data-tbtn="ffa">개인</button>
               <button type="button" class="team-btn" data-tbtn="A">A</button>
@@ -740,15 +781,21 @@
             </div>
           </div>
 
-          <!-- 축소된 전투 로그 -->
-          <div class="feed-box" id="feed-box"></div>
+          <!-- 실시간 채팅 & 전투 알림창 -->
+          <div class="chat-box">
+            <div class="feed-box" id="feed-box"></div>
+            <div class="chat-input-row">
+              <input type="text" id="chat-input" class="chat-input" maxlength="40" placeholder="채팅 입력 (Enter)..." />
+              <button type="button" class="chat-send-btn" id="btn-chat-send">전송</button>
+            </div>
+          </div>
 
-          <button type="button" class="icon-btn" id="pc-btn-practice" style="width:100%; padding:8px;">🧱 연습 시작 (Space)</button>
-          <button type="button" class="primary-btn rose-btn" id="pc-btn-start" style="width:100%; padding:11px;">🚀 Start!</button>
+          <button type="button" class="icon-btn" id="pc-btn-practice" style="width:100%; padding:7px;">🧱 연습 시작 (Space)</button>
+          <button type="button" class="primary-btn rose-btn" id="pc-btn-start" style="width:100%; padding:10px;">🚀 Start! [Enter]</button>
         </div>
       </div>
 
-      <!-- 모바일 터치 컨트롤러 (180° 없음! 큰 4버튼) -->
+      <!-- 모바일 터치 컨트롤러 -->
       <div class="touch-controls" id="touch-controls">
         <div class="pad-left">
           <div class="joy-pad" id="joy-pad">
@@ -804,9 +851,9 @@
     <div class="modal-card">
       <h2 class="modal-title">🧱 흥스택 조작 &amp; 규칙</h2>
       <ul class="rule-list">
-        <li><strong>⌨️ PC &amp; 블루투스 키보드 (한/영 무관)</strong><br />• 이동: <strong>← →</strong> / 소프트드롭: <strong>↓</strong> / 하드드롭: <strong>Space</strong><br />• 정회전: <strong>↑ 또는 X</strong> / 역회전: <strong>Z 또는 Ctrl</strong> / 홀드: <strong>Shift 또는 C</strong><br />• 아이템 발사: <strong>숫자 1~6</strong> (또는 해당 플레이어 보드 클릭)</li>
-        <li><strong>🔵 파랑 아이템(긍정) vs 🔴 빨강 아이템(부정)</strong><br />최대 <strong>12개</strong>까지 모았다가 <strong>맨 왼쪽부터</strong> 연속 발사!<br />• <strong style="color:#38bdf8;">🔵 파랑(나·팀원):</strong> 🛡️ 방패 · 👼 천사(디버프 해제+2줄 삭제) · ➖ -2줄<br />• <strong style="color:#f43f5e;">🔴 빨강(상대):</strong> ➕ +2줄 · ⚡ 가속 · 💧 수중전(느려짐) · 🌫️ 안개 · 🔀 반전 · 🔄 맵교환</li>
-        <li><strong>🏟️ 빈자리 봇 배치 &amp; 실시간 맵 미리보기</strong><br />대기 중 <strong>빈자리 클릭</strong>으로 그 번호에 봇을 넣을 수 있습니다. 방장이 <strong>◀ / ▶</strong>로 맵을 바꾸면 대기 중인 전원 보드에 맵이 실시간으로 미리 보입니다.</li>
+        <li><strong>⌨️ PC &amp; 블루투스 키보드 (한/영 무관)</strong><br />• 이동: <strong>← →</strong> / 소프트드롭: <strong>↓</strong> / 하드드롭: <strong>Space</strong><br />• 정회전: <strong>↑ 또는 X</strong> / 역회전: <strong>Z 또는 Ctrl</strong> / 홀드: <strong>Shift 또는 C</strong><br />• 아이템 발사: <strong>숫자 1~6</strong> / 방 시작: <strong>Enter</strong> / 전체화면: <strong>F</strong></li>
+        <li><strong>🗺️ 아이템전 맵별 컨셉 고정 아이템</strong><br />전략 맵마다 고유 컨셉에 맞는 핵심 아이템(1~2종)이 다량 고정 배치되어 있습니다.<br />• <strong>일자 폭격관:</strong> 최상단 2줄을 깨면 우측 1자 통로로 4줄 폭격 + 폭탄 대량 수급!<br />• <strong>흥스핀 성전:</strong> 좌우 회전 슬롯에 흥스핀을 끼워 넣어야 보물 아이템 획득!</li>
+        <li><strong>🔵 파랑(긍정) vs 🔴 빨강(부정) 아이템</strong><br />최대 <strong>12개</strong>까지 모았다가 <strong>맨 왼쪽부터</strong> 연속 발사!<br />• <strong style="color:#38bdf8;">🔵 파랑:</strong> 🛡️ 방패 · 👼 천사 · ➖ -2줄 / <strong style="color:#f43f5e;">🔴 빨강:</strong> ➕ +2줄 · ⚡ 가속 · 💧 수중전 · 🌫️ 안개 · 🔀 반전 · 🔄 맵교환</li>
       </ul>
       <button type="button" class="primary-btn" id="btn-close-rules">확인했어요!</button>
     </div>
@@ -850,7 +897,7 @@
     (() => {
       'use strict';
 
-      /* ================= 상수 & 7색 블록 팔레트 (사진 기본 색감 + 네온 광택) ================= */
+      /* ================= 상수 & 7색 블록 팔레트 ================= */
       const COLS = 10, ROWS = 20, BUF = 4, TOTAL_ROWS = ROWS + BUF;
       const DB_URL = 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app';
       const ROOMS_PATH = 'ssagwa_rankings/heungstack_rooms';
@@ -858,14 +905,14 @@
       const HOST_GRACE_MS = 20000;
 
       const COLORS = {
-        1: '#06b6d4', // I - 하늘(시안)
+        1: '#06b6d4', // I - 하늘
         2: '#facc15', // O - 노랑
         3: '#a855f7', // T - 보라
         4: '#22c55e', // S - 초록
         5: '#ef4444', // Z - 빨강
         6: '#2563eb', // J - 파랑
         7: '#f97316', // L - 주황
-        8: '#94a3b8'  // 방해줄 - 밝은 회색
+        8: '#94a3b8'  // 방해줄 회색
       };
 
       const SHAPES = {
@@ -891,7 +938,7 @@
         '3>0': [[0,0],[1,0],[-2,0],[1,2],[-2,-1]], '0>3': [[0,0],[-1,0],[2,0],[-1,-2],[2,1]]
       };
 
-      /* ================= 아이템 9종 (파랑=긍정 / 빨강=부정, 최대 12개 보관) ================= */
+      /* ================= 아이템 9종 ================= */
       const ITEMS = {
         shield:     { icon: '🛡️', name: '방패',   good: true,  desc: '파랑 · 다음 공격·아이템 1회 완벽 차단' },
         angel:      { icon: '👼', name: '천사',   good: true,  desc: '파랑 · 디버프 해제 + 바닥 2줄 정화' },
@@ -905,13 +952,21 @@
       };
       const ITEM_KEYS = Object.keys(ITEMS);
 
-      /* ================= 오리지널 전략 맵 10종 + 랜덤 ================= */
-      const MAP_ORDER = ['flat','spin','well','treasure','hourglass','checker','pyramid','twin','island','tunnel','random'];
+      /* ================= 컨셉별 전략 맵 10종 + 랜덤 (적은 종류로 고정 아이템 대량 배치!) ================= */
+      const MAP_ORDER = ['flat','straight_burst','spin_palace','well','treasure','hourglass','checker','pyramid','twin','tunnel','random'];
       const PLAYABLE_MAPS = MAP_ORDER.filter(k => k !== 'random');
-      const MAP_NAMES = {
-        flat: '클래식 평지', spin: '스핀 계단', well: '사이드 우물', treasure: '보물 기둥',
-        hourglass: '모래시계', checker: '체크 무늬', pyramid: '피라미드', twin: '트윈 타워',
-        island: '공중 섬', tunnel: '지그재그 터널', random: '🎲 랜덤 맵'
+      const MAP_META = {
+        flat:           { name: '클래식 평지',   concept: '기본 빈 보드 · 4블록마다 랜덤 아이템' },
+        straight_burst: { name: '일자 폭격관',   concept: '상단 2줄 깨면 1자 연타! [➕폭탄 · 🔄교환]' },
+        spin_palace:    { name: '흥스핀 성전',   concept: '회전 슬롯 끼워넣기! [➕폭탄 · ⚡가속]' },
+        well:           { name: '사이드 우물',   concept: '우측 2줄 연쇄 콤보! [➕폭탄 · ➖정화]' },
+        treasure:       { name: '보물 기둥',     concept: '중앙 파먹기 & 역전! [🔄맵교환 · ➕폭탄]' },
+        hourglass:      { name: '수중 모래시계', concept: '중앙 병목 돌파! [💧수중전 · 🌫️안개]' },
+        checker:        { name: '방패 체크무늬', concept: '철벽 방어 & 정화! [🛡️방패 · 👼천사]' },
+        pyramid:        { name: '혼돈 피라미드', concept: '중앙 봉우리 깎기! [🔀반전 · ➕폭탄]' },
+        twin:           { name: '트윈 타워',     concept: '좌우 탑 속도 교란! [⚡가속 · 💧수중전]' },
+        tunnel:         { name: '지그재그 터널', concept: '좌우 통로 돌파! [➕폭탄 · 🔄맵교환]' },
+        random:         { name: '🎲 랜덤 맵',    concept: '시작 시 10종 컨셉 맵 중 무작위 결정!' }
       };
 
       function buildMapBoard(mapKey, withItems, allowRandomResolve = true) {
@@ -929,56 +984,120 @@
             if (item && withItems) itemGrid[r][c] = item;
           }
         };
-        const randItem = () => ITEM_KEYS[Math.floor(Math.random() * ITEM_KEYS.length)];
 
-        if (actual === 'spin') {
-          for (let i = 0; i < 6; i++) {
-            const vr = 19 - i;
-            for (let c = 0; c < COLS; c++) if (c !== 4 && c !== 5) put(vr, c, 8);
-            if (i % 2 === 0) put(vr, 5, 8); else put(vr, 4, 8);
+        if (actual === 'straight_burst') {
+          // 최상단 2줄(visRow 8, 9)을 깨면 우측 9번 열 1자 통로가 열려 1자 블록으로 팍팍 터지는 맵!
+          // 컨셉 아이템: +2줄 폭탄(대량) + 맵교환
+          for (let c = 0; c < COLS; c++) {
+            if (c !== 4) put(8, c, 8, (c === 1 || c === 7 || c === 9) ? 'plus2' : null);
+            if (c !== 5) put(9, c, 8, (c === 2 || c === 8 || c === 9) ? 'plus2' : null);
           }
-          put(13, 3, 0); put(13, 6, 0);
+          for (let vr = 10; vr <= 19; vr++) {
+            for (let c = 0; c < 9; c++) {
+              const item = (c === 8) ? (vr % 3 === 0 ? 'swap' : 'plus2') : null;
+              put(vr, c, 8, item);
+            }
+          }
+        } else if (actual === 'spin_palace') {
+          // 좌우에 T-스핀 오버행 홈이 계단식으로 배치된 맵! T-스핀으로 뚫어야 내부 폭탄·가속 아이템 대량 획득!
+          for (let vr = 11; vr <= 19; vr++) {
+            for (let c = 0; c < COLS; c++) put(vr, c, 8);
+          }
+          // 왼쪽 T-스핀 슬롯 & 오른쪽 T-스핀 슬롯
+          put(11, 1, 0); put(11, 2, 0); put(11, 3, 0);
+          put(12, 2, 0); // T-스핀 1층 홈
+          put(12, 1, 8, 'plus2'); put(12, 3, 8, 'plus2');
+
+          put(13, 6, 0); put(13, 7, 0); put(13, 8, 0);
+          put(14, 7, 0); // T-스핀 2층 홈
+          put(14, 6, 8, 'speed'); put(14, 8, 8, 'plus2');
+
+          put(15, 1, 0); put(15, 2, 0); put(15, 3, 0);
+          put(16, 2, 0); // T-스핀 3층 홈
+          put(16, 1, 8, 'plus2'); put(16, 3, 8, 'speed');
+
+          put(17, 6, 0); put(17, 7, 0); put(17, 8, 0);
+          put(18, 7, 0); // T-스핀 4층 홈
+          put(18, 6, 8, 'plus2'); put(18, 8, 8, 'plus2');
+          put(19, 2, 8, 'plus2'); put(19, 7, 8, 'plus2');
         } else if (actual === 'well') {
-          for (let vr = 12; vr <= 19; vr++)
-            for (let c = 0; c < 8; c++) put(vr, c, 8, (vr % 2 === 0 && c === 7) ? randItem() : null);
+          // 우측 2칸 우물 + 폭탄·정화 대량 배치
+          for (let vr = 11; vr <= 19; vr++) {
+            for (let c = 0; c < 8; c++) {
+              const it = (c === 7) ? (vr % 2 === 0 ? 'plus2' : 'minus2') : (c === 6 && vr % 3 === 0 ? 'plus2' : null);
+              put(vr, c, 8, it);
+            }
+          }
         } else if (actual === 'treasure') {
-          for (let vr = 10; vr <= 19; vr++)
-            for (let c = 3; c <= 6; c++)
-              if ((vr + c) % 2 === 0 || vr >= 16) put(vr, c, 8, (c === 4 || c === 5) ? randItem() : null);
+          // 중앙 보물 기둥: 맵교환 + 폭탄 집중 배치
+          for (let vr = 10; vr <= 19; vr++) {
+            for (let c = 3; c <= 6; c++) {
+              if ((vr + c) % 2 === 0 || vr >= 15) {
+                const it = (c === 4) ? 'swap' : (c === 5 ? 'plus2' : null);
+                put(vr, c, 8, it);
+              }
+            }
+          }
         } else if (actual === 'hourglass') {
+          // 모래시계: 수중전 + 안개 집중 배치
           for (let vr = 11; vr <= 19; vr++) {
             const wall = 4 - Math.min(3, Math.abs(vr - 15));
-            for (let c = 0; c < wall; c++) { put(vr, c, 8); put(vr, 9 - c, 8); }
+            for (let c = 0; c < wall; c++) {
+              put(vr, c, 8, c === wall - 1 ? 'underwater' : null);
+              put(vr, 9 - c, 8, c === wall - 1 ? 'fog' : null);
+            }
           }
         } else if (actual === 'checker') {
-          for (let vr = 14; vr <= 19; vr++)
-            for (let c = 0; c < COLS; c++)
-              if ((vr + c) % 2 === 0) put(vr, c, 8, (vr === 16 && c % 4 === 0) ? randItem() : null);
+          // 체크 무늬: 방패 + 천사 집중 배치
+          for (let vr = 13; vr <= 19; vr++) {
+            for (let c = 0; c < COLS; c++) {
+              if ((vr + c) % 2 === 0) {
+                const it = (vr % 2 === 1 && c % 4 === 0) ? 'shield' : (vr % 2 === 0 && c % 4 === 2 ? 'angel' : null);
+                put(vr, c, 8, it);
+              }
+            }
+          }
         } else if (actual === 'pyramid') {
-          for (let h = 0; h < 6; h++) {
+          // 피라미드: 반전 + 폭탄 집중 배치
+          for (let h = 0; h < 7; h++) {
             const vr = 19 - h;
             for (let c = h; c < COLS - h; c++) {
               if (c === 4 && h % 2 === 1) continue;
-              put(vr, c, 8, (h === 4 && c === 5) ? randItem() : null);
+              const it = (c === h || c === COLS - 1 - h) ? (h % 2 === 0 ? 'plus2' : 'reverse') : null;
+              put(vr, c, 8, it);
             }
           }
         } else if (actual === 'twin') {
-          for (let vr = 11; vr <= 19; vr++)
-            for (const c of [0,1,2,7,8,9]) {
-              if (vr === 14 && (c === 1 || c === 8)) continue;
-              put(vr, c, 8, (vr === 13 && (c === 2 || c === 7)) ? randItem() : null);
+          // 트윈 타워: 좌측 탑(가속) / 우측 탑(수중전)
+          for (let vr = 11; vr <= 19; vr++) {
+            for (const c of [0,1,2]) {
+              if (vr === 14 && c === 1) continue;
+              put(vr, c, 8, c === 2 ? 'speed' : null);
             }
+            for (const c of [7,8,9]) {
+              if (vr === 14 && c === 8) continue;
+              put(vr, c, 8, c === 7 ? 'underwater' : null);
+            }
+          }
         } else if (actual === 'island') {
-          for (let vr = 11; vr <= 14; vr++)
+          // 공중 섬: 맵교환 + 천사 집중 배치
+          for (let vr = 10; vr <= 14; vr++) {
             for (let c = 2; c <= 7; c++) {
               if (vr === 12 && (c === 4 || c === 5)) continue;
-              put(vr, c, 8, (vr === 13 && c === 4) ? randItem() : null);
+              const it = (vr === 11 || vr === 14) ? (c % 2 === 0 ? 'swap' : 'angel') : null;
+              put(vr, c, 8, it);
             }
+          }
         } else if (actual === 'tunnel') {
-          for (let vr = 12; vr <= 19; vr++) {
-            const hole = (Math.floor((vr - 12) / 2) % 2 === 0) ? 2 : 7;
-            for (let c = 0; c < COLS; c++)
-              if (c !== hole && c !== hole + 1) put(vr, c, 8, (c === 4 && vr % 3 === 0) ? randItem() : null);
+          // 지그재그 터널: 폭탄 + 맵교환 집중 배치
+          for (let vr = 11; vr <= 19; vr++) {
+            const hole = (Math.floor((vr - 11) / 2) % 2 === 0) ? 2 : 7;
+            for (let c = 0; c < COLS; c++) {
+              if (c !== hole && c !== hole + 1) {
+                const it = (c === 4 || c === 5) && vr % 2 === 1 ? (vr % 4 === 1 ? 'plus2' : 'swap') : null;
+                put(vr, c, 8, it);
+              }
+            }
           }
         }
         return { board, itemGrid, actualMap: actual };
@@ -1009,7 +1128,6 @@
         osc.start(t); osc.stop(t + dur);
       }
 
-      // 깔끔한 단어 아나운서 (약올림 멘트 없음! 7콤보부터 음역대·텐션 급상승, 13콤보 최고조!)
       function speakAnnouncer(text, pitch = 1.1, rate = 1.25) {
         if (!voxOn || !('speechSynthesis' in window)) return;
         try {
@@ -1025,7 +1143,6 @@
 
       function announceCombo(comboCount) {
         if (comboCount < 2) return;
-        // 2~6콤보: 경쾌한 상승 / 7~12콤보: 음역대 급상승 / 13콤보+: 최고조!
         let pitch = 1.05 + (comboCount - 2) * 0.04;
         let rate = 1.22;
         if (comboCount >= 7 && comboCount < 13) {
@@ -1093,19 +1210,12 @@
         }
       };
       const sfxClear = (lines, combo, isSpin, isAllClear) => {
-        // 콤보가 높을수록 화음과 음역대가 화려하게 상승!
         const semitone = Math.min(combo, 15);
         const base = 330 * Math.pow(1.065, semitone);
-        if (isAllClear) {
-          [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => playOsc(f, 0.18, 'square', 0.13, i * 0.05));
-        } else if (combo >= 13) {
-          [base, base * 1.25, base * 1.5, base * 2, base * 2.5].forEach((f, i) => playOsc(f, 0.16, 'sawtooth', 0.13, i * 0.035));
-        } else if (combo >= 7 || lines >= 4 || isSpin) {
-          [base, base * 1.25, base * 1.5, base * 2].forEach((f, i) => playOsc(f, 0.14, 'sawtooth', 0.11, i * 0.04));
-        } else {
-          playOsc(base, 0.09, 'triangle', 0.12);
-          playOsc(base * 1.25, 0.11, 'triangle', 0.12, 0.045);
-        }
+        if (isAllClear) [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => playOsc(f, 0.18, 'square', 0.13, i * 0.05));
+        else if (combo >= 13) [base, base * 1.25, base * 1.5, base * 2, base * 2.5].forEach((f, i) => playOsc(f, 0.16, 'sawtooth', 0.13, i * 0.035));
+        else if (combo >= 7 || lines >= 4 || isSpin) [base, base * 1.25, base * 1.5, base * 2].forEach((f, i) => playOsc(f, 0.14, 'sawtooth', 0.11, i * 0.04));
+        else { playOsc(base, 0.09, 'triangle', 0.12); playOsc(base * 1.25, 0.11, 'triangle', 0.12, 0.045); }
       };
       const sfxItemGet = () => { playOsc(740, 0.07, 'sine', 0.1); playOsc(1110, 0.11, 'sine', 0.11, 0.05); };
       const sfxItemUse = () => playOsc(520, 0.14, 'sawtooth', 0.1, 0, 920);
@@ -1145,7 +1255,7 @@
           this.combo = 0; this.b2b = false;
           this.alive = true; this.koTime = 0;
           this.pendingGarbage = 0;
-          this.items = []; // 최대 12개 보관, 맨 왼쪽(0번)부터 발사!
+          this.items = [];
           this.shield = false;
           this.debuffs = { speedUntil: 0, waterUntil: 0, fogUntil: 0, reverseUntil: 0 };
           this.dropTimer = 0; this.lockTimer = 0; this.lockMoves = 0;
@@ -1254,6 +1364,7 @@
           const isSpin = this.isSpinMove();
           const cells = SHAPES[this.cur.type][this.cur.rot];
           this.pieceCount++;
+          // 나머지 생성되는 아이템은 원래와 동일하게 4블록마다 1개씩 랜덤 생성
           const spawnItemCell = (this.itemMode && !this.isPractice && this.pieceCount % 4 === 0)
             ? Math.floor(Math.random() * 4) : -1;
 
@@ -1285,7 +1396,6 @@
             this.level = Math.min(15, 1 + Math.floor(this.lines / 10));
             this.combo = (this.combo || 0) + 1;
 
-            // 최대 12개까지 모으기 (맨 왼쪽부터 발사!)
             for (const it of pickedItems) {
               if (this.items.length < 12) this.items.push(it);
             }
@@ -1431,7 +1541,6 @@
         const r = Math.max(2, sz * 0.14);
         ctx.fillStyle = col;
         ctx.beginPath(); ctx.roundRect(x + 0.8, y + 0.8, sz - 1.6, sz - 1.6, r); ctx.fill();
-        // 상단/좌측 아케이드 입체 베벨 + 네온 광택
         ctx.fillStyle = 'rgba(255,255,255,0.34)';
         ctx.fillRect(x + 2.5, y + 2, sz - 5, Math.max(2, sz * 0.18));
         ctx.fillStyle = 'rgba(0,0,0,0.22)';
@@ -1442,8 +1551,8 @@
         if (itemKey && ITEMS[itemKey]) {
           const it = ITEMS[itemKey];
           ctx.fillStyle = it.good ? '#0284c7' : '#e11d48';
-          ctx.beginPath(); ctx.arc(x + sz / 2, y + sz / 2, sz * 0.4, 0, Math.PI * 2); ctx.fill();
-          ctx.font = `bold ${Math.max(9, Math.floor(sz * 0.54))}px sans-serif`;
+          ctx.beginPath(); ctx.arc(x + sz / 2, y + sz / 2, sz * 0.42, 0, Math.PI * 2); ctx.fill();
+          ctx.font = `bold ${Math.max(9, Math.floor(sz * 0.56))}px sans-serif`;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(it.icon, x + sz / 2, y + sz / 2 + 1);
         }
@@ -1454,7 +1563,6 @@
         const W = canvas.width, H = canvas.height, sz = W / COLS;
         ctx.clearRect(0, 0, W, H);
 
-        // 수중전 물속 배경
         if (eng && eng.debuffs.waterUntil > Date.now()) {
           const wg = ctx.createLinearGradient(0, 0, 0, H);
           wg.addColorStop(0, 'rgba(2, 132, 199, 0.28)');
@@ -1462,16 +1570,14 @@
           ctx.fillStyle = wg; ctx.fillRect(0, 0, W, H);
         }
 
-        // 격자선
         ctx.strokeStyle = 'rgba(96, 165, 250, 0.1)'; ctx.lineWidth = 1;
         for (let c = 1; c < COLS; c++) { ctx.beginPath(); ctx.moveTo(c * sz, 0); ctx.lineTo(c * sz, H); ctx.stroke(); }
         for (let r = 1; r < ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r * sz); ctx.lineTo(W, r * sz); ctx.stroke(); }
 
-        // 대기 중에는 방장이 고른 맵을 실시간 미리보기 렌더링!
         if (gamePhase === 'waiting' && room) {
           const mk = room.mapKey || 'flat';
           if (mk === 'random') {
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
             ctx.font = `900 ${Math.floor(W * 0.42)}px sans-serif`;
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText('?', W / 2, H * 0.45);
@@ -1565,7 +1671,7 @@
         return out;
       }
 
-      /* ================= 날아가는 투사체 FX & 로그 ================= */
+      /* ================= 날아가는 투사체 FX & 채팅/로그 ================= */
       function getBoardCenterRect(playerId) {
         if (playerId === myId) {
           const r = el.boardCanvasBox.getBoundingClientRect();
@@ -1608,8 +1714,33 @@
         div.className = `feed-line ${cls}`;
         div.textContent = msg;
         el.feedBox.appendChild(div);
-        while (el.feedBox.children.length > 22) el.feedBox.firstChild.remove();
+        while (el.feedBox.children.length > 30) el.feedBox.firstChild.remove();
         el.feedBox.scrollTop = el.feedBox.scrollHeight;
+      }
+
+      function addChatLine(senderName, text) {
+        const div = document.createElement('div');
+        div.className = 'feed-line chat';
+        const strong = document.createElement('strong');
+        strong.textContent = `${senderName}: `;
+        div.appendChild(strong);
+        div.appendChild(document.createTextNode(text));
+        el.feedBox.appendChild(div);
+        while (el.feedBox.children.length > 30) el.feedBox.firstChild.remove();
+        el.feedBox.scrollTop = el.feedBox.scrollHeight;
+      }
+
+      function sendChatMessage() {
+        const raw = (el.chatInput.value || '').trim().slice(0, 40);
+        el.chatInput.value = '';
+        el.chatInput.blur();
+        if (!raw || !room) return;
+        const nick = getMyNickname();
+        if (sessionKind === 'room_online' && currentRoomRef) {
+          currentRoomRef.child('chat').push({ id: myId, name: nick, text: raw, ts: nowServer() }).catch(() => {});
+        } else {
+          addChatLine(nick, raw);
+        }
       }
 
       /* ================= DOM 참조 ================= */
@@ -1617,6 +1748,7 @@
         homeScreen: document.getElementById('home-screen'),
         gameScreen: document.getElementById('game-screen'),
         netStatus: document.getElementById('net-status'),
+        btnFsHome: document.getElementById('btn-fs-home'),
         btnBgmHome: document.getElementById('btn-bgm-home'),
         btnSfxHome: document.getElementById('btn-sfx-home'),
         btnVoxHome: document.getElementById('btn-vox-home'),
@@ -1630,6 +1762,7 @@
         inputRoomCode: document.getElementById('input-room-code'),
         btnJoinRoom: document.getElementById('btn-join-room'),
         gameModePill: document.getElementById('game-mode-pill'),
+        btnFsGame: document.getElementById('btn-fs-game'),
         btnPadMode: document.getElementById('btn-pad-mode'),
         btnToggleTouch: document.getElementById('btn-toggle-touch'),
         btnBgmGame: document.getElementById('btn-bgm-game'),
@@ -1676,6 +1809,8 @@
         pcMapNext: document.getElementById('pc-map-next'),
         pcTeamBar: document.getElementById('pc-team-bar'),
         feedBox: document.getElementById('feed-box'),
+        chatInput: document.getElementById('chat-input'),
+        btnChatSend: document.getElementById('btn-chat-send'),
         pcBtnPractice: document.getElementById('pc-btn-practice'),
         pcBtnStart: document.getElementById('pc-btn-start'),
         touchControls: document.getElementById('touch-controls'),
@@ -1720,10 +1855,12 @@
 
       let padStyle = 'joy';
       let sessionKind = 'home';   // 'home' | 'solo' | 'room_local' | 'room_online'
-      let gamePhase = 'idle';     // 'idle' | 'waiting' | 'practice' | 'countdown' | 'playing' | 'finished'
-      let matchActive = false;    // 카운트다운 끝나고 실제 경기 진행 중일 때만 true! (봇 조기 출발 원천 차단)
-      let postGameLocked = false; // 결과창 4초 자동 닫힘 동안 연습/시작 잠금!
+      let gamePhase = 'idle';     // 'idle' | 'waiting' | 'practice' | 'countdown' | 'playing' | 'ko_spectate' | 'finished'
+      let matchActive = false;
+      let postGameLocked = false;
       let postGameTimer = null;
+      let koPracticeUnlockAt = 0; // 사망 관전 시 3초 연습 잠금 타이머
+      let myFinalRank = 0;
 
       let myEngine = null;
       let botEngines = [];
@@ -1736,13 +1873,12 @@
       let toastTimer = null;
       let lastSyncPushAt = 0;
       let processedEvents = new Set();
+      let processedChats = new Set();
 
-      // 빈자리 봇 배치 모달 상태
       let pendingBotSlotIdx = -1;
       let selBotModalDiff = 'normal';
       let selBotModalTeam = 'A';
 
-      // 통합 방 데이터 (6개 고정 슬롯: slots[0..5], null 또는 { id, name, team, isBot, botDiff })
       let room = null;
       let db = null;
       let serverTimeOffset = 0;
@@ -1752,6 +1888,23 @@
       let hostGraceCheckTimer = null;
 
       const keyState = { left: false, right: false, down: false, dir: 0, dasTimer: 0, arrTimer: 0, downTimer: 0 };
+
+      /* ================= 전체화면 전환 (단축키 F & 버튼) ================= */
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => showToast('전체화면 전환이 지원되지 않는 환경입니다.'));
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (_) {}
+      }
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = !!document.fullscreenElement;
+        el.btnFsHome.classList.toggle('active', isFs);
+        el.btnFsGame.classList.toggle('active', isFs);
+        setTimeout(syncViewportHeight, 80);
+      });
 
       /* ================= 뷰포트 & 내 보드 상하 최대화 ================= */
       function syncViewportHeight() {
@@ -1770,10 +1923,9 @@
         const isMob = window.innerWidth <= 960;
         const oppH = (isMob && !el.opponentsPanel.classList.contains('hidden')) ? 78 : 0;
         const dockH = el.itemDock.classList.contains('hidden') ? 0 : 62;
-        // 높이 제한(560px) 완전 해제 -> 화면 위아래 꽉 채우도록 최대화!
         const availH = Math.max(220, wrap.height - oppH - dockH - 22);
-        const hudSideW = isMob ? 156 : 230;
-        const otherPanelsW = (!isMob && !el.opponentsPanel.classList.contains('hidden')) ? 470 : 0;
+        const hudSideW = isMob ? 156 : 224;
+        const otherPanelsW = (!isMob && !el.opponentsPanel.classList.contains('hidden')) ? 520 : 0;
         const availW = Math.max(120, wrap.width - hudSideW - otherPanelsW - 24);
 
         let boardH = Math.floor(Math.min(availH, availW * 2));
@@ -1824,8 +1976,9 @@
         return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
       }
 
-      /* ================= 화려한 콤보 & 스킬 화면 콜아웃 ================= */
+      /* ================= 콜아웃 & 사망 관전 오버레이 ================= */
       function showComboAndSkillCallout(comboCount, skillText) {
+        if (gamePhase === 'ko_spectate') return;
         let html = '';
         if (skillText) html += `<div class="callout-skill">${skillText}</div>`;
         if (comboCount >= 2) {
@@ -1837,6 +1990,7 @@
           html += `<div class="combo-pop ${tier}">${comboCount} COMBO</div>`;
         }
         if (!html) return;
+        el.boardOverlay.classList.remove('ko-dim');
         el.boardOverlay.innerHTML = html;
         if (calloutTimer) clearTimeout(calloutTimer);
         calloutTimer = setTimeout(() => {
@@ -1845,7 +1999,8 @@
       }
 
       function showSimpleCallout(text, ms = 900) {
-        if (!text) return;
+        if (!text || gamePhase === 'ko_spectate') return;
+        el.boardOverlay.classList.remove('ko-dim');
         el.boardOverlay.innerHTML = `<div class="callout-skill">${text}</div>`;
         if (calloutTimer) clearTimeout(calloutTimer);
         calloutTimer = setTimeout(() => {
@@ -1853,21 +2008,32 @@
         }, ms);
       }
 
+      function renderKoSpectateOverlay() {
+        if (gamePhase !== 'ko_spectate') return;
+        el.boardOverlay.classList.add('ko-dim');
+        const remainSec = Math.ceil((koPracticeUnlockAt - Date.now()) / 1000);
+        const subMsg = remainSec > 0
+          ? `⏳ <strong>${remainSec}초</strong> 후 연습 가능 (실수 방지 대기)`
+          : `쉬면서 관전하거나 <strong>Space / 🧱 연습</strong>으로 손풀기!`;
+        el.boardOverlay.innerHTML = `
+          <div class="ko-rank-box">
+            <div class="ko-rank-title">💀 ${myFinalRank}위 탈락</div>
+            <div class="ko-rank-sub">${subMsg}</div>
+          </div>
+        `;
+      }
+
       /* ================= 고정 6슬롯 헬퍼 ================= */
       function normalizeSlots(raw) {
         const out = [null, null, null, null, null, null];
         if (!raw) return out;
-        for (let i = 0; i < 6; i++) {
-          if (raw[i] && raw[i].id) out[i] = raw[i];
-        }
+        for (let i = 0; i < 6; i++) if (raw[i] && raw[i].id) out[i] = raw[i];
         return out;
       }
       function getActivePlayers(r = room) {
         if (!r || !r.slots) return [];
         const res = [];
-        for (let i = 0; i < 6; i++) {
-          if (r.slots[i]) res.push({ ...r.slots[i], slotIdx: i });
-        }
+        for (let i = 0; i < 6; i++) if (r.slots[i]) res.push({ ...r.slots[i], slotIdx: i });
         return res;
       }
       function getMySlotIdx() {
@@ -1914,27 +2080,24 @@
         const playing = isRoomPlaying();
         const myIdx = getMySlotIdx();
         const me = slots[myIdx];
+        const mInfo = MAP_META[room.mapKey || 'flat'] || MAP_META.flat;
 
         el.pcCodeText.textContent = room.code || '로컬';
         el.mobBtnCode.textContent = `🔑 ${room.code || '로컬'}`;
-        const mapLabel = MAP_NAMES[room.mapKey || 'flat'];
-        el.pcMapName.textContent = mapLabel;
-        el.mobMapName.textContent = mapLabel;
+        el.pcMapName.textContent = mInfo.name;
+        el.mobMapName.textContent = mInfo.name;
         el.mobBtnItemToggle.textContent = room.itemMode ? '🎁 아이템전' : '⚔️ 노템전';
-        el.gameModePill.textContent = `🏟️ 방 ${room.code || '로컬'} · ${room.itemMode ? '아이템전' : '노템전'} · ${mapLabel}`;
+        el.gameModePill.textContent = `🏟️ 방 ${room.code || '로컬'} · ${room.itemMode ? '아이템전' : '노템전'} · ${mInfo.name}`;
         el.mySlotBanner.textContent = `${myIdx + 1}번 · ${me ? me.name : getMyNickname()}${room.isTeamMode && me && me.team ? ` [${me.team}]` : ''}`;
 
-        // 노템/아이템 버튼
         el.pcItemGroup.querySelectorAll('.seg-btn').forEach(b => {
           b.classList.toggle('active', (b.dataset.imode === 'item') === !!room.itemMode);
           b.disabled = playing || !isHost || postGameLocked;
         });
         el.mobBtnItemToggle.disabled = playing || !isHost || postGameLocked;
 
-        // 맵 ◀ / ▶ 버튼
         [el.pcMapPrev, el.pcMapNext, el.mobMapPrev, el.mobMapNext].forEach(b => { b.disabled = playing || !isHost || postGameLocked; });
 
-        // 팀 버튼 [개인] [A] [B] [C]
         const syncTeamBtns = (bar) => {
           bar.querySelectorAll('[data-tbtn]').forEach(btn => {
             const val = btn.dataset.tbtn;
@@ -1951,31 +2114,29 @@
         syncTeamBtns(el.pcTeamBar);
         syncTeamBtns(el.mobTeamBar);
 
-        // 연습 버튼 (연습중지 없음! 이미 연습 중이거나 본경기 중이거나 4초 결과 잠금 중엔 비활성)
-        const canPractice = (gamePhase === 'waiting' && !postGameLocked);
+        const canPractice = ((gamePhase === 'waiting' || (gamePhase === 'ko_spectate' && Date.now() >= koPracticeUnlockAt)) && !postGameLocked);
         el.pcBtnPractice.disabled = !canPractice;
         el.mobBtnPractice.disabled = !canPractice;
 
-        // Start 버튼
         el.pcBtnStart.disabled = playing || !isHost || postGameLocked;
         el.mobBtnStart.disabled = playing || !isHost || postGameLocked;
-        el.pcBtnStart.textContent = playing ? '🔥 경기 진행 중' : (isHost ? '🚀 Start!' : '⏳ 방장 대기');
+        el.pcBtnStart.textContent = playing ? '🔥 경기 진행 중' : (isHost ? '🚀 Start! [Enter]' : '⏳ 방장 대기');
         el.mobBtnStart.textContent = playing ? '🔥 진행중' : '🚀 시작';
 
-        // ===== 좌측 5개 고정 슬롯 렌더링 (내 번호를 제외한 5개 번호가 제자리에 고정!) =====
+        // ===== 좌측 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) =====
         oppCanvases = {};
         el.oppGrid.innerHTML = '';
         const previewMap = (!playing && room.mapKey !== 'random') ? buildMapBoard(room.mapKey || 'flat', !!room.itemMode, false) : null;
 
         for (let sIdx = 0; sIdx < 6; sIdx++) {
-          if (sIdx === myIdx) continue; // 내 자리는 오른쪽 메인 보드!
+          if (sIdx === myIdx) continue;
           const p = slots[sIdx];
           const card = document.createElement('div');
 
           if (!p) {
             card.className = 'opp-card empty';
-            const hint = (!playing && isHost && !postGameLocked) ? '+ 클릭해 봇 배치' : '빈자리';
-            card.innerHTML = `<span class="opp-slot-num">${sIdx + 1}번</span><span style="font-size:0.66rem; color:#93c5fd; font-weight:800; margin-top:4px;">${hint}</span>`;
+            const hint = (!playing && isHost && !postGameLocked) ? '+ 클릭 봇 배치' : '빈자리';
+            card.innerHTML = `<span class="opp-slot-num">${sIdx + 1}번</span><span style="font-size:0.62rem; color:#93c5fd; font-weight:800; margin-top:3px;">${hint}</span>`;
             if (!playing && isHost && !postGameLocked) {
               card.addEventListener('click', () => openBotSlotModal(sIdx));
             }
@@ -1998,10 +2159,7 @@
           `;
 
           const canvas = card.querySelector('canvas');
-          // 대기 중이면 다른 사람 보드에도 현재 선택된 맵 미리보기 표시!
-          if (!playing && previewMap) {
-            renderMiniBoard(previewMap.board.slice(BUF), canvas);
-          }
+          if (!playing && previewMap) renderMiniBoard(previewMap.board.slice(BUF), canvas);
 
           card.addEventListener('click', (e) => {
             if (e.target && e.target.dataset.delSlot !== undefined) return;
@@ -2016,15 +2174,22 @@
 
           const delEl = card.querySelector('[data-del-slot]');
           if (delEl) {
-            delEl.addEventListener('click', (e) => {
-              e.stopPropagation();
-              removeBotAtSlot(sIdx);
-            });
+            delEl.addEventListener('click', (e) => { e.stopPropagation(); removeBotAtSlot(sIdx); });
           }
 
           el.oppGrid.appendChild(card);
           oppCanvases[p.id] = { card, canvas, koBadge: card.querySelector('.opp-ko-badge') };
         }
+
+        // 6번째 칸: 현재 맵 컨셉 정보 카드!
+        const infoCard = document.createElement('div');
+        infoCard.className = 'opp-map-info-card';
+        infoCard.innerHTML = `
+          <span class="m-tag">${room.itemMode ? '🎁 아이템전' : '⚔️ 노템전'}</span>
+          <div class="m-title">🗺️ ${mInfo.name}</div>
+          <div class="m-desc">${mInfo.concept}</div>
+        `;
+        el.oppGrid.appendChild(infoCard);
 
         const showItemDock = !!(room.itemMode && gamePhase === 'playing');
         el.itemDock.classList.toggle('hidden', !showItemDock);
@@ -2032,7 +2197,7 @@
         fitMainCanvas();
       }
 
-      /* ================= 하단 최대 12칸 아이템 바 (맨 왼쪽부터 발사!) ================= */
+      /* ================= 하단 최대 12칸 아이템 바 ================= */
       function renderItemDock() {
         if (!myEngine || !myEngine.itemMode || gamePhase !== 'playing') {
           el.itemDock.classList.add('hidden');
@@ -2085,9 +2250,10 @@
         el.buffStrip.innerHTML = pills.join('');
         el.boardCanvasBox.classList.toggle('shielded', myEngine.shield);
         el.boardCanvasBox.classList.toggle('underwater', myEngine.debuffs.waterUntil > now);
+        el.boardCanvasBox.classList.toggle('ko-dark', gamePhase === 'ko_spectate');
       }
 
-      /* ================= 방 데이터 변경 (고정 6슬롯 유지) ================= */
+      /* ================= 방 데이터 변경 ================= */
       function updateRoomData(mutator) {
         if (!room) return;
         if (sessionKind === 'room_online' && currentRoomRef) {
@@ -2177,11 +2343,12 @@
         updateRoomData(r => { r.slots[sIdx] = null; });
       }
 
-      /* ================= 3, 2, 1, 꼬! 카운트다운 (끝나야 봇도 동시 출발!) ================= */
+      /* ================= 3, 2, 1, 꼬! 카운트다운 ================= */
       function runCountdown(onDone) {
         gamePhase = 'countdown';
-        matchActive = false; // 카운트다운 중 봇 이동 완전 차단!
+        matchActive = false;
         stopBgm();
+        el.boardOverlay.classList.remove('ko-dim');
         const steps = [{ txt: '3', n: 3 }, { txt: '2', n: 2 }, { txt: '1', n: 1 }, { txt: '꼬!!', n: 0 }];
         let i = 0;
         function nextStep() {
@@ -2194,7 +2361,7 @@
             if (gamePhase !== 'countdown') return;
             el.boardOverlay.innerHTML = '';
             gamePhase = 'playing';
-            matchActive = true; // 이제 나와 봇이 정확히 동시에 출발!
+            matchActive = true;
             gameStartAt = Date.now();
             bgmDanger = false;
             startBgm();
@@ -2205,10 +2372,17 @@
         nextStep();
       }
 
-      /* ================= 연습 시작 (연습중지 버튼 없음! 죽으면 자연스럽게 대기 복귀) ================= */
+      /* ================= 연습 시작 (대기 중 또는 KO 관전 3초 후 희망 시) ================= */
       function startPracticeMode() {
-        if (sessionKind === 'solo' || gamePhase !== 'waiting' || postGameLocked) return;
+        if (sessionKind === 'solo' || postGameLocked) return;
+        if (gamePhase === 'ko_spectate' && Date.now() < koPracticeUnlockAt) {
+          const left = Math.ceil((koPracticeUnlockAt - Date.now()) / 1000);
+          showToast(`⏳ ${left}초 후에 연습 모드를 시작할 수 있습니다.`);
+          return;
+        }
+        if (gamePhase !== 'waiting' && gamePhase !== 'ko_spectate') return;
         gamePhase = 'practice';
+        el.boardOverlay.classList.remove('ko-dim');
         el.boardOverlay.innerHTML = '';
         myEngine = new StackEngine({ id: myId, name: getMyNickname(), isPractice: true, mapKey: 'flat' });
         gameStartAt = Date.now();
@@ -2219,10 +2393,11 @@
 
       function showWaitingOverlay() {
         if (gamePhase !== 'waiting') return;
+        el.boardOverlay.classList.remove('ko-dim');
         const msg = isRoomPlaying()
           ? '👀 경기 진행 중! <strong>Space</strong> 또는 <strong>🧱 연습</strong>으로 손을 푸세요.<br/>다음 판부터 자동 합류합니다.'
           : (isHostMe()
-            ? '빈자리를 클릭해 봇을 배치하고 <strong>🚀 Start!</strong>를 누르세요.<br/>대기 중 <strong>Space</strong>로 연습 가능!'
+            ? '빈자리를 클릭해 봇을 배치하고 <strong>🚀 Start! [Enter]</strong>를 누르세요.<br/>대기 중 <strong>Space</strong>로 연습 가능!'
             : '⏳ 방장 시작 대기 중 · <strong>Space</strong>로 연습할 수 있어요!');
         el.boardOverlay.innerHTML = `<div class="wait-hint-box">${msg}</div>`;
       }
@@ -2272,7 +2447,7 @@
 
       function useFrontItem(targetSlotIdx) {
         if (!myEngine || !myEngine.alive || myEngine.isPractice || myEngine.items.length === 0) return;
-        const key = myEngine.items.shift(); // 맨 왼쪽부터 발사!
+        const key = myEngine.items.shift();
         const def = ITEMS[key];
         sfxItemUse();
         renderItemDock();
@@ -2373,7 +2548,11 @@
             }
           }
 
-          // 카운트다운 끝나고 matchActive === true 일 때만 봇 가동!
+          if (gamePhase === 'ko_spectate') {
+            renderKoSpectateOverlay();
+            renderRoomPanels();
+          }
+
           if (matchActive && isRoomPlaying() && (sessionKind === 'room_local' || (sessionKind === 'room_online' && isHostMe()))) {
             updateBots(dt);
             if (sessionKind === 'room_local') checkLocalBattleEnd();
@@ -2404,7 +2583,6 @@
           if (res.cleared > 0) {
             sfxClear(res.cleared, res.combo, res.isSpin, res.isAllClear);
             showComboAndSkillCallout(res.combo, res.skillText);
-            // 아나운서 음성: 콤보(2 이상) 우선, 스킬은 단발일 때 발화
             if (res.combo >= 2) announceCombo(res.combo);
             else if (res.skillText) speakAnnouncer(res.skillText, 1.25, 1.3);
             if (res.pickedItems.length > 0) { sfxItemGet(); renderItemDock(); }
@@ -2466,11 +2644,13 @@
         }
       }
 
+      /* ================= 사망(KO) 처리: 1인 인간 즉시 종료 vs 다인전 어두운 화면 + 등수 + 3초 쿨타임 ================= */
       function handleMyKO() {
         sfxKO();
         if (sessionKind === 'solo') { finishSoloGame(false); return; }
+
         if (gamePhase === 'practice') {
-          // 연습 중 죽으면 자연스럽게 연습 종료 -> 대기 상태로 복귀!
+          // 희망해서 들어간 연습 중 죽으면 자연스럽게 대기 복귀
           gamePhase = 'waiting';
           stopBgm();
           showWaitingOverlay();
@@ -2478,16 +2658,54 @@
           showToast('🧱 연습 종료! Space로 다시 연습할 수 있어요.');
           return;
         }
-        // 대전 중 탈락 -> 바로 혼자 연습 모드 전환!
+
+        // 본 경기 중 사망!
         if (sessionKind === 'room_online' && currentRoomRef) pushMyOnlineBoardState(true);
-        gamePhase = 'practice';
+
+        const activePs = getActivePlayers(room);
+        const humanPlayers = activePs.filter(p => !p.isBot);
+
+        // 1) 인간 플레이어가 나 혼자뿐이고 나머지가 전부 봇이면 -> 즉시 경기 종료!
+        if (humanPlayers.length <= 1) {
+          if (sessionKind === 'room_local') {
+            const aliveBots = botEngines.filter(b => b.alive);
+            const topBot = aliveBots.sort((a, b) => b.score - a.score)[0] || botEngines[0];
+            const standings = [
+              ...botEngines.map(b => ({ name: b.name, team: b.team, score: b.score })),
+              { name: getMyNickname(), team: room.slots[getMySlotIdx()].team, score: myEngine ? myEngine.score : 0 }
+            ];
+            finishRoomBattle(`${topBot ? topBot.name : '봇'} 우승!`, false, standings);
+          } else if (sessionKind === 'room_online' && isHostMe() && currentRoomRef) {
+            const aliveBots = botEngines.filter(b => b.alive);
+            const topBot = aliveBots.sort((a, b) => b.score - a.score)[0] || botEngines[0];
+            currentRoomRef.update({
+              status: 'finished',
+              winnerId: topBot ? topBot.id : 'bot',
+              winnerTeam: (room.isTeamMode && topBot) ? topBot.team : null,
+              winTitle: room.isTeamMode && topBot ? `${topBot.team}팀 우승!` : `${topBot ? topBot.name : '봇'} 우승!`,
+              updatedAt: nowServer()
+            }).catch(() => {});
+          }
+          return;
+        }
+
+        // 2) 나 말고 다른 인간 플레이어도 방에 있다면 -> 어두운 화면 + 내 등수 + 3초 후 연습 가능!
+        let aliveCount = 0;
+        if (sessionKind === 'room_online') {
+          activePs.forEach(p => { if (p.id !== myId && isOnlinePlayerAlive(p.id)) aliveCount++; });
+        } else {
+          botEngines.forEach(b => { if (b.alive) aliveCount++; });
+        }
+        myFinalRank = aliveCount + 1;
+        gamePhase = 'ko_spectate';
+        koPracticeUnlockAt = Date.now() + 3000;
         bgmDanger = false;
+        stopBgm();
         el.boardCanvasBox.classList.remove('danger');
-        myEngine.isPractice = true;
-        myEngine.resetBoard('flat');
         el.itemDock.classList.add('hidden');
-        addFeed('💀 탈락! 승자 결정 전까지 연습 모드로 전환됩니다.', 'sys');
-        showSimpleCallout('💀 KO · 연습 모드', 1200);
+        addFeed(`💀 ${myFinalRank}위로 탈락했습니다!`, 'sys');
+        renderKoSpectateOverlay();
+        renderRoomPanels();
       }
 
       function checkLocalBattleEnd() {
@@ -2532,7 +2750,6 @@
         }
       }
 
-      // 경기 종료: 연습 중이던 전원 즉시 종료 + 4초 결과창 자동 닫힘(그동안 연습/시작 잠금!)
       function finishRoomBattle(winTitle, iWon, standings) {
         if (gamePhase === 'finished') return;
         gamePhase = 'finished';
@@ -2542,6 +2759,8 @@
         stopBgm();
         bgmDanger = false;
         el.boardCanvasBox.classList.remove('danger');
+        el.boardCanvasBox.classList.remove('ko-dark');
+        el.boardOverlay.classList.remove('ko-dim');
         if (iWon) sfxWin(); else sfxLose();
 
         el.resultWinner.textContent = `👑 ${winTitle}`;
@@ -2649,10 +2868,11 @@
       function enterRoomScreen() {
         el.modalResult.classList.add('hidden');
         gamePhase = 'waiting'; matchActive = false; postGameLocked = false;
+        processedChats.clear();
         myEngine = new StackEngine({ id: myId, name: getMyNickname(), isPractice: true, mapKey: 'flat' });
         botEngines = [];
         el.feedBox.innerHTML = '';
-        addFeed(`🏟️ 방 [${room.code}] 입장! 기본: 노템전 · 클래식 평지`, 'sys');
+        addFeed(`🏟️ 방 [${room.code}] 입장! (Enter: 시작 / F: 전체화면)`, 'sys');
         renderRoomPanels();
         showScreen('game');
         showWaitingOverlay();
@@ -2683,6 +2903,8 @@
         if (postGameTimer) { clearInterval(postGameTimer); postGameTimer = null; }
         postGameLocked = false;
         el.modalResult.classList.add('hidden');
+        el.boardCanvasBox.classList.remove('ko-dark');
+        el.boardOverlay.classList.remove('ko-dim');
         processedEvents.clear();
         const players = getActivePlayers(rData);
         const actualMap = rData.actualMap || 'flat';
@@ -2707,7 +2929,8 @@
           });
         }
 
-        addFeed(`🔥 경기 시작! (${itemOn ? '아이템전' : '노템전'} · ${MAP_NAMES[actualMap]})`, 'sys');
+        const mInfo = MAP_META[actualMap] || MAP_META.flat;
+        addFeed(`🔥 경기 시작! (${itemOn ? '아이템전' : '노템전'} · ${mInfo.name})`, 'sys');
         renderRoomPanels();
         runCountdown();
       }
@@ -2754,6 +2977,15 @@
             entered = true;
             enterRoomScreen();
             if (data.status === 'playing') { lastMatchId = data.matchId || 1; matchActive = true; showWaitingOverlay(); }
+          }
+
+          // 채팅 메시지 동기화
+          if (data.chat) {
+            Object.entries(data.chat).forEach(([cid, cObj]) => {
+              if (processedChats.has(cid) || !cObj) return;
+              processedChats.add(cid);
+              addChatLine(cObj.name || '익명', cObj.text || '');
+            });
           }
 
           if (data.status === 'playing') {
@@ -2880,7 +3112,7 @@
         currentRoomRef = null; currentRoomListener = null;
       }
 
-      /* ================= 키보드 & 터치 (한/영·블루투스 키보드 호환) ================= */
+      /* ================= 키보드 & 터치 (F 전체화면, Enter 시작, 한/영 무관) ================= */
       function moveHorizontal(dir) {
         if (!myEngine || !myEngine.alive) return;
         const rev = (myEngine.debuffs.reverseUntil > Date.now()) ? -1 : 1;
@@ -2888,7 +3120,7 @@
       }
 
       function triggerAction(act) {
-        if (gamePhase === 'waiting' && act === 'hard' && !postGameLocked) {
+        if ((gamePhase === 'waiting' || gamePhase === 'ko_spectate') && act === 'hard' && !postGameLocked) {
           startPracticeMode();
           return;
         }
@@ -2924,9 +3156,27 @@
       }
 
       window.addEventListener('keydown', (e) => {
-        if (el.gameScreen.classList.contains('hidden')) return;
         if (document.activeElement && ['INPUT','SELECT'].includes(document.activeElement.tagName)) return;
         const c = e.code;
+
+        // 전역 전체화면 단축키 F
+        if (c === 'KeyF' && !e.repeat) {
+          e.preventDefault();
+          toggleFullscreen();
+          return;
+        }
+
+        if (el.gameScreen.classList.contains('hidden')) return;
+
+        // 방장 게임 스타트 단축키 Enter (채팅창 포커스 아닐 때)
+        if (c === 'Enter' && !e.repeat) {
+          if (room && isHostMe() && !isRoomPlaying() && !postGameLocked) {
+            e.preventDefault();
+            startRoomMatch();
+            return;
+          }
+        }
+
         if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].includes(c)) e.preventDefault();
         if (e.repeat && !['ArrowLeft','ArrowRight','ArrowDown'].includes(c)) return;
 
@@ -2993,12 +3243,20 @@
       }
 
       /* ================= 이벤트 바인딩 ================= */
+      el.btnFsHome.addEventListener('click', toggleFullscreen);
+      el.btnFsGame.addEventListener('click', toggleFullscreen);
+
       el.btnSoloMarathon.addEventListener('click', () => startSolo('marathon'));
       el.btnSoloSprint.addEventListener('click', () => startSolo('sprint40'));
       el.btnSoloUltra.addEventListener('click', () => startSolo('ultra2m'));
       el.btnCreateRoom.addEventListener('click', createRoom);
       el.btnJoinRoom.addEventListener('click', joinRoom);
       el.inputRoomCode.addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+
+      el.btnChatSend.addEventListener('click', sendChatMessage);
+      el.chatInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); sendChatMessage(); }
+      });
 
       const copyCode = async () => {
         if (!room || !room.code) return;
@@ -3008,7 +3266,6 @@
       el.pcBtnCopy.addEventListener('click', copyCode);
       el.mobBtnCode.addEventListener('click', copyCode);
 
-      // 노템전 / 아이템전 전환
       el.pcItemGroup.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
         if (!room || !isHostMe() || isRoomPlaying() || postGameLocked) return;
         updateRoomData(r => { r.itemMode = (b.dataset.imode === 'item'); });
@@ -3018,18 +3275,15 @@
         updateRoomData(r => { r.itemMode = !r.itemMode; });
       });
 
-      // 맵 ◀ / ▶
       el.pcMapPrev.addEventListener('click', () => stepMap(-1));
       el.pcMapNext.addEventListener('click', () => stepMap(1));
       el.mobMapPrev.addEventListener('click', () => stepMap(-1));
       el.mobMapNext.addEventListener('click', () => stepMap(1));
 
-      // 팀 버튼
       document.querySelectorAll('[data-tbtn]').forEach(btn => {
         btn.addEventListener('click', () => handleTeamButtonClick(btn.dataset.tbtn));
       });
 
-      // 빈자리 봇 배치 모달
       el.botModalDiff.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
         selBotModalDiff = b.dataset.bmdiff;
         el.botModalDiff.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('active', x === b));
