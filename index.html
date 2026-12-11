@@ -213,7 +213,7 @@
       gap: 10px;
     }
 
-    /* 놀이터 그리드 (PC: 3×2 깔끔 확장 — 5~6개 한 화면) */
+    /* 놀이터 그리드 (PC: 4×2 8개 한 화면) */
     .games-grid {
       flex: 1 1 auto;
       display: grid;
@@ -292,10 +292,22 @@
     .game-card.heungmok:hover { border-color: #0284c7; }
     .game-card.heunglue { border-color: #d6b98a; }
     .game-card.heunglue:hover { border-color: #b45309; }
+    .game-card.heungdoku { border-color: #d8b4fe; }
+    .game-card.heungdoku:hover { border-color: #9333ea; }
+    .game-card.heungnogram { border-color: #6ee7b7; }
+    .game-card.heungnogram:hover { border-color: #10b981; }
 
-    /* 놀이터 카드 7개 이상 대응: 넓은 PC는 4열, 중간 폭은 3열 + 스크롤 */
+    /* 놀이터 카드 9개 대응: 넓은 PC는 3×3 딱 맞춤 (또는 스크롤 가능) */
     @media (min-width: 1000px) {
-      .games-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .games-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: minmax(175px, auto);
+        max-height: none;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+      .games-grid .card-thumb { height: 92px; }
     }
     @media (min-width: 781px) and (max-width: 999px) {
       .games-grid {
@@ -326,6 +338,8 @@
     .game-card.heungcell .card-thumb { background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%); }
     .game-card.heungmok .card-thumb { background: radial-gradient(circle at top, #0c4a6e 0%, #0f172a 100%); }
     .game-card.heunglue .card-thumb { background: radial-gradient(circle at top, #4a372c 0%, #17120f 100%); }
+    .game-card.heungdoku .card-thumb { background: radial-gradient(circle at top, #2e1065 0%, #1e1b4b 100%); }
+    .game-card.heungnogram .card-thumb { background: radial-gradient(circle at top, #064e3b 0%, #0f172a 100%); }
 
     .card-thumb svg {
       width: 100%;
@@ -366,6 +380,8 @@
     .game-card.heungcell .tag { background: #e0e7ff; color: #3730a3; }
     .game-card.heungmok .tag { background: #e0f2fe; color: #0369a1; }
     .game-card.heunglue .tag { background: #fef3c7; color: #92400e; }
+    .game-card.heungdoku .tag { background: #f3e8ff; color: #6b21a8; }
+    .game-card.heungnogram .tag { background: #d1fae5; color: #065f46; }
 
     .card-name {
       margin: 0 0 6px;
@@ -405,6 +421,8 @@
     .game-card.heungcell .play-cta { background: linear-gradient(180deg, #818cf8, #4f46e5); box-shadow: 0 3px 0 #3730a3; }
     .game-card.heungmok .play-cta { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 3px 0 #075985; }
     .game-card.heunglue .play-cta { background: linear-gradient(180deg, #d97706, #92400e); box-shadow: 0 3px 0 #78350f; }
+    .game-card.heungdoku .play-cta { background: linear-gradient(180deg, #a855f7, #7e22ce); box-shadow: 0 3px 0 #581c87; }
+    .game-card.heungnogram .play-cta { background: linear-gradient(180deg, #34d399, #059669); box-shadow: 0 3px 0 #047857; }
 
     /* 흥수학교실 전용 학년 필터 & 그리드 */
     .grade-bar {
@@ -716,7 +734,7 @@
         <nav class="hub-tabs" role="tablist" aria-label="포털 전환">
           <button type="button" class="hub-tab-btn active" role="tab" aria-selected="true" data-tab="playground" id="tab-playground">
             <span>🎪 흥수학 놀이터</span>
-            <span class="tab-count">7</span>
+            <span class="tab-count">9</span>
           </button>
           <button type="button" class="hub-tab-btn" role="tab" aria-selected="false" data-tab="classroom" id="tab-classroom">
             <span>🏫 흥수학교실</span>
@@ -964,6 +982,90 @@
               <h2 class="card-name">🔍 흥루</h2>
               <p class="card-desc">사라진 황금 도토리 푸딩! 용의자·도구·장소를 추리해 먼저 범인을 맞혀라!</p>
               <div class="play-cta">▶️ 흥루 시작</div>
+            </div>
+          </a>
+
+          <!-- 8. 흥도쿠 (클래식 숫자 논리 퍼즐) -->
+          <a href="./heungdoku.html" class="game-card heungdoku">
+            <div class="card-thumb">
+              <svg viewBox="0 0 240 130" aria-hidden="true">
+                <rect x="65" y="10" width="110" height="110" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                <line x1="102" y1="10" x2="102" y2="120" stroke="#94a3b8" stroke-width="1.5"/>
+                <line x1="138" y1="10" x2="138" y2="120" stroke="#94a3b8" stroke-width="1.5"/>
+                <line x1="65" y1="47" x2="175" y2="47" stroke="#94a3b8" stroke-width="1.5"/>
+                <line x1="65" y1="83" x2="175" y2="83" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="103" y="48" width="34" height="34" fill="#dbeafe" stroke="#0284c7" stroke-width="2"/>
+                <g font-family="sans-serif" font-weight="900" font-size="22" text-anchor="middle">
+                  <text x="83" y="36" fill="#0f172a">5</text>
+                  <text x="156" y="36" fill="#0284c7">9</text>
+                  <text x="120" y="73" fill="#0284c7">7</text>
+                  <text x="83" y="109" fill="#0284c7">3</text>
+                  <text x="156" y="109" fill="#0f172a">1</text>
+                </g>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="tag">6×6 · 9×9</span>
+                <span class="tag">4단계 튜토</span>
+              </div>
+              <h2 class="card-name">🧩 흥도쿠</h2>
+              <p class="card-desc">가로·세로·박스마다 중복 없이 숫자 채우기! 4종 난이도와 최단시간 랭킹.</p>
+              <div class="play-cta">▶️ 흥도쿠 시작</div>
+            </div>
+          </a>
+
+          <!-- 9. 흥노그램 (네모 로직 픽셀 추리) -->
+          <a href="./heungnogram.html" class="game-card heungnogram">
+            <div class="card-thumb">
+              <svg viewBox="0 0 240 130" aria-hidden="true">
+                <!-- 미니 노노그램 보드 -->
+                <rect x="76" y="34" width="88" height="84" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                <!-- 상단 힌트 -->
+                <g font-family="sans-serif" font-weight="900" font-size="11" fill="#6ee7b7" text-anchor="middle">
+                  <text x="86" y="28">2</text>
+                  <text x="103" y="28">4</text>
+                  <text x="120" y="28">4</text>
+                  <text x="137" y="28">4</text>
+                  <text x="154" y="28">2</text>
+                </g>
+                <!-- 좌측 힌트 -->
+                <g font-family="sans-serif" font-weight="900" font-size="11" fill="#6ee7b7" text-anchor="end">
+                  <text x="70" y="48">1 1</text>
+                  <text x="70" y="64">5</text>
+                  <text x="70" y="80">5</text>
+                  <text x="70" y="96">3</text>
+                  <text x="70" y="112">1</text>
+                </g>
+                <!-- 5x5 미니 하트 픽셀 -->
+                <g fill="#ef4444">
+                  <rect x="96" y="38" width="14" height="14" rx="2"/>
+                  <rect x="130" y="38" width="14" height="14" rx="2"/>
+                  <rect x="79" y="54" width="14" height="14" rx="2"/>
+                  <rect x="96" y="54" width="14" height="14" rx="2"/>
+                  <rect x="113" y="54" width="14" height="14" rx="2"/>
+                  <rect x="130" y="54" width="14" height="14" rx="2"/>
+                  <rect x="147" y="54" width="14" height="14" rx="2"/>
+                  <rect x="79" y="70" width="14" height="14" rx="2"/>
+                  <rect x="96" y="70" width="14" height="14" rx="2"/>
+                  <rect x="113" y="70" width="14" height="14" rx="2"/>
+                  <rect x="130" y="70" width="14" height="14" rx="2"/>
+                  <rect x="147" y="70" width="14" height="14" rx="2"/>
+                  <rect x="96" y="86" width="14" height="14" rx="2"/>
+                  <rect x="113" y="86" width="14" height="14" rx="2"/>
+                  <rect x="130" y="86" width="14" height="14" rx="2"/>
+                  <rect x="113" y="102" width="14" height="14" rx="2"/>
+                </g>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="tag">그림 6종 · 무한 랜덤</span>
+                <span class="tag">5단계 튜토</span>
+              </div>
+              <h2 class="card-name">🖼️ 흥노그램</h2>
+              <p class="card-desc">가로·세로 숫자 힌트로 100% 확실한 칸을 칠해 픽셀 그림 완성!</p>
+              <div class="play-cta">▶️ 흥노그램 시작</div>
             </div>
           </a>
         </div>
@@ -1261,3 +1363,4 @@
   </script>
 </body>
 </html>
+Refining mathematical puzzle game controls
