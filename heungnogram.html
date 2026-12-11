@@ -1716,7 +1716,7 @@
         showToast('보드를 초기화했습니다.');
       }
 
-      /* ================= 포인터 드래그 (축 잠금 + 보간 + 카운터 표시) ================= */
+      /* ================= 포인터 드래그 (축 잠금 + 실시간 되돌림 범위 미리보기 + 카운터) ================= */
       function pointerToCell(e) {
         const rect = el.ngGrid.getBoundingClientRect();
         const x = e.clientX - rect.left;
@@ -1729,27 +1729,55 @@
         };
       }
 
-      function applyDragCell(r, c, isStart = false) {
+      function computeDragCellVal(baseVal, action, startVal, isStart) {
+        if (action === 0) {
+          return (baseVal === startVal) ? 0 : baseVal;
+        }
+        return (isStart || baseVal === 0) ? action : baseVal;
+      }
+
+      function updateDragPreview(endR, endC) {
         const d = state.drag;
-        const key = r * state.n + c;
-        if (d.visited.has(key)) return;
-        d.visited.add(key);
+        const baseBoard = d.snapshot.board;
 
-        const cur = state.board[r][c];
-        let next = cur;
-        if (d.action === 0) {
-          // 지우기 모드: 시작 칸과 같은 상태만 지움
-          if (cur === d.startVal) next = 0;
-        } else {
-          // 칠하기(1) 또는 엑스(2): 시작 칸은 덮어쓰고, 드래그 중에는 빈칸(0)만 칠함(기존 표시 보호)
-          if (isStart || cur === 0) next = d.action;
+        // 1) 직전 미리보기 범위 셀들을 원래 상태(baseBoard)로 복원
+        d.visited.forEach(key => {
+          const rr = Math.floor(key / state.n);
+          const cc = key % state.n;
+          if (state.board[rr][cc] !== baseBoard[rr][cc]) {
+            state.board[rr][cc] = baseBoard[rr][cc];
+            updateCellDOM(rr, cc);
+          }
+        });
+
+        // 2) 시작 칸 -> 현재 칸(endR, endC) 직선 범위만 새로 적용
+        const nextVisited = new Set();
+        let changed = false;
+
+        const rStep = endR === d.startR ? 0 : (endR > d.startR ? 1 : -1);
+        const cStep = endC === d.startC ? 0 : (endC > d.startC ? 1 : -1);
+        const span = Math.max(Math.abs(endR - d.startR), Math.abs(endC - d.startC)) + 1;
+
+        for (let i = 0; i < span; i++) {
+          const rr = d.startR + rStep * i;
+          const cc = d.startC + cStep * i;
+          const key = rr * state.n + cc;
+          nextVisited.add(key);
+
+          const baseVal = baseBoard[rr][cc];
+          const nextVal = computeDragCellVal(baseVal, d.action, d.startVal, i === 0);
+          if (state.board[rr][cc] !== nextVal) {
+            state.board[rr][cc] = nextVal;
+            updateCellDOM(rr, cc);
+          }
+          if (nextVal !== baseVal) changed = true;
         }
 
-        if (next !== cur) {
-          state.board[r][c] = next;
-          d.changedAny = true;
-          updateCellDOM(r, c);
-        }
+        d.visited = nextVisited;
+        d.changedAny = changed;
+        d.lastR = endR;
+        d.lastC = endC;
+        el.ngCorner.textContent = `${span}칸`;
       }
 
       el.ngGrid.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -1782,9 +1810,8 @@
         };
 
         try { el.ngGrid.setPointerCapture(e.pointerId); } catch {}
-        applyDragCell(r, c, true);
-        el.ngCorner.textContent = '1칸';
         el.ngCorner.style.color = '#fde047';
+        updateDragPreview(r, c);
         if (action === 1) sound.sfxFill();
         else sound.sfxX();
       });
@@ -1795,8 +1822,10 @@
         e.preventDefault();
         const raw = pointerToCell(e);
 
-        // 첫 이동 시 가로/세로 축 잠금!
-        if (d.axis === null && (raw.r !== d.startR || raw.c !== d.startC)) {
+        // 시작 칸으로 되돌아오면 축 잠금을 풀어 가로↔세로 방향 전환도 가능하게 함
+        if (raw.r === d.startR && raw.c === d.startC) {
+          d.axis = null;
+        } else if (d.axis === null) {
           const dr = Math.abs(raw.r - d.startR);
           const dc = Math.abs(raw.c - d.startC);
           d.axis = (dr >= dc) ? 'col' : 'row';
@@ -1805,33 +1834,26 @@
         const r = (d.axis === 'row') ? d.startR : raw.r;
         const c = (d.axis === 'col') ? d.startC : raw.c;
 
-        // 빠른 드래그 시 중간 칸 보간
         if (r !== d.lastR || c !== d.lastC) {
-          const steps = Math.max(Math.abs(r - d.lastR), Math.abs(c - d.lastC));
-          for (let s = 1; s <= steps; s++) {
-            const ir = d.lastR + Math.round(((r - d.lastR) * s) / steps);
-            const ic = d.lastC + Math.round(((c - d.lastC) * s) / steps);
-            applyDragCell(ir, ic, false);
-          }
-          d.lastR = r;
-          d.lastC = c;
-          const span = (d.axis === 'row')
-            ? Math.abs(c - d.startC) + 1
-            : (d.axis === 'col' ? Math.abs(r - d.startR) + 1 : 1);
-          el.ngCorner.textContent = `${span}칸`;
+          updateDragPreview(r, c);
         }
       });
 
-      function finishDrag(e) {
+      function finishDrag(e, canceled = false) {
         const d = state.drag;
         if (!d.active || (e && e.pointerId !== d.pointerId)) return;
         d.active = false;
         el.ngCorner.textContent = state.tool === 'fill' ? '■' : '✕';
         el.ngCorner.style.color = state.tool === 'fill' ? '#38bdf8' : '#f43f5e';
 
+        if (canceled) {
+          restoreSnapshot(d.snapshot);
+          return;
+        }
+
         if (d.changedAny) {
           pushUndo(d.snapshot);
-          // 변경된 줄에 대해 이미 모든 숫자가 체크되어 있다면 재검증
+          // 최종 확정된 범위의 줄에 대해 이미 모든 숫자가 체크되어 있다면 재검증
           const touchedRows = new Set();
           const touchedCols = new Set();
           d.visited.forEach(k => {
@@ -1845,8 +1867,8 @@
         }
       }
 
-      el.ngGrid.addEventListener('pointerup', finishDrag);
-      el.ngGrid.addEventListener('pointercancel', finishDrag);
+      el.ngGrid.addEventListener('pointerup', (e) => finishDrag(e, false));
+      el.ngGrid.addEventListener('pointercancel', (e) => finishDrag(e, true));
 
       /* ================= 체크 버튼 & 자동 클리어 ================= */
       function handleCheckButton() {
@@ -2437,4 +2459,4 @@
   </script>
 </body>
 </html>
-Refining mathematical puzzle game controls
+Implementing live draggable board cell previews
