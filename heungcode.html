@@ -1,4 +1,6 @@
-g" />
+
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -59,13 +61,13 @@ g" />
 
     .screen {
       width: 100%;
-      max-width: 1060px;
+      max-width: 1120px;
       height: 100%;
       min-height: 0;
       display: flex;
       flex-direction: column;
       padding: max(8px, env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom, 0px));
-      gap: 8px;
+      gap: 7px;
       overflow: hidden;
     }
 
@@ -77,15 +79,15 @@ g" />
       background: rgba(24, 34, 54, 0.92);
       color: #f8fafc;
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
+      padding: 5px 9px;
+      font-size: 0.76rem;
       font-weight: 800;
       font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       text-decoration: none;
       transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
       white-space: nowrap;
@@ -97,8 +99,8 @@ g" />
     .primary-btn {
       border: none;
       border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.9rem;
+      padding: 10px 14px;
+      font-size: 0.88rem;
       font-weight: 900;
       font-family: inherit;
       color: #ffffff;
@@ -157,8 +159,6 @@ g" />
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
     .hero-sub { margin: 4px 0 0; font-size: 0.82rem; color: var(--text-sub); line-height: 1.42; word-break: keep-all; }
-
-    /* 홈 타일 미리보기 */
     .hero-tiles { display: flex; justify-content: center; gap: 7px; margin-top: 8px; }
 
     /* ===== 타일 비주얼 (검정 / 흰색 / 초록 5) ===== */
@@ -169,26 +169,14 @@ g" />
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
       flex-shrink: 0;
     }
-    .code-tile.B {
-      background: linear-gradient(180deg, #1e293b 0%, #0b1120 100%);
-      color: #ffffff;
-      border: 2px solid #64748b;
-    }
-    .code-tile.W {
-      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
-      color: #0f172a;
-      border: 2px solid #94a3b8;
-    }
-    .code-tile.G {
-      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
-      color: #ffffff;
-      border: 2px solid #6ee7b7;
-    }
+    .code-tile.B { background: linear-gradient(180deg, #1e293b 0%, #0b1120 100%); color: #ffffff; border: 2px solid #64748b; }
+    .code-tile.W { background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%); color: #0f172a; border: 2px solid #94a3b8; }
+    .code-tile.G { background: linear-gradient(180deg, #10b981 0%, #047857 100%); color: #ffffff; border: 2px solid #6ee7b7; }
     .code-tile.sm { width: 30px; height: 38px; font-size: 1rem; border-radius: 7px; }
-    .code-tile.xs { width: 26px; height: 32px; font-size: 0.86rem; border-radius: 6px; border-width: 1.5px; }
+    .code-tile.xs { width: 24px; height: 29px; font-size: 0.82rem; border-radius: 6px; border-width: 1.5px; }
     .code-tile .pos-tag {
-      position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
-      font-size: 0.58rem; font-weight: 800; padding: 1px 4px; border-radius: 4px;
+      position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      font-size: 0.54rem; font-weight: 800; padding: 0 3px; border-radius: 3px;
       background: #0f172a; color: #7dd3fc; border: 1px solid #334155;
     }
 
@@ -242,86 +230,95 @@ g" />
     .slot-name { font-size: 0.86rem; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .slot-role { font-size: 0.68rem; color: #94a3b8; font-weight: 700; }
 
-    /* ===== 인게임 화면 ===== */
+    /* ===== 인게임 상단 ===== */
     #game-screen { gap: 6px; }
 
     #tut-banner {
       flex: 0 0 auto;
       background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(56, 189, 248, 0.18));
       border: 1.5px solid rgba(16, 185, 129, 0.45);
-      border-radius: 12px; padding: 7px 11px; text-align: center;
-      font-size: 0.8rem; line-height: 1.42; color: #ecfdf5; word-break: keep-all;
+      border-radius: 11px; padding: 6px 10px; text-align: center;
+      font-size: 0.78rem; line-height: 1.4; color: #ecfdf5; word-break: keep-all;
     }
     #tut-banner strong { color: #fde047; }
 
     .game-status-bar {
       flex: 0 0 auto;
-      background: var(--panel); border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 0.8rem; font-weight: 800;
+      background: var(--panel); border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 5px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.78rem; font-weight: 800;
     }
-    .status-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .status-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
     .status-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .round-chip {
       background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 900; flex-shrink: 0;
+      padding: 2px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 900; flex-shrink: 0;
     }
     .deck-chip {
       background: rgba(245, 158, 11, 0.16); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.4);
-      padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 900; flex-shrink: 0;
+      padding: 2px 7px; border-radius: 999px; font-size: 0.7rem; font-weight: 900; flex-shrink: 0;
     }
-    .timer-chip {
-      font-variant-numeric: tabular-nums; font-size: 0.8rem; font-weight: 900; color: #67e8f9; flex-shrink: 0;
-    }
+    .timer-chip { font-variant-numeric: tabular-nums; font-size: 0.78rem; font-weight: 900; color: #67e8f9; flex-shrink: 0; }
     .timer-chip.danger { color: #ff4d6d; }
 
-    /* 내 타일 5장 바 (기본 대전 모드 전용) */
-    .my-hand-bar {
+    /* 내 패 + 최신 답변 통합 1줄 바 */
+    .info-strip {
       flex: 0 0 auto;
-      background: rgba(15, 23, 42, 0.86); border: 1.5px solid rgba(148, 163, 184, 0.22);
-      border-radius: 12px; padding: 6px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(12, 19, 34, 0.9); border: 1.5px solid rgba(148, 163, 184, 0.22);
+      border-radius: 11px; padding: 5px 9px;
+      min-height: 40px;
     }
-    .my-hand-label { font-size: 0.74rem; font-weight: 800; color: #94a3b8; white-space: nowrap; }
-    .my-hand-tiles { display: flex; align-items: center; gap: 6px; }
+    .my-hand-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .my-hand-label { font-size: 0.7rem; font-weight: 800; color: #94a3b8; white-space: nowrap; }
+    .my-hand-tiles { display: flex; align-items: center; gap: 4px; }
 
-    /* 모바일 탭 네비게이션 (860px 이하에서만 표시) */
+    .latest-ans-bar {
+      flex: 1 1 auto; min-width: 0;
+      display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+      font-size: 0.75rem; font-weight: 800; color: #fde047;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .latest-ans-bar .la-tag {
+      background: rgba(250, 204, 21, 0.18); border: 1px solid rgba(250, 204, 21, 0.4);
+      color: #fde047; font-size: 0.64rem; padding: 1px 6px; border-radius: 999px; flex-shrink: 0;
+    }
+    .latest-ans-bar .la-txt { overflow: hidden; text-overflow: ellipsis; }
+
+    /* 모바일 2탭 전환 (🃏 질문하기 | 📝 추리노트) */
     .mobile-tabs {
       display: none;
       flex: 0 0 auto;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
     }
     .mob-tab-btn {
-      border: 1.5px solid rgba(148, 163, 184, 0.25); background: rgba(15, 23, 42, 0.82);
-      color: #94a3b8; border-radius: 10px; padding: 7px 4px;
-      font-size: 0.78rem; font-weight: 900; font-family: inherit; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 4px; position: relative;
+      border: 1.5px solid rgba(148, 163, 184, 0.28); background: rgba(15, 23, 42, 0.85);
+      color: #94a3b8; border-radius: 10px; padding: 7px 6px;
+      font-size: 0.82rem; font-weight: 900; font-family: inherit; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .mob-tab-btn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #ffffff; }
-    .unread-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: #f43f5e;
-      display: inline-block;
-    }
+    .mob-tab-btn.active { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #ffffff; }
+    .unread-dot { width: 7px; height: 7px; border-radius: 50%; background: #f43f5e; display: inline-block; }
 
-    /* ===== 메인 2열 워크스페이스 (PC: 좌 질문+제출 / 우 메모장+로그) ===== */
+    /* ===== 메인 2열 워크스페이스 (PC: 좌 질문 6장 / 우 추리노트[컴팩트 메모 + 내/상대 로그]) ===== */
     .game-workspace {
       flex: 1 1 0;
       min-height: 0;
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 10px;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 9px;
       overflow: hidden;
     }
 
     .pane {
       background: var(--panel);
       border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 10px;
+      border-radius: 15px;
+      padding: 9px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       min-height: 0;
       overflow: hidden;
     }
@@ -329,10 +326,10 @@ g" />
     .pane-head {
       flex: 0 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      font-size: 0.82rem; font-weight: 900; color: #e2e8f0;
+      font-size: 0.8rem; font-weight: 900; color: #e2e8f0;
     }
 
-    /* 6장 질문 카드 그리드 */
+    /* ===== 6장 시각적 질문 카드 그리드 ===== */
     .q-grid {
       flex: 1 1 auto;
       min-height: 0;
@@ -340,22 +337,25 @@ g" />
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      overflow-y: auto;
+      overflow: hidden;
     }
 
     .q-card {
       border: 1.5px solid rgba(148, 163, 184, 0.28);
-      background: linear-gradient(160deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
       border-radius: 13px;
-      padding: 9px 10px;
+      padding: 7px 8px;
       color: #f8fafc;
-      text-align: left;
+      text-align: center;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      align-items: center;
+      justify-content: center;
       gap: 5px;
       font-family: inherit;
+      position: relative;
+      overflow: hidden;
       transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
     .q-card:hover:not(:disabled) { border-color: #38bdf8; transform: translateY(-1px); }
@@ -363,18 +363,36 @@ g" />
     .q-card.selected {
       border-color: #fde047;
       background: linear-gradient(160deg, rgba(56, 189, 248, 0.22) 0%, rgba(30, 41, 59, 0.98) 100%);
-      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.35);
+      box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.4);
     }
     .q-card:disabled { opacity: 0.45; cursor: not-allowed; }
+
     .q-cat {
-      font-size: 0.64rem; font-weight: 900; padding: 2px 6px; border-radius: 999px;
-      width: fit-content;
+      position: absolute; top: 6px; left: 7px;
+      font-size: 0.6rem; font-weight: 900; padding: 1px 6px; border-radius: 999px;
     }
-    .q-cat.pos  { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .q-cat.sum  { background: rgba(245, 158, 11, 0.2); color: #fde047; }
-    .q-cat.cnt  { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
-    .q-cat.pat  { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .q-text { font-size: 0.84rem; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+    .q-cat.pos  { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+    .q-cat.sum  { background: rgba(245, 158, 11, 0.22); color: #fde047; }
+    .q-cat.cnt  { background: rgba(168, 85, 247, 0.24); color: #e9d5ff; }
+    .q-cat.pat  { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+
+    .q-svg-wrap {
+      width: 100%;
+      height: clamp(36px, 7vh, 56px);
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 10px;
+      pointer-events: none;
+    }
+    .q-svg-wrap svg { height: 100%; width: auto; max-width: 92%; display: block; }
+
+    .q-text {
+      font-size: clamp(0.74rem, 1.5vw, 0.84rem);
+      font-weight: 800; line-height: 1.28; word-break: keep-all; color: #f1f5f9;
+    }
+    .q-choice-badge {
+      display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 900;
+      color: #0f172a; background: #fde047; padding: 1px 6px; border-radius: 999px;
+    }
 
     .q-empty-box {
       grid-column: 1 / -1; grid-row: 1 / -1;
@@ -383,122 +401,144 @@ g" />
       border: 2px dashed #334155; border-radius: 14px; padding: 16px; gap: 6px;
     }
 
-    .action-bar {
+    /* 하단 고정 액션 바 */
+    .bottom-action-bar {
       flex: 0 0 auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    /* 우측 패널: PC에서는 상단 메모장 + 하단 질문 로그 분할 */
-    .right-col {
+    /* ===== 우측 추리노트 (컴팩트 메모장 + 내/상대 질문 로그) ===== */
+    .note-col {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       min-height: 0;
       overflow: hidden;
     }
 
-    /* ===== 디지털 추리 메모장 ===== */
-    .notepad-pane { flex: 1.15 1 0; }
-    .history-pane { flex: 0.85 1 0; }
+    /* 컴팩트 메모장 (불필요한 여백 제거) */
+    .notepad-pane { flex: 0 0 auto; gap: 6px; padding: 8px 9px; }
 
     .slots-row {
-      flex: 0 0 auto;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
+      gap: 4px;
     }
-
     .memo-slot {
-      background: rgba(10, 15, 28, 0.85);
-      border: 2px solid rgba(148, 163, 184, 0.26);
-      border-radius: 11px;
-      padding: 5px 3px;
-      min-height: 66px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 3px;
+      background: rgba(10, 15, 28, 0.86);
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      border-radius: 9px; padding: 4px 2px; min-height: 52px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
       cursor: pointer;
-      transition: border-color 0.12s ease, background 0.12s ease;
     }
-    .memo-slot.active {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.12);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-    }
-    .slot-num-hdr { font-size: 0.62rem; font-weight: 900; color: #7dd3fc; }
-    .slot-cands {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 2px;
-      font-size: 0.64rem; font-weight: 800; line-height: 1.1;
-    }
-    .cand-pill {
-      padding: 1px 3px; border-radius: 4px; font-size: 0.62rem; font-weight: 900;
-    }
+    .memo-slot.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.12); box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.25); }
+    .slot-num-hdr { font-size: 0.58rem; font-weight: 900; color: #7dd3fc; }
+    .slot-cands { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+    .cand-pill { padding: 0 3px; border-radius: 3px; font-size: 0.6rem; font-weight: 900; line-height: 1.25; }
     .cand-pill.B { background: #1e293b; color: #f8fafc; border: 1px solid #64748b; }
     .cand-pill.W { background: #f8fafc; color: #0f172a; }
     .cand-pill.G { background: #10b981; color: #ffffff; }
 
-    .memo-mode-row {
-      flex: 0 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 5px;
-    }
-    .mini-seg { display: inline-flex; gap: 4px; }
+    .memo-mode-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .mini-seg { display: inline-flex; gap: 3px; }
     .mini-btn {
       border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(15, 23, 42, 0.85);
-      color: #cbd5e1; border-radius: 8px; padding: 4px 8px;
-      font-size: 0.7rem; font-weight: 800; font-family: inherit; cursor: pointer;
+      color: #cbd5e1; border-radius: 7px; padding: 3px 7px;
+      font-size: 0.68rem; font-weight: 800; font-family: inherit; cursor: pointer;
     }
     .mini-btn.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
 
-    /* 20장 타일 소거/선택 보드 (10열 × 2행: 위 검정/초록, 아래 흰색/초록) */
-    .tracker-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-    .tracker-grid {
-      display: grid;
-      grid-template-columns: repeat(10, minmax(0, 1fr));
-      gap: 3px;
-    }
+    .tracker-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .tracker-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
     .tk-tile {
-      height: 30px; border-radius: 6px; font-size: 0.76rem; font-weight: 900;
-      font-family: inherit; cursor: pointer; position: relative;
+      height: 25px; border-radius: 5px; font-size: 0.72rem; font-weight: 900;
+      font-family: inherit; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      transition: opacity 0.1s ease, transform 0.08s ease;
     }
-    .tk-tile:active { transform: scale(0.92); }
     .tk-tile.B { background: #1e293b; color: #ffffff; border: 1.5px solid #64748b; }
     .tk-tile.W { background: #f8fafc; color: #0f172a; border: 1.5px solid #94a3b8; }
     .tk-tile.G { background: #10b981; color: #ffffff; border: 1.5px solid #6ee7b7; }
-    .tk-tile.elim { opacity: 0.22; text-decoration: line-through; }
-    .tk-tile.mine { opacity: 0.28; outline: 1.5px dashed #f59e0b; outline-offset: -2px; }
+    .tk-tile.elim { opacity: 0.2; text-decoration: line-through; }
+    .tk-tile.mine { opacity: 0.26; outline: 1.5px dashed #f59e0b; outline-offset: -2px; }
     .tk-tile.in-slot { box-shadow: 0 0 0 2px #fde047; }
 
-    /* 질문 로그 */
+    /* ===== 질문·답변 로그 (PC: 내 질문 | 상대 질문 2열 분할, 모바일/솔로: 탭 전환) ===== */
+    .logs-pane { flex: 1 1 0; min-height: 0; padding: 8px 9px; gap: 6px; }
+
+    .log-subtabs {
+      display: none;
+      gap: 5px;
+    }
+    .log-subtab {
+      flex: 1; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(15, 23, 42, 0.8);
+      color: #94a3b8; border-radius: 8px; padding: 5px 6px; font-size: 0.74rem; font-weight: 900;
+      font-family: inherit; cursor: pointer;
+    }
+    .log-subtab.active.mine { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #ffffff; }
+    .log-subtab.active.opp  { background: rgba(244, 63, 94, 0.2); border-color: #f43f5e; color: #fecdd3; }
+
+    .logs-split {
+      flex: 1 1 0; min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      overflow: hidden;
+    }
+    .logs-split.single-col { grid-template-columns: 1fr; }
+
+    .log-col {
+      display: flex; flex-direction: column; gap: 5px; min-height: 0; overflow: hidden;
+      background: rgba(10, 15, 28, 0.55); border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px; padding: 6px;
+    }
+    .log-col-title {
+      flex: 0 0 auto; font-size: 0.7rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 3px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .log-col-title.mine { color: #7dd3fc; }
+    .log-col-title.opp  { color: #fda4af; }
+
     .history-list {
-      flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      display: flex; flex-direction: column; gap: 6px; padding-right: 2px;
+      flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 5px; padding-right: 2px;
     }
     .log-item {
-      background: rgba(10, 15, 28, 0.8); border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 10px; padding: 7px 9px; font-size: 0.76rem; line-height: 1.4;
-      display: flex; flex-direction: column; gap: 3px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px; padding: 6px 8px; font-size: 0.72rem; line-height: 1.35;
+      display: flex; flex-direction: column; gap: 2px;
     }
-    .log-item.guess-wrong { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.1); }
-    .log-q { color: #cbd5e1; font-weight: 700; }
-    .log-a { color: #fde047; font-weight: 900; font-size: 0.84rem; }
+    .log-item.opp-item { border-color: rgba(244, 63, 94, 0.28); background: rgba(244, 63, 94, 0.07); }
+    .log-item.guess-wrong { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.14); }
+    .log-q { color: #cbd5e1; font-weight: 700; word-break: keep-all; }
+    .log-a { color: #fde047; font-weight: 900; font-size: 0.8rem; }
+    .log-a.opp-ans { color: #fda4af; }
 
-    /* ===== 모바일 반응형 (860px 이하: 3탭 전환) ===== */
+    /* ===== 모바일 반응형 (860px 이하: 2탭 + 추리노트 통합 + 고정 하단 바) ===== */
     @media (max-width: 860px) {
       .mobile-tabs { display: grid; }
       .game-workspace { display: flex; flex-direction: column; gap: 0; }
-      .right-col { flex: 1 1 0; }
+      .note-col { flex: 1 1 0; }
       .pane { flex: 1 1 0; }
-      .game-workspace[data-mob-tab="ask"] .right-col { display: none; }
-      .game-workspace[data-mob-tab="memo"] #pane-ask,
-      .game-workspace[data-mob-tab="memo"] #pane-history { display: none; }
-      .game-workspace[data-mob-tab="log"] #pane-ask,
-      .game-workspace[data-mob-tab="log"] #pane-memo { display: none; }
+      .notepad-pane { flex: 0 0 auto; }
+      .logs-pane { flex: 1 1 0; }
+
+      .game-workspace[data-mob-tab="ask"] .note-col { display: none; }
+      .game-workspace[data-mob-tab="note"] #pane-ask { display: none; }
+
+      /* 모바일 추리노트 안의 로그는 [내 질문 / 상대 질문] 서브탭으로 넓게 보기 */
+      .log-subtabs { display: flex; }
+      .logs-split { grid-template-columns: 1fr; }
+      .logs-split .log-col-title { display: none; }
+      .logs-split[data-log-tab="mine"] #log-col-opp { display: none; }
+      .logs-split[data-log-tab="opp"] #log-col-mine { display: none; }
+
+      .info-strip { flex-wrap: wrap; gap: 4px 8px; padding: 5px 8px; min-height: 0; }
+      .latest-ans-bar { width: 100%; justify-content: flex-start; border-top: 1px solid rgba(148,163,184,0.14); padding-top: 3px; }
+      .info-strip.no-hand .latest-ans-bar { border-top: none; padding-top: 0; }
+      .q-svg-wrap { height: clamp(32px, 6.2vh, 46px); }
     }
 
     /* ===== 모달 ===== */
@@ -524,10 +564,9 @@ g" />
     }
     .rule-list strong { color: #7dd3fc; }
 
-    /* 정답 제출 모달 슬롯 & 타일 피커 */
     .guess-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .guess-slot {
-      height: 62px; border-radius: 11px; border: 2px dashed rgba(148, 163, 184, 0.35);
+      height: 60px; border-radius: 11px; border: 2px dashed rgba(148, 163, 184, 0.35);
       background: rgba(10, 15, 28, 0.85);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       cursor: pointer;
@@ -535,7 +574,7 @@ g" />
     .guess-slot.active { border-style: solid; border-color: #fde047; background: rgba(250, 204, 21, 0.1); }
     .guess-picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .gp-btn {
-      height: 36px; border-radius: 8px; font-size: 0.88rem; font-weight: 900; font-family: inherit;
+      height: 36px; border-radius: 8px; font-size: 0.86rem; font-weight: 900; font-family: inherit;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .gp-btn.B { background: #1e293b; color: #ffffff; border: 1.5px solid #64748b; }
@@ -579,7 +618,7 @@ g" />
         <div class="hero-box">
           <div class="hero-badge">🔐 브레이크 더 코드 기반 · 동시 턴 숫자 추리</div>
           <h1 class="hero-title">흥코드</h1>
-          <p class="hero-sub">바닥의 질문 카드 6장으로 숨겨진 <strong>타일 5개(숫자+색깔)</strong>를 추리하세요!<br />선·후공 없는 완전 동시 턴 &amp; 시스템 자동 응답</p>
+          <p class="hero-sub">바닥의 질문 카드 6장으로 숨겨진 <strong>타일 5개(숫자+색깔)</strong>를 추리하세요!<br />상대가 내 패에 어떤 질문을 했는지도 실시간 로그로 확인할 수 있습니다.</p>
           <div class="hero-tiles">
             <span class="code-tile sm B">1</span>
             <span class="code-tile sm W">3</span>
@@ -721,37 +760,43 @@ g" />
         <span class="timer-chip" id="timer-chip"></span>
       </div>
 
-      <div class="my-hand-bar hidden" id="my-hand-bar">
-        <span class="my-hand-label">🔒 내 패 (상대에게 없음)</span>
-        <div class="my-hand-tiles" id="my-hand-tiles"></div>
+      <!-- 상단 고정: 내 패(기본 대전) + 직전 최신 답변 1줄 요약 -->
+      <div class="info-strip" id="info-strip">
+        <div class="my-hand-group hidden" id="my-hand-group">
+          <span class="my-hand-label">🔒 내 패</span>
+          <div class="my-hand-tiles" id="my-hand-tiles"></div>
+        </div>
+        <div class="latest-ans-bar" id="latest-ans-bar">
+          <span class="la-tag">최근 답</span>
+          <span class="la-txt" id="latest-ans-text">질문 카드를 선택하면 답변이 여기에 표시됩니다.</span>
+        </div>
       </div>
 
+      <!-- 모바일 2탭 전환: 🃏 질문하기 | 📝 추리노트 -->
       <div class="mobile-tabs" id="mobile-tabs">
         <button type="button" class="mob-tab-btn active" data-mtab="ask">🃏 질문하기</button>
-        <button type="button" class="mob-tab-btn" data-mtab="memo">📝 메모장</button>
-        <button type="button" class="mob-tab-btn" data-mtab="log">📜 로그 <span class="unread-dot hidden" id="log-unread-dot"></span></button>
+        <button type="button" class="mob-tab-btn" data-mtab="note">📝 추리노트 <span class="unread-dot hidden" id="note-unread-dot"></span></button>
       </div>
 
       <div class="game-workspace" id="game-workspace" data-mob-tab="ask">
-        <!-- 좌측: 바닥 질문 카드 6장 + 행동 버튼 -->
+        <!-- 좌측: 바닥 질문 카드 6장 (시각 SVG) -->
         <div class="pane" id="pane-ask">
           <div class="pane-head">
-            <span>🃏 바닥 질문 카드 (동시 선택 · 비공개 응답)</span>
+            <span>🃏 바닥 질문 카드 6장</span>
             <span style="font-size:0.72rem; color:#94a3b8;" id="opp-status-badge"></span>
           </div>
           <div class="q-grid" id="q-grid"></div>
-          <div class="action-bar">
-            <button type="button" class="primary-btn" id="btn-confirm-q" disabled>📨 선택한 질문 확정</button>
-            <button type="button" class="primary-btn rose-btn" id="btn-open-guess">🔓 정답 제출 (5개)</button>
-          </div>
         </div>
 
-        <!-- 우측: 디지털 추리 메모장 + 질문 로그 -->
-        <div class="right-col">
+        <!-- 우측: 추리노트 (컴팩트 메모장 + 내 질문/상대 질문 로그) -->
+        <div class="note-col">
           <div class="pane notepad-pane" id="pane-memo">
             <div class="pane-head">
-              <span>📝 디지털 추리 메모장</span>
-              <button type="button" class="mini-btn" id="btn-memo-clear">↺ 초기화</button>
+              <span>📝 추리 메모장</span>
+              <div class="mini-seg">
+                <button type="button" class="mini-btn" id="btn-memo-slot-clear">칸 비우기</button>
+                <button type="button" class="mini-btn" id="btn-memo-clear">↺ 초기화</button>
+              </div>
             </div>
             <div class="slots-row" id="memo-slots"></div>
             <div class="memo-mode-row">
@@ -760,29 +805,48 @@ g" />
                 <button type="button" class="mini-btn" id="btn-memo-fix">확정 지정</button>
                 <button type="button" class="mini-btn" id="btn-memo-elim">소거(✕)</button>
               </div>
-              <button type="button" class="mini-btn" id="btn-memo-slot-clear">칸 비우기</button>
+              <span style="font-size:0.66rem; color:#64748b; font-weight:700;">칸 클릭 후 아래 타일 선택</span>
             </div>
-            <div class="tracker-scroll">
+            <div class="tracker-wrap">
               <div class="tracker-grid" id="tracker-row-top"></div>
               <div class="tracker-grid" id="tracker-row-bot"></div>
             </div>
           </div>
 
-          <div class="pane history-pane" id="pane-history">
-            <div class="pane-head">
-              <span>📜 내 질문·답변 로그</span>
-              <span style="font-size:0.7rem; color:#94a3b8;" id="log-count">0건</span>
+          <div class="pane logs-pane" id="pane-logs">
+            <div class="log-subtabs" id="log-subtabs">
+              <button type="button" class="log-subtab active mine" data-ltab="mine" id="btn-ltab-mine">🔎 내 질문 (0)</button>
+              <button type="button" class="log-subtab opp" data-ltab="opp" id="btn-ltab-opp">👁️ 상대 질문 (0)</button>
             </div>
-            <div class="history-list" id="history-list">
-              <div style="text-align:center; color:#64748b; font-size:0.78rem; padding:18px 0;">아직 질문 기록이 없습니다.</div>
+            <div class="logs-split" id="logs-split" data-log-tab="mine">
+              <div class="log-col" id="log-col-mine">
+                <div class="log-col-title mine">
+                  <span>🔎 내 질문 · 답변</span>
+                  <span id="my-log-count">0건</span>
+                </div>
+                <div class="history-list" id="my-history-list"></div>
+              </div>
+              <div class="log-col" id="log-col-opp">
+                <div class="log-col-title opp">
+                  <span id="opp-log-title">👁️ 상대 질문 · 내 패 답</span>
+                  <span id="opp-log-count">0건</span>
+                </div>
+                <div class="history-list" id="opp-history-list"></div>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- 하단 고정 액션 바 (어느 탭에 있든 바로 확정/정답 제출 가능) -->
+      <div class="bottom-action-bar">
+        <button type="button" class="primary-btn" id="btn-confirm-q" disabled>📨 선택한 질문 확정</button>
+        <button type="button" class="primary-btn rose-btn" id="btn-open-guess">🔓 정답 제출 (5개)</button>
+      </div>
     </section>
   </div>
 
-  <!-- ==================== 택1 질문 선택 팝업 (1/2, 3/4, 6/7, 8/9) ==================== -->
+  <!-- ==================== 택1 질문 선택 팝업 ==================== -->
   <div id="modal-choice" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width: 340px; text-align:center;">
       <h2 class="modal-title" id="choice-title">어느 숫자의 위치를 물을까요?</h2>
@@ -802,7 +866,7 @@ g" />
       </p>
       <div class="guess-slots" id="guess-slots"></div>
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-size:0.74rem; color:#cbd5e1; font-weight:800;">타일 5장을 고르세요 (눌러서 추가/해제)</span>
+        <span style="font-size:0.74rem; color:#cbd5e1; font-weight:800;">타일 5장을 고르세요</span>
         <div style="display:flex; gap:5px;">
           <button type="button" class="mini-btn" id="btn-guess-from-memo">📝 메모 확정값 불러오기</button>
           <button type="button" class="mini-btn" id="btn-guess-clear">초기화</button>
@@ -822,9 +886,9 @@ g" />
       <h2 class="modal-title">🔐 흥코드 (Break the Code) 규칙</h2>
       <ul class="rule-list">
         <li><strong>1. 타일 20장 &amp; 정렬 규칙</strong><br />숫자 0~9가 각 2장씩(검정·흰색) 있으며, <strong>숫자 5만 두 장 모두 초록색</strong>입니다. 타일 5장은 항상 왼쪽→오른쪽 <strong>오름차순</strong>으로 정렬되며, 같은 숫자면 <strong>검정이 왼쪽, 흰색이 오른쪽</strong>에 놓입니다.</li>
-        <li><strong>2. 완전 동시 턴 &amp; 비공개 응답</strong><br />두 플레이어가 바닥의 질문 카드 6장 중 각자 1장을 비밀리에 고릅니다(중복 선택 가능). 양쪽 선택이 끝나면 <strong>시스템이 정답을 자동 계산</strong>해 각자 화면에만 비공개로 알려줍니다.</li>
-        <li><strong>3. 질문 덱 소진 (원작 규칙)</strong><br />사용한 카드는 덱에서 즉시 보충됩니다. 21장의 덱이 모두 떨어지면 더 이상 보충되지 않고, 바닥 카드가 다 떨어지면 오직 <strong>정답 제출</strong>만 가능합니다.</li>
-        <li><strong>4. 기본 대전 vs 암호 해독 레이스</strong><br />• <strong>기본 대전:</strong> 각자 5장씩 나눠 갖고 상대의 5장을 먼저 맞히기 (내 패를 소거!)<br />• <strong>암호 해독 레이스:</strong> 시스템이 만든 동일한 정답 5장을 누가 먼저 해독하는지 대결</li>
+        <li><strong>2. 완전 동시 턴 &amp; 상대 질문 추적</strong><br />두 플레이어가 바닥의 질문 카드 6장 중 각자 1장을 비밀리에 고릅니다(중복 선택 가능). 라운드가 끝나면 <strong>내 질문의 답</strong>과 함께, <strong>상대가 내 패에 어떤 질문을 했는지</strong>도 로그에 기록되어 상대의 진행 상황을 파악할 수 있습니다.</li>
+        <li><strong>3. 질문 덱 소진 (원작 규칙)</strong><br />사용한 카드는 덱에서 즉시 보충됩니다. 21장의 덱이 모두 떨어지면 리셔플 없이 바닥 카드가 줄어들고, 카드가 다 떨어지면 <strong>정답 제출</strong>만 가능합니다.</li>
+        <li><strong>4. 기본 대전 vs 암호 해독 레이스</strong><br />• <strong>기본 대전:</strong> 서로 다른 패 5장 맞히기 (상대가 내 패에 물어본 질문·답 모두 표시)<br />• <strong>암호 해독 레이스:</strong> 같은 목표 5장 먼저 풀기 (상대가 고른 질문만 표시, 답변 비공개)</li>
       </ul>
       <button type="button" class="primary-btn" id="btn-close-rules">확인했어요!</button>
     </div>
@@ -861,8 +925,6 @@ g" />
       const BOT_NAME = '🤖 홍진이';
       const DIFF_LABELS = { easy: '쉬움', normal: '보통', hard: '어려움' };
 
-      // 20 tiles in canonical sorted order:
-      // id 0..19: for n!=5 -> (n,'B'), (n,'W'); for n==5 -> (5,'G'), (5,'G')
       const ALL_TILES = (() => {
         const arr = [];
         let id = 0;
@@ -878,42 +940,162 @@ g" />
         return arr;
       })();
 
-      function sortTileIds(ids) {
-        return ids.slice().sort((a, b) => a - b);
-      }
-
+      function sortTileIds(ids) { return ids.slice().sort((a, b) => a - b); }
       function handSignature(ids) {
-        // Canonical signature treating both 5G (ids 10 and 11) as identical
         return sortTileIds(ids).map(id => `${ALL_TILES[id].num}${ALL_TILES[id].color}`).join(',');
       }
 
+      /* ================= 21종 질문 카드별 커스텀 SVG 그래픽 빌더 ================= */
+      function svgFiveSlots(litIndices, badge = '') {
+        let rects = '';
+        for (let i = 0; i < 5; i++) {
+          const x = 6 + i * 24;
+          const lit = litIndices.includes(i);
+          rects += `<rect x="${x}" y="12" width="20" height="28" rx="4" fill="${lit ? '#38bdf8' : '#1e293b'}" fill-opacity="${lit ? '0.32' : '0.9'}" stroke="${lit ? '#38bdf8' : '#475569'}" stroke-width="${lit ? '2' : '1.4'}"/>`;
+          rects += `<text x="${x + 10}" y="30" text-anchor="middle" fill="${lit ? '#ffffff' : '#64748b'}" font-size="11" font-weight="900">${i + 1}</text>`;
+        }
+        const badgeSvg = badge
+          ? `<rect x="130" y="13" width="28" height="26" rx="7" fill="#f59e0b"/><text x="144" y="31" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="900">${badge}</text>`
+          : '';
+        return `<svg viewBox="0 0 ${badge ? 164 : 132} 50" aria-hidden="true">${rects}${badgeSvg}</svg>`;
+      }
+
+      function svgSingleNumPos(num, color) {
+        const bg = color === 'G' ? '#10b981' : '#1e293b';
+        const fg = '#ffffff';
+        const br = color === 'G' ? '#6ee7b7' : '#94a3b8';
+        return `<svg viewBox="0 0 150 50" aria-hidden="true">
+          <rect x="8" y="8" width="28" height="34" rx="6" fill="${bg}" stroke="${br}" stroke-width="2"/>
+          <text x="22" y="31" text-anchor="middle" fill="${fg}" font-size="18" font-weight="900">${num}</text>
+          <text x="48" y="30" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="900">→</text>
+          ${[0,1,2,3,4].map(i => `<rect x="${60 + i*17}" y="14" width="14" height="22" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/><text x="${67 + i*17}" y="29" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="800">?</text>`).join('')}
+        </svg>`;
+      }
+
+      function svgDualChoicePos(a, b) {
+        return `<svg viewBox="0 0 156 50" aria-hidden="true">
+          <rect x="6" y="9" width="25" height="32" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+          <text x="18.5" y="30" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">${a}</text>
+          <text x="40" y="29" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="900">or</text>
+          <rect x="49" y="9" width="25" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+          <text x="61.5" y="30" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="900">${b}</text>
+          <text x="85" y="30" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="900">→</text>
+          ${[0,1,2].map(i => `<rect x="${96 + i*18}" y="14" width="15" height="22" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/><text x="${103.5 + i*18}" y="29" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="900">?</text>`).join('')}
+        </svg>`;
+      }
+
+      function svgColorOp(color, sym) {
+        const isB = color === 'B';
+        const bg = isB ? '#1e293b' : '#f8fafc';
+        const fg = isB ? '#ffffff' : '#0f172a';
+        const symBg = sym === 'Σ' ? '#f59e0b' : '#a855f7';
+        const symFg = sym === 'Σ' ? '#0f172a' : '#ffffff';
+        return `<svg viewBox="0 0 140 50" aria-hidden="true">
+          <rect x="16" y="10" width="24" height="30" rx="5" fill="${bg}" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="46" y="10" width="24" height="30" rx="5" fill="${bg}" stroke="#94a3b8" stroke-width="2"/>
+          <text x="28" y="30" text-anchor="middle" fill="${fg}" font-size="13" font-weight="900">${isB ? '검' : '흰'}</text>
+          <text x="58" y="30" text-anchor="middle" fill="${fg}" font-size="13" font-weight="900">${isB ? '검' : '흰'}</text>
+          <rect x="86" y="11" width="36" height="28" rx="8" fill="${symBg}"/>
+          <text x="104" y="30" text-anchor="middle" fill="${symFg}" font-size="14" font-weight="900">${sym}</text>
+        </svg>`;
+      }
+
+      function svgParity(isEven) {
+        const nums = isEven ? ['0','2','4','6','8'] : ['1','3','5','7','9'];
+        return `<svg viewBox="0 0 156 50" aria-hidden="true">
+          ${nums.map((n, i) => `<rect x="${6 + i*23}" y="13" width="20" height="24" rx="5" fill="${isEven ? '#1e3a5f' : '#3b1d5e'}" stroke="${isEven ? '#38bdf8' : '#c084fc'}" stroke-width="1.5"/><text x="${16 + i*23}" y="29" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">${n}</text>`).join('')}
+          <rect x="124" y="13" width="26" height="24" rx="6" fill="#a855f7"/><text x="137" y="29" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">개?</text>
+        </svg>`;
+      }
+
+      const QUESTION_SVGS = {
+        q01: svgSingleNumPos(0, 'B'),
+        q02: svgDualChoicePos(1, 2),
+        q03: svgDualChoicePos(3, 4),
+        q04: svgSingleNumPos(5, 'G'),
+        q05: svgDualChoicePos(6, 7),
+        q06: svgDualChoicePos(8, 9),
+        q07: svgFiveSlots([0,1,2,3,4], 'Σ'),
+        q08: svgFiveSlots([0,1,2], 'Σ'),
+        q09: svgFiveSlots([1,2,3], 'Σ'),
+        q10: svgFiveSlots([2,3,4], 'Σ'),
+        q11: svgColorOp('B', 'Σ'),
+        q12: svgColorOp('W', 'Σ'),
+        q13: svgColorOp('B', '개?'),
+        q14: svgColorOp('W', '개?'),
+        q15: svgParity(true),
+        q16: svgParity(false),
+        q17: `<svg viewBox="0 0 144 50" aria-hidden="true">
+          <rect x="18" y="9" width="26" height="32" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.8"/>
+          <text x="31" y="30" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">7</text>
+          <rect x="49" y="9" width="26" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8"/>
+          <text x="62" y="30" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="900">7</text>
+          <path d="M31 44 Q46 49 62 44" fill="none" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="90" y="12" width="38" height="26" rx="7" fill="#a855f7"/>
+          <text x="109" y="30" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">몇 쌍?</text>
+        </svg>`,
+        q18: `<svg viewBox="0 0 152 50" aria-hidden="true">
+          <rect x="8" y="10" width="34" height="30" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="25" y="29" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="900">MAX</text>
+          <text x="58" y="31" text-anchor="middle" fill="#fde047" font-size="18" font-weight="900">−</text>
+          <rect x="74" y="10" width="34" height="30" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1.8"/>
+          <text x="91" y="29" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">MIN</text>
+          <text x="128" y="30" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="900">= ?</text>
+        </svg>`,
+        q19: `<svg viewBox="0 0 150 50" aria-hidden="true">
+          <rect x="16" y="13" width="24" height="28" rx="5" fill="#f8fafc" stroke="#10b981" stroke-width="2"/>
+          <rect x="44" y="13" width="24" height="28" rx="5" fill="#f8fafc" stroke="#10b981" stroke-width="2"/>
+          <path d="M28 10 Q42 2 56 10" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="84" y="13" width="24" height="28" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="112" y="13" width="24" height="28" rx="5" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M96 10 Q110 2 124 10" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`,
+        q20: `<svg viewBox="0 0 150 50" aria-hidden="true">
+          <rect x="16" y="14" width="26" height="28" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="29" y="33" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">3</text>
+          <rect x="48" y="14" width="26" height="28" rx="5" fill="#f8fafc" stroke="#10b981" stroke-width="2"/>
+          <text x="61" y="33" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="900">4</text>
+          <path d="M29 11 Q45 2 61 11" fill="none" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="88" y="14" width="46" height="26" rx="7" fill="#10b981"/>
+          <text x="111" y="31" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">+1 연속</text>
+        </svg>`,
+        q21: `<svg viewBox="0 0 156 50" aria-hidden="true">
+          ${[0,1,2,3,4].map(i => {
+            const x = 6 + i * 22;
+            const mid = i === 2;
+            return `<rect x="${x}" y="13" width="18" height="26" rx="4" fill="${mid ? '#10b981' : '#1e293b'}" fill-opacity="${mid ? '0.35' : '0.85'}" stroke="${mid ? '#6ee7b7' : '#475569'}" stroke-width="${mid ? '2' : '1.3'}"/><text x="${x + 9}" y="30" text-anchor="middle" fill="${mid ? '#fff' : '#64748b'}" font-size="10" font-weight="900">${i + 1}</text>`;
+          }).join('')}
+          <rect x="118" y="13" width="34" height="26" rx="6" fill="#10b981"/>
+          <text x="135" y="30" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">≥5?</text>
+        </svg>`
+      };
+
       /* ================= 원작 21종 질문 카드 정의 ================= */
       const QUESTIONS = [
-        { id: 'q01', cat: 'pos', catName: '위치', text: '숫자 0은 어느 위치에 있나요?', eval: (h) => fmtPositions(h, t => t.num === 0) },
-        { id: 'q02', cat: 'pos', catName: '위치·택1', text: '숫자 1 또는 2의 위치는?', choices: [1, 2], eval: (h, ch) => fmtPositions(h, t => t.num === ch) },
-        { id: 'q03', cat: 'pos', catName: '위치·택1', text: '숫자 3 또는 4의 위치는?', choices: [3, 4], eval: (h, ch) => fmtPositions(h, t => t.num === ch) },
-        { id: 'q04', cat: 'pos', catName: '위치', text: '숫자 5(초록)는 어느 위치에 있나요?', eval: (h) => fmtPositions(h, t => t.num === 5) },
-        { id: 'q05', cat: 'pos', catName: '위치·택1', text: '숫자 6 또는 7의 위치는?', choices: [6, 7], eval: (h, ch) => fmtPositions(h, t => t.num === ch) },
-        { id: 'q06', cat: 'pos', catName: '위치·택1', text: '숫자 8 또는 9의 위치는?', choices: [8, 9], eval: (h, ch) => fmtPositions(h, t => t.num === ch) },
-        { id: 'q07', cat: 'sum', catName: '합', text: '모든 타일(5개) 숫자의 합은?', eval: (h) => `${h.reduce((s, t) => s + t.num, 0)}` },
-        { id: 'q08', cat: 'sum', catName: '합', text: '왼쪽 3개(1·2·3번)의 합은?', eval: (h) => `${h[0].num + h[1].num + h[2].num}` },
-        { id: 'q09', cat: 'sum', catName: '합', text: '가운데 3개(2·3·4번)의 합은?', eval: (h) => `${h[1].num + h[2].num + h[3].num}` },
-        { id: 'q10', cat: 'sum', catName: '합', text: '오른쪽 3개(3·4·5번)의 합은?', eval: (h) => `${h[2].num + h[3].num + h[4].num}` },
+        { id: 'q01', cat: 'pos', catName: '위치', text: '숫자 0의 위치는?', eval: (h) => fmtPositions(h, t => t.num === 0) },
+        { id: 'q02', cat: 'pos', catName: '위치·택1', text: '1 또는 2의 위치는?', choices: [1, 2], eval: (h, ch) => fmtPositions(h, t => t.num === ch) },
+        { id: 'q03', cat: 'pos', catName: '위치·택1', text: '3 또는 4의 위치는?', choices: [3, 4], eval: (h, ch) => fmtPositions(h, t => t.num === ch) },
+        { id: 'q04', cat: 'pos', catName: '위치', text: '초록 5의 위치는?', eval: (h) => fmtPositions(h, t => t.num === 5) },
+        { id: 'q05', cat: 'pos', catName: '위치·택1', text: '6 또는 7의 위치는?', choices: [6, 7], eval: (h, ch) => fmtPositions(h, t => t.num === ch) },
+        { id: 'q06', cat: 'pos', catName: '위치·택1', text: '8 또는 9의 위치는?', choices: [8, 9], eval: (h, ch) => fmtPositions(h, t => t.num === ch) },
+        { id: 'q07', cat: 'sum', catName: '합', text: '타일 5개 전체 합은?', eval: (h) => `${h.reduce((s, t) => s + t.num, 0)}` },
+        { id: 'q08', cat: 'sum', catName: '합', text: '왼쪽 3개(1·2·3번) 합은?', eval: (h) => `${h[0].num + h[1].num + h[2].num}` },
+        { id: 'q09', cat: 'sum', catName: '합', text: '가운데 3개(2·3·4번) 합은?', eval: (h) => `${h[1].num + h[2].num + h[3].num}` },
+        { id: 'q10', cat: 'sum', catName: '합', text: '오른쪽 3개(3·4·5번) 합은?', eval: (h) => `${h[2].num + h[3].num + h[4].num}` },
         { id: 'q11', cat: 'sum', catName: '합', text: '검정 타일 숫자의 합은?', eval: (h) => `${h.filter(t => t.color === 'B').reduce((s, t) => s + t.num, 0)}` },
         { id: 'q12', cat: 'sum', catName: '합', text: '흰색 타일 숫자의 합은?', eval: (h) => `${h.filter(t => t.color === 'W').reduce((s, t) => s + t.num, 0)}` },
-        { id: 'q13', cat: 'cnt', catName: '개수', text: '검정 타일은 몇 개인가요?', eval: (h) => `${h.filter(t => t.color === 'B').length}개` },
-        { id: 'q14', cat: 'cnt', catName: '개수', text: '흰색 타일은 몇 개인가요?', eval: (h) => `${h.filter(t => t.color === 'W').length}개` },
-        { id: 'q15', cat: 'cnt', catName: '개수', text: '짝수(0 포함)는 몇 개인가요?', eval: (h) => `${h.filter(t => t.num % 2 === 0).length}개` },
-        { id: 'q16', cat: 'cnt', catName: '개수', text: '홀수는 몇 개인가요?', eval: (h) => `${h.filter(t => t.num % 2 === 1).length}개` },
-        { id: 'q17', cat: 'cnt', catName: '개수', text: '같은 숫자 쌍은 몇 개인가요?', eval: (h) => {
+        { id: 'q13', cat: 'cnt', catName: '개수', text: '검정 타일은 몇 개?', eval: (h) => `${h.filter(t => t.color === 'B').length}개` },
+        { id: 'q14', cat: 'cnt', catName: '개수', text: '흰색 타일은 몇 개?', eval: (h) => `${h.filter(t => t.color === 'W').length}개` },
+        { id: 'q15', cat: 'cnt', catName: '개수', text: '짝수(0 포함)는 몇 개?', eval: (h) => `${h.filter(t => t.num % 2 === 0).length}개` },
+        { id: 'q16', cat: 'cnt', catName: '개수', text: '홀수는 몇 개?', eval: (h) => `${h.filter(t => t.num % 2 === 1).length}개` },
+        { id: 'q17', cat: 'cnt', catName: '개수', text: '같은 숫자 쌍은 몇 쌍?', eval: (h) => {
           const map = {}; h.forEach(t => map[t.num] = (map[t.num] || 0) + 1);
-          const pairs = Object.values(map).filter(v => v >= 2).length;
-          return `${pairs}쌍`;
+          return `${Object.values(map).filter(v => v >= 2).length}쌍`;
         }},
-        { id: 'q18', cat: 'pat', catName: '차이', text: '가장 큰 수와 작은 수의 차는?', eval: (h) => `${h[4].num - h[0].num}` },
+        { id: 'q18', cat: 'pat', catName: '차이', text: '가장 큰 수 − 작은 수 차는?', eval: (h) => `${h[4].num - h[0].num}` },
         { id: 'q19', cat: 'pat', catName: '패턴', text: '같은 색이 이웃한 위치는?', eval: (h) => fmtAdjacentGroups(h, (a, b) => a.color === b.color) },
-        { id: 'q20', cat: 'pat', catName: '패턴', text: '연속된 숫자(1 차이)가 이웃한 위치는?', eval: (h) => fmtAdjacentGroups(h, (a, b) => b.num - a.num === 1) },
-        { id: 'q21', cat: 'pat', catName: '비교', text: '가운데(3번) 타일이 5 이상인가요?', eval: (h) => (h[2].num >= 5 ? '예 (5 이상)' : '아니오 (4 이하)') }
+        { id: 'q20', cat: 'pat', catName: '패턴', text: '연속된 숫자(+1) 위치는?', eval: (h) => fmtAdjacentGroups(h, (a, b) => b.num - a.num === 1) },
+        { id: 'q21', cat: 'pat', catName: '비교', text: '3번(가운데)이 5 이상?', eval: (h) => (h[2].num >= 5 ? '예 (5 이상)' : '아니오 (4 이하)') }
       ];
       const Q_BY_ID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
 
@@ -934,9 +1116,7 @@ g" />
             for (let k = i; k <= j; k++) nums.push(k + 1);
             groups.push(`${nums.join('-')}번`);
             i = j + 1;
-          } else {
-            i++;
-          }
+          } else i++;
         }
         return groups.length ? groups.join(', ') : '없음';
       }
@@ -944,7 +1124,7 @@ g" />
       function formatQuestionDisplay(qId, choice) {
         const q = Q_BY_ID[qId];
         if (!q) return '';
-        if (q.choices && choice != null) return `숫자 ${choice}은(는) 어느 위치에 있나요?`;
+        if (q.choices && choice != null) return `숫자 ${choice}의 위치는?`;
         return q.text;
       }
 
@@ -955,7 +1135,6 @@ g" />
       }
 
       /* ================= 4단계 인터랙티브 튜토리얼 ================= */
-      // Tile IDs: 0B=0, 0W=1, 1B=2, 1W=3, 2B=4, 2W=5, 3B=6, 3W=7, 4B=8, 4W=9, 5G=10, 5G=11, 6B=12, 6W=13, 7B=14, 7W=15, 8B=16, 8W=17, 9B=18, 9W=19
       const TUTORIAL_STAGES = [
         {
           step: 1,
@@ -968,7 +1147,7 @@ g" />
         {
           step: 2,
           title: '2단계 · 질문 카드 & 택1 팝업 사용하기',
-          guide: '목표 5개 중 4개는 [0검, ?, 5초, 6검, 9흰]입니다! 바닥의 「숫자 1 또는 2의 위치는?」이나 「모든 타일의 합은?」 질문을 써서 2번 칸(흰색 2)을 알아낸 뒤 제출해 보세요!',
+          guide: '목표 5개 중 4개는 [0검, ?, 5초, 6검, 9흰]입니다! 바닥의 「1 또는 2의 위치는?」이나 「타일 5개 전체 합은?」 질문을 써서 2번 칸(흰색 2)을 알아낸 뒤 제출해 보세요!',
           target: [0, 5, 10, 12, 19],
           table: ['q02', 'q07', 'q12', 'q14', 'q15', 'q21'],
           preLog: [{ round: 0, q: '미리 알려진 정보', a: '1번=0검, 3번=5초, 4번=6검, 5번=9흰 (2번 칸만 맞히세요!)' }],
@@ -976,8 +1155,8 @@ g" />
         },
         {
           step: 3,
-          title: '3단계 · 디지털 추리 메모장 활용하기',
-          guide: '오른쪽(또는 상단 탭) 「📝 메모장」에서 1~5번 칸을 눌러 후보를 체크하거나 확정할 수 있습니다. [1검, 4흰, 5초, 7검, 7흰]을 질문으로 추리해 맞혀보세요!',
+          title: '3단계 · 추리노트(메모장 + 로그) 활용하기',
+          guide: '추리노트에서 로그를 보면서 바로 위 메모장 1~5번 칸에 후보를 체크하거나 확정할 수 있습니다. [1검, 4흰, 5초, 7검, 7흰]을 질문으로 추리해 맞혀보세요!',
           target: [2, 9, 10, 14, 15],
           table: ['q03', 'q04', 'q05', 'q07', 'q17', 'q18'],
           preLog: [{ round: 0, q: '시작 힌트', a: '1번은 1검, 4·5번은 같은 숫자 쌍(7검, 7흰)입니다!' }],
@@ -1000,22 +1179,15 @@ g" />
         const seen = new Set();
         const hands = [];
         const n = pool.length;
-        for (let a = 0; a < n - 4; a++) {
-          for (let b = a + 1; b < n - 3; b++) {
-            for (let c = b + 1; c < n - 2; c++) {
-              for (let d = c + 1; d < n - 1; d++) {
+        for (let a = 0; a < n - 4; a++)
+          for (let b = a + 1; b < n - 3; b++)
+            for (let c = b + 1; c < n - 2; c++)
+              for (let d = c + 1; d < n - 1; d++)
                 for (let e = d + 1; e < n; e++) {
                   const ids = [pool[a].id, pool[b].id, pool[c].id, pool[d].id, pool[e].id];
                   const sig = handSignature(ids);
-                  if (!seen.has(sig)) {
-                    seen.add(sig);
-                    hands.push(ids);
-                  }
+                  if (!seen.has(sig)) { seen.add(sig); hands.push(ids); }
                 }
-              }
-            }
-          }
-        }
         return hands;
       }
 
@@ -1024,57 +1196,41 @@ g" />
       }
 
       function decideAIAction(candidates, tableQIds, diff, roundNum) {
-        // 1) 후보가 1개면 즉시 정답 제출 (쉬움은 가끔 1턴 더 묻기도 함)
         if (candidates.length === 1) {
-          if (diff === 'easy' && tableQIds.length > 0 && Math.random() < 0.25) {
-            // fall through to ask
-          } else {
+          if (!(diff === 'easy' && tableQIds.length > 0 && Math.random() < 0.25)) {
             return { type: 'guess', guess: candidates[0] };
           }
         }
-        // 2) 바닥에 질문 카드가 없으면 남은 후보 중 무작위 제출
         if (tableQIds.length === 0) {
           const pick = candidates[Math.floor(Math.random() * candidates.length)] || [0, 2, 4, 6, 8];
           return { type: 'guess', guess: pick };
         }
-        // 3) 보통/쉬움은 후보가 2개 이하이고 6라운드 이상이면 과감히 찍기도 함
         if (candidates.length <= 2 && roundNum >= 6 && diff !== 'hard' && Math.random() < 0.55) {
           return { type: 'guess', guess: candidates[Math.floor(Math.random() * candidates.length)] };
         }
-
-        // 모든 선택 가능한 (qId, choice) 쌍 나열
         const options = [];
         tableQIds.forEach(qId => {
           const q = Q_BY_ID[qId];
-          if (q.choices) {
-            q.choices.forEach(ch => options.push({ qId, choice: ch }));
-          } else {
-            options.push({ qId, choice: null });
-          }
+          if (q.choices) q.choices.forEach(ch => options.push({ qId, choice: ch }));
+          else options.push({ qId, choice: null });
         });
-
         if (diff === 'easy') {
           const opt = options[Math.floor(Math.random() * options.length)];
           return { type: 'ask', qId: opt.qId, choice: opt.choice };
         }
-
-        // 보통 / 어려움: 정보 이득(후보 분할 점수) 계산 (속도를 위해 후보가 많으면 최대 500개 샘플링)
         const sample = candidates.length > 500
           ? candidates.filter((_, i) => i % Math.ceil(candidates.length / 500) === 0)
           : candidates;
-
         const scored = options.map(opt => {
           const buckets = {};
           for (const h of sample) {
             const ans = evalQuestion(opt.qId, h, opt.choice);
             buckets[ans] = (buckets[ans] || 0) + 1;
           }
-          // 기대 남은 후보 수 (작을수록 좋은 질문!)
           let expectedSize = 0;
           for (const cnt of Object.values(buckets)) expectedSize += (cnt * cnt) / sample.length;
           return { ...opt, expectedSize };
         });
-
         scored.sort((a, b) => a.expectedSize - b.expectedSize);
         const pickIdx = (diff === 'normal' && scored.length > 1 && Math.random() < 0.35) ? 1 : 0;
         const chosen = scored[pickIdx];
@@ -1158,10 +1314,12 @@ g" />
         deckChip: document.getElementById('deck-chip'),
         statusText: document.getElementById('status-text'),
         timerChip: document.getElementById('timer-chip'),
-        myHandBar: document.getElementById('my-hand-bar'),
+        infoStrip: document.getElementById('info-strip'),
+        myHandGroup: document.getElementById('my-hand-group'),
         myHandTiles: document.getElementById('my-hand-tiles'),
+        latestAnsText: document.getElementById('latest-ans-text'),
         mobileTabs: document.getElementById('mobile-tabs'),
-        logUnreadDot: document.getElementById('log-unread-dot'),
+        noteUnreadDot: document.getElementById('note-unread-dot'),
         gameWorkspace: document.getElementById('game-workspace'),
         oppStatusBadge: document.getElementById('opp-status-badge'),
         qGrid: document.getElementById('q-grid'),
@@ -1175,8 +1333,17 @@ g" />
         btnMemoSlotClear: document.getElementById('btn-memo-slot-clear'),
         trackerRowTop: document.getElementById('tracker-row-top'),
         trackerRowBot: document.getElementById('tracker-row-bot'),
-        logCount: document.getElementById('log-count'),
-        historyList: document.getElementById('history-list'),
+        logSubtabs: document.getElementById('log-subtabs'),
+        btnLtabMine: document.getElementById('btn-ltab-mine'),
+        btnLtabOpp: document.getElementById('btn-ltab-opp'),
+        logsSplit: document.getElementById('logs-split'),
+        logColMine: document.getElementById('log-col-mine'),
+        logColOpp: document.getElementById('log-col-opp'),
+        oppLogTitle: document.getElementById('opp-log-title'),
+        myLogCount: document.getElementById('my-log-count'),
+        oppLogCount: document.getElementById('opp-log-count'),
+        myHistoryList: document.getElementById('my-history-list'),
+        oppHistoryList: document.getElementById('opp-history-list'),
         modalChoice: document.getElementById('modal-choice'),
         choiceTitle: document.getElementById('choice-title'),
         choiceBtns: document.getElementById('choice-btns'),
@@ -1212,31 +1379,29 @@ g" />
         } catch (_) { return 'c_' + Math.random().toString(36).slice(2, 10); }
       })();
 
-      let selGMode = 'duel';   // 'duel' | 'race'
-      let selTimerSec = 0;     // 0 | 30 | 45
-      let selTieRule = 'draw'; // 'draw' | 'speed'
-      let selDiff = 'normal';  // 'easy' | 'normal' | 'hard'
+      let selGMode = 'duel';
+      let selTimerSec = 0;
+      let selTieRule = 'draw';
+      let selDiff = 'normal';
 
-      let playType = 'home';   // 'home' | 'ai' | 'solo' | 'tut' | 'online'
+      let playType = 'home'; // 'home' | 'ai' | 'solo' | 'tut' | 'online'
       let tutIdx = 0;
       let game = null;
-      let aiCandidates = [];   // AI's current valid candidate hands
-      let selectedQ = null;    // { qId, choice }
-      let guessSelection = []; // tile IDs selected in Guess Modal (max 5)
+      let aiCandidates = [];
+      let selectedQ = null;
+      let guessSelection = [];
       let timerRafId = null;
       let timeoutHandledRound = -1;
       let toastTimer = null;
       let resultShownRound = -1;
 
-      // 디지털 추리 메모장 상태 (플레이어 로컬 전용)
       const memo = {
         activeSlot: 0,
-        mode: 'cand', // 'cand' | 'fix' | 'elim'
+        mode: 'cand',
         slots: Array.from({ length: 5 }, () => ({ fixed: null, cands: new Set() })),
         eliminated: new Set()
       };
 
-      // Firebase 멀티 상태
       let db = null;
       let serverTimeOffset = 0;
       let currentRoomCode = null;
@@ -1296,7 +1461,7 @@ g" />
         return `<span class="code-tile ${sizeClass} ${t.color}">${posTag}${t.num}</span>`;
       }
 
-      /* ================= 메모장 초기화 & 렌더링 ================= */
+      /* ================= 메모장 ================= */
       function resetMemo(preFixed = null) {
         memo.activeSlot = 0;
         memo.mode = 'cand';
@@ -1316,7 +1481,6 @@ g" />
       }
 
       function renderMemo() {
-        // 1) 5개 슬롯
         el.memoSlots.innerHTML = '';
         memo.slots.forEach((sl, idx) => {
           const div = document.createElement('div');
@@ -1328,21 +1492,15 @@ g" />
             const sorted = sortTileIds(Array.from(sl.cands));
             inner += `<div class="slot-cands">${sorted.map(id => `<span class="cand-pill ${ALL_TILES[id].color}">${ALL_TILES[id].num}</span>`).join('')}</div>`;
           } else {
-            inner += `<span style="font-size:0.65rem; color:#475569; margin-top:8px;">?</span>`;
+            inner += `<span style="font-size:0.64rem; color:#475569; margin-top:6px;">?</span>`;
           }
           div.innerHTML = inner;
-          div.addEventListener('click', () => {
-            memo.activeSlot = idx;
-            sfxTap();
-            renderMemo();
-          });
+          div.addEventListener('click', () => { memo.activeSlot = idx; sfxTap(); renderMemo(); });
           el.memoSlots.appendChild(div);
         });
 
-        // 2) 20장 타일 소거/선택 보드 (윗줄: 검정 0~4, 초록 5, 검정 6~9 / 아랫줄: 흰색 0~4, 초록 5, 흰색 6~9)
         const myHandSet = new Set((game && game.gmode === 'duel') ? getMyHandIds() : []);
         const activeSl = memo.slots[memo.activeSlot];
-
         const topIds = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18];
         const botIds = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
 
@@ -1380,7 +1538,7 @@ g" />
         buildRow(el.trackerRowBot, botIds);
       }
 
-      /* ================= 현재 플레이어 인덱스 / 패 헬퍼 ================= */
+      /* ================= 플레이어 헬퍼 ================= */
       function getMyPlayerIdx() {
         if (!game) return 0;
         if (playType === 'online') {
@@ -1392,8 +1550,7 @@ g" />
 
       function getMyHandIds() {
         if (!game || game.gmode !== 'duel') return [];
-        const myIdx = getMyPlayerIdx();
-        return game.hands ? (game.hands[myIdx] || []) : [];
+        return game.hands ? (game.hands[getMyPlayerIdx()] || []) : [];
       }
 
       function getTargetHandFor(pIdx) {
@@ -1402,40 +1559,45 @@ g" />
         return game.hands ? (game.hands[1 - pIdx] || []) : [];
       }
 
+      function hasOpponent() {
+        return playType === 'ai' || playType === 'online';
+      }
+
       /* ================= 게임 화면 렌더링 ================= */
       function renderGame() {
         if (!game) return;
         const myIdx = getMyPlayerIdx();
+        const oppIdx = 1 - myIdx;
         const myLog = (game.logs && game.logs[myIdx]) ? game.logs[myIdx] : [];
+        const oppLog = (game.logs && game.logs[oppIdx]) ? game.logs[oppIdx] : [];
         const myAction = (game.actions && game.actions[myIdx]) ? game.actions[myIdx] : null;
-        const oppAction = (game.actions && game.actions[1 - myIdx]) ? game.actions[1 - myIdx] : null;
+        const oppAction = (game.actions && game.actions[oppIdx]) ? game.actions[oppIdx] : null;
 
-        // 상단 모드 배지
         el.gameModePill.className = 'mode-pill' + (playType === 'tut' ? ' tut' : '');
-        if (playType === 'tut') {
-          el.gameModePill.textContent = `🎓 튜토 ${tutIdx + 1}/${TUTORIAL_STAGES.length}`;
-        } else if (playType === 'solo') {
-          el.gameModePill.textContent = `🧩 혼자 풀기 (암호 해독)`;
-        } else if (playType === 'ai') {
-          el.gameModePill.textContent = `🤖 AI(${DIFF_LABELS[game.diff]}) · ${game.gmode === 'duel' ? '기본 대전' : '해독 레이스'}`;
-        } else {
-          el.gameModePill.textContent = `🌐 방 ${currentRoomCode} · ${game.gmode === 'duel' ? '기본 대전' : '해독 레이스'}`;
-        }
+        if (playType === 'tut') el.gameModePill.textContent = `🎓 튜토 ${tutIdx + 1}/${TUTORIAL_STAGES.length}`;
+        else if (playType === 'solo') el.gameModePill.textContent = `🧩 혼자 풀기`;
+        else if (playType === 'ai') el.gameModePill.textContent = `🤖 AI(${DIFF_LABELS[game.diff]}) · ${game.gmode === 'duel' ? '기본 대전' : '해독 레이스'}`;
+        else el.gameModePill.textContent = `🌐 방 ${currentRoomCode} · ${game.gmode === 'duel' ? '기본 대전' : '해독 레이스'}`;
 
         el.roundChip.textContent = `R${game.round}`;
         const deckLeft = game.deck ? game.deck.length : 0;
         el.deckChip.textContent = deckLeft > 0 ? `덱 ${deckLeft}장` : '덱 소진!';
 
-        // 내 패 표시 (기본 대전 모드 전용)
-        if (game.gmode === 'duel' && playType !== 'solo' && playType !== 'tut') {
-          el.myHandBar.classList.remove('hidden');
-          const myH = sortTileIds(getMyHandIds());
-          el.myHandTiles.innerHTML = myH.map((id, i) => tileBadgeHtml(id, 'xs', i)).join('');
+        // 상단 내 패 + 최신 답변 요약 바
+        const showHand = (game.gmode === 'duel' && hasOpponent());
+        el.myHandGroup.classList.toggle('hidden', !showHand);
+        el.infoStrip.classList.toggle('no-hand', !showHand);
+        if (showHand) {
+          el.myHandTiles.innerHTML = sortTileIds(getMyHandIds()).map((id, i) => tileBadgeHtml(id, 'xs', i)).join('');
+        }
+        if (myLog.length > 0) {
+          const last = myLog[myLog.length - 1];
+          el.latestAnsText.textContent = `${last.q} ➜ ${last.a}`;
         } else {
-          el.myHandBar.classList.add('hidden');
+          el.latestAnsText.textContent = '질문 카드를 선택하면 답변이 여기에 표시됩니다.';
         }
 
-        // 상태 텍스트 & 상대 대기 표시
+        // 상태 바
         if (game.status === 'finished') {
           el.statusText.textContent = `🏆 게임 종료! (${game.winReason})`;
           el.oppStatusBadge.textContent = '';
@@ -1453,7 +1615,7 @@ g" />
           startTurnTimerLoop();
         }
 
-        // 6장 바닥 질문 카드 렌더링
+        // 6장 시각적 질문 카드 렌더링
         el.qGrid.innerHTML = '';
         const locked = (game.status !== 'playing' || !!myAction);
         if (!game.table || game.table.length === 0) {
@@ -1467,10 +1629,14 @@ g" />
             btn.type = 'button';
             btn.className = 'q-card' + (isSel ? ' selected' : '');
             btn.disabled = locked;
-            const subChoice = (isSel && selectedQ.choice != null) ? ` → [숫자 ${selectedQ.choice} 선택됨]` : '';
+            const choicePill = (isSel && selectedQ.choice != null)
+              ? `<span class="q-choice-badge">숫자 ${selectedQ.choice} 선택됨</span>`
+              : '';
             btn.innerHTML = `
               <span class="q-cat ${q.cat}">${q.catName}</span>
-              <span class="q-text">${q.text}<span style="color:#fde047;">${subChoice}</span></span>
+              <div class="q-svg-wrap">${QUESTION_SVGS[qId] || ''}</div>
+              <span class="q-text">${q.text}</span>
+              ${choicePill}
             `;
             btn.addEventListener('click', () => onQuestionCardClick(qId));
             el.qGrid.appendChild(btn);
@@ -1480,17 +1646,59 @@ g" />
         el.btnConfirmQ.disabled = locked || !selectedQ;
         el.btnOpenGuess.disabled = locked;
 
-        // 질문 로그 렌더링
-        el.logCount.textContent = `${myLog.length}건`;
+        // ===== 내 질문 로그 & 상대 질문 로그 =====
+        const showOppCol = hasOpponent();
+        el.logsSplit.classList.toggle('single-col', !showOppCol);
+        el.logColOpp.classList.toggle('hidden', !showOppCol);
+        el.btnLtabOpp.classList.toggle('hidden', !showOppCol);
+        if (!showOppCol) setLogTab('mine');
+
+        el.myLogCount.textContent = `${myLog.length}건`;
+        el.oppLogCount.textContent = `${oppLog.length}건`;
+        el.btnLtabMine.textContent = `🔎 내 질문 (${myLog.length})`;
+        el.btnLtabOpp.textContent = game.gmode === 'duel'
+          ? `👁️ 상대 질문·내 답 (${oppLog.length})`
+          : `👁️ 상대 질문 (${oppLog.length})`;
+        el.oppLogTitle.textContent = game.gmode === 'duel'
+          ? '👁️ 상대 질문 · 내 패 답'
+          : '👁️ 상대 질문 (답 비공개)';
+
         if (myLog.length === 0) {
-          el.historyList.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.78rem; padding:18px 0;">아직 질문 기록이 없습니다.</div>`;
+          el.myHistoryList.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.74rem; padding:14px 0;">아직 질문 기록이 없습니다.</div>`;
         } else {
-          el.historyList.innerHTML = myLog.slice().reverse().map(item => `
+          el.myHistoryList.innerHTML = myLog.slice().reverse().map(item => `
             <div class="log-item${item.isWrongGuess ? ' guess-wrong' : ''}">
               <div class="log-q">${item.round > 0 ? `[R${item.round}] ` : ''}${escapeHtml(item.q)}</div>
               <div class="log-a">➜ ${escapeHtml(item.a)}</div>
             </div>
           `).join('');
+        }
+
+        if (showOppCol) {
+          if (oppLog.length === 0) {
+            el.oppHistoryList.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.74rem; padding:14px 0;">상대의 질문 기록이 여기에 표시됩니다.</div>`;
+          } else {
+            el.oppHistoryList.innerHTML = oppLog.slice().reverse().map(item => {
+              // 기본 대전: 상대가 내 패에 물어본 질문과 내 패 기준 답변을 그대로 표시!
+              // 레이스 모드: 같은 목표이므로 상대가 어떤 질문만 골랐는지 표시(답변은 비공개)
+              let qLabel = item.q;
+              let aLabel = item.a;
+              if (item.isWrongGuess) {
+                qLabel = '🔓 상대가 정답 제출을 시도함';
+                aLabel = '❌ 오답! (턴 소모)';
+              } else if (game.gmode === 'race') {
+                aLabel = '🔒 비공개 (레이스 모드)';
+              } else {
+                aLabel = `내 패 답: ${item.a}`;
+              }
+              return `
+                <div class="log-item opp-item${item.isWrongGuess ? ' guess-wrong' : ''}">
+                  <div class="log-q">[R${item.round}] ${escapeHtml(qLabel)}</div>
+                  <div class="log-a opp-ans">➜ ${escapeHtml(aLabel)}</div>
+                </div>
+              `;
+            }).join('');
+          }
         }
 
         renderMemo();
@@ -1576,7 +1784,6 @@ g" />
           });
           el.guessPicker.appendChild(btn);
         });
-
         el.btnGuessSubmit.disabled = (guessSelection.length !== 5);
       }
 
@@ -1591,8 +1798,6 @@ g" />
         };
 
         const usedQIds = new Set();
-        let p0Win = false, p1Win = false;
-
         const processPlayer = (pIdx, act) => {
           if (!act) return false;
           const target = getTargetHandFor(pIdx);
@@ -1608,18 +1813,14 @@ g" />
           } else if (act.type === 'guess') {
             const ok = handSignature(act.guess) === handSignature(target);
             if (ok) {
-              next.logs[pIdx].push({
-                round: st.round,
-                q: '🔓 정답 제출',
-                a: '정답 일치! 암호 해독 성공!'
-              });
+              next.logs[pIdx].push({ round: st.round, q: '🔓 정답 제출', a: '정답 일치! 암호 해독 성공!' });
               return true;
             } else {
               const gText = sortTileIds(act.guess).map(id => ALL_TILES[id].label).join(' ');
               next.logs[pIdx].push({
                 round: st.round,
                 q: `🔓 정답 제출 (${gText})`,
-                a: '❌ 오답! (턴 소모, 내 패는 공개되지 않음)',
+                a: '❌ 오답! (턴 소모, 내 패 비공개)',
                 isWrongGuess: true
               });
               return false;
@@ -1628,18 +1829,14 @@ g" />
           return false;
         };
 
-        p0Win = processPlayer(0, act0);
-        if (act1) p1Win = processPlayer(1, act1);
+        const p0Win = processPlayer(0, act0);
+        const p1Win = act1 ? processPlayer(1, act1) : false;
 
-        // 사용한 카드 제거 및 덱에서 즉시 보충 (원작 규칙: 덱 소진 시 리셔플 없이 빈칸으로 축소)
         if (usedQIds.size > 0) {
           next.table = next.table.filter(id => !usedQIds.has(id));
-          while (next.table.length < 6 && next.deck.length > 0) {
-            next.table.push(next.deck.shift());
-          }
+          while (next.table.length < 6 && next.deck.length > 0) next.table.push(next.deck.shift());
         }
 
-        // 승패 판정
         if (p0Win && p1Win) {
           next.status = 'finished';
           if (st.tieRule === 'speed' && act0.ts && act1.ts && act0.ts !== act1.ts) {
@@ -1650,13 +1847,9 @@ g" />
             next.winReason = '같은 라운드에 양쪽 모두 해독 성공 · 무승부!';
           }
         } else if (p0Win) {
-          next.status = 'finished';
-          next.winner = 0;
-          next.winReason = `${st.round}라운드 만에 완벽 해독!`;
+          next.status = 'finished'; next.winner = 0; next.winReason = `${st.round}라운드 만에 완벽 해독!`;
         } else if (p1Win) {
-          next.status = 'finished';
-          next.winner = 1;
-          next.winReason = `${st.players[1].name}이(가) ${st.round}라운드 만에 먼저 해독!`;
+          next.status = 'finished'; next.winner = 1; next.winReason = `${st.players[1].name}이(가) ${st.round}라운드 만에 먼저 해독!`;
         } else {
           next.round = st.round + 1;
           next.roundStartedAt = (playType === 'online') ? nowServer() : Date.now();
@@ -1664,30 +1857,24 @@ g" />
         return next;
       }
 
-      /* ================= 플레이어 행동 제출 (오프라인 / 온라인) ================= */
+      /* ================= 행동 제출 ================= */
       function submitMyAction(action) {
         if (!game || game.status !== 'playing') return;
         selectedQ = null;
         action.ts = (playType === 'online') ? nowServer() : Date.now();
 
-        if (playType === 'online') {
-          submitOnlineAction(action);
-          return;
-        }
+        if (playType === 'online') { submitOnlineAction(action); return; }
 
-        // 오프라인: solo / tut / ai
         let oppAction = null;
         if (playType === 'ai') {
           oppAction = decideAIAction(aiCandidates, game.table, game.diff, game.round);
           oppAction.ts = action.ts + 50;
-          // AI가 질문한 경우 즉시 AI 후보군 필터링
           if (oppAction.type === 'ask') {
-            const aiTarget = getTargetHandFor(1);
-            const aiAns = evalQuestion(oppAction.qId, aiTarget, oppAction.choice);
+            const aiAns = evalQuestion(oppAction.qId, getTargetHandFor(1), oppAction.choice);
             aiCandidates = filterCandidates(aiCandidates, oppAction.qId, oppAction.choice, aiAns);
           } else if (oppAction.type === 'guess') {
-            const wrongSig = handSignature(oppAction.guess);
-            aiCandidates = aiCandidates.filter(h => handSignature(h) !== wrongSig);
+            const ws = handSignature(oppAction.guess);
+            aiCandidates = aiCandidates.filter(h => handSignature(h) !== ws);
           }
         }
 
@@ -1695,8 +1882,7 @@ g" />
         game = resolveSimultaneousRound(game, action, oppAction);
 
         if (game.status === 'finished') {
-          if (game.winner === 0) sfxWin();
-          else sfxWrong();
+          if (game.winner === 0) sfxWin(); else sfxWrong();
         } else {
           const lastLog = game.logs[0][game.logs[0].length - 1];
           if (lastLog && lastLog.isWrongGuess) {
@@ -1704,8 +1890,8 @@ g" />
             showToast('❌ 오답입니다! 턴이 소모되었습니다.');
           } else if (game.logs[0].length > prevLogLen) {
             sfxAnswer();
-            if (window.innerWidth <= 860 && el.gameWorkspace.dataset.mobTab !== 'log') {
-              el.logUnreadDot.classList.remove('hidden');
+            if (window.innerWidth <= 860 && el.gameWorkspace.dataset.mobTab !== 'note') {
+              el.noteUnreadDot.classList.remove('hidden');
             }
             showToast(`답변: ${lastLog.a}`, 2800);
           }
@@ -1713,25 +1899,18 @@ g" />
         renderGame();
       }
 
-      /* ================= 턴 타이머 루프 ================= */
-      function stopTurnTimer() {
-        if (timerRafId) { cancelAnimationFrame(timerRafId); timerRafId = null; }
-      }
+      /* ================= 턴 타이머 ================= */
+      function stopTurnTimer() { if (timerRafId) { cancelAnimationFrame(timerRafId); timerRafId = null; } }
 
       function startTurnTimerLoop() {
         stopTurnTimer();
-        if (!game || game.status !== 'playing' || !game.timerSec) {
-          el.timerChip.textContent = '';
-          return;
-        }
+        if (!game || game.status !== 'playing' || !game.timerSec) { el.timerChip.textContent = ''; return; }
         function tick() {
           if (!game || game.status !== 'playing' || !game.timerSec) { timerRafId = null; return; }
           const totalMs = game.timerSec * 1000;
           const now = (playType === 'online') ? nowServer() : Date.now();
-          const elapsed = Math.max(0, now - (game.roundStartedAt || now));
-          const leftMs = Math.max(0, totalMs - elapsed);
-          const sec = Math.ceil(leftMs / 1000);
-          el.timerChip.textContent = `⏱️ ${sec}s`;
+          const leftMs = Math.max(0, totalMs - Math.max(0, now - (game.roundStartedAt || now)));
+          el.timerChip.textContent = `⏱️ ${Math.ceil(leftMs / 1000)}s`;
           el.timerChip.classList.toggle('danger', leftMs <= 6000);
 
           const myIdx = getMyPlayerIdx();
@@ -1751,7 +1930,7 @@ g" />
         timerRafId = requestAnimationFrame(tick);
       }
 
-      /* ================= 오프라인 게임 시작 (AI / 솔로 / 튜토리얼) ================= */
+      /* ================= 오프라인 시작 ================= */
       function buildShuffledDeck() {
         const allQ = shuffle(QUESTIONS.map(q => q.id));
         return { table: allQ.slice(0, 6), deck: allQ.slice(6) };
@@ -1759,12 +1938,9 @@ g" />
 
       function startOfflineGame(kind) {
         stopTurnTimer();
-        playType = kind; // 'ai' | 'solo'
-        selectedQ = null;
-        resultShownRound = -1;
-        timeoutHandledRound = -1;
-        el.modalResult.classList.add('hidden');
-        el.tutBanner.classList.add('hidden');
+        playType = kind;
+        selectedQ = null; resultShownRound = -1; timeoutHandledRound = -1;
+        el.modalResult.classList.add('hidden'); el.tutBanner.classList.add('hidden');
 
         const gmode = (kind === 'solo') ? 'race' : selGMode;
         const { table, deck } = buildShuffledDeck();
@@ -1774,7 +1950,7 @@ g" />
         let hands = null, target = null;
         if (gmode === 'duel') {
           hands = [sortTileIds(shuffledTiles.slice(0, 5)), sortTileIds(shuffledTiles.slice(5, 10))];
-          aiCandidates = generateCandidateHands(hands[1]); // AI knows its own 5 tiles!
+          aiCandidates = generateCandidateHands(hands[1]);
         } else {
           target = sortTileIds(shuffledTiles.slice(0, 5));
           aiCandidates = (kind === 'ai') ? generateCandidateHands([]) : [];
@@ -1785,67 +1961,37 @@ g" />
           : [{ id: myId, name: nick, isBot: false }, { id: 'none', name: '', isBot: false }];
 
         game = {
-          status: 'playing',
-          gmode,
-          timerSec: (kind === 'solo') ? 0 : selTimerSec,
-          tieRule: selTieRule,
-          diff: selDiff,
-          players,
-          hands,
-          target,
-          table,
-          deck,
-          round: 1,
-          logs: [[], []],
-          actions: [null, null],
-          winner: -1,
-          winReason: '',
+          status: 'playing', gmode, timerSec: (kind === 'solo') ? 0 : selTimerSec,
+          tieRule: selTieRule, diff: selDiff, players, hands, target, table, deck,
+          round: 1, logs: [[], []], actions: [null, null], winner: -1, winReason: '',
           roundStartedAt: Date.now()
         };
 
-        resetMemo();
-        setMobTab('ask');
-        showScreen('game');
-        renderGame();
+        resetMemo(); setMobTab('ask'); setLogTab('mine');
+        showScreen('game'); renderGame();
       }
 
       function startTutorial(idx = 0) {
         stopTurnTimer();
-        playType = 'tut';
-        tutIdx = idx;
-        selectedQ = null;
-        resultShownRound = -1;
-        timeoutHandledRound = -1;
+        playType = 'tut'; tutIdx = idx;
+        selectedQ = null; resultShownRound = -1; timeoutHandledRound = -1;
         el.modalResult.classList.add('hidden');
 
         const st = TUTORIAL_STAGES[idx] || TUTORIAL_STAGES[0];
         const restQ = shuffle(QUESTIONS.map(q => q.id).filter(id => !st.table.includes(id)));
 
         game = {
-          status: 'playing',
-          gmode: 'race',
-          timerSec: 0,
-          tieRule: 'draw',
-          diff: 'easy',
+          status: 'playing', gmode: 'race', timerSec: 0, tieRule: 'draw', diff: 'easy',
           players: [{ id: myId, name: getMyNickname(), isBot: false }, { id: 'none', name: '', isBot: false }],
-          hands: null,
-          target: sortTileIds(st.target),
-          table: st.table.slice(),
-          deck: restQ,
-          round: 1,
-          logs: [st.preLog ? st.preLog.map(x => ({ ...x })) : [], []],
-          actions: [null, null],
-          winner: -1,
-          winReason: '',
-          roundStartedAt: Date.now()
+          hands: null, target: sortTileIds(st.target), table: st.table.slice(), deck: restQ,
+          round: 1, logs: [st.preLog ? st.preLog.map(x => ({ ...x })) : [], []],
+          actions: [null, null], winner: -1, winReason: '', roundStartedAt: Date.now()
         };
 
         el.tutBanner.classList.remove('hidden');
         el.tutBanner.innerHTML = `<strong>${st.title}</strong><br />${st.guide}`;
-        resetMemo(st.preMemoFixed || null);
-        setMobTab('ask');
-        showScreen('game');
-        renderGame();
+        resetMemo(st.preMemoFixed || null); setMobTab('ask'); setLogTab('mine');
+        showScreen('game'); renderGame();
       }
 
       /* ================= 결과 모달 & 컨페티 ================= */
@@ -1867,7 +2013,6 @@ g" />
           el.btnRematch.textContent = isGuest ? '⏳ 방장 재시작 대기' : '🔄 다시 하기';
         }
 
-        // 정답 타일 공개
         if (game.gmode === 'race') {
           el.resultReveal.innerHTML = `
             <div style="font-size:0.76rem; color:#94a3b8; font-weight:800;">🔐 정답 타일 5개</div>
@@ -1913,7 +2058,7 @@ g" />
         requestAnimationFrame(step);
       }
 
-      /* ================= Firebase 실시간 1:1 동시 턴 멀티플레이 ================= */
+      /* ================= Firebase 1:1 동시 턴 멀티플레이 ================= */
       function initFirebase() {
         try {
           if (!window.firebase) { setNetUI(false); return; }
@@ -1989,16 +2134,12 @@ g" />
         playType = 'online';
         currentRoomCode = code;
         currentRoomRef = db.ref(`${ROOMS_PATH}/${code}`);
-        resultShownRound = -1;
-        timeoutHandledRound = -1;
+        resultShownRound = -1; timeoutHandledRound = -1;
         let lastOnlineRound = 0;
 
         currentRoomListener = (snap) => {
           const data = snap.val();
-          if (!data) {
-            showToast('방이 종료되었습니다.');
-            detachRoom(false); playType = 'home'; showScreen('home'); return;
-          }
+          if (!data) { showToast('방이 종료되었습니다.'); detachRoom(false); playType = 'home'; showScreen('home'); return; }
           if (data.hostDisconnectedAt && (nowServer() - data.hostDisconnectedAt > HOST_GRACE_MS) && data.hostId !== myId) {
             currentRoomRef.remove().catch(() => {});
             showToast('방장 연결 끊김으로 방이 종료되었습니다.');
@@ -2012,10 +2153,8 @@ g" />
           if (data.status === 'lobby') {
             stopTurnTimer();
             el.modalResult.classList.add('hidden');
-            resultShownRound = -1;
-            lastOnlineRound = 0;
-            showScreen('lobby');
-            renderLobby(data);
+            resultShownRound = -1; lastOnlineRound = 0;
+            showScreen('lobby'); renderLobby(data);
           } else {
             const players = normalizePlayers(data.players);
             const logs0 = Array.isArray(data.logs && data.logs[0]) ? data.logs[0] : [];
@@ -2025,29 +2164,21 @@ g" />
 
             const prevRound = game ? game.round : 0;
             game = {
-              status: data.status,
-              gmode: data.gmode || 'duel',
+              status: data.status, gmode: data.gmode || 'duel',
               timerSec: typeof data.timerSec === 'number' ? data.timerSec : 0,
-              tieRule: data.tieRule || 'draw',
-              diff: data.diff || 'normal',
-              players,
-              hands: data.hands || null,
-              target: data.target || null,
+              tieRule: data.tieRule || 'draw', diff: data.diff || 'normal',
+              players, hands: data.hands || null, target: data.target || null,
               table: Array.isArray(data.table) ? data.table : [],
               deck: Array.isArray(data.deck) ? data.deck : [],
-              round: data.round || 1,
-              logs: [logs0, logs1],
-              actions: [act0, act1],
+              round: data.round || 1, logs: [logs0, logs1], actions: [act0, act1],
               winner: typeof data.winner === 'number' ? data.winner : -1,
-              winReason: data.winReason || '',
-              roundStartedAt: data.roundStartedAt || nowServer()
+              winReason: data.winReason || '', roundStartedAt: data.roundStartedAt || nowServer()
             };
 
             if (lastOnlineRound === 0) {
               lastOnlineRound = game.round;
               el.tutBanner.classList.add('hidden');
-              resetMemo();
-              setMobTab('ask');
+              resetMemo(); setMobTab('ask'); setLogTab('mine');
               if (isHost && players[1] && players[1].isBot) {
                 aiCandidates = game.gmode === 'duel' ? generateCandidateHands(game.hands[1]) : generateCandidateHands([]);
               }
@@ -2059,7 +2190,7 @@ g" />
                 if (last.isWrongGuess) { sfxWrong(); showToast('❌ 오답입니다! 턴이 소모되었습니다.'); }
                 else {
                   sfxAnswer();
-                  if (window.innerWidth <= 860 && el.gameWorkspace.dataset.mobTab !== 'log') el.logUnreadDot.classList.remove('hidden');
+                  if (window.innerWidth <= 860 && el.gameWorkspace.dataset.mobTab !== 'note') el.noteUnreadDot.classList.remove('hidden');
                   showToast(`답변: ${last.a}`, 2800);
                 }
               }
@@ -2071,7 +2202,6 @@ g" />
             }
             renderGame();
 
-            // 방장이 봇의 동시 선택 처리 및 양쪽 선택 완료 시 라운드 해결!
             if (isHost && game.status === 'playing') {
               if (players[1] && players[1].isBot && !act1) {
                 const botAct = decideAIAction(aiCandidates, game.table, game.diff, game.round);
@@ -2149,9 +2279,7 @@ g" />
 
         el.lobbySlots.innerHTML = [0, 1].map(i => {
           const p = players[i];
-          if (p) {
-            return `<div class="slot-card"><div style="min-width:0;"><div class="slot-name">${escapeHtml(p.name)}${p.id === myId ? ' (나)' : ''}</div><div class="slot-role">${p.id === data.hostId ? '👑 방장' : (p.isBot ? 'AI 봇' : '참가자')}</div></div></div>`;
-          }
+          if (p) return `<div class="slot-card"><div style="min-width:0;"><div class="slot-name">${escapeHtml(p.name)}${p.id === myId ? ' (나)' : ''}</div><div class="slot-role">${p.id === data.hostId ? '👑 방장' : (p.isBot ? 'AI 봇' : '참가자')}</div></div></div>`;
           return `<div class="slot-card empty"><div class="slot-role">빈자리 대기 중...</div></div>`;
         }).join('');
       }
@@ -2175,8 +2303,7 @@ g" />
 
       async function submitOnlineAction(action) {
         if (!currentRoomRef || !game) return;
-        const myIdx = getMyPlayerIdx();
-        await currentRoomRef.child(`actions/${myIdx}`).set(action);
+        await currentRoomRef.child(`actions/${getMyPlayerIdx()}`).set(action);
         sfxTap();
       }
 
@@ -2188,12 +2315,8 @@ g" />
           const act1 = room.actions && room.actions[1];
           if (!act0 || !act1) return;
           const stObj = {
-            status: 'playing',
-            gmode: room.gmode || 'duel',
-            tieRule: room.tieRule || 'draw',
-            players: normalizePlayers(room.players),
-            hands: room.hands || null,
-            target: room.target || null,
+            status: 'playing', gmode: room.gmode || 'duel', tieRule: room.tieRule || 'draw',
+            players: normalizePlayers(room.players), hands: room.hands || null, target: room.target || null,
             table: Array.isArray(room.table) ? room.table : [],
             deck: Array.isArray(room.deck) ? room.deck : [],
             round: room.round || 1,
@@ -2203,25 +2326,24 @@ g" />
             ]
           };
           const next = resolveSimultaneousRound(stObj, act0, act1);
-          room.status = next.status;
-          room.table = next.table;
-          room.deck = next.deck;
-          room.logs = next.logs;
-          room.actions = null;
-          room.round = next.round;
-          room.winner = next.winner;
-          room.winReason = next.winReason;
-          room.roundStartedAt = nowServer();
-          room.updatedAt = nowServer();
+          room.status = next.status; room.table = next.table; room.deck = next.deck;
+          room.logs = next.logs; room.actions = null; room.round = next.round;
+          room.winner = next.winner; room.winReason = next.winReason;
+          room.roundStartedAt = nowServer(); room.updatedAt = nowServer();
           return room;
         });
       }
 
-      /* ================= 모바일 탭 전환 ================= */
+      /* ================= 모바일 탭 & 로그 서브탭 ================= */
       function setMobTab(tab) {
         el.gameWorkspace.dataset.mobTab = tab;
         el.mobileTabs.querySelectorAll('.mob-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
-        if (tab === 'log') el.logUnreadDot.classList.add('hidden');
+        if (tab === 'note') el.noteUnreadDot.classList.add('hidden');
+      }
+
+      function setLogTab(tab) {
+        el.logsSplit.dataset.logTab = tab;
+        el.logSubtabs.querySelectorAll('.log-subtab').forEach(b => b.classList.toggle('active', b.dataset.ltab === tab));
       }
 
       /* ================= 이벤트 바인딩 ================= */
@@ -2269,6 +2391,7 @@ g" />
       el.btnStartOnline.addEventListener('click', startOnlineGame);
 
       el.mobileTabs.querySelectorAll('.mob-tab-btn').forEach(b => b.addEventListener('click', () => setMobTab(b.dataset.mtab)));
+      el.logSubtabs.querySelectorAll('.log-subtab').forEach(b => b.addEventListener('click', () => setLogTab(b.dataset.ltab)));
 
       el.btnConfirmQ.addEventListener('click', () => {
         if (!selectedQ) return;
