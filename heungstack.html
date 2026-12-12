@@ -10,22 +10,110 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    :root {
+    :root, :root[data-theme="blue"] {
       --bg-top: #15357a;
       --bg-mid: #0e2558;
       --bg-bot: #071433;
+      --glow-1: rgba(56, 189, 248, 0.22);
+      --glow-2: rgba(37, 99, 235, 0.24);
       --panel: linear-gradient(180deg, rgba(24, 58, 130, 0.94) 0%, rgba(13, 35, 84, 0.96) 100%);
+      --stage-frame: linear-gradient(180deg, rgba(29, 78, 176, 0.92) 0%, rgba(16, 44, 108, 0.96) 100%);
       --panel-dark: rgba(7, 17, 42, 0.9);
+      --board-bg: #040917;
+      --btn-bg: rgba(16, 40, 96, 0.92);
+      --btn-hover: rgba(29, 78, 176, 0.94);
       --border: rgba(96, 165, 250, 0.42);
       --border-hi: #60a5fa;
       --text-main: #f8fafc;
       --text-sub: #bfdbfe;
+      --lbl-color: #93c5fd;
+      --modal-bg: #0d2252;
       --accent: #38bdf8;
       --gold: #fde047;
       --teamA: #38bdf8;
       --teamB: #facc15;
       --teamC: #f472b6;
     }
+
+    :root[data-theme="dark"] {
+      --bg-top: #111827;
+      --bg-mid: #090d16;
+      --bg-bot: #03050a;
+      --glow-1: rgba(56, 189, 248, 0.12);
+      --glow-2: rgba(168, 85, 247, 0.14);
+      --panel: linear-gradient(180deg, rgba(24, 28, 38, 0.96) 0%, rgba(12, 15, 22, 0.98) 100%);
+      --stage-frame: linear-gradient(180deg, rgba(30, 35, 48, 0.96) 0%, rgba(14, 17, 25, 0.98) 100%);
+      --panel-dark: rgba(5, 7, 12, 0.94);
+      --board-bg: #020408;
+      --btn-bg: rgba(26, 32, 44, 0.94);
+      --btn-hover: rgba(45, 55, 72, 0.96);
+      --border: rgba(148, 163, 184, 0.28);
+      --border-hi: #38bdf8;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --lbl-color: #94a3b8;
+      --modal-bg: #0f1420;
+      --accent: #38bdf8;
+      --gold: #fde047;
+    }
+
+    :root[data-theme="white"] {
+      --bg-top: #f1f5f9;
+      --bg-mid: #e2e8f0;
+      --bg-bot: #cbd5e1;
+      --glow-1: rgba(56, 189, 248, 0.18);
+      --glow-2: rgba(99, 102, 241, 0.14);
+      --panel: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 249, 0.97) 100%);
+      --stage-frame: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(226, 232, 240, 0.98) 100%);
+      --panel-dark: rgba(241, 245, 249, 0.94);
+      --board-bg: #182235;
+      --btn-bg: rgba(255, 255, 255, 0.94);
+      --btn-hover: rgba(226, 232, 240, 0.96);
+      --border: rgba(100, 116, 139, 0.36);
+      --border-hi: #0284c7;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --lbl-color: #0369a1;
+      --modal-bg: #ffffff;
+      --accent: #0284c7;
+      --gold: #d97706;
+    }
+
+    :root[data-theme="white"] .mode-pill { background: #ffffff; color: #0f172a; border-color: #0284c7; }
+    :root[data-theme="white"] .card-title, :root[data-theme="white"] .modal-title { color: #0f172a; }
+    :root[data-theme="white"] .text-input, :root[data-theme="white"] .chat-input { background: #ffffff; color: #0f172a; border-color: #94a3b8; }
+    :root[data-theme="white"] .seg-btn, :root[data-theme="white"] .team-btn { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
+    :root[data-theme="white"] .seg-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    :root[data-theme="white"] .opp-card { background: #f8fafc; border-color: #94a3b8; }
+    :root[data-theme="white"] .opp-hdr, :root[data-theme="white"] .opp-name { color: #0f172a; }
+    :root[data-theme="white"] .opp-map-info-card { background: linear-gradient(180deg, #f8fafc, #e2e8f0); }
+    :root[data-theme="white"] .clock-widget { background: #ffffff; border-color: #cbd5e1; }
+    :root[data-theme="white"] .clock-now { color: #0f172a; }
+    :root[data-theme="white"] .clock-session { color: #15803d; }
+    :root[data-theme="white"] .clock-session.warn { color: #b45309; }
+    :root[data-theme="white"] .clock-session.over { color: #be123c; }
+    :root[data-theme="white"] .opp-map-info-card .m-title { color: #0369a1; }
+    :root[data-theme="white"] .opp-map-info-card .m-desc { color: #475569; }
+    :root[data-theme="white"] .my-slot-banner { background: #e0f2fe; color: #0369a1; border-color: #0284c7; }
+    :root[data-theme="white"] .room-code-mini strong, :root[data-theme="white"] .map-stepper-name { color: #0369a1; }
+    :root[data-theme="white"] .feed-line { color: #334155; }
+    :root[data-theme="white"] .feed-line.chat { color: #0f172a; }
+    :root[data-theme="white"] .feed-line.sys { color: #b45309; }
+    :root[data-theme="white"] .feed-line.good { color: #0284c7; }
+    :root[data-theme="white"] .feed-line.bad { color: #e11d48; }
+    :root[data-theme="white"] .mascot-box { background: linear-gradient(180deg, #f8fafc, #e2e8f0); }
+    :root[data-theme="white"] .mascot-bubble { background: #ffffff; color: #0369a1; border-color: #38bdf8; }
+    :root[data-theme="white"] .rule-list li { background: #f1f5f9; color: #1e293b; }
+    :root[data-theme="white"] .rule-list strong { color: #0284c7; }
+    :root[data-theme="white"] .result-desc { color: #1e293b; }
+    :root[data-theme="white"] .result-winner { color: #b45309; }
+    :root[data-theme="white"] .ctrl-btn { background: rgba(255, 255, 255, 0.92); color: #0f172a; border-color: #64748b; }
+    :root[data-theme="white"] .ctrl-btn small { color: #475569; }
+    :root[data-theme="white"] .ctrl-btn.drop-btn, :root[data-theme="white"] .ctrl-btn.rot-btn { color: #ffffff; }
+    :root[data-theme="white"] .ctrl-btn.drop-btn small, :root[data-theme="white"] .ctrl-btn.rot-btn small { color: #f8fafc; }
+    :root[data-theme="white"] .joy-pad { background: radial-gradient(circle at center, #ffffff, #cbd5e1); border-color: #0284c7; }
+    :root[data-theme="white"] .item-dock { background: #e2e8f0; border-color: #94a3b8; }
+    :root[data-theme="white"] .item-desc-line { color: #0f172a; }
 
     * {
       box-sizing: border-box;
@@ -48,8 +136,8 @@
       position: fixed; inset: 0; width: 100%; height: var(--app-h, 100%); max-height: 100%;
       display: flex; flex-direction: column; align-items: center;
       background:
-        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.22), transparent 45%),
-        radial-gradient(circle at 82% 85%, rgba(37, 99, 235, 0.24), transparent 45%),
+        radial-gradient(circle at 20% 10%, var(--glow-1), transparent 45%),
+        radial-gradient(circle at 82% 85%, var(--glow-2), transparent 45%),
         linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
       overflow: hidden;
     }
@@ -64,13 +152,13 @@
 
     /* ===== 공통 버튼 ===== */
     .icon-btn {
-      border: 1.5px solid rgba(147, 197, 253, 0.36); background: rgba(16, 40, 96, 0.9);
-      color: #f8fafc; border-radius: 9px; padding: 4px 8px;
+      border: 1.5px solid var(--border); background: var(--btn-bg);
+      color: var(--text-main); border-radius: 9px; padding: 4px 8px;
       font-size: 0.72rem; font-weight: 800; font-family: inherit; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
       text-decoration: none; white-space: nowrap; transition: transform 0.08s ease, border-color 0.14s ease;
     }
-    .icon-btn:hover:not(:disabled) { border-color: #93c5fd; background: rgba(29, 78, 176, 0.92); }
+    .icon-btn:hover:not(:disabled) { border-color: var(--border-hi); background: var(--btn-hover); }
     .icon-btn:active:not(:disabled) { transform: scale(0.95); }
     .icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .icon-btn.active { border-color: #38bdf8; background: rgba(14, 165, 233, 0.3); color: #e0f2fe; }
@@ -161,10 +249,24 @@
     /* ===== 통합 경기장 (좌: 3×2 넷마블 상대슬롯 / 중: 내 보드(최대화) / 우: 방·채팅 패널) ===== */
     #game-screen { gap: 5px; }
 
+    .arena-viewport {
+      flex: 1 1 0; min-height: 0; width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative;
+    }
     .arena-wrap {
-      flex: 1 1 0; min-height: 0;
       display: flex; gap: 8px; align-items: stretch; justify-content: center;
-      overflow: hidden;
+      overflow: hidden; transform-origin: center center;
+    }
+    body[data-layout="pc"] .arena-wrap {
+      width: 1320px; height: 740px; flex: 0 0 auto;
+    }
+    body[data-layout="pc"] .arena-wrap.solo-layout {
+      width: 700px; height: 740px;
+    }
+    .unread-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #f43f5e;
+      display: inline-block; margin-left: 2px;
     }
 
     /* 좌측: 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵/컨셉 정보 카드) */
@@ -227,8 +329,8 @@
       font-size: 0.56rem; font-weight: 900; padding: 1px 6px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.22); color: #7dd3fc;
     }
-    .opp-map-info-card .m-title { font-size: 0.74rem; font-weight: 900; color: #fde047; word-break: keep-all; }
-    .opp-map-info-card .m-desc { font-size: 0.59rem; color: #bfdbfe; line-height: 1.25; word-break: keep-all; }
+    .opp-map-info-card .m-title { font-size: 0.72rem; font-weight: 900; color: #fde047; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .opp-map-info-card .m-desc { font-size: 0.58rem; color: #bfdbfe; line-height: 1.22; word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
     .opp-hdr {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2px;
@@ -251,7 +353,7 @@
     }
     .opp-canvas {
       flex: 1 1 0; min-height: 0; max-width: 100%; aspect-ratio: 1 / 2;
-      background: #040917; border-radius: 4px; border: 1px solid rgba(96, 165, 250, 0.22); display: block;
+      background: var(--board-bg); border-radius: 4px; border: 1px solid rgba(96, 165, 250, 0.22); display: block;
     }
     .opp-ko-badge {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -275,8 +377,8 @@
     /* 중앙: 내 경기장 프레임 (상하 최대화!) */
     .my-stage-frame {
       flex: 0 1 auto;
-      background: linear-gradient(180deg, rgba(29, 78, 176, 0.92) 0%, rgba(16, 44, 108, 0.96) 100%);
-      border: 2px solid #60a5fa;
+      background: var(--stage-frame);
+      border: 2px solid var(--border-hi);
       border-radius: 16px;
       padding: 7px 8px;
       display: flex; align-items: stretch; justify-content: center; gap: 7px; min-height: 0;
@@ -290,13 +392,13 @@
       background: var(--panel-dark); border: 1.5px solid rgba(96, 165, 250, 0.38);
       border-radius: 11px; padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
     }
-    .hud-lbl { font-size: 0.72rem; font-weight: 900; color: #93c5fd; letter-spacing: 0.05em; }
-    .hud-val { font-size: 1.02rem; font-weight: 900; color: #ffffff; font-variant-numeric: tabular-nums; }
+    .hud-lbl { font-size: 0.72rem; font-weight: 900; color: var(--lbl-color); letter-spacing: 0.05em; white-space: nowrap; }
+    .hud-val { font-size: 1.0rem; font-weight: 900; color: var(--text-main); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .hud-val.gold { color: #fde047; }
     .hud-val.cyan { color: #38bdf8; }
 
-    #hold-canvas { width: 122px; height: 98px; background: #040917; border-radius: 8px; display: block; }
-    #next-canvas { width: 124px; height: 282px; background: #040917; border-radius: 8px; display: block; }
+    #hold-canvas { width: 122px; height: 98px; background: var(--board-bg); border-radius: 8px; display: block; }
+    #next-canvas { width: 124px; height: 282px; background: var(--board-bg); border-radius: 8px; display: block; }
 
     /* 오리지널 아케이드 마스코트 카드 (흥몽이) */
     .mascot-box {
@@ -317,8 +419,8 @@
 
     .my-slot-banner {
       background: rgba(7, 17, 42, 0.9); border: 1.5px solid #fde047; border-radius: 9px;
-      padding: 5px; text-align: center; font-size: 0.72rem; font-weight: 900; color: #fde047;
-      margin-top: auto;
+      padding: 5px; text-align: center; font-size: 0.7rem; font-weight: 900; color: #fde047;
+      margin-top: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;
     }
 
     .board-and-items {
@@ -339,8 +441,8 @@
     }
 
     .board-canvas-box {
-      position: relative; border-radius: 10px; border: 2.5px solid #60a5fa;
-      background: #040917; box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85); overflow: hidden;
+      position: relative; border-radius: 10px; border: 2.5px solid var(--border-hi);
+      background: var(--board-bg); box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85); overflow: hidden;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .board-canvas-box.danger     { border-color: #ef4444; box-shadow: 0 0 26px rgba(239, 68, 68, 0.65); }
@@ -556,48 +658,112 @@
     .joy-arrows .jr { right: 6px; top: 50%; transform: translateY(-50%); }
     .joy-arrows .jd { bottom: 3px; left: 50%; transform: translateX(-50%); }
 
-    .dpad-grid { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 4px; }
-    .pad-right { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, 45px); gap: 6px; flex: 1; max-width: 210px; }
+    /* 기본 십자키 (+ 모양: 위=회전, 왼/아래/오른=롱프레스 이동) */
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 4px;
+    }
+    .dpad-spacer { pointer-events: none; }
+
+    .pad-right {
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, 46px);
+      gap: 6px; flex: 1; max-width: 196px;
+    }
     .ctrl-btn {
-      border: 1.5px solid rgba(147, 197, 253, 0.4); background: rgba(16, 40, 96, 0.95);
+      border: 1.5px solid rgba(147, 197, 253, 0.42); background: rgba(16, 40, 96, 0.94);
       color: #f8fafc; border-radius: 12px; font-size: 0.84rem; font-weight: 900; font-family: inherit;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       line-height: 1.1; touch-action: none; cursor: pointer; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+      padding: 2px;
     }
     .ctrl-btn small { font-size: 0.56rem; color: #bfdbfe; font-weight: 700; }
-    .ctrl-btn:active { transform: translateY(2px); box-shadow: none; background: rgba(56, 189, 248, 0.35); }
+    .ctrl-btn:active, .ctrl-btn.pressed { transform: translateY(2px); box-shadow: none; background: rgba(56, 189, 248, 0.42); border-color: #fde047; }
     .ctrl-btn.drop-btn { background: linear-gradient(180deg, #f43f5e, #be123c); border-color: #fda4af; }
     .ctrl-btn.rot-btn  { background: linear-gradient(180deg, #0ea5e9, #0369a1); border-color: #7dd3fc; }
 
     /* 모바일 대기 전용 바 */
     .mobile-wait-bar {
       display: none; flex: 0 0 auto; flex-direction: column; gap: 4px;
-      background: var(--panel); border: 1.5px solid var(--border); border-radius: 10px; padding: 5px 6px;
+      background: var(--panel); border: 1.5px solid var(--border); border-radius: 10px; padding: 4px 6px;
     }
     .mob-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 
-    @media (max-width: 960px) {
-      .touch-controls { display: flex; }
-      .touch-controls.force-hide { display: none; }
-      .room-panel { display: none; }
-      .mobile-wait-bar { display: flex; }
-      .mobile-wait-bar.playing-hide { display: none; }
-      .arena-wrap { flex-direction: column; gap: 4px; align-items: center; }
-      .opponents-panel { width: 100%; max-width: none; min-width: 0; flex: 0 0 auto; height: 74px; padding: 3px 5px; }
-      .opp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 3px; }
-      .opp-card { padding: 2px; }
-      .opp-hdr { font-size: 0.52rem; }
-      .opp-map-info-card .m-desc, .opp-map-info-card .m-tag { display: none; }
-      .opp-map-info-card .m-title { font-size: 0.56rem; }
-      .clock-now { font-size: 0.6rem; }
-      .clock-session { font-size: 0.5rem; }
-      .mascot-box { display: none; }
-      .my-stage-frame { padding: 5px; gap: 5px; }
-      .side-col { width: 66px; gap: 4px; }
-      #hold-canvas { width: 56px; height: 46px; }
-      #next-canvas { width: 56px; height: 128px; }
-      .hud-val { font-size: 0.78rem; }
+    /* ===== 모바일 세로 모드 (빈 공간 최소화, 시작 시 보드 최대 확대!) ===== */
+    body[data-layout="mob-portrait"] .touch-controls { display: flex; }
+    body[data-layout="mob-portrait"] .touch-controls.force-hide { display: none; }
+    body[data-layout="mob-portrait"] .room-panel { display: none; }
+    body[data-layout="mob-portrait"] .mobile-wait-bar { display: flex; }
+    body[data-layout="mob-portrait"] .mobile-wait-bar.playing-hide { display: none; }
+    body[data-layout="mob-portrait"] .arena-wrap {
+      width: 100%; height: 100%; flex-direction: column; gap: 4px; align-items: center; justify-content: space-between;
     }
+    body[data-layout="mob-portrait"] .opponents-panel {
+      width: 100%; max-width: none; min-width: 0; flex: 0 0 auto; height: 60px; padding: 3px 4px;
+    }
+    body[data-layout="mob-portrait"] .opp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 3px; }
+    body[data-layout="mob-portrait"] .opp-card { padding: 2px; }
+    body[data-layout="mob-portrait"] .opp-hdr { font-size: 0.5rem; }
+    body[data-layout="mob-portrait"] .opp-map-info-card .m-desc,
+    body[data-layout="mob-portrait"] .opp-map-info-card .m-tag { display: none; }
+    body[data-layout="mob-portrait"] .opp-map-info-card .m-title { font-size: 0.54rem; }
+    body[data-layout="mob-portrait"] .clock-now { font-size: 0.56rem; }
+    body[data-layout="mob-portrait"] .clock-session { font-size: 0.48rem; }
+    body[data-layout="mob-portrait"] .mascot-box { display: none; }
+    body[data-layout="mob-portrait"] .my-stage-frame {
+      flex: 1 1 0; width: 100%; padding: 4px 5px; gap: 5px; align-items: center; justify-content: center;
+    }
+    body[data-layout="mob-portrait"] .side-col { width: 68px; gap: 4px; }
+    body[data-layout="mob-portrait"] #hold-canvas { width: 58px; height: 48px; }
+    body[data-layout="mob-portrait"] #next-canvas { width: 58px; height: 136px; }
+    body[data-layout="mob-portrait"] .hud-val { font-size: 0.76rem; }
+
+    /* ===== 모바일 가로 모드 (배그식: 좌=십자키+작은상대보드 / 중우=큼직한 내 보드 / 우=액션버튼) ===== */
+    body[data-layout="mob-landscape"] .screen { padding: 3px 6px; gap: 3px; }
+    body[data-layout="mob-landscape"] .room-panel { display: none; }
+    body[data-layout="mob-landscape"] .mobile-wait-bar { display: flex; flex-direction: row; flex-wrap: nowrap; padding: 3px 6px; }
+    body[data-layout="mob-landscape"] .mobile-wait-bar.playing-hide { display: none; }
+    body[data-layout="mob-landscape"] .arena-wrap {
+      width: 100%; height: 100%; flex-direction: row; align-items: stretch; justify-content: center;
+      padding: 0 156px 0 156px; gap: 6px;
+    }
+    body[data-layout="mob-landscape"] .opponents-panel {
+      position: fixed; left: 6px; top: 40px; width: 148px; max-width: 148px; min-width: 0;
+      height: calc(100% - 150px); max-height: 220px; padding: 3px; z-index: 15;
+    }
+    body[data-layout="mob-landscape"] .opp-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px;
+    }
+    body[data-layout="mob-landscape"] .opp-card { padding: 1px; }
+    body[data-layout="mob-landscape"] .opp-hdr { font-size: 0.44rem; }
+    body[data-layout="mob-landscape"] .opp-slot-num { font-size: 0.44rem; padding: 0 2px; }
+    body[data-layout="mob-landscape"] .opp-map-info-card { padding: 2px; }
+    body[data-layout="mob-landscape"] .opp-map-info-card .m-desc,
+    body[data-layout="mob-landscape"] .opp-map-info-card .m-tag { display: none; }
+    body[data-layout="mob-landscape"] .opp-map-info-card .m-title { font-size: 0.48rem; }
+    body[data-layout="mob-landscape"] .clock-widget { padding: 2px 1px; }
+    body[data-layout="mob-landscape"] .clock-now { font-size: 0.5rem; }
+    body[data-layout="mob-landscape"] .clock-session { font-size: 0.44rem; }
+    body[data-layout="mob-landscape"] .mascot-box { display: none; }
+    body[data-layout="mob-landscape"] .my-stage-frame {
+      height: 100%; padding: 4px 6px; gap: 5px; margin-left: auto; margin-right: auto;
+    }
+    body[data-layout="mob-landscape"] .side-col { width: 64px; gap: 3px; }
+    body[data-layout="mob-landscape"] .hud-box { padding: 3px; }
+    body[data-layout="mob-landscape"] .hud-lbl { font-size: 0.54rem; }
+    body[data-layout="mob-landscape"] .hud-val { font-size: 0.72rem; }
+    body[data-layout="mob-landscape"] #hold-canvas { width: 54px; height: 42px; }
+    body[data-layout="mob-landscape"] #next-canvas { width: 54px; height: 120px; }
+    body[data-layout="mob-landscape"] .touch-controls {
+      display: flex; position: fixed; left: 6px; right: 6px; bottom: 6px;
+      pointer-events: none; z-index: 25; padding: 0;
+    }
+    body[data-layout="mob-landscape"] .touch-controls.force-hide { display: none; }
+    body[data-layout="mob-landscape"] .pad-left,
+    body[data-layout="mob-landscape"] .pad-right { pointer-events: auto; }
+    body[data-layout="mob-landscape"] .pad-right { max-width: 146px; gap: 5px; }
+    body[data-layout="mob-landscape"] .dpad-grid { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 3px; }
 
     /* ===== 모달 ===== */
     .modal-backdrop {
@@ -606,7 +772,7 @@
     }
     .modal-card {
       width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-      background: #0d2252; border: 2px solid #60a5fa;
+      background: var(--modal-bg); border: 2px solid var(--border-hi);
       border-radius: 18px; padding: 17px 15px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75);
       display: flex; flex-direction: column; gap: 10px;
     }
@@ -645,6 +811,7 @@
         <a href="./index.html" class="icon-btn">🏠 놀이터</a>
         <div class="top-bar-right">
           <span id="net-status" class="net-pill">🟢 온라인</span>
+          <button type="button" class="icon-btn" id="btn-theme-home" title="배경 테마 전환">🔵 블루</button>
           <button type="button" class="icon-btn" id="btn-fs-home" title="전체화면 (F)">⛶ 전체화면</button>
           <button type="button" class="icon-btn active" id="btn-bgm-home">🎵 BGM</button>
           <button type="button" class="icon-btn active" id="btn-sfx-home">🔊 효과음</button>
@@ -700,8 +867,10 @@
       <div class="top-bar">
         <span class="mode-pill" id="game-mode-pill">🧱 흥스택</span>
         <div class="top-bar-right">
+          <button type="button" class="icon-btn" id="btn-theme-game" title="배경 테마 전환">🔵</button>
+          <button type="button" class="icon-btn hidden" id="btn-mob-chat" title="채팅창 열기">💬<span class="unread-dot hidden" id="chat-unread-dot"></span></button>
           <button type="button" class="icon-btn" id="btn-fs-game" title="전체화면 (F)">⛶</button>
-          <button type="button" class="icon-btn" id="btn-pad-mode">🕹️ 조이스틱</button>
+          <button type="button" class="icon-btn" id="btn-pad-mode">➕ 십자키</button>
           <button type="button" class="icon-btn" id="btn-toggle-touch">📱 패드</button>
           <button type="button" class="icon-btn active" id="btn-bgm-game">🎵</button>
           <button type="button" class="icon-btn active" id="btn-sfx-game">🔊</button>
@@ -734,6 +903,7 @@
         </div>
       </div>
 
+      <div class="arena-viewport" id="arena-viewport">
       <div class="arena-wrap" id="arena-wrap">
         <!-- 좌측: 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) -->
         <div class="opponents-panel" id="opponents-panel">
@@ -827,37 +997,37 @@
           <div class="chat-box">
             <div class="feed-box" id="feed-box"></div>
             <div class="chat-input-row">
-              <input type="text" id="chat-input" class="chat-input" maxlength="40" placeholder="채팅 입력 (Enter)..." />
+              <input type="text" id="chat-input" class="chat-input" maxlength="40" placeholder="Enter로 채팅 · 빈칸 Enter 종료" />
               <button type="button" class="chat-send-btn" id="btn-chat-send">전송</button>
             </div>
           </div>
 
           <button type="button" class="icon-btn" id="pc-btn-practice" style="width:100%; padding:7px;">🧱 연습 시작 (Space)</button>
-          <button type="button" class="primary-btn rose-btn" id="pc-btn-start" style="width:100%; padding:10px;">🚀 Start! [Enter]</button>
+          <button type="button" class="primary-btn rose-btn" id="pc-btn-start" style="width:100%; padding:10px;">🚀 Start! [Alt+S]</button>
         </div>
       </div>
 
-      <!-- 모바일 터치 컨트롤러 -->
+      </div>
+      <!-- 모바일 터치 컨트롤러 (기본 십자키 ▲=회전/◀▼▶ + 우측 홀드/역회전/하드드롭) -->
       <div class="touch-controls" id="touch-controls">
         <div class="pad-left">
-          <div class="joy-pad" id="joy-pad">
+          <div class="joy-pad hidden" id="joy-pad">
             <div class="joy-arrows"><span class="jl">◀</span><span class="jr">▶</span><span class="jd">▼</span></div>
             <div class="joy-knob" id="joy-knob"></div>
           </div>
-          <div class="dpad-grid hidden" id="dpad-grid">
-            <button type="button" class="ctrl-btn" data-act="left">◀</button>
-            <button type="button" class="ctrl-btn" data-act="down">▼</button>
-            <button type="button" class="ctrl-btn" data-act="right">▶</button>
-            <button type="button" class="ctrl-btn" data-act="left" style="opacity:0.65;">◀</button>
-            <button type="button" class="ctrl-btn" data-act="down" style="opacity:0.65;">▼</button>
-            <button type="button" class="ctrl-btn" data-act="right" style="opacity:0.65;">▶</button>
+          <div class="dpad-grid" id="dpad-grid">
+            <span class="dpad-spacer"></span>
+            <button type="button" class="ctrl-btn rot-btn" data-act="cw" title="회전">▲<small>회전</small></button>
+            <span class="dpad-spacer"></span>
+            <button type="button" class="ctrl-btn" data-act="left" data-hold-dir="left">◀</button>
+            <button type="button" class="ctrl-btn" data-act="down" data-hold-dir="down">▼</button>
+            <button type="button" class="ctrl-btn" data-act="right" data-hold-dir="right">▶</button>
           </div>
         </div>
         <div class="pad-right">
           <button type="button" class="ctrl-btn" data-act="hold">📦 홀드<small>C / Shift</small></button>
           <button type="button" class="ctrl-btn rot-btn" data-act="ccw">↺ 역회전<small>Z / Ctrl</small></button>
-          <button type="button" class="ctrl-btn rot-btn" data-act="cw">↻ 회전<small>↑ / X</small></button>
-          <button type="button" class="ctrl-btn drop-btn" data-act="hard">⏬ 드롭<small>Space</small></button>
+          <button type="button" class="ctrl-btn drop-btn" data-act="hard" style="grid-column: span 2;">⏬ 하드드롭<small>Space</small></button>
         </div>
       </div>
     </section>
@@ -888,12 +1058,27 @@
     </div>
   </div>
 
+  <!-- ==================== 모바일 채팅 팝업 모달 ==================== -->
+  <div id="modal-chat" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 400px;">
+      <h2 class="modal-title">💬 실시간 채팅 &amp; 전투 로그</h2>
+      <div class="chat-box" style="height: 240px; flex: 0 0 auto;">
+        <div class="feed-box" id="mob-feed-box"></div>
+        <div class="chat-input-row">
+          <input type="text" id="mob-chat-input" class="chat-input" maxlength="40" placeholder="메시지 입력 (Enter 전송)..." />
+          <button type="button" class="chat-send-btn" id="btn-mob-chat-send">전송</button>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="btn-close-chat" style="padding:9px;">닫기</button>
+    </div>
+  </div>
+
   <!-- ==================== 규칙/조작 모달 ==================== -->
   <div id="modal-rules" class="modal-backdrop hidden">
     <div class="modal-card">
       <h2 class="modal-title">🧱 흥스택 조작 &amp; 규칙</h2>
       <ul class="rule-list">
-        <li><strong>⌨️ PC &amp; 블루투스 키보드 (한/영 무관)</strong><br />• 이동: <strong>← →</strong> / 소프트드롭: <strong>↓</strong> / 하드드롭: <strong>Space</strong><br />• 정회전: <strong>↑ 또는 X</strong> / 역회전: <strong>Z 또는 Ctrl</strong> / 홀드: <strong>Shift 또는 C</strong><br />• 아이템 발사: <strong>숫자 1~6</strong> / 방 시작: <strong>Enter</strong> / 전체화면: <strong>F</strong></li>
+        <li><strong>⌨️ PC &amp; 블루투스 키보드 (한/영 무관)</strong><br />• 이동: <strong>← →</strong> / 소프트드롭: <strong>↓</strong> / 하드드롭: <strong>Space</strong><br />• 정회전: <strong>↑ 또는 X</strong> / 역회전: <strong>Z 또는 Ctrl</strong> / 홀드: <strong>Shift 또는 C</strong><br />• 아이템 발사: <strong>숫자 1~6</strong> / 채팅: <strong>Enter</strong> / 방 시작: <strong>Alt + S</strong> / 전체화면: <strong>F</strong></li>
         <li><strong>🗺️ 아이템전 맵별 컨셉 고정 아이템</strong><br />전략 맵마다 고유 컨셉에 맞는 핵심 아이템(1~2종)이 다량 고정 배치되어 있습니다.<br />• <strong>일자 폭격관:</strong> 최상단 2줄을 깨면 우측 1자 통로로 4줄 폭격 + 폭탄 대량 수급!<br />• <strong>흥스핀 성전:</strong> 좌우 회전 슬롯에 흥스핀을 끼워 넣어야 보물 아이템 획득!</li>
         <li><strong>🔵 파랑(긍정) vs 🔴 빨강(부정) 아이템</strong><br />최대 <strong>12개</strong>까지 모았다가 <strong>맨 왼쪽부터</strong> 연속 발사!<br />• <strong style="color:#38bdf8;">🔵 파랑:</strong> 🛡️ 방패 · 👼 천사 · ➖ -2줄 / <strong style="color:#f43f5e;">🔴 빨강:</strong> ➕ +2줄 · ⚡ 가속 · 💧 수중전 · 🌫️ 안개 · 🔀 반전 · 🔄 맵교환</li>
       </ul>
@@ -946,16 +1131,20 @@
       const RANKS_PATH = 'ssagwa_rankings/heungstack_ranks';
       const HOST_GRACE_MS = 20000;
 
-      const COLORS = {
-        1: '#06b6d4', // I - 하늘
-        2: '#facc15', // O - 노랑
-        3: '#a855f7', // T - 보라
-        4: '#22c55e', // S - 초록
-        5: '#ef4444', // Z - 빨강
-        6: '#2563eb', // J - 파랑
-        7: '#f97316', // L - 주황
-        8: '#94a3b8'  // 방해줄 회색
+      const THEME_PALETTES = {
+        blue:  { 1: '#06b6d4', 2: '#facc15', 3: '#a855f7', 4: '#22c55e', 5: '#ef4444', 6: '#2563eb', 7: '#f97316', 8: '#94a3b8' },
+        dark:  { 1: '#22d3ee', 2: '#fde047', 3: '#c084fc', 4: '#4ade80', 5: '#f87171', 6: '#3b82f6', 7: '#fb923c', 8: '#64748b' },
+        white: { 1: '#0891b2', 2: '#eab308', 3: '#9333ea', 4: '#16a34a', 5: '#dc2626', 6: '#1d4ed8', 7: '#ea580c', 8: '#94a3b8' }
       };
+      const THEME_ORDER = ['blue', 'dark', 'white'];
+      const THEME_LABELS = { blue: '🔵 블루', dark: '🌙 다크', white: '☀️ 화이트' };
+      const THEME_ICONS  = { blue: '🔵', dark: '🌙', white: '☀️' };
+      let currentTheme = 'blue';
+      try {
+        const st = localStorage.getItem('heungstack_theme');
+        if (st && THEME_PALETTES[st]) currentTheme = st;
+      } catch (_) {}
+      let COLORS = THEME_PALETTES[currentTheme];
 
       const SHAPES = {
         1: [ [[0,1],[1,1],[2,1],[3,1]], [[2,0],[2,1],[2,2],[2,3]], [[0,2],[1,2],[2,2],[3,2]], [[1,0],[1,1],[1,2],[1,3]] ],
@@ -1793,38 +1982,57 @@
         }, 460);
       }
 
+      function appendToBothFeeds(nodeBuilder) {
+        [el.feedBox, el.mobFeedBox].forEach(box => {
+          if (!box) return;
+          box.appendChild(nodeBuilder());
+          while (box.children.length > 35) box.firstChild.remove();
+          box.scrollTop = box.scrollHeight;
+        });
+      }
+
       function addFeed(msg, cls = '') {
-        const div = document.createElement('div');
-        div.className = `feed-line ${cls}`;
-        div.textContent = msg;
-        el.feedBox.appendChild(div);
-        while (el.feedBox.children.length > 30) el.feedBox.firstChild.remove();
-        el.feedBox.scrollTop = el.feedBox.scrollHeight;
+        appendToBothFeeds(() => {
+          const div = document.createElement('div');
+          div.className = `feed-line ${cls}`;
+          div.textContent = msg;
+          return div;
+        });
       }
 
       function addChatLine(senderName, text) {
-        const div = document.createElement('div');
-        div.className = 'feed-line chat';
-        const strong = document.createElement('strong');
-        strong.textContent = `${senderName}: `;
-        div.appendChild(strong);
-        div.appendChild(document.createTextNode(text));
-        el.feedBox.appendChild(div);
-        while (el.feedBox.children.length > 30) el.feedBox.firstChild.remove();
-        el.feedBox.scrollTop = el.feedBox.scrollHeight;
+        appendToBothFeeds(() => {
+          const div = document.createElement('div');
+          div.className = 'feed-line chat';
+          const strong = document.createElement('strong');
+          strong.textContent = `${senderName}: `;
+          div.appendChild(strong);
+          div.appendChild(document.createTextNode(text));
+          return div;
+        });
+        if (getLayoutMode() !== 'pc' && el.modalChat.classList.contains('hidden')) {
+          el.chatUnreadDot.classList.remove('hidden');
+        }
       }
 
-      function sendChatMessage() {
-        const raw = (el.chatInput.value || '').trim().slice(0, 40);
-        el.chatInput.value = '';
-        el.chatInput.blur();
-        if (!raw || !room) return;
+      function sendChatMessage(inputEl, keepFocus = true) {
+        const target = inputEl || el.chatInput;
+        const raw = (target.value || '').trim().slice(0, 40);
+        target.value = '';
+        if (!raw) {
+          // 빈 칸에서 Enter 시 채팅 입력 종료!
+          target.blur();
+          if (target === el.mobChatInput) el.modalChat.classList.add('hidden');
+          return;
+        }
+        if (!room) return;
         const nick = getMyNickname();
         if (sessionKind === 'room_online' && currentRoomRef) {
           currentRoomRef.child('chat').push({ id: myId, name: nick, text: raw, ts: nowServer() }).catch(() => {});
         } else {
           addChatLine(nick, raw);
         }
+        if (keepFocus) target.focus();
       }
 
       /* ================= DOM 참조 ================= */
@@ -1832,6 +2040,7 @@
         homeScreen: document.getElementById('home-screen'),
         gameScreen: document.getElementById('game-screen'),
         netStatus: document.getElementById('net-status'),
+        btnThemeHome: document.getElementById('btn-theme-home'),
         btnFsHome: document.getElementById('btn-fs-home'),
         btnBgmHome: document.getElementById('btn-bgm-home'),
         btnSfxHome: document.getElementById('btn-sfx-home'),
@@ -1846,6 +2055,9 @@
         inputRoomCode: document.getElementById('input-room-code'),
         btnJoinRoom: document.getElementById('btn-join-room'),
         gameModePill: document.getElementById('game-mode-pill'),
+        btnThemeGame: document.getElementById('btn-theme-game'),
+        btnMobChat: document.getElementById('btn-mob-chat'),
+        chatUnreadDot: document.getElementById('chat-unread-dot'),
         btnFsGame: document.getElementById('btn-fs-game'),
         btnPadMode: document.getElementById('btn-pad-mode'),
         btnToggleTouch: document.getElementById('btn-toggle-touch'),
@@ -1863,6 +2075,7 @@
         mobTeamBar: document.getElementById('mob-team-bar'),
         mobBtnPractice: document.getElementById('mob-btn-practice'),
         mobBtnStart: document.getElementById('mob-btn-start'),
+        arenaViewport: document.getElementById('arena-viewport'),
         arenaWrap: document.getElementById('arena-wrap'),
         opponentsPanel: document.getElementById('opponents-panel'),
         oppGrid: document.getElementById('opp-grid'),
@@ -1897,6 +2110,11 @@
         feedBox: document.getElementById('feed-box'),
         chatInput: document.getElementById('chat-input'),
         btnChatSend: document.getElementById('btn-chat-send'),
+        modalChat: document.getElementById('modal-chat'),
+        mobFeedBox: document.getElementById('mob-feed-box'),
+        mobChatInput: document.getElementById('mob-chat-input'),
+        btnMobChatSend: document.getElementById('btn-mob-chat-send'),
+        btnCloseChat: document.getElementById('btn-close-chat'),
         pcBtnPractice: document.getElementById('pc-btn-practice'),
         pcBtnStart: document.getElementById('pc-btn-start'),
         touchControls: document.getElementById('touch-controls'),
@@ -1939,7 +2157,7 @@
         } catch (_) { return 's_' + Math.random().toString(36).slice(2, 10); }
       })();
 
-      let padStyle = 'joy';
+      let padStyle = 'dpad';
       let sessionKind = 'home';   // 'home' | 'solo' | 'room_local' | 'room_online'
       let gamePhase = 'idle';     // 'idle' | 'waiting' | 'practice' | 'countdown' | 'playing' | 'ko_spectate' | 'finished'
       let matchActive = false;
@@ -1994,36 +2212,91 @@
         setTimeout(syncViewportHeight, 80);
       });
 
-      /* ================= 뷰포트 & 내 보드 상하 최대화 ================= */
+      /* ================= 레이아웃 모드(PC / 모바일 세로 / 모바일 가로) & 비율 스케일링 ================= */
+      function applyTheme(themeKey) {
+        currentTheme = THEME_PALETTES[themeKey] ? themeKey : 'blue';
+        COLORS = THEME_PALETTES[currentTheme];
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        el.btnThemeHome.textContent = THEME_LABELS[currentTheme];
+        el.btnThemeGame.textContent = THEME_ICONS[currentTheme];
+        try { localStorage.setItem('heungstack_theme', currentTheme); } catch (_) {}
+      }
+
+      function getLayoutMode() {
+        const w = window.innerWidth || 1280;
+        const h = window.innerHeight || 720;
+        const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        if ((w <= 960 || (isCoarse && w <= 1040)) && w > h && h <= 560) return 'mob-landscape';
+        if (w <= 960) return 'mob-portrait';
+        return 'pc';
+      }
+
       function syncViewportHeight() {
         const innerH = window.innerHeight || 0;
         const docH = (document.documentElement && document.documentElement.clientHeight) || innerH;
         const vvH = window.visualViewport ? Math.round(window.visualViewport.height) : innerH;
         const h = Math.min(innerH || docH, docH || innerH, vvH || innerH);
         if (h > 200) document.documentElement.style.setProperty('--app-h', `${h}px`);
+        document.body.dataset.layout = getLayoutMode();
         fitMainCanvas();
       }
 
       function fitMainCanvas() {
         if (el.gameScreen.classList.contains('hidden')) return;
-        const wrap = el.arenaWrap.getBoundingClientRect();
-        if (wrap.height < 100) return;
-        const isMob = window.innerWidth <= 960;
-        const oppH = (isMob && !el.opponentsPanel.classList.contains('hidden')) ? 78 : 0;
-        const dockH = el.itemDock.classList.contains('hidden') ? 0 : 62;
-        const availH = Math.max(220, wrap.height - oppH - dockH - 22);
-        const hudSideW = isMob ? 156 : 314;
-        const otherPanelsW = (!isMob && !el.opponentsPanel.classList.contains('hidden')) ? 540 : 0;
-        const availW = Math.max(120, wrap.width - hudSideW - otherPanelsW - 24);
+        const mode = getLayoutMode();
+        document.body.dataset.layout = mode;
+        const isSolo = (sessionKind === 'solo');
+        el.arenaWrap.classList.toggle('solo-layout', isSolo);
+        el.btnMobChat.classList.toggle('hidden', mode === 'pc' || isSolo);
 
-        let boardH = Math.floor(Math.min(availH, availW * 2));
-        boardH = Math.max(200, Math.floor(boardH / ROWS) * ROWS);
-        const boardW = boardH / 2;
+        const vp = el.arenaViewport.getBoundingClientRect();
+        if (vp.height < 80 || vp.width < 120) return;
 
-        el.mainCanvas.width = boardW;
-        el.mainCanvas.height = boardH;
-        el.garbageMeter.style.height = `${boardH}px`;
-        el.itemDock.style.width = `${boardW + 15}px`;
+        if (mode === 'pc') {
+          // PC: 기준 해상도(1320x740 / 솔로 700x740)로 고정 렌더링 후 창 크기에 비례 자동 스케일링!
+          const refW = isSolo ? 700 : 1320;
+          const refH = 740;
+          const dockH = el.itemDock.classList.contains('hidden') ? 0 : 62;
+          let boardH = Math.floor((refH - dockH - 26) / ROWS) * ROWS;
+          boardH = Math.max(400, Math.min(680, boardH));
+          const boardW = boardH / 2;
+
+          el.mainCanvas.width = boardW;
+          el.mainCanvas.height = boardH;
+          el.garbageMeter.style.height = `${boardH}px`;
+          el.itemDock.style.width = `${boardW + 15}px`;
+
+          const scale = Math.min(vp.width / refW, vp.height / refH, 1.35);
+          el.arenaWrap.style.transform = `scale(${scale.toFixed(4)})`;
+          return;
+        }
+
+        // 모바일 세로 / 가로: 스케일 해제하고 남은 화면을 꽉 채우도록 보드 크기 극대화!
+        el.arenaWrap.style.transform = 'none';
+        const dockH = el.itemDock.classList.contains('hidden') ? 0 : 58;
+        if (mode === 'mob-portrait') {
+          const oppH = isSolo ? 0 : 64;
+          const availH = Math.max(180, vp.height - oppH - dockH - 14);
+          const availW = Math.max(110, vp.width - 156);
+          let boardH = Math.floor(Math.min(availH, availW * 2));
+          boardH = Math.max(180, Math.floor(boardH / ROWS) * ROWS);
+          const boardW = boardH / 2;
+          el.mainCanvas.width = boardW;
+          el.mainCanvas.height = boardH;
+          el.garbageMeter.style.height = `${boardH}px`;
+          el.itemDock.style.width = `${boardW + 15}px`;
+        } else {
+          // mob-landscape (배그식): 좌우 컨트롤러 영역(각 156px)을 제외한 중앙 높이를 끝까지 채움!
+          const availH = Math.max(160, vp.height - dockH - 12);
+          const availW = Math.max(100, vp.width - 312 - 144);
+          let boardH = Math.floor(Math.min(availH, availW * 2));
+          boardH = Math.max(160, Math.floor(boardH / ROWS) * ROWS);
+          const boardW = boardH / 2;
+          el.mainCanvas.width = boardW;
+          el.mainCanvas.height = boardH;
+          el.garbageMeter.style.height = `${boardH}px`;
+          el.itemDock.style.width = `${boardW + 15}px`;
+        }
       }
 
       window.addEventListener('resize', syncViewportHeight);
@@ -2282,7 +2555,7 @@
 
         el.pcBtnStart.disabled = playing || !isHost || postGameLocked;
         el.mobBtnStart.disabled = playing || !isHost || postGameLocked;
-        el.pcBtnStart.textContent = playing ? '🔥 경기 진행 중' : (isHost ? '🚀 Start! [Enter]' : '⏳ 방장 대기');
+        el.pcBtnStart.textContent = playing ? '🔥 경기 진행 중' : (isHost ? '🚀 Start! [Alt+S]' : '⏳ 방장 대기');
         el.mobBtnStart.textContent = playing ? '🔥 진행중' : '🚀 시작';
 
         // ===== 좌측 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) =====
@@ -2566,7 +2839,7 @@
         const msg = isRoomPlaying()
           ? '👀 경기 진행 중! <strong>Space</strong> 또는 <strong>🧱 연습</strong>으로 손을 푸세요.<br/>다음 판부터 자동 합류합니다.'
           : (isHostMe()
-            ? '빈자리를 클릭해 봇을 배치하고 <strong>🚀 Start! [Enter]</strong>를 누르세요.<br/>대기 중 <strong>Space</strong>로 연습 가능!'
+            ? '빈자리를 클릭해 봇을 배치하고 <strong>🚀 Start! [Alt+S]</strong>를 누르세요.<br/>대기 중 <strong>Space</strong>로 연습 가능!'
             : '⏳ 방장 시작 대기 중 · <strong>Space</strong>로 연습할 수 있어요!');
         el.boardOverlay.innerHTML = `<div class="wait-hint-box">${msg}</div>`;
       }
@@ -3063,8 +3336,8 @@
         processedChats.clear();
         myEngine = new StackEngine({ id: myId, name: getMyNickname(), isPractice: true, mapKey: 'flat' });
         botEngines = [];
-        el.feedBox.innerHTML = '';
-        addFeed(`🏟️ 방 [${room.code}] 입장! (Enter: 시작 / F: 전체화면)`, 'sys');
+        el.feedBox.innerHTML = ''; if (el.mobFeedBox) el.mobFeedBox.innerHTML = '';
+        addFeed(`🏟️ 방 [${room.code}] 입장! (Enter: 채팅 / Alt+S: 시작 / F: 전체화면)`, 'sys');
         renderRoomPanels();
         showScreen('game');
         showWaitingOverlay();
@@ -3348,8 +3621,17 @@
       }
 
       window.addEventListener('keydown', (e) => {
-        if (document.activeElement && ['INPUT','SELECT'].includes(document.activeElement.tagName)) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
         const c = e.code;
+
+        // 채팅 입력 중 Esc로 포커스 해제
+        if (activeTag === 'INPUT' && c === 'Escape') {
+          e.preventDefault();
+          document.activeElement.blur();
+          el.modalChat.classList.add('hidden');
+          return;
+        }
+        if (['INPUT','SELECT'].includes(activeTag)) return;
 
         // 전역 전체화면 단축키 F
         if (c === 'KeyF' && !e.repeat) {
@@ -3360,13 +3642,26 @@
 
         if (el.gameScreen.classList.contains('hidden')) return;
 
-        // 방장 게임 스타트 단축키 Enter (채팅창 포커스 아닐 때)
-        if (c === 'Enter' && !e.repeat) {
+        // 방장 게임 스타트 단축키 Alt + S (새로고침/채팅과 완전 분리!)
+        if (e.altKey && c === 'KeyS' && !e.repeat) {
           if (room && isHostMe() && !isRoomPlaying() && !postGameLocked) {
             e.preventDefault();
             startRoomMatch();
             return;
           }
+        }
+
+        // Enter 키 -> 채팅창 포커스 (연속 대화 지원!)
+        if (c === 'Enter' && !e.repeat && room && sessionKind !== 'solo') {
+          e.preventDefault();
+          if (getLayoutMode() === 'pc') {
+            el.chatInput.focus();
+          } else {
+            el.modalChat.classList.remove('hidden');
+            el.chatUnreadDot.classList.add('hidden');
+            el.mobChatInput.focus();
+          }
+          return;
         }
 
         if (['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].includes(c)) e.preventDefault();
@@ -3418,7 +3713,37 @@
       el.joyPad.addEventListener('pointercancel', resetJoy);
 
       document.querySelectorAll('.ctrl-btn[data-act]').forEach(btn => {
-        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerAction(btn.dataset.act); });
+        const holdDir = btn.dataset.holdDir;
+        if (holdDir) {
+          // 십자키 ◀ / ▶ / ▼ 롱프레스(DAS/ARR) 연속 이동 지원!
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            getAudio();
+            btn.classList.add('pressed');
+            try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+            if (holdDir === 'left') {
+              keyState.left = true; keyState.dir = -1; keyState.dasTimer = 0; keyState.arrTimer = 0;
+              triggerAction('left');
+            } else if (holdDir === 'right') {
+              keyState.right = true; keyState.dir = 1; keyState.dasTimer = 0; keyState.arrTimer = 0;
+              triggerAction('right');
+            } else if (holdDir === 'down') {
+              keyState.down = true; keyState.downTimer = 0;
+              triggerAction('down');
+            }
+          });
+          const releaseHold = () => {
+            btn.classList.remove('pressed');
+            if (holdDir === 'left') { keyState.left = false; keyState.dir = keyState.right ? 1 : 0; keyState.dasTimer = 0; }
+            else if (holdDir === 'right') { keyState.right = false; keyState.dir = keyState.left ? -1 : 0; keyState.dasTimer = 0; }
+            else if (holdDir === 'down') { keyState.down = false; }
+          };
+          btn.addEventListener('pointerup', releaseHold);
+          btn.addEventListener('pointercancel', releaseHold);
+          btn.addEventListener('lostpointercapture', releaseHold);
+        } else {
+          btn.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerAction(btn.dataset.act); });
+        }
       });
 
       /* ================= 랭킹 모달 ================= */
@@ -3445,9 +3770,31 @@
       el.btnJoinRoom.addEventListener('click', joinRoom);
       el.inputRoomCode.addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
 
-      el.btnChatSend.addEventListener('click', sendChatMessage);
+      const cycleTheme = () => {
+        const nextIdx = (THEME_ORDER.indexOf(currentTheme) + 1) % THEME_ORDER.length;
+        applyTheme(THEME_ORDER[nextIdx]);
+        showToast(`테마 변경: ${THEME_LABELS[currentTheme]}`);
+      };
+      el.btnThemeHome.addEventListener('click', cycleTheme);
+      el.btnThemeGame.addEventListener('click', cycleTheme);
+
+      el.btnChatSend.addEventListener('click', () => sendChatMessage(el.chatInput, true));
       el.chatInput.addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); sendChatMessage(); }
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); sendChatMessage(el.chatInput, true); }
+        else if (e.key === 'Escape') { e.preventDefault(); el.chatInput.blur(); }
+      });
+
+      el.btnMobChat.addEventListener('click', () => {
+        el.modalChat.classList.remove('hidden');
+        el.chatUnreadDot.classList.add('hidden');
+        el.mobFeedBox.scrollTop = el.mobFeedBox.scrollHeight;
+      });
+      el.btnCloseChat.addEventListener('click', () => el.modalChat.classList.add('hidden'));
+      el.modalChat.addEventListener('click', e => { if (e.target === el.modalChat) el.modalChat.classList.add('hidden'); });
+      el.btnMobChatSend.addEventListener('click', () => sendChatMessage(el.mobChatInput, true));
+      el.mobChatInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); sendChatMessage(el.mobChatInput, true); }
+        else if (e.key === 'Escape') { e.preventDefault(); el.mobChatInput.blur(); el.modalChat.classList.add('hidden'); }
       });
 
       const copyCode = async () => {
@@ -3539,6 +3886,7 @@
       el.btnSoloRetry.addEventListener('click', () => { el.modalResult.classList.add('hidden'); startSolo(myEngine.soloMode); });
       el.btnSoloHome.addEventListener('click', () => { el.modalResult.classList.add('hidden'); el.btnExitGame.click(); });
 
+      applyTheme(currentTheme);
       updateAudioBtns();
       syncViewportHeight();
       initFirebase();
