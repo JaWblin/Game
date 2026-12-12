@@ -9,6 +9,7 @@
   <link rel="apple-touch-icon" href="./icon.png" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <style>
     :root, :root[data-theme="blue"] {
       --bg-top: #15357a;
@@ -705,6 +706,9 @@
     body[data-layout="mob-portrait"] .opp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1fr; gap: 3px; }
     body[data-layout="mob-portrait"] .opp-card { padding: 2px; }
     body[data-layout="mob-portrait"] .opp-hdr { font-size: 0.5rem; }
+    body[data-layout="mob-portrait"] .opp-nameplate { padding: 1px 2px; gap: 0; }
+    body[data-layout="mob-portrait"] .opp-np-row1 { font-size: 0.5rem; }
+    body[data-layout="mob-portrait"] .opp-np-row2 { display: none; }
     body[data-layout="mob-portrait"] .opp-map-info-card .m-desc,
     body[data-layout="mob-portrait"] .opp-map-info-card .m-tag { display: none; }
     body[data-layout="mob-portrait"] .opp-map-info-card .m-title { font-size: 0.54rem; }
@@ -737,6 +741,9 @@
     }
     body[data-layout="mob-landscape"] .opp-card { padding: 1px; }
     body[data-layout="mob-landscape"] .opp-hdr { font-size: 0.44rem; }
+    body[data-layout="mob-landscape"] .opp-nameplate { padding: 1px; gap: 0; }
+    body[data-layout="mob-landscape"] .opp-np-row1 { font-size: 0.44rem; }
+    body[data-layout="mob-landscape"] .opp-np-row2 { display: none; }
     body[data-layout="mob-landscape"] .opp-slot-num { font-size: 0.44rem; padding: 0 2px; }
     body[data-layout="mob-landscape"] .opp-map-info-card { padding: 2px; }
     body[data-layout="mob-landscape"] .opp-map-info-card .m-desc,
@@ -764,6 +771,73 @@
     body[data-layout="mob-landscape"] .pad-right { pointer-events: auto; }
     body[data-layout="mob-landscape"] .pad-right { max-width: 146px; gap: 5px; }
     body[data-layout="mob-landscape"] .dpad-grid { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 3px; }
+
+
+    /* ===== 티어 배지 & 확대된 상대 이름표(넷마블식 2단) ===== */
+    .tier-badge {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-size: 0.6rem; font-weight: 900; padding: 1px 5px; border-radius: 5px;
+      line-height: 1.15; white-space: nowrap; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+    .tier-iron       { background: #475569; color: #f1f5f9; }
+    .tier-bronze     { background: linear-gradient(135deg, #92400e, #d97706); color: #fef3c7; }
+    .tier-silver     { background: linear-gradient(135deg, #64748b, #cbd5e1); color: #0f172a; }
+    .tier-gold       { background: linear-gradient(135deg, #ca8a04, #fde047); color: #422006; }
+    .tier-platinum   { background: linear-gradient(135deg, #0d9488, #2dd4bf); color: #042f2e; }
+    .tier-diamond    { background: linear-gradient(135deg, #0284c7, #7dd3fc); color: #082f49; }
+    .tier-master     { background: linear-gradient(135deg, #7e22ce, #e879f9); color: #ffffff; }
+    .tier-challenger { background: linear-gradient(135deg, #f43f5e, #fde047, #38bdf8); color: #0f172a; box-shadow: 0 0 8px rgba(253,224,71,0.6); }
+    .tier-guest      { background: rgba(51, 65, 85, 0.72); color: #94a3b8; border-style: dashed; }
+
+    .opp-nameplate {
+      width: 100%; background: rgba(4, 9, 23, 0.92);
+      border-top: 1px solid rgba(96, 165, 250, 0.32);
+      border-radius: 6px; padding: 3px 4px;
+      display: flex; flex-direction: column; gap: 2px; flex-shrink: 0;
+    }
+    :root[data-theme="white"] .opp-nameplate { background: #e2e8f0; border-top-color: #94a3b8; }
+    .opp-np-row1 {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      font-size: 0.66rem; font-weight: 900; color: #f8fafc;
+    }
+    :root[data-theme="white"] .opp-np-row1 { color: #0f172a; }
+    .opp-np-row2 {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      font-size: 0.58rem; font-weight: 800; color: #93c5fd;
+    }
+    :root[data-theme="white"] .opp-np-row2 { color: #334155; }
+
+    .account-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(7, 17, 42, 0.84); border: 1.5px solid rgba(96, 165, 250, 0.42);
+      border-radius: 12px; padding: 8px 11px;
+    }
+    :root[data-theme="white"] .account-bar { background: #f8fafc; border-color: #94a3b8; }
+    .account-info { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+    .account-nick { font-size: 0.92rem; font-weight: 900; color: var(--text-main); }
+    .account-rp   { font-size: 0.76rem; font-weight: 800; color: var(--gold); }
+
+    .rp-change-box {
+      background: rgba(7, 17, 42, 0.85); border: 1.5px solid rgba(96, 165, 250, 0.45);
+      border-radius: 12px; padding: 9px 12px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    :root[data-theme="white"] .rp-change-box { background: #f1f5f9; }
+    .rp-delta { font-size: 1.15rem; font-weight: 900; }
+    .rp-delta.up   { color: #4ade80; }
+    .rp-delta.down { color: #fb7185; }
+    .rp-delta.flat { color: #94a3b8; }
+
+    .seg-group-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .admin-list {
+      max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+    }
+    .admin-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--panel-dark); border: 1px solid rgba(96,165,250,0.28);
+      border-radius: 9px; padding: 6px 8px; font-size: 0.75rem;
+    }
 
     /* ===== 모달 ===== */
     .modal-backdrop {
@@ -811,6 +885,7 @@
         <a href="./index.html" class="icon-btn">🏠 놀이터</a>
         <div class="top-bar-right">
           <span id="net-status" class="net-pill">🟢 온라인</span>
+          <button type="button" class="icon-btn" id="btn-rot-home" title="회전 방식 (SRS / 넷마블 클래식)">🔄 SRS</button>
           <button type="button" class="icon-btn" id="btn-theme-home" title="배경 테마 전환">🔵 블루</button>
           <button type="button" class="icon-btn" id="btn-fs-home" title="전체화면 (F)">⛶ 전체화면</button>
           <button type="button" class="icon-btn active" id="btn-bgm-home">🎵 BGM</button>
@@ -830,10 +905,24 @@
 
         <div class="card-box">
           <div class="card-title-row">
-            <h2 class="card-title">👤 내 닉네임</h2>
-            <span class="card-hint">랭킹 및 경기장에 표시돼요</span>
+            <h2 class="card-title">🎖️ 계정 &amp; 랭크 티어</h2>
+            <span class="card-hint">마스터 발급 계정 · 구글 로그인 연동</span>
           </div>
-          <input type="text" id="input-nickname" class="text-input" maxlength="10" placeholder="닉네임 입력 (예: zl존흥진)" />
+          <div class="account-bar" id="account-bar">
+            <div class="account-info" id="account-info">
+              <span class="tier-badge tier-guest">비로그인</span>
+              <span class="account-nick" id="account-nick-label">게스트</span>
+              <span class="account-rp" id="account-rp-label">티어 점수 미적용</span>
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button type="button" class="icon-btn hidden" id="btn-master-admin" style="border-color:#fde047; color:#fde047;">👑 마스터</button>
+              <button type="button" class="primary-btn" id="btn-google-login" style="padding:6px 11px; font-size:0.78rem;">🔐 구글 로그인</button>
+              <button type="button" class="icon-btn hidden" id="btn-logout">로그아웃</button>
+            </div>
+          </div>
+          <div id="guest-nick-wrap">
+            <input type="text" id="input-nickname" class="text-input" maxlength="10" placeholder="비로그인 게스트 닉네임 입력 (티어 점수 없음)" />
+          </div>
         </div>
 
         <div class="card-box">
@@ -867,6 +956,7 @@
       <div class="top-bar">
         <span class="mode-pill" id="game-mode-pill">🧱 흥스택</span>
         <div class="top-bar-right">
+          <button type="button" class="icon-btn" id="btn-rot-game" title="회전 방식 (SRS / 넷마블 클래식)">🔄 SRS</button>
           <button type="button" class="icon-btn" id="btn-theme-game" title="배경 테마 전환">🔵</button>
           <button type="button" class="icon-btn hidden" id="btn-mob-chat" title="채팅창 열기">💬<span class="unread-dot hidden" id="chat-unread-dot"></span></button>
           <button type="button" class="icon-btn" id="btn-fs-game" title="전체화면 (F)">⛶</button>
@@ -1003,7 +1093,7 @@
           </div>
 
           <button type="button" class="icon-btn" id="pc-btn-practice" style="width:100%; padding:7px;">🧱 연습 시작 (Space)</button>
-          <button type="button" class="primary-btn rose-btn" id="pc-btn-start" style="width:100%; padding:10px;">🚀 Start! [Alt+S]</button>
+          <button type="button" class="primary-btn rose-btn" id="pc-btn-start" style="width:100%; padding:10px;">🚀 Start! [F2]</button>
         </div>
       </div>
 
@@ -1037,11 +1127,12 @@
   <div id="modal-bot-slot" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width: 340px;">
       <h2 class="modal-title" id="bot-slot-title">🤖 빈자리에 봇 배치</h2>
-      <div style="font-size:0.76rem; font-weight:800; color:#93c5fd;">난이도 선택</div>
-      <div class="seg-group-3" id="bot-modal-diff">
-        <button type="button" class="seg-btn" data-bmdiff="easy">쉬움</button>
-        <button type="button" class="seg-btn active" data-bmdiff="normal">보통</button>
-        <button type="button" class="seg-btn" data-bmdiff="hard">어려움</button>
+      <div style="font-size:0.76rem; font-weight:800; color:#93c5fd;">봇 티어 선택</div>
+      <div class="seg-group-4" id="bot-modal-diff">
+        <button type="button" class="seg-btn" data-bmdiff="bronze">🥉 브론즈<small>350 RP</small></button>
+        <button type="button" class="seg-btn active" data-bmdiff="gold">🥇 골드<small>1100 RP</small></button>
+        <button type="button" class="seg-btn" data-bmdiff="diamond">💎 다이아<small>2150 RP</small></button>
+        <button type="button" class="seg-btn" data-bmdiff="master">👑 마스터<small>2800 RP</small></button>
       </div>
       <div id="bot-modal-team-wrap" class="hidden">
         <div style="font-size:0.76rem; font-weight:800; color:#93c5fd; margin-bottom:5px;">팀 선택</div>
@@ -1073,12 +1164,44 @@
     </div>
   </div>
 
+  <!-- ==================== 최초 로그인 초대 코드 연동 모달 ==================== -->
+  <div id="modal-invite-claim" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 380px;">
+      <h2 class="modal-title">🔑 마스터 발급 계정 연동</h2>
+      <p style="margin:0; font-size:0.8rem; color:var(--text-sub); text-align:center; line-height:1.45;">
+        마스터에게 발급받은 <strong>6자리 초대 코드</strong>를 입력하면<br/>현재 구글 계정과 영구 연동됩니다. (시작 점수: 0 RP 아이언)
+      </p>
+      <input type="text" id="input-invite-code" class="text-input" maxlength="6" placeholder="6자리 초대 코드 입력" style="text-align:center; letter-spacing:0.2em; font-size:1.1rem;" />
+      <div class="dual-btn-row">
+        <button type="button" class="icon-btn" id="btn-invite-cancel" style="padding:10px;">취소 (게스트)</button>
+        <button type="button" class="primary-btn" id="btn-invite-submit">연동 완료!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 마스터 관리자 모달 ==================== -->
+  <div id="modal-master" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 460px;">
+      <h2 class="modal-title">👑 마스터 계정 관리</h2>
+      <div style="font-size:0.76rem; font-weight:800; color:var(--lbl-color);">✨ 새 계정 1회용 초대 코드 발급</div>
+      <div class="input-row">
+        <input type="text" id="input-admin-nick" class="text-input" maxlength="10" placeholder="발급할 유저 닉네임 입력" />
+        <button type="button" class="primary-btn amber-btn" id="btn-admin-issue" style="padding:9px 12px;">코드 발급</button>
+      </div>
+      <div id="admin-issued-box" class="hidden" style="background:var(--panel-dark); border:1.5px solid #fde047; border-radius:10px; padding:8px 10px; font-size:0.8rem; text-align:center;"></div>
+
+      <div style="font-size:0.76rem; font-weight:800; color:var(--lbl-color); margin-top:4px;">📋 등록된 유저 목록 (티어 · RP 관리)</div>
+      <div class="admin-list" id="admin-user-list"></div>
+      <button type="button" class="icon-btn" id="btn-close-master" style="padding:10px;">닫기</button>
+    </div>
+  </div>
+
   <!-- ==================== 규칙/조작 모달 ==================== -->
   <div id="modal-rules" class="modal-backdrop hidden">
     <div class="modal-card">
       <h2 class="modal-title">🧱 흥스택 조작 &amp; 규칙</h2>
       <ul class="rule-list">
-        <li><strong>⌨️ PC &amp; 블루투스 키보드 (한/영 무관)</strong><br />• 이동: <strong>← →</strong> / 소프트드롭: <strong>↓</strong> / 하드드롭: <strong>Space</strong><br />• 정회전: <strong>↑ 또는 X</strong> / 역회전: <strong>Z 또는 Ctrl</strong> / 홀드: <strong>Shift 또는 C</strong><br />• 아이템 발사: <strong>숫자 1~6</strong> / 채팅: <strong>Enter</strong> / 방 시작: <strong>Alt + S</strong> / 전체화면: <strong>F</strong></li>
+        <li><strong>⌨️ PC &amp; 블루투스 키보드 (한/영 무관)</strong><br />• 이동: <strong>← →</strong> / 소프트드롭: <strong>↓</strong> / 하드드롭: <strong>Space</strong><br />• 정회전: <strong>↑ 또는 X</strong> / 역회전: <strong>Z 또는 Ctrl</strong> / 홀드: <strong>Shift 또는 C</strong><br />• 아이템 발사: <strong>숫자 1~6</strong> / 채팅: <strong>Enter</strong> / 방 시작: <strong>F2</strong> / 전체화면: <strong>F</strong></li>
         <li><strong>🗺️ 아이템전 맵별 컨셉 고정 아이템</strong><br />전략 맵마다 고유 컨셉에 맞는 핵심 아이템(1~2종)이 다량 고정 배치되어 있습니다.<br />• <strong>일자 폭격관:</strong> 최상단 2줄을 깨면 우측 1자 통로로 4줄 폭격 + 폭탄 대량 수급!<br />• <strong>흥스핀 성전:</strong> 좌우 회전 슬롯에 흥스핀을 끼워 넣어야 보물 아이템 획득!</li>
         <li><strong>🔵 파랑(긍정) vs 🔴 빨강(부정) 아이템</strong><br />최대 <strong>12개</strong>까지 모았다가 <strong>맨 왼쪽부터</strong> 연속 발사!<br />• <strong style="color:#38bdf8;">🔵 파랑:</strong> 🛡️ 방패 · 👼 천사 · ➖ -2줄 / <strong style="color:#f43f5e;">🔴 빨강:</strong> ➕ +2줄 · ⚡ 가속 · 💧 수중전 · 🌫️ 안개 · 🔀 반전 · 🔄 맵교환</li>
       </ul>
@@ -1089,9 +1212,10 @@
   <!-- ==================== 랭킹 모달 ==================== -->
   <div id="modal-rank" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h2 class="modal-title">🏆 흥스택 싱글 랭킹 TOP 10</h2>
-      <div class="seg-group-3" id="rank-tab-group">
-        <button type="button" class="seg-btn active" data-rtab="marathon">마라톤</button>
+      <h2 class="modal-title">🏆 흥스택 랭킹 TOP 10</h2>
+      <div class="seg-group-4" id="rank-tab-group">
+        <button type="button" class="seg-btn active" data-rtab="tier">🏅 티어</button>
+        <button type="button" class="seg-btn" data-rtab="marathon">마라톤</button>
         <button type="button" class="seg-btn" data-rtab="sprint40">40줄</button>
         <button type="button" class="seg-btn" data-rtab="ultra2m">2분 울트라</button>
       </div>
@@ -1108,6 +1232,7 @@
         <p class="result-winner" id="result-winner">우승!</p>
         <p class="result-desc" id="result-desc">결과 요약</p>
       </div>
+      <div class="rp-change-box hidden" id="result-rp-box"></div>
       <div id="result-standings"></div>
       <div class="auto-close-pill hidden" id="result-auto-pill">4초 후 자동으로 닫힙니다...</div>
       <div class="dual-btn-row hidden" id="result-solo-btns">
@@ -1126,10 +1251,56 @@
 
       /* ================= 상수 & 7색 블록 팔레트 ================= */
       const COLS = 10, ROWS = 20, BUF = 4, TOTAL_ROWS = ROWS + BUF;
-      const DB_URL = 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app';
-      const ROOMS_PATH = 'ssagwa_rankings/heungstack_rooms';
-      const RANKS_PATH = 'ssagwa_rankings/heungstack_ranks';
+      // =========================================================================
+      // [설정] Firebase 콘솔(프로젝트 설정 > 웹 앱)의 apiKey와 마스터 구글 이메일을 넣어주세요.
+      // =========================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: 'YOUR_FIREBASE_WEB_API_KEY',
+        authDomain: 'jawblin.firebaseapp.com',
+        databaseURL: 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app',
+        projectId: 'jawblin'
+      };
+      const MASTER_EMAIL = 'YOUR_MASTER_EMAIL@gmail.com'; // 마스터 구글 이메일 (소문자)
+
+      const ROOMS_PATH    = 'ssagwa_rankings/heungstack_rooms';
+      const RANKS_PATH    = 'ssagwa_rankings/heungstack_ranks';
+      const ACCOUNTS_PATH = 'ssagwa_rankings/heungstack_accounts';
+      const INVITES_PATH  = 'ssagwa_rankings/heungstack_invites';
       const HOST_GRACE_MS = 20000;
+
+      // ===== 롤식 티어 구간표 (0 RP 아이언 시작 → 3200+ RP 챌린저 무제한) =====
+      const TIERS = [
+        { key: 'iron',       name: '아이언',   icon: '🪨', min: 0,    cls: 'tier-iron' },
+        { key: 'bronze',     name: '브론즈',   icon: '🥉', min: 200,  cls: 'tier-bronze' },
+        { key: 'silver',     name: '실버',     icon: '🥈', min: 500,  cls: 'tier-silver' },
+        { key: 'gold',       name: '골드',     icon: '🥇', min: 900,  cls: 'tier-gold' },
+        { key: 'platinum',   name: '플래티넘', icon: '💠', min: 1400, cls: 'tier-platinum' },
+        { key: 'diamond',    name: '다이아',   icon: '💎', min: 1900, cls: 'tier-diamond' },
+        { key: 'master',     name: '마스터',   icon: '👑', min: 2500, cls: 'tier-master' },
+        { key: 'challenger', name: '챌린저',   icon: '🔥', min: 3200, cls: 'tier-challenger' }
+      ];
+
+      function getTierInfo(rp) {
+        const val = Math.max(0, Math.round(Number(rp) || 0));
+        let cur = TIERS[0];
+        for (const t of TIERS) if (val >= t.min) cur = t;
+        return { ...cur, rp: val };
+      }
+
+      // ===== 티어별 AI 봇 스펙 =====
+      const BOT_TIERS = {
+        bronze:  { label: '브론즈 봇', rp: 350,  intervalMs: 1120, mistakeP: 0.55 },
+        gold:    { label: '골드 봇',   rp: 1100, intervalMs: 650,  mistakeP: 0.22 },
+        diamond: { label: '다이아 봇', rp: 2150, intervalMs: 360,  mistakeP: 0.05 },
+        master:  { label: '마스터 봇', rp: 2800, intervalMs: 225,  mistakeP: 0.0 }
+      };
+
+      // ===== 회전 방식 (SRS 4방향 vs 넷마블 클래식 2방향) =====
+      let rotMode = 'srs';
+      try {
+        const sr = localStorage.getItem('heungstack_rot');
+        if (sr === 'classic' || sr === 'srs') rotMode = sr;
+      } catch (_) {}
 
       const THEME_PALETTES = {
         blue:  { 1: '#06b6d4', 2: '#facc15', 3: '#a855f7', 4: '#22c55e', 5: '#ef4444', 6: '#2563eb', 7: '#f97316', 8: '#94a3b8' },
@@ -1541,7 +1712,22 @@
 
         rotate(dir) {
           if (!this.alive || !this.cur) return false;
-          const from = this.cur.rot, to = (from + dir + 4) % 4;
+          const from = this.cur.rot;
+          // 클래식(넷마블식) 모드: 하늘(I=1), 초록(S=4), 빨강(Z=5)은 가로(0)↔세로(1) 2방향 고정!
+          if (!this.isBot && rotMode === 'classic' && (this.cur.type === 1 || this.cur.type === 4 || this.cur.type === 5)) {
+            const to = (from % 2 === 0) ? 1 : 0;
+            const kicks = [[0,0], [-1,0], [1,0], [0,-1], [-2,0], [2,0]];
+            for (const [kx, ky] of kicks) {
+              if (this.canPlace(this.cur.type, to, this.cur.x + kx, this.cur.y + ky)) {
+                this.cur.rot = to; this.cur.x += kx; this.cur.y += ky;
+                this.lastWasRotate = true;
+                if (this.isGrounded() && this.lockMoves < this.getMaxLockMoves()) { this.lockTimer = 0; this.lockMoves++; }
+                return true;
+              }
+            }
+            return false;
+          }
+          const to = (from + dir + 4) % 4;
           const table = (this.cur.type === 1) ? KICKS_I : KICKS_JLSTZ;
           const kicks = table[`${from}>${to}`] || [[0,0]];
           for (const [kx, ky] of kicks) {
@@ -1796,9 +1982,12 @@
         }
         if (cands.length === 0) return eng.hardDrop();
         cands.sort((a, b) => b.sc - a.sc);
+        const bt = BOT_TIERS[eng.botDiff] || BOT_TIERS.gold;
         let idx = 0;
-        if (eng.botDiff === 'easy') idx = Math.min(cands.length - 1, Math.floor(Math.random() * 6));
-        else if (eng.botDiff === 'normal' && Math.random() < 0.28) idx = Math.min(cands.length - 1, 1);
+        if (bt.mistakeP > 0 && Math.random() < bt.mistakeP) {
+          const spread = eng.botDiff === 'bronze' ? 5 : 2;
+          idx = Math.min(cands.length - 1, 1 + Math.floor(Math.random() * spread));
+        }
         const best = cands[idx];
         eng.cur.rot = best.rot; eng.cur.x = best.x; eng.cur.y = best.y;
         return eng.lockPiece();
@@ -2040,6 +2229,7 @@
         homeScreen: document.getElementById('home-screen'),
         gameScreen: document.getElementById('game-screen'),
         netStatus: document.getElementById('net-status'),
+        btnRotHome: document.getElementById('btn-rot-home'),
         btnThemeHome: document.getElementById('btn-theme-home'),
         btnFsHome: document.getElementById('btn-fs-home'),
         btnBgmHome: document.getElementById('btn-bgm-home'),
@@ -2047,7 +2237,22 @@
         btnVoxHome: document.getElementById('btn-vox-home'),
         btnRankHome: document.getElementById('btn-rank-home'),
         btnRulesHome: document.getElementById('btn-rules-home'),
+        accountInfo: document.getElementById('account-info'),
+        btnMasterAdmin: document.getElementById('btn-master-admin'),
+        btnGoogleLogin: document.getElementById('btn-google-login'),
+        btnLogout: document.getElementById('btn-logout'),
+        guestNickWrap: document.getElementById('guest-nick-wrap'),
         inputNickname: document.getElementById('input-nickname'),
+        modalInviteClaim: document.getElementById('modal-invite-claim'),
+        inputInviteCode: document.getElementById('input-invite-code'),
+        btnInviteCancel: document.getElementById('btn-invite-cancel'),
+        btnInviteSubmit: document.getElementById('btn-invite-submit'),
+        modalMaster: document.getElementById('modal-master'),
+        inputAdminNick: document.getElementById('input-admin-nick'),
+        btnAdminIssue: document.getElementById('btn-admin-issue'),
+        adminIssuedBox: document.getElementById('admin-issued-box'),
+        adminUserList: document.getElementById('admin-user-list'),
+        btnCloseMaster: document.getElementById('btn-close-master'),
         btnSoloMarathon: document.getElementById('btn-solo-marathon'),
         btnSoloSprint: document.getElementById('btn-solo-sprint'),
         btnSoloUltra: document.getElementById('btn-solo-ultra'),
@@ -2055,6 +2260,7 @@
         inputRoomCode: document.getElementById('input-room-code'),
         btnJoinRoom: document.getElementById('btn-join-room'),
         gameModePill: document.getElementById('game-mode-pill'),
+        btnRotGame: document.getElementById('btn-rot-game'),
         btnThemeGame: document.getElementById('btn-theme-game'),
         btnMobChat: document.getElementById('btn-mob-chat'),
         chatUnreadDot: document.getElementById('chat-unread-dot'),
@@ -2137,6 +2343,7 @@
         modalResult: document.getElementById('modal-result'),
         resultWinner: document.getElementById('result-winner'),
         resultDesc: document.getElementById('result-desc'),
+        resultRpBox: document.getElementById('result-rp-box'),
         resultStandings: document.getElementById('result-standings'),
         resultAutoPill: document.getElementById('result-auto-pill'),
         resultSoloBtns: document.getElementById('result-solo-btns'),
@@ -2182,11 +2389,14 @@
       let processedChats = new Set();
 
       let pendingBotSlotIdx = -1;
-      let selBotModalDiff = 'normal';
+      let selBotModalDiff = 'gold';
       let selBotModalTeam = 'A';
 
       let room = null;
       let db = null;
+      let auth = null;
+      let currentAccount = null; // { uid, email, name, rp, wins, games, isMaster } or null (guest)
+      let pendingGoogleUser = null;
       let serverTimeOffset = 0;
       let currentRoomRef = null;
       let currentRoomListener = null;
@@ -2323,9 +2533,148 @@
         el.btnVoxHome.textContent = voxOn ? '🎙️ 음성' : '🔇 음성'; el.btnVoxGame.textContent = voxOn ? '🎙️' : '🔇';
       }
       function getMyNickname() {
+        if (currentAccount && currentAccount.name) return currentAccount.name;
         const raw = (el.inputNickname.value || '').trim().slice(0, 10);
         if (raw) { try { localStorage.setItem('heungstack_nick', raw); } catch (_) {} return raw; }
-        return '플레이어';
+        return '게스트';
+      }
+
+      function getMyAccountMeta() {
+        if (currentAccount) {
+          return { name: currentAccount.name, isGuest: false, rp: currentAccount.rp || 0, uid: currentAccount.uid };
+        }
+        return { name: getMyNickname(), isGuest: true, rp: null, uid: null };
+      }
+
+      function renderTierBadgeHtml(p) {
+        if (!p || p.isGuest || p.rp === null || p.rp === undefined) {
+          return `<span class="tier-badge tier-guest">비로그인</span>`;
+        }
+        const t = getTierInfo(p.rp);
+        return `<span class="tier-badge ${t.cls}">${t.icon} ${t.name}</span>`;
+      }
+
+      function updateAccountUI() {
+        if (currentAccount) {
+          const t = getTierInfo(currentAccount.rp || 0);
+          el.accountInfo.innerHTML = `
+            <span class="tier-badge ${t.cls}">${t.icon} ${t.name}</span>
+            <span class="account-nick">${currentAccount.name}</span>
+            <span class="account-rp">${t.rp.toLocaleString()} RP</span>
+          `;
+          el.btnGoogleLogin.classList.add('hidden');
+          el.btnLogout.classList.remove('hidden');
+          el.guestNickWrap.classList.add('hidden');
+          el.btnMasterAdmin.classList.toggle('hidden', !currentAccount.isMaster);
+          try {
+            localStorage.setItem('heungstack_account_cache', JSON.stringify({
+              name: currentAccount.name, rp: t.rp, tierName: t.name, tierIcon: t.icon
+            }));
+          } catch (_) {}
+        } else {
+          el.accountInfo.innerHTML = `
+            <span class="tier-badge tier-guest">비로그인</span>
+            <span class="account-nick">${getMyNickname()}</span>
+            <span class="account-rp" style="color:var(--text-sub);">티어 점수 미적용</span>
+          `;
+          el.btnGoogleLogin.classList.remove('hidden');
+          el.btnLogout.classList.add('hidden');
+          el.guestNickWrap.classList.remove('hidden');
+          el.btnMasterAdmin.classList.add('hidden');
+          try { localStorage.removeItem('heungstack_account_cache'); } catch (_) {}
+        }
+      }
+
+      function updateRotModeUI() {
+        const label = rotMode === 'classic' ? '🔄 클래식' : '🔄 SRS';
+        el.btnRotHome.textContent = label;
+        el.btnRotGame.textContent = label;
+        el.btnRotHome.classList.toggle('active', rotMode === 'classic');
+        el.btnRotGame.classList.toggle('active', rotMode === 'classic');
+      }
+
+      /* ================= Elo 점수 빨아먹기 (게스트 제외 · 하위 티어 어뷰징 방지) ================= */
+      function computeAndApplyRP(standings, iWon) {
+        // 비로그인 게스트는 점수 변동 없음!
+        if (!currentAccount || !db) return null;
+
+        const myRP = Math.max(0, Math.round(currentAccount.rp || 0));
+        const myTeam = (room && room.isTeamMode && room.slots[getMySlotIdx()]) ? room.slots[getMySlotIdx()].team : null;
+
+        // 랭크 대상자(로그인 유저 + 티어 봇)만 필터링 — 비로그인 게스트는 완전 제외!
+        const rankedList = standings.filter(p => !p.isGuest && p.rp !== null && p.rp !== undefined);
+        const opponents = rankedList.filter(p => {
+          if (p.id === myId) return false;
+          if (room && room.isTeamMode && myTeam && p.team === myTeam) return false;
+          return true;
+        });
+
+        if (opponents.length === 0) {
+          return { oldRP: myRP, newRP: myRP, delta: 0, note: '랭크 상대가 없어 점수 변동 없음 (비로그인 제외)' };
+        }
+
+        const myEntry = standings.find(p => p.id === myId);
+        const myRankPos = myEntry ? myEntry.rankPos : (iWon ? 1 : standings.length);
+
+        let totalDelta = 0;
+        const K = 42;
+
+        opponents.forEach(opp => {
+          const oppRP = Math.max(0, Math.round(opp.rp || 0));
+          const expected = 1 / (1 + Math.pow(10, (oppRP - myRP) / 400));
+          const beatOpp = (room && room.isTeamMode) ? iWon : (myRankPos < (opp.rankPos || 99));
+
+          if (beatOpp) {
+            let gain = K * (1 - expected);
+            // A안 어뷰징 방지: 내 티어가 봇보다 150 RP 이상 높으면 하위 봇 상대로 점수 획득 0!
+            if (opp.isBot && myRP > oppRP + 150) {
+              gain = 0;
+            } else if (myRP - oppRP >= 300) {
+              // 나보다 훨씬 낮은 상대에게는 점수를 거의 못 빨아먹음 (1~3 RP)
+              gain = Math.min(3, Math.max(1, Math.round(gain * 0.25)));
+            } else {
+              gain = Math.max(4, Math.round(gain));
+            }
+            totalDelta += gain;
+          } else {
+            // 패배 시 상대에게 점수를 빼앗김 (강등 가능! 낮은 상대에게 지면 크게 깎임)
+            let loss = Math.max(4, Math.round(K * expected));
+            totalDelta -= loss;
+          }
+        });
+
+        // 다인전에서는 상대 수에 비례해 완만하게 평균화
+        const scale = opponents.length > 1 ? (1 / Math.sqrt(opponents.length)) : 1;
+        let delta = Math.round(totalDelta * scale);
+        const newRP = Math.max(0, myRP + delta);
+        delta = newRP - myRP;
+
+        const oldTier = getTierInfo(myRP);
+        const newTier = getTierInfo(newRP);
+
+        currentAccount.rp = newRP;
+        currentAccount.games = (currentAccount.games || 0) + 1;
+        if (iWon) currentAccount.wins = (currentAccount.wins || 0) + 1;
+
+        db.ref(`${ACCOUNTS_PATH}/${currentAccount.uid}`).update({
+          rp: newRP,
+          wins: currentAccount.wins,
+          games: currentAccount.games,
+          updatedAt: nowServer()
+        }).catch(() => {});
+
+        // 방 슬롯의 내 RP도 즉시 갱신
+        if (room && room.slots) {
+          const myS = getMySlotIdx();
+          if (room.slots[myS]) room.slots[myS].rp = newRP;
+        }
+        updateAccountUI();
+
+        let badgeMsg = '';
+        if (newTier.min > oldTier.min) badgeMsg = `🎉 승급! ${newTier.icon} ${newTier.name}`;
+        else if (newTier.min < oldTier.min) badgeMsg = `📉 강등... ${newTier.icon} ${newTier.name}`;
+
+        return { oldRP: myRP, newRP, delta, oldTier, newTier, badgeMsg };
       }
       try {
         const s = localStorage.getItem('heungstack_nick') || localStorage.getItem('heungcode_nick') || '';
@@ -2523,7 +2872,9 @@
         el.mobMapName.textContent = mInfo.name;
         el.mobBtnItemToggle.textContent = room.itemMode ? '🎁 아이템전' : '⚔️ 노템전';
         el.gameModePill.textContent = `🏟️ 방 ${room.code || '로컬'} · ${room.itemMode ? '아이템전' : '노템전'} · ${mInfo.name}`;
-        el.mySlotBanner.textContent = `${myIdx + 1}번 · ${me ? me.name : getMyNickname()}${room.isTeamMode && me && me.team ? ` [${me.team}]` : ''}`;
+        const myMeta = getMyAccountMeta();
+        const myTierTxt = myMeta.isGuest ? '비로그인' : `${getTierInfo(myMeta.rp).icon}${getTierInfo(myMeta.rp).name} ${myMeta.rp}RP`;
+        el.mySlotBanner.innerHTML = `<div>${myIdx + 1}번 · ${me ? me.name : myMeta.name}${room.isTeamMode && me && me.team ? ` [${me.team}]` : ''}</div><div style="font-size:0.62rem; opacity:0.9; margin-top:1px;">${myTierTxt}</div>`;
 
         el.pcItemGroup.querySelectorAll('.seg-btn').forEach(b => {
           b.classList.toggle('active', (b.dataset.imode === 'item') === !!room.itemMode);
@@ -2555,7 +2906,7 @@
 
         el.pcBtnStart.disabled = playing || !isHost || postGameLocked;
         el.mobBtnStart.disabled = playing || !isHost || postGameLocked;
-        el.pcBtnStart.textContent = playing ? '🔥 경기 진행 중' : (isHost ? '🚀 Start! [Alt+S]' : '⏳ 방장 대기');
+        el.pcBtnStart.textContent = playing ? '🔥 경기 진행 중' : (isHost ? '🚀 Start! [F2]' : '⏳ 방장 대기');
         el.mobBtnStart.textContent = playing ? '🔥 진행중' : '🚀 시작';
 
         // ===== 좌측 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) =====
@@ -2582,14 +2933,22 @@
           card.className = 'opp-card' + (room.isTeamMode && p.team ? ` team-${p.team}` : '');
           const teamBadge = (room.isTeamMode && p.team) ? `<span class="opp-team-tag ${p.team}">${p.team}</span>` : '';
           const delBtn = (!playing && isHost && p.isBot && !postGameLocked) ? `<button type="button" class="opp-del-bot" data-del-slot="${sIdx}">✕</button>` : '';
+          const tierBadgeHtml = renderTierBadgeHtml(p);
+          const rpLabel = (!p.isGuest && p.rp !== null && p.rp !== undefined) ? `${Math.round(p.rp)} RP` : '';
           card.innerHTML = `
-            <div class="opp-hdr">
-              <span class="opp-slot-num">${sIdx + 1}</span>
-              ${teamBadge}
-              <span class="opp-name">${p.name}</span>
-              ${delBtn}
-            </div>
             <canvas class="opp-canvas" width="80" height="160"></canvas>
+            <div class="opp-nameplate">
+              <div class="opp-np-row1">
+                <span class="opp-slot-num">${sIdx + 1}</span>
+                ${teamBadge}
+                <span class="opp-name">${p.name}</span>
+                ${delBtn}
+              </div>
+              <div class="opp-np-row2">
+                ${tierBadgeHtml}
+                <span>${rpLabel}</span>
+              </div>
+            </div>
             <div class="opp-ko-badge hidden">KO</div>
           `;
 
@@ -2763,10 +3122,11 @@
         const team = room.isTeamMode ? selBotModalTeam : null;
         updateRoomData(r => {
           if (r.slots[sIdx]) return;
+          const bt = BOT_TIERS[diff] || BOT_TIERS.gold;
           r.slots[sIdx] = {
             id: `bot_${sIdx}_${Date.now()}`,
-            name: `🤖 봇 ${sIdx + 1}`,
-            team, isBot: true, botDiff: diff
+            name: `🤖 ${bt.label}`,
+            team, isBot: true, botDiff: diff, isGuest: false, rp: bt.rp
           };
         });
         el.modalBotSlot.classList.add('hidden');
@@ -2839,7 +3199,7 @@
         const msg = isRoomPlaying()
           ? '👀 경기 진행 중! <strong>Space</strong> 또는 <strong>🧱 연습</strong>으로 손을 푸세요.<br/>다음 판부터 자동 합류합니다.'
           : (isHostMe()
-            ? '빈자리를 클릭해 봇을 배치하고 <strong>🚀 Start! [Alt+S]</strong>를 누르세요.<br/>대기 중 <strong>Space</strong>로 연습 가능!'
+            ? '빈자리를 클릭해 봇을 배치하고 <strong>🚀 Start! [F2]</strong>를 누르세요.<br/>대기 중 <strong>Space</strong>로 연습 가능!'
             : '⏳ 방장 시작 대기 중 · <strong>Space</strong>로 연습할 수 있어요!');
         el.boardOverlay.innerHTML = `<div class="wait-hint-box">${msg}</div>`;
       }
@@ -3052,14 +3412,14 @@
       }
 
       function updateBots(dt) {
-        const speedMap = { easy: 1150, normal: 650, hard: 330 };
         const elapsedSec = gameStartAt ? Math.max(0, (Date.now() - gameStartAt) / 1000) : 0;
         const rushFactor = Math.max(0.45, 1 - Math.floor(elapsedSec / 30) * 0.14);
         botEngines.forEach(b => {
           if (!b.alive) return;
+          const bt = BOT_TIERS[b.botDiff] || BOT_TIERS.gold;
           botAccMs[b.id] = (botAccMs[b.id] || 0) + dt;
           const mult = (b.debuffs.waterUntil > Date.now() ? 1.8 : 1) * rushFactor;
-          if (botAccMs[b.id] >= (speedMap[b.botDiff] || 650) * mult) {
+          if (botAccMs[b.id] >= bt.intervalMs * mult) {
             botAccMs[b.id] = 0;
             const res = botStep(b);
             if (res) handleLockResult(b, res);
@@ -3135,9 +3495,10 @@
           if (sessionKind === 'room_local') {
             const aliveBots = botEngines.filter(b => b.alive);
             const topBot = aliveBots.sort((a, b) => b.score - a.score)[0] || botEngines[0];
+            const myS = room.slots[getMySlotIdx()];
             const standings = [
-              ...botEngines.map(b => ({ name: b.name, team: b.team, score: b.score })),
-              { name: getMyNickname(), team: room.slots[getMySlotIdx()].team, score: myEngine ? myEngine.score : 0 }
+              ...botEngines.map((b, idx) => ({ id: b.id, name: b.name, team: b.team, score: b.score, isBot: true, isGuest: false, rp: (BOT_TIERS[b.botDiff] || BOT_TIERS.gold).rp, rankPos: b.alive ? 1 : 2 + idx })),
+              { id: myId, name: myS.name, team: myS.team, score: myEngine ? myEngine.score : 0, isBot: false, isGuest: !!myS.isGuest, rp: myS.rp, rankPos: botEngines.length + 1 }
             ];
             finishRoomBattle(`${topBot ? topBot.name : '봇'} 우승!`, false, standings);
           } else if (sessionKind === 'room_online' && isHostMe() && currentRoomRef) {
@@ -3177,21 +3538,30 @@
         if (!room || room.status !== 'playing' || !matchActive) return;
         const mySlot = room.slots[getMySlotIdx()];
         const participants = [];
-        if (myEngine && gamePhase === 'playing') participants.push(myEngine);
-        else participants.push({ id: myId, name: mySlot.name, team: mySlot.team, alive: false, score: myEngine ? myEngine.score : 0 });
-        botEngines.forEach(b => participants.push(b));
+        if (myEngine && gamePhase === 'playing') {
+          participants.push({ id: myId, name: mySlot.name, team: mySlot.team, alive: myEngine.alive, koTime: myEngine.koTime || 0, score: myEngine.score, isBot: false, isGuest: !!mySlot.isGuest, rp: mySlot.rp });
+        } else {
+          participants.push({ id: myId, name: mySlot.name, team: mySlot.team, alive: false, koTime: myEngine ? (myEngine.koTime || 1) : 1, score: myEngine ? myEngine.score : 0, isBot: false, isGuest: !!mySlot.isGuest, rp: mySlot.rp });
+        }
+        botEngines.forEach(b => participants.push({
+          id: b.id, name: b.name, team: b.team, alive: b.alive, koTime: b.koTime || 0, score: b.score,
+          isBot: true, isGuest: false, rp: (BOT_TIERS[b.botDiff] || BOT_TIERS.gold).rp
+        }));
 
         const aliveList = participants.filter(e => e.alive);
+        const sorted = participants.slice().sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0) || (b.koTime - a.koTime) || (b.score - a.score));
+        sorted.forEach((p, i) => { p.rankPos = i + 1; });
+
         if (!room.isTeamMode) {
           if (aliveList.length <= 1) {
-            const w = aliveList[0] || participants[0];
-            finishRoomBattle(`${w.name} 우승!`, w.id === myId, participants);
+            const w = aliveList[0] || sorted[0];
+            finishRoomBattle(`${w.name} 우승!`, w.id === myId, sorted);
           }
         } else {
           const teams = new Set(aliveList.map(e => e.team));
           if (teams.size <= 1) {
             const wt = Array.from(teams)[0] || 'A';
-            finishRoomBattle(`${wt}팀 우승!`, mySlot.team === wt, participants);
+            finishRoomBattle(`${wt}팀 우승!`, mySlot.team === wt, sorted);
           }
         }
       }
@@ -3205,6 +3575,7 @@
         el.resultDesc.textContent = mode === 'sprint40'
           ? (cleared ? `40줄 기록: ${(elapsed / 1000).toFixed(2)}초` : `${myEngine.lines}줄에서 종료`)
           : `최종 점수: ${myEngine.score.toLocaleString()}점 (${myEngine.lines}줄)`;
+        el.resultRpBox.classList.add('hidden');
         el.resultStandings.innerHTML = '';
         el.resultAutoPill.classList.add('hidden');
         el.resultSoloBtns.classList.remove('hidden');
@@ -3230,10 +3601,27 @@
 
         el.resultWinner.textContent = `👑 ${winTitle}`;
         el.resultDesc.textContent = iWon ? '최후의 승자가 되었습니다!' : '경기 종료! 잠시 후 대기 화면으로 돌아갑니다.';
+        const rpRes = computeAndApplyRP(standings, iWon);
+        if (rpRes) {
+          el.resultRpBox.classList.remove('hidden');
+          const dCls = rpRes.delta > 0 ? 'up' : (rpRes.delta < 0 ? 'down' : 'flat');
+          const sign = rpRes.delta > 0 ? '+' : '';
+          el.resultRpBox.innerHTML = `
+            <div class="rp-delta ${dCls}">${sign}${rpRes.delta} RP</div>
+            <div style="font-size:0.78rem; font-weight:800; color:var(--text-main);">
+              ${rpRes.newTier ? `${rpRes.newTier.icon} ${rpRes.newTier.name} (${rpRes.newRP.toLocaleString()} RP)` : rpRes.note}
+            </div>
+            ${rpRes.badgeMsg ? `<div style="font-size:0.84rem; font-weight:900; color:#fde047;">${rpRes.badgeMsg}</div>` : ''}
+          `;
+        } else {
+          el.resultRpBox.classList.remove('hidden');
+          el.resultRpBox.innerHTML = `<div style="font-size:0.76rem; color:var(--text-sub); font-weight:800;">비로그인 게스트 플레이 (티어 점수 미반영)</div>`;
+        }
+
         el.resultStandings.innerHTML = standings.map(p => `
-          <div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:4px 8px; border-bottom:1px solid rgba(147,197,253,0.2);">
-            <span>${p.team ? `[${p.team}팀] ` : ''}${p.name}</span>
-            <span style="color:#fde047; font-weight:800;">${(p.score || 0).toLocaleString()}점</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:0.8rem; padding:4px 8px; border-bottom:1px solid rgba(147,197,253,0.2);">
+            <span style="display:flex; align-items:center; gap:5px; min-width:0;">${renderTierBadgeHtml(p)} <span>${p.team ? `[${p.team}팀] ` : ''}${p.name}</span></span>
+            <span style="color:var(--gold); font-weight:800; flex-shrink:0;">${(p.score || 0).toLocaleString()}점</span>
           </div>
         `).join('');
         el.resultSoloBtns.classList.add('hidden');
@@ -3277,8 +3665,8 @@
       }
 
       async function createRoom() {
-        const nick = getMyNickname();
-        const initSlots = [{ id: myId, name: nick, team: null, isBot: false }, null, null, null, null, null];
+        const meta = getMyAccountMeta();
+        const initSlots = [{ id: myId, name: meta.name, team: null, isBot: false, isGuest: meta.isGuest, rp: meta.rp }, null, null, null, null, null];
         if (!db) {
           sessionKind = 'room_local';
           room = { code: '로컬', hostId: myId, status: 'waiting', itemMode: false, isTeamMode: false, mapKey: 'flat', slots: initSlots };
@@ -3310,19 +3698,19 @@
         if (!db) { showToast('네트워크 연결을 확인해 주세요.'); return; }
         const code = (el.inputRoomCode.value || '').replace(/\D/g, '').slice(0, 4);
         if (code.length !== 4) { showToast('4자리 방 코드를 입력해 주세요.'); return; }
-        const nick = getMyNickname();
+        const meta = getMyAccountMeta();
         let err = '';
         const res = await db.ref(`${ROOMS_PATH}/${code}`).transaction(r => {
           if (!r) { err = '존재하지 않는 방 코드예요.'; return; }
           if (r.hostDisconnectedAt && (nowServer() - r.hostDisconnectedAt > HOST_GRACE_MS)) { err = '종료된 방이에요.'; return; }
           const slots = normalizeSlots(r.slots);
           const already = slots.findIndex(s => s && s.id === myId);
-          if (already >= 0) { slots[already].name = nick; r.slots = slots; r.updatedAt = nowServer(); return r; }
+          if (already >= 0) { slots[already].name = meta.name; slots[already].isGuest = meta.isGuest; slots[already].rp = meta.rp; r.slots = slots; r.updatedAt = nowServer(); return r; }
           let emptyIdx = slots.findIndex(s => !s);
           if (emptyIdx < 0 && r.status === 'waiting') emptyIdx = slots.findIndex(s => s && s.isBot);
           if (emptyIdx < 0) { err = '방이 가득 찼어요 (최대 6명).'; return; }
           const t = r.isTeamMode ? (emptyIdx % 2 === 0 ? 'A' : 'B') : null;
-          slots[emptyIdx] = { id: myId, name: nick, team: t, isBot: false };
+          slots[emptyIdx] = { id: myId, name: meta.name, team: t, isBot: false, isGuest: meta.isGuest, rp: meta.rp };
           r.slots = slots; r.updatedAt = nowServer();
           return r;
         });
@@ -3337,7 +3725,7 @@
         myEngine = new StackEngine({ id: myId, name: getMyNickname(), isPractice: true, mapKey: 'flat' });
         botEngines = [];
         el.feedBox.innerHTML = ''; if (el.mobFeedBox) el.mobFeedBox.innerHTML = '';
-        addFeed(`🏟️ 방 [${room.code}] 입장! (Enter: 채팅 / Alt+S: 시작 / F: 전체화면)`, 'sys');
+        addFeed(`🏟️ 방 [${room.code}] 입장! (Enter: 채팅 / F2: 시작 / F: 전체화면)`, 'sys');
         renderRoomPanels();
         showScreen('game');
         showWaitingOverlay();
@@ -3400,15 +3788,156 @@
         runCountdown();
       }
 
-      /* ================= Firebase 온라인 방 동기화 ================= */
+      /* ================= Firebase 인증(구글 + 마스터 발급) & 실시간 방 동기화 ================= */
+      function isAuthConfigured() {
+        return !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== 'YOUR_FIREBASE_WEB_API_KEY');
+      }
+
       function initFirebase() {
         try {
           if (!window.firebase) { setNetUI(false); return; }
-          if (!firebase.apps.length) firebase.initializeApp({ databaseURL: DB_URL });
+          if (!firebase.apps.length) {
+            firebase.initializeApp(isAuthConfigured() ? FIREBASE_CONFIG : { databaseURL: FIREBASE_CONFIG.databaseURL });
+          }
           db = firebase.database();
           db.ref('.info/serverTimeOffset').on('value', s => { serverTimeOffset = s.val() || 0; });
           db.ref('.info/connected').on('value', s => setNetUI(!!s.val()));
+
+          if (isAuthConfigured() && firebase.auth) {
+            auth = firebase.auth();
+            auth.onAuthStateChanged(user => handleGoogleAuthState(user));
+          }
         } catch (_) { setNetUI(false); }
+      }
+
+      async function handleGoogleAuthState(user) {
+        if (!user || !db) {
+          currentAccount = null;
+          pendingGoogleUser = null;
+          updateAccountUI();
+          return;
+        }
+        const email = (user.email || '').toLowerCase();
+        const isMaster = (email && email === (MASTER_EMAIL || '').toLowerCase());
+        const snap = await db.ref(`${ACCOUNTS_PATH}/${user.uid}`).once('value');
+        const acc = snap.val();
+
+        if (acc && acc.name) {
+          currentAccount = { uid: user.uid, email, name: acc.name, rp: acc.rp || 0, wins: acc.wins || 0, games: acc.games || 0, isMaster };
+          updateAccountUI();
+          showToast(`🎖️ ${acc.name}님 환영합니다! (${getTierInfo(acc.rp || 0).name})`);
+        } else if (isMaster) {
+          // 마스터 본인은 최초 로그인 시 초대 코드 없이 바로 0 RP 계정 생성!
+          const mName = (user.displayName || '마스터').slice(0, 10);
+          const initAcc = { name: mName, email, rp: 0, wins: 0, games: 0, createdAt: nowServer(), updatedAt: nowServer() };
+          await db.ref(`${ACCOUNTS_PATH}/${user.uid}`).set(initAcc);
+          currentAccount = { uid: user.uid, ...initAcc, isMaster: true };
+          updateAccountUI();
+          showToast('👑 마스터 계정 로그인 완료!');
+        } else {
+          // 일반 유저 최초 구글 로그인 -> 마스터 발급 6자리 초대 코드 입력 모달!
+          pendingGoogleUser = user;
+          el.inputInviteCode.value = '';
+          el.modalInviteClaim.classList.remove('hidden');
+        }
+      }
+
+      async function startGoogleLogin() {
+        if (!isAuthConfigured() || !auth) {
+          showToast('코드 상단 FIREBASE_CONFIG의 apiKey와 MASTER_EMAIL을 먼저 입력해 주세요!', 3600);
+          return;
+        }
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          await auth.signInWithPopup(provider);
+        } catch (err) {
+          showToast('구글 로그인 취소 또는 실패 (팝업 차단을 확인해 주세요)');
+        }
+      }
+
+      async function claimInviteCode() {
+        if (!pendingGoogleUser || !db) return;
+        const code = (el.inputInviteCode.value || '').trim().toUpperCase();
+        if (code.length < 6) { showToast('6자리 초대 코드를 입력해 주세요.'); return; }
+        const ref = db.ref(`${INVITES_PATH}/${code}`);
+        const snap = await ref.once('value');
+        const inv = snap.val();
+        if (!inv || inv.used || !inv.name) { showToast('유효하지 않거나 이미 사용된 코드입니다.'); return; }
+
+        const uid = pendingGoogleUser.uid;
+        const email = (pendingGoogleUser.email || '').toLowerCase();
+        const newAcc = { name: inv.name, email, rp: 0, wins: 0, games: 0, createdAt: nowServer(), updatedAt: nowServer() };
+        await db.ref(`${ACCOUNTS_PATH}/${uid}`).set(newAcc);
+        await ref.update({ used: true, usedBy: uid, usedAt: nowServer() });
+
+        currentAccount = { uid, ...newAcc, isMaster: false };
+        pendingGoogleUser = null;
+        el.modalInviteClaim.classList.add('hidden');
+        updateAccountUI();
+        showToast(`🎉 ${inv.name} 계정 연동 완료! (0 RP 아이언 시작)`);
+      }
+
+      async function openMasterModal() {
+        if (!currentAccount || !currentAccount.isMaster || !db) return;
+        el.adminIssuedBox.classList.add('hidden');
+        el.inputAdminNick.value = '';
+        el.modalMaster.classList.remove('hidden');
+        await refreshAdminUserList();
+      }
+
+      async function issueInviteCode() {
+        if (!currentAccount || !currentAccount.isMaster || !db) return;
+        const nick = (el.inputAdminNick.value || '').trim().slice(0, 10);
+        if (!nick) { showToast('발급할 닉네임을 입력해 주세요.'); return; }
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        await db.ref(`${INVITES_PATH}/${code}`).set({ name: nick, used: false, createdAt: nowServer() });
+        el.adminIssuedBox.innerHTML = `<strong>${nick}</strong>님 1회용 초대 코드: <strong style="color:#fde047; font-size:1.05rem; letter-spacing:0.15em;">${code}</strong>`;
+        el.adminIssuedBox.classList.remove('hidden');
+        try { await navigator.clipboard.writeText(code); showToast(`초대 코드 ${code} 복사 완료!`); } catch (_) {}
+      }
+
+      async function refreshAdminUserList() {
+        el.adminUserList.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-sub); font-size:0.78rem;">불러오는 중...</div>`;
+        const snap = await db.ref(ACCOUNTS_PATH).once('value');
+        const raw = snap.val();
+        if (!raw) { el.adminUserList.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-sub); font-size:0.78rem;">등록된 유저가 없습니다.</div>`; return; }
+        const entries = Object.entries(raw).sort((a, b) => (b[1].rp || 0) - (a[1].rp || 0));
+        el.adminUserList.innerHTML = entries.map(([uid, u]) => {
+          const t = getTierInfo(u.rp || 0);
+          return `
+            <div class="admin-row">
+              <div style="min-width:0;">
+                <div style="font-weight:900; display:flex; align-items:center; gap:4px;">
+                  <span class="tier-badge ${t.cls}">${t.icon} ${t.name}</span>
+                  <span>${u.name}</span>
+                  <span style="color:var(--gold);">${t.rp} RP</span>
+                </div>
+                <div style="font-size:0.65rem; color:var(--text-sub);">${u.email || ''} (${u.wins || 0}승 / ${u.games || 0}판)</div>
+              </div>
+              <div style="display:flex; gap:4px; flex-shrink:0;">
+                <button type="button" class="icon-btn" data-reset-rp="${uid}" style="padding:3px 6px; font-size:0.66rem;">0점</button>
+                <button type="button" class="icon-btn" data-del-acc="${uid}" style="padding:3px 6px; font-size:0.66rem; color:#fca5a5;">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        el.adminUserList.querySelectorAll('[data-reset-rp]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await db.ref(`${ACCOUNTS_PATH}/${btn.dataset.resetRp}/rp`).set(0);
+            showToast('RP를 0점으로 초기화했습니다.');
+            refreshAdminUserList();
+          });
+        });
+        el.adminUserList.querySelectorAll('[data-del-acc]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            await db.ref(`${ACCOUNTS_PATH}/${btn.dataset.delAcc}`).remove();
+            showToast('계정을 삭제했습니다.');
+            refreshAdminUserList();
+          });
+        });
       }
       function nowServer() { return Date.now() + serverTimeOffset; }
       function setNetUI(on) { el.netStatus.textContent = on ? '🟢 온라인' : '🔴 오프라인'; el.netStatus.classList.toggle('offline', !on); }
@@ -3463,10 +3992,15 @@
           } else if (data.status === 'finished') {
             if (gamePhase !== 'finished' && lastMatchId > 0) {
               const ps = getActivePlayers(data);
-              const standings = ps.map(p => ({
-                name: p.name, team: data.isTeamMode ? p.team : null,
-                score: (data.boards && data.boards[p.id] && data.boards[p.id].score) || 0
-              }));
+              const standings = ps.map(p => {
+                const bd = (data.boards && data.boards[p.id]) || {};
+                return {
+                  id: p.id, name: p.name, team: data.isTeamMode ? p.team : null,
+                  alive: bd.alive !== false, score: bd.score || 0,
+                  isBot: !!p.isBot, isGuest: !!p.isGuest, rp: p.rp
+                };
+              }).sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0) || (b.score - a.score));
+              standings.forEach((p, i) => { p.rankPos = i + 1; });
               const me = ps.find(p => p.id === myId);
               const iWon = data.winnerTeam ? (me && me.team === data.winnerTeam) : (data.winnerId === myId);
               finishRoomBattle(data.winTitle || '경기 종료', iWon, standings);
@@ -3642,8 +4176,8 @@
 
         if (el.gameScreen.classList.contains('hidden')) return;
 
-        // 방장 게임 스타트 단축키 Alt + S (새로고침/채팅과 완전 분리!)
-        if (e.altKey && c === 'KeyS' && !e.repeat) {
+        // 방장 게임 스타트 단축키 F2 (브라우저 충돌 없음!)
+        if (c === 'F2' && !e.repeat) {
           if (room && isHostMe() && !isRoomPlaying() && !postGameLocked) {
             e.preventDefault();
             startRoomMatch();
@@ -3750,6 +4284,18 @@
       async function loadRankings(mode) {
         el.rankBody.innerHTML = `<div style="text-align:center; padding:30px; color:#93c5fd;">불러오는 중...</div>`;
         if (!db) { el.rankBody.innerHTML = `<div style="text-align:center; padding:30px; color:#fca5a5;">오프라인 상태입니다.</div>`; return; }
+        if (mode === 'tier') {
+          const snap = await db.ref(ACCOUNTS_PATH).once('value');
+          const raw = snap.val();
+          if (!raw) { el.rankBody.innerHTML = `<div style="text-align:center; padding:30px; color:#93c5fd;">등록된 랭크 유저가 없습니다!</div>`; return; }
+          const rows = Object.values(raw).sort((a, b) => (b.rp || 0) - (a.rp || 0));
+          el.rankBody.innerHTML = `<table class="rank-table"><thead><tr><th>순위</th><th>닉네임</th><th>티어</th><th>RP</th></tr></thead><tbody>` +
+            rows.slice(0, 10).map((r, i) => {
+              const t = getTierInfo(r.rp || 0);
+              return `<tr><td>${i < 3 ? ['🥇','🥈','🥉'][i] : i + 1}</td><td style="font-weight:800;">${r.name}</td><td><span class="tier-badge ${t.cls}">${t.icon} ${t.name}</span></td><td style="color:#fde047; font-weight:900;">${t.rp.toLocaleString()}</td></tr>`;
+            }).join('') + `</tbody></table>`;
+          return;
+        }
         const snap = await db.ref(`${RANKS_PATH}/${mode}`).once('value');
         const raw = snap.val();
         if (!raw) { el.rankBody.innerHTML = `<div style="text-align:center; padding:30px; color:#93c5fd;">아직 기록이 없습니다!</div>`; return; }
@@ -3777,6 +4323,32 @@
       };
       el.btnThemeHome.addEventListener('click', cycleTheme);
       el.btnThemeGame.addEventListener('click', cycleTheme);
+
+      const toggleRotMode = () => {
+        rotMode = (rotMode === 'srs') ? 'classic' : 'srs';
+        try { localStorage.setItem('heungstack_rot', rotMode); } catch (_) {}
+        updateRotModeUI();
+        showToast(rotMode === 'classic' ? '🔄 회전 방식: 넷마블 클래식 (S·Z·I 2방향 고정)' : '🔄 회전 방식: 최신 SRS (4방향 표준)');
+      };
+      el.btnRotHome.addEventListener('click', toggleRotMode);
+      el.btnRotGame.addEventListener('click', toggleRotMode);
+
+      el.btnGoogleLogin.addEventListener('click', startGoogleLogin);
+      el.btnLogout.addEventListener('click', () => { if (auth) auth.signOut().catch(() => {}); });
+      el.inputNickname.addEventListener('input', updateAccountUI);
+
+      el.btnInviteCancel.addEventListener('click', () => {
+        el.modalInviteClaim.classList.add('hidden');
+        pendingGoogleUser = null;
+        if (auth) auth.signOut().catch(() => {});
+      });
+      el.btnInviteSubmit.addEventListener('click', claimInviteCode);
+      el.inputInviteCode.addEventListener('keydown', e => { if (e.key === 'Enter') claimInviteCode(); });
+
+      el.btnMasterAdmin.addEventListener('click', openMasterModal);
+      el.btnCloseMaster.addEventListener('click', () => el.modalMaster.classList.add('hidden'));
+      el.btnAdminIssue.addEventListener('click', issueInviteCode);
+      el.inputAdminNick.addEventListener('keydown', e => { if (e.key === 'Enter') issueInviteCode(); });
 
       el.btnChatSend.addEventListener('click', () => sendChatMessage(el.chatInput, true));
       el.chatInput.addEventListener('keydown', e => {
@@ -3866,7 +4438,7 @@
       el.btnCloseRules.addEventListener('click', () => el.modalRules.classList.add('hidden'));
       el.modalRules.addEventListener('click', e => { if (e.target === el.modalRules) el.modalRules.classList.add('hidden'); });
 
-      el.btnRankHome.addEventListener('click', () => { el.modalRank.classList.remove('hidden'); loadRankings('marathon'); });
+      el.btnRankHome.addEventListener('click', () => { el.modalRank.classList.remove('hidden'); el.rankTabGroup.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('active', x.dataset.rtab === 'tier')); loadRankings('tier'); });
       el.btnCloseRank.addEventListener('click', () => el.modalRank.classList.add('hidden'));
       el.rankTabGroup.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
         el.rankTabGroup.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('active', x === b));
@@ -3887,6 +4459,8 @@
       el.btnSoloHome.addEventListener('click', () => { el.modalResult.classList.add('hidden'); el.btnExitGame.click(); });
 
       applyTheme(currentTheme);
+      updateRotModeUI();
+      updateAccountUI();
       updateAudioBtns();
       syncViewportHeight();
       initFirebase();
