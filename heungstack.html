@@ -818,6 +818,19 @@
     .account-nick { font-size: 0.92rem; font-weight: 900; color: var(--text-main); }
     .account-rp   { font-size: 0.76rem; font-weight: 800; color: var(--gold); }
 
+
+    .account-coin {
+      font-size: 0.75rem; font-weight: 900; color: #fde047;
+      background: rgba(234, 179, 8, 0.16); border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 1px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    :root[data-theme="white"] .account-coin { color: #b45309; background: #fef3c7; border-color: #f59e0b; }
+    .coin-gain-line {
+      font-size: 0.8rem; font-weight: 900; color: #fde047;
+      margin-top: 2px;
+    }
+    :root[data-theme="white"] .coin-gain-line { color: #b45309; }
+
     .rp-change-box {
       background: rgba(7, 17, 42, 0.85); border: 1.5px solid rgba(96, 165, 250, 0.45);
       border-radius: 12px; padding: 9px 12px; text-align: center;
@@ -914,7 +927,8 @@
               <span class="account-nick" id="account-nick-label">게스트</span>
               <span class="account-rp" id="account-rp-label">티어 점수 미적용</span>
             </div>
-            <div style="display:flex; gap:5px; flex-shrink:0;">
+            <div style="display:flex; gap:4px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end;">
+              <button type="button" class="icon-btn hidden" id="btn-nick-change" title="닉네임 변경">✏️ 닉변</button>
               <button type="button" class="icon-btn hidden" id="btn-master-admin" style="border-color:#fde047; color:#fde047;">👑 마스터</button>
               <button type="button" class="primary-btn" id="btn-google-login" style="padding:6px 11px; font-size:0.78rem;">🔐 구글 로그인</button>
               <button type="button" class="icon-btn hidden" id="btn-logout">로그아웃</button>
@@ -1179,10 +1193,23 @@
     </div>
   </div>
 
+  <!-- ==================== 닉네임 변경 모달 (마스터 무료 / 일반 500 흥코인) ==================== -->
+  <div id="modal-nick-change" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 380px;">
+      <h2 class="modal-title">✏️ 닉네임 변경</h2>
+      <div id="nick-change-info" style="font-size:0.8rem; color:var(--text-sub); text-align:center; line-height:1.45;"></div>
+      <input type="text" id="input-new-nick" class="text-input" maxlength="10" placeholder="새 닉네임 입력 (최대 10자)" style="text-align:center;" />
+      <div class="dual-btn-row">
+        <button type="button" class="icon-btn" id="btn-nick-cancel" style="padding:10px;">취소</button>
+        <button type="button" class="primary-btn amber-btn" id="btn-nick-confirm">변경하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 마스터 관리자 모달 ==================== -->
   <div id="modal-master" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width: 460px;">
-      <h2 class="modal-title">👑 마스터 계정 관리</h2>
+    <div class="modal-card" style="max-width: 480px;">
+      <h2 class="modal-title">👑 마스터 계정 &amp; 흥코인 관리</h2>
       <div style="font-size:0.76rem; font-weight:800; color:var(--lbl-color);">✨ 새 계정 1회용 초대 코드 발급</div>
       <div class="input-row">
         <input type="text" id="input-admin-nick" class="text-input" maxlength="10" placeholder="발급할 유저 닉네임 입력" />
@@ -1190,7 +1217,13 @@
       </div>
       <div id="admin-issued-box" class="hidden" style="background:var(--panel-dark); border:1.5px solid #fde047; border-radius:10px; padding:8px 10px; font-size:0.8rem; text-align:center;"></div>
 
-      <div style="font-size:0.76rem; font-weight:800; color:var(--lbl-color); margin-top:4px;">📋 등록된 유저 목록 (티어 · RP 관리)</div>
+      <div style="font-size:0.76rem; font-weight:800; color:var(--lbl-color); margin-top:2px;">🎁 흥코인 지급 (개별 +코인 버튼 / 전체 뿌리기)</div>
+      <div class="input-row">
+        <input type="number" id="input-admin-coins" class="text-input" min="1" max="100000" value="100" placeholder="지급할 흥코인 수량" />
+        <button type="button" class="primary-btn green-btn" id="btn-admin-rain-all" style="padding:9px 12px; white-space:nowrap;">🪙 전체 뿌리기</button>
+      </div>
+
+      <div style="font-size:0.76rem; font-weight:800; color:var(--lbl-color); margin-top:2px;">📋 등록된 유저 목록 (티어 · RP · 흥코인)</div>
       <div class="admin-list" id="admin-user-list"></div>
       <button type="button" class="icon-btn" id="btn-close-master" style="padding:10px;">닫기</button>
     </div>
@@ -1286,6 +1319,20 @@
         for (const t of TIERS) if (val >= t.min) cur = t;
         return { ...cur, rp: val };
       }
+
+
+      // ===== 흥코인(닉변 재화) 설정 & 패작 방지 기준 =====
+      const NICK_CHANGE_COST  = 500; // 일반 유저 닉네임 변경 비용 (마스터 무료)
+      const COIN_MIN_PLAY_SEC = 30;  // 패작 방지: 최소 30초 이상 플레이
+      const COIN_MIN_LINES    = 5;   // 패작 방지: 최소 5줄 이상 삭제
+      // 로그인한 실제 사람 인원수(2~6명, 봇 제외) 및 등수별 지급 흥코인 (마이너스 없음!)
+      const COIN_REWARDS_FFA = {
+        2: [15, 5],
+        3: [25, 12, 5],
+        4: [35, 20, 10, 5],
+        5: [45, 28, 16, 8, 4],
+        6: [60, 38, 24, 14, 8, 4]
+      };
 
       // ===== 티어별 AI 봇 스펙 =====
       const BOT_TIERS = {
@@ -2238,6 +2285,7 @@
         btnRankHome: document.getElementById('btn-rank-home'),
         btnRulesHome: document.getElementById('btn-rules-home'),
         accountInfo: document.getElementById('account-info'),
+        btnNickChange: document.getElementById('btn-nick-change'),
         btnMasterAdmin: document.getElementById('btn-master-admin'),
         btnGoogleLogin: document.getElementById('btn-google-login'),
         btnLogout: document.getElementById('btn-logout'),
@@ -2247,7 +2295,14 @@
         inputInviteCode: document.getElementById('input-invite-code'),
         btnInviteCancel: document.getElementById('btn-invite-cancel'),
         btnInviteSubmit: document.getElementById('btn-invite-submit'),
+        modalNickChange: document.getElementById('modal-nick-change'),
+        nickChangeInfo: document.getElementById('nick-change-info'),
+        inputNewNick: document.getElementById('input-new-nick'),
+        btnNickCancel: document.getElementById('btn-nick-cancel'),
+        btnNickConfirm: document.getElementById('btn-nick-confirm'),
         modalMaster: document.getElementById('modal-master'),
+        inputAdminCoins: document.getElementById('input-admin-coins'),
+        btnAdminRainAll: document.getElementById('btn-admin-rain-all'),
         inputAdminNick: document.getElementById('input-admin-nick'),
         btnAdminIssue: document.getElementById('btn-admin-issue'),
         adminIssuedBox: document.getElementById('admin-issued-box'),
@@ -2372,6 +2427,8 @@
       let postGameTimer = null;
       let koPracticeUnlockAt = 0; // 사망 관전 시 3초 연습 잠금 타이머
       let myFinalRank = 0;
+      let myMatchLines = 0;
+      let myMatchElapsedSec = 0;
 
       let myEngine = null;
       let botEngines = [];
@@ -2557,28 +2614,32 @@
       function updateAccountUI() {
         if (currentAccount) {
           const t = getTierInfo(currentAccount.rp || 0);
+          const coins = Math.max(0, Math.round(currentAccount.coins || 0));
           el.accountInfo.innerHTML = `
             <span class="tier-badge ${t.cls}">${t.icon} ${t.name}</span>
             <span class="account-nick">${currentAccount.name}</span>
             <span class="account-rp">${t.rp.toLocaleString()} RP</span>
+            <span class="account-coin">🪙 ${coins.toLocaleString()} 흥코인</span>
           `;
           el.btnGoogleLogin.classList.add('hidden');
           el.btnLogout.classList.remove('hidden');
+          el.btnNickChange.classList.remove('hidden');
           el.guestNickWrap.classList.add('hidden');
           el.btnMasterAdmin.classList.toggle('hidden', !currentAccount.isMaster);
           try {
             localStorage.setItem('heungstack_account_cache', JSON.stringify({
-              name: currentAccount.name, rp: t.rp, tierName: t.name, tierIcon: t.icon
+              name: currentAccount.name, rp: t.rp, coins, tierName: t.name, tierIcon: t.icon
             }));
           } catch (_) {}
         } else {
           el.accountInfo.innerHTML = `
             <span class="tier-badge tier-guest">비로그인</span>
             <span class="account-nick">${getMyNickname()}</span>
-            <span class="account-rp" style="color:var(--text-sub);">티어 점수 미적용</span>
+            <span class="account-rp" style="color:var(--text-sub);">티어 · 흥코인 미적용</span>
           `;
           el.btnGoogleLogin.classList.remove('hidden');
           el.btnLogout.classList.add('hidden');
+          el.btnNickChange.classList.add('hidden');
           el.guestNickWrap.classList.remove('hidden');
           el.btnMasterAdmin.classList.add('hidden');
           try { localStorage.removeItem('heungstack_account_cache'); } catch (_) {}
@@ -2652,12 +2713,43 @@
         const oldTier = getTierInfo(myRP);
         const newTier = getTierInfo(newRP);
 
+        // ===== 흥코인 계산 (반드시 로그인한 실제 사람 2명 이상 · 봇 제외 · 패작 방지 · 마이너스 없음) =====
+        const playedLines = (gamePhase === 'playing' && myEngine && !myEngine.isPractice) ? myEngine.lines : myMatchLines;
+        const playedSec = (gamePhase === 'playing' && gameStartAt) ? Math.floor((Date.now() - gameStartAt) / 1000) : myMatchElapsedSec;
+        const matchTotalSec = gameStartAt ? Math.floor((Date.now() - gameStartAt) / 1000) : playedSec;
+        const realHumans = standings.filter(p => !p.isBot && !p.isGuest);
+        const humanCount = realHumans.length;
+
+        let coinGain = 0;
+        let coinNote = '';
+        if (humanCount < 2) {
+          coinNote = '🪙 흥코인: 사람 2명 이상 대전 시 지급 (봇 제외)';
+        } else if (matchTotalSec < COIN_MIN_PLAY_SEC || playedLines < COIN_MIN_LINES) {
+          coinNote = `🪙 흥코인 미지급 (패작 방지: ${COIN_MIN_PLAY_SEC}초·${COIN_MIN_LINES}줄 이상 필요)`;
+        } else {
+          const cappedN = Math.min(6, Math.max(2, humanCount));
+          if (room && room.isTeamMode) {
+            coinGain = iWon
+              ? Math.round(12 + (cappedN - 1) * 9)
+              : Math.round(4 + cappedN * 1.5);
+          } else {
+            const humanSorted = realHumans.slice().sort((a, b) => (a.rankPos || 99) - (b.rankPos || 99));
+            const hIdx = Math.max(0, humanSorted.findIndex(p => p.id === myId));
+            const table = COIN_REWARDS_FFA[cappedN] || COIN_REWARDS_FFA[2];
+            coinGain = table[Math.min(hIdx, table.length - 1)] || 4;
+          }
+          coinNote = `🪙 +${coinGain} 흥코인 획득! (사람 ${humanCount}인 대전)`;
+        }
+
+        const newCoins = Math.max(0, Math.round((currentAccount.coins || 0) + coinGain));
         currentAccount.rp = newRP;
+        currentAccount.coins = newCoins;
         currentAccount.games = (currentAccount.games || 0) + 1;
         if (iWon) currentAccount.wins = (currentAccount.wins || 0) + 1;
 
         db.ref(`${ACCOUNTS_PATH}/${currentAccount.uid}`).update({
           rp: newRP,
+          coins: newCoins,
           wins: currentAccount.wins,
           games: currentAccount.games,
           updatedAt: nowServer()
@@ -2674,7 +2766,7 @@
         if (newTier.min > oldTier.min) badgeMsg = `🎉 승급! ${newTier.icon} ${newTier.name}`;
         else if (newTier.min < oldTier.min) badgeMsg = `📉 강등... ${newTier.icon} ${newTier.name}`;
 
-        return { oldRP: myRP, newRP, delta, oldTier, newTier, badgeMsg };
+        return { oldRP: myRP, newRP, delta, oldTier, newTier, badgeMsg, coinGain, newCoins, coinNote };
       }
       try {
         const s = localStorage.getItem('heungstack_nick') || localStorage.getItem('heungcode_nick') || '';
@@ -3485,6 +3577,8 @@
         }
 
         // 본 경기 중 사망!
+        myMatchLines = myEngine ? myEngine.lines : 0;
+        myMatchElapsedSec = gameStartAt ? Math.floor((Date.now() - gameStartAt) / 1000) : 0;
         if (sessionKind === 'room_online' && currentRoomRef) pushMyOnlineBoardState(true);
 
         const activePs = getActivePlayers(room);
@@ -3588,6 +3682,10 @@
 
       function finishRoomBattle(winTitle, iWon, standings) {
         if (gamePhase === 'finished') return;
+        if (gamePhase === 'playing' && myEngine && !myEngine.isPractice) {
+          myMatchLines = myEngine.lines;
+          myMatchElapsedSec = gameStartAt ? Math.floor((Date.now() - gameStartAt) / 1000) : 0;
+        }
         gamePhase = 'finished';
         matchActive = false;
         postGameLocked = true;
@@ -3612,6 +3710,7 @@
               ${rpRes.newTier ? `${rpRes.newTier.icon} ${rpRes.newTier.name} (${rpRes.newRP.toLocaleString()} RP)` : rpRes.note}
             </div>
             ${rpRes.badgeMsg ? `<div style="font-size:0.84rem; font-weight:900; color:#fde047;">${rpRes.badgeMsg}</div>` : ''}
+            ${rpRes.coinNote ? `<div class="coin-gain-line">${rpRes.coinNote}</div>` : ''}
           `;
         } else {
           el.resultRpBox.classList.remove('hidden');
@@ -3759,6 +3858,8 @@
         el.boardCanvasBox.classList.remove('ko-dark');
         el.boardOverlay.classList.remove('ko-dim');
         processedEvents.clear();
+        myMatchLines = 0;
+        myMatchElapsedSec = 0;
         const players = getActivePlayers(rData);
         const actualMap = rData.actualMap || 'flat';
         const itemOn = !!rData.itemMode;
@@ -3823,13 +3924,13 @@
         const acc = snap.val();
 
         if (acc && acc.name) {
-          currentAccount = { uid: user.uid, email, name: acc.name, rp: acc.rp || 0, wins: acc.wins || 0, games: acc.games || 0, isMaster };
+          currentAccount = { uid: user.uid, email, name: acc.name, rp: acc.rp || 0, coins: acc.coins || 0, wins: acc.wins || 0, games: acc.games || 0, isMaster };
           updateAccountUI();
           showToast(`🎖️ ${acc.name}님 환영합니다! (${getTierInfo(acc.rp || 0).name})`);
         } else if (isMaster) {
           // 마스터 본인은 최초 로그인 시 초대 코드 없이 바로 0 RP 계정 생성!
           const mName = (user.displayName || '마스터').slice(0, 10);
-          const initAcc = { name: mName, email, rp: 0, wins: 0, games: 0, createdAt: nowServer(), updatedAt: nowServer() };
+          const initAcc = { name: mName, email, rp: 0, coins: 0, wins: 0, games: 0, createdAt: nowServer(), updatedAt: nowServer() };
           await db.ref(`${ACCOUNTS_PATH}/${user.uid}`).set(initAcc);
           currentAccount = { uid: user.uid, ...initAcc, isMaster: true };
           updateAccountUI();
@@ -3866,7 +3967,7 @@
 
         const uid = pendingGoogleUser.uid;
         const email = (pendingGoogleUser.email || '').toLowerCase();
-        const newAcc = { name: inv.name, email, rp: 0, wins: 0, games: 0, createdAt: nowServer(), updatedAt: nowServer() };
+        const newAcc = { name: inv.name, email, rp: 0, coins: 0, wins: 0, games: 0, createdAt: nowServer(), updatedAt: nowServer() };
         await db.ref(`${ACCOUNTS_PATH}/${uid}`).set(newAcc);
         await ref.update({ used: true, usedBy: uid, usedAt: nowServer() });
 
@@ -3898,6 +3999,71 @@
         try { await navigator.clipboard.writeText(code); showToast(`초대 코드 ${code} 복사 완료!`); } catch (_) {}
       }
 
+      function openNickChangeModal() {
+        if (!currentAccount || !db) return;
+        const coins = Math.max(0, Math.round(currentAccount.coins || 0));
+        if (currentAccount.isMaster) {
+          el.nickChangeInfo.innerHTML = `👑 <strong>마스터 권한</strong>으로 언제든 <strong>무료·무제한</strong> 닉네임 변경이 가능합니다.<br/>현재 닉네임: <strong>${currentAccount.name}</strong>`;
+          el.btnNickConfirm.disabled = false;
+          el.btnNickConfirm.textContent = '무료 변경!';
+        } else {
+          const enough = coins >= NICK_CHANGE_COST;
+          el.nickChangeInfo.innerHTML = `현재 보유: <strong style="color:var(--gold);">🪙 ${coins.toLocaleString()} 흥코인</strong><br/>닉네임 변경 비용: <strong>🪙 ${NICK_CHANGE_COST.toLocaleString()} 흥코인</strong>` +
+            (enough ? '' : `<br/><span style="color:#fb7185;">(${(NICK_CHANGE_COST - coins).toLocaleString()} 흥코인 부족 · 사람 대전에서 획득하세요!)</span>`);
+          el.btnNickConfirm.disabled = !enough;
+          el.btnNickConfirm.textContent = `🪙 ${NICK_CHANGE_COST} 변경`;
+        }
+        el.inputNewNick.value = currentAccount.name;
+        el.modalNickChange.classList.remove('hidden');
+        setTimeout(() => el.inputNewNick.focus(), 40);
+      }
+
+      async function confirmNickChange() {
+        if (!currentAccount || !db) return;
+        const newName = (el.inputNewNick.value || '').trim().slice(0, 10);
+        if (!newName) { showToast('새 닉네임을 입력해 주세요.'); return; }
+        if (newName === currentAccount.name) { showToast('현재 닉네임과 같습니다.'); return; }
+
+        const coins = Math.max(0, Math.round(currentAccount.coins || 0));
+        if (!currentAccount.isMaster && coins < NICK_CHANGE_COST) {
+          showToast(`흥코인이 부족합니다! (${NICK_CHANGE_COST} 흥코인 필요)`);
+          return;
+        }
+        const nextCoins = currentAccount.isMaster ? coins : (coins - NICK_CHANGE_COST);
+        await db.ref(`${ACCOUNTS_PATH}/${currentAccount.uid}`).update({
+          name: newName,
+          coins: nextCoins,
+          updatedAt: nowServer()
+        });
+        currentAccount.name = newName;
+        currentAccount.coins = nextCoins;
+        el.modalNickChange.classList.add('hidden');
+        updateAccountUI();
+        showToast(currentAccount.isMaster ? `👑 닉네임이 '${newName}'(으)로 변경되었습니다!` : `✏️ 닉네임 변경 완료! (-${NICK_CHANGE_COST} 흥코인)`);
+      }
+
+      async function rainCoinsToAll() {
+        if (!currentAccount || !currentAccount.isMaster || !db) return;
+        const amt = Math.max(1, Math.min(100000, Math.round(Number(el.inputAdminCoins.value) || 0)));
+        if (!amt) { showToast('지급할 흥코인 수량을 입력해 주세요.'); return; }
+        const snap = await db.ref(ACCOUNTS_PATH).once('value');
+        const raw = snap.val();
+        if (!raw) { showToast('등록된 유저가 없습니다.'); return; }
+        const updates = {};
+        let cnt = 0;
+        Object.entries(raw).forEach(([uid, u]) => {
+          updates[`${uid}/coins`] = Math.max(0, Math.round((u.coins || 0) + amt));
+          cnt++;
+        });
+        await db.ref(ACCOUNTS_PATH).update(updates);
+        if (raw[currentAccount.uid]) {
+          currentAccount.coins = updates[`${currentAccount.uid}/coins`];
+          updateAccountUI();
+        }
+        showToast(`🎁 전체 ${cnt}명에게 🪙 +${amt.toLocaleString()} 흥코인을 뿌렸습니다!`);
+        refreshAdminUserList();
+      }
+
       async function refreshAdminUserList() {
         el.adminUserList.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-sub); font-size:0.78rem;">불러오는 중...</div>`;
         const snap = await db.ref(ACCOUNTS_PATH).once('value');
@@ -3906,24 +4072,40 @@
         const entries = Object.entries(raw).sort((a, b) => (b[1].rp || 0) - (a[1].rp || 0));
         el.adminUserList.innerHTML = entries.map(([uid, u]) => {
           const t = getTierInfo(u.rp || 0);
+          const uCoins = Math.max(0, Math.round(u.coins || 0));
           return `
             <div class="admin-row">
               <div style="min-width:0;">
-                <div style="font-weight:900; display:flex; align-items:center; gap:4px;">
+                <div style="font-weight:900; display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
                   <span class="tier-badge ${t.cls}">${t.icon} ${t.name}</span>
                   <span>${u.name}</span>
                   <span style="color:var(--gold);">${t.rp} RP</span>
+                  <span style="color:#4ade80; font-size:0.7rem;">🪙${uCoins.toLocaleString()}</span>
                 </div>
-                <div style="font-size:0.65rem; color:var(--text-sub);">${u.email || ''} (${u.wins || 0}승 / ${u.games || 0}판)</div>
+                <div style="font-size:0.64rem; color:var(--text-sub);">${u.email || ''} (${u.wins || 0}승 / ${u.games || 0}판)</div>
               </div>
-              <div style="display:flex; gap:4px; flex-shrink:0;">
-                <button type="button" class="icon-btn" data-reset-rp="${uid}" style="padding:3px 6px; font-size:0.66rem;">0점</button>
-                <button type="button" class="icon-btn" data-del-acc="${uid}" style="padding:3px 6px; font-size:0.66rem; color:#fca5a5;">삭제</button>
+              <div style="display:flex; gap:3px; flex-shrink:0;">
+                <button type="button" class="icon-btn" data-give-coin="${uid}" style="padding:3px 6px; font-size:0.65rem; color:#fde047;">+코인</button>
+                <button type="button" class="icon-btn" data-reset-rp="${uid}" style="padding:3px 6px; font-size:0.65rem;">0점</button>
+                <button type="button" class="icon-btn" data-del-acc="${uid}" style="padding:3px 6px; font-size:0.65rem; color:#fca5a5;">삭제</button>
               </div>
             </div>
           `;
         }).join('');
 
+        el.adminUserList.querySelectorAll('[data-give-coin]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const uid = btn.dataset.giveCoin;
+            const amt = Math.max(1, Math.min(100000, Math.round(Number(el.inputAdminCoins.value) || 0)));
+            if (!amt) { showToast('위 입력칸에 지급할 흥코인 수량을 적어주세요.'); return; }
+            const cur = (raw[uid] && raw[uid].coins) || 0;
+            const next = Math.max(0, Math.round(cur + amt));
+            await db.ref(`${ACCOUNTS_PATH}/${uid}/coins`).set(next);
+            if (uid === currentAccount.uid) { currentAccount.coins = next; updateAccountUI(); }
+            showToast(`🪙 ${raw[uid].name}님에게 +${amt.toLocaleString()} 흥코인 지급!`);
+            refreshAdminUserList();
+          });
+        });
         el.adminUserList.querySelectorAll('[data-reset-rp]').forEach(btn => {
           btn.addEventListener('click', async () => {
             await db.ref(`${ACCOUNTS_PATH}/${btn.dataset.resetRp}/rp`).set(0);
@@ -4345,10 +4527,16 @@
       el.btnInviteSubmit.addEventListener('click', claimInviteCode);
       el.inputInviteCode.addEventListener('keydown', e => { if (e.key === 'Enter') claimInviteCode(); });
 
+      el.btnNickChange.addEventListener('click', openNickChangeModal);
+      el.btnNickCancel.addEventListener('click', () => el.modalNickChange.classList.add('hidden'));
+      el.btnNickConfirm.addEventListener('click', confirmNickChange);
+      el.inputNewNick.addEventListener('keydown', e => { if (e.key === 'Enter') confirmNickChange(); });
+
       el.btnMasterAdmin.addEventListener('click', openMasterModal);
       el.btnCloseMaster.addEventListener('click', () => el.modalMaster.classList.add('hidden'));
       el.btnAdminIssue.addEventListener('click', issueInviteCode);
       el.inputAdminNick.addEventListener('keydown', e => { if (e.key === 'Enter') issueInviteCode(); });
+      el.btnAdminRainAll.addEventListener('click', rainCoinsToAll);
 
       el.btnChatSend.addEventListener('click', () => sendChatMessage(el.chatInput, true));
       el.chatInput.addEventListener('keydown', e => {
