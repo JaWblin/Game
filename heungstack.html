@@ -1,18 +1,4 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>흥스택 - 흥수학 놀이터</title>
-  <meta name="theme-color" content="#0b1d4a" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <style>
-    :root, :root[data-theme="blue"] {
-      --bg-top: #15357a;
+
       --bg-mid: #0e2558;
       --bg-bot: #071433;
       --glow-1: rgba(56, 189, 248, 0.22);
@@ -247,7 +233,7 @@
     .seg-btn.active { background: rgba(14, 165, 233, 0.32); border-color: #38bdf8; color: #ffffff; }
     .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* ===== 통합 경기장 (좌: 3×2 넷마블 상대슬롯 / 중: 내 보드(최대화) / 우: 방·채팅 패널) ===== */
+    /* ===== 통합 경기장 (좌: 3×2  상대슬롯 / 중: 내 보드(최대화) / 우: 방·채팅 패널) ===== */
     #game-screen { gap: 5px; }
 
     .arena-viewport {
@@ -270,7 +256,7 @@
       display: inline-block; margin-left: 2px;
     }
 
-    /* 좌측: 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵/컨셉 정보 카드) */
+    /* 좌측: 식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵/컨셉 정보 카드) */
     .opponents-panel {
       flex: 1.15 1 0; max-width: 500px; min-width: 280px; min-height: 0;
       background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
@@ -646,9 +632,9 @@
     }
     .touch-controls.force-show { display: flex; }
 
-    .pad-left { display: flex; align-items: center; justify-content: center; width: 142px; height: 96px; flex-shrink: 0; }
+    .pad-left { display: flex; align-items: center; justify-content: center; width: 168px; height: 108px; flex-shrink: 0; }
     .joy-pad {
-      width: 134px; height: 94px; border-radius: 20px;
+      width: 152px; height: 96px; border-radius: 20px;
       background: radial-gradient(circle at center, rgba(29, 78, 176, 0.9), rgba(11, 29, 74, 0.96));
       border: 2px solid #60a5fa; position: relative;
       display: flex; align-items: center; justify-content: center; touch-action: none;
@@ -664,18 +650,57 @@
     .joy-arrows .jr { right: 6px; top: 50%; transform: translateY(-50%); }
     .joy-arrows .jd { bottom: 3px; left: 50%; transform: translateX(-50%); }
 
-    /* 기본 십자키 (+ 모양: 위=회전, 왼/아래/오른=롱프레스 이동) */
+    /* 왼손 3방향 키패드 (◀ / ▼ / ▶ 전용, 위 제거 · 롱프레스 연속 이동) */
     .dpad-grid {
       display: grid;
-      grid-template-columns: repeat(3, 46px);
-      grid-template-rows: repeat(2, 46px);
-      gap: 4px;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: 68px;
+      gap: 5px;
     }
-    .dpad-spacer { pointer-events: none; }
 
+    /* 오른손 4방향 액션 조이패드 (▲회전 · ▶역회전 · ◀홀드 · ▼드롭) */
     .pad-right {
-      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, 46px);
-      gap: 6px; flex: 1; max-width: 196px;
+      display: flex; align-items: center; justify-content: center;
+      flex: 0 0 auto; width: 132px; height: 118px;
+    }
+    .action-joy-pad {
+      width: 122px; height: 116px; border-radius: 26px;
+      background: radial-gradient(circle at center, rgba(30, 64, 155, 0.92), rgba(9, 23, 62, 0.97));
+      border: 2px solid #60a5fa; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48), inset 0 0 16px rgba(56, 189, 248, 0.16);
+    }
+    :root[data-theme="white"] .action-joy-pad {
+      background: radial-gradient(circle at center, #ffffff, #cbd5e1);
+      border-color: #0284c7;
+    }
+    .act-joy-knob {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 62%, #b45309);
+      border: 2px solid rgba(255,255,255,0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55); pointer-events: none;
+      transition: transform 0.06s ease-out; z-index: 2;
+    }
+    .act-joy-labels {
+      position: absolute; inset: 4px; pointer-events: none;
+      font-size: 0.6rem; font-weight: 900; color: rgba(224, 242, 254, 0.88);
+    }
+    :root[data-theme="white"] .act-joy-labels { color: #0f172a; }
+    .act-joy-labels span {
+      position: absolute; padding: 1px 4px; border-radius: 5px;
+      transition: color 0.08s ease, background 0.08s ease, transform 0.08s ease;
+    }
+    .act-joy-labels .aj-u { top: 2px; left: 50%; transform: translateX(-50%); color: #7dd3fc; }
+    .act-joy-labels .aj-d { bottom: 2px; left: 50%; transform: translateX(-50%); color: #fda4af; }
+    .act-joy-labels .aj-l { left: 2px; top: 50%; transform: translateY(-50%); color: #fde047; }
+    .act-joy-labels .aj-r { right: 2px; top: 50%; transform: translateY(-50%); color: #c4b5fd; }
+    :root[data-theme="white"] .act-joy-labels .aj-u { color: #0284c7; }
+    :root[data-theme="white"] .act-joy-labels .aj-d { color: #e11d48; }
+    :root[data-theme="white"] .act-joy-labels .aj-l { color: #b45309; }
+    :root[data-theme="white"] .act-joy-labels .aj-r { color: #7c3aed; }
+    .act-joy-labels span.lit {
+      background: rgba(253, 224, 71, 0.95); color: #0f172a !important;
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.85);
     }
     .ctrl-btn {
       border: 1.5px solid rgba(147, 197, 253, 0.42); background: rgba(16, 40, 96, 0.94);
@@ -774,11 +799,13 @@
     body[data-layout="mob-landscape"] .touch-controls.force-hide { display: none; }
     body[data-layout="mob-landscape"] .pad-left,
     body[data-layout="mob-landscape"] .pad-right { pointer-events: auto; }
-    body[data-layout="mob-landscape"] .pad-right { max-width: 146px; gap: 5px; }
-    body[data-layout="mob-landscape"] .dpad-grid { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 3px; }
+    body[data-layout="mob-landscape"] .pad-left { width: 146px; height: 86px; }
+    body[data-layout="mob-landscape"] .pad-right { width: 118px; height: 112px; }
+    body[data-layout="mob-landscape"] .action-joy-pad { width: 112px; height: 108px; }
+    body[data-layout="mob-landscape"] .dpad-grid { grid-template-columns: repeat(3, 45px); grid-template-rows: 58px; gap: 3px; }
 
 
-    /* ===== 티어 배지 & 확대된 상대 이름표(넷마블식 2단) ===== */
+    /* ===== 티어 배지 & 확대된 상대 이름표(식 2단) ===== */
     .tier-badge {
       display: inline-flex; align-items: center; gap: 2px;
       font-size: 0.6rem; font-weight: 900; padding: 1px 5px; border-radius: 5px;
@@ -935,6 +962,95 @@
     body[data-layout="mob-portrait"] .b99-hud-bar { padding: 3px 6px; gap: 4px; }
     body[data-layout="mob-portrait"] .b99-tbtn { padding: 3px 6px; font-size: 0.64rem; }
 
+
+    /* ===== 흥스택 99 마스터 중계·관전 대시보드 ===== */
+    .b99-spec-wrap {
+      width: 100%; height: 100%; display: flex; gap: 8px; min-height: 0; overflow: hidden;
+    }
+    .b99-spec-main {
+      flex: 1 1 0; min-width: 0; min-height: 0;
+      display: flex; flex-direction: column; gap: 7px; overflow: hidden;
+    }
+    .b99-spec-section {
+      background: var(--panel); border: 1.5px solid var(--border); border-radius: 13px;
+      padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; min-height: 0; overflow: hidden;
+    }
+    .b99-spec-section.humans-sec { flex: 1.25 1 0; border-color: rgba(250, 204, 21, 0.65); }
+    .b99-spec-section.bots-sec   { flex: 0.95 1 0; }
+    .b99-spec-sec-hdr {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.78rem; font-weight: 900; color: var(--gold);
+    }
+    .b99-spec-humans-grid {
+      flex: 1 1 0; min-height: 0; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-auto-rows: 78px; gap: 6px; align-content: start;
+    }
+    .b99-spec-hcard {
+      position: relative; background: var(--board-bg);
+      border: 2px solid rgba(250, 204, 21, 0.75); border-radius: 9px;
+      overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 4px 5px;
+    }
+    .b99-spec-hcard.ko { opacity: 0.42; border-color: #64748b; }
+    .b99-spec-hcard.win { border-color: #fde047; box-shadow: 0 0 14px rgba(253, 224, 71, 0.8); }
+    .b99-spec-hcard .h-fill {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.55), rgba(37, 99, 235, 0.78));
+      transition: height 0.22s linear; pointer-events: none;
+    }
+    .b99-spec-hcard.warn .h-fill { background: linear-gradient(180deg, rgba(250, 204, 21, 0.62), rgba(234, 88, 12, 0.82)); }
+    .b99-spec-hcard.crit .h-fill { background: linear-gradient(180deg, rgba(251, 113, 133, 0.7), rgba(220, 38, 38, 0.88)); }
+    .b99-spec-hcard .h-top {
+      position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      margin-bottom: auto;
+    }
+    .b99-spec-hcard .h-num {
+      background: #fde047; color: #0f172a; font-size: 0.64rem; font-weight: 900;
+      padding: 0 5px; border-radius: 4px; flex-shrink: 0;
+    }
+    .b99-spec-hcard .h-ko-tag {
+      font-size: 0.62rem; font-weight: 900; color: #fda4af;
+      background: rgba(15, 23, 42, 0.85); padding: 0 4px; border-radius: 4px;
+    }
+    .b99-spec-hcard .h-name {
+      position: relative; z-index: 2; font-size: 0.78rem; font-weight: 900; color: #ffffff;
+      text-shadow: 0 1px 4px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .b99-spec-hcard .h-sub {
+      position: relative; z-index: 2; font-size: 0.6rem; font-weight: 800; color: #bae6fd;
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      text-shadow: 0 1px 3px #000;
+    }
+
+    .b99-spec-bots-grid {
+      flex: 1 1 0; min-height: 0; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      grid-auto-rows: 34px; gap: 3px; align-content: start;
+    }
+    .b99-spec-sidebar {
+      width: 270px; flex: 0 0 auto; min-height: 0;
+      background: var(--panel); border: 1.5px solid var(--border); border-radius: 13px;
+      padding: 8px; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+    }
+    .b99-spec-ranklist {
+      flex: 1.2 1 0; min-height: 0; overflow-y: auto;
+      background: var(--panel-dark); border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 9px; padding: 5px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .b99-spec-rrow {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      font-size: 0.73rem; font-weight: 800; padding: 4px 6px; border-radius: 6px;
+      background: rgba(30, 58, 138, 0.28);
+    }
+    .b99-spec-rrow.ko { opacity: 0.55; background: rgba(15, 23, 42, 0.5); }
+    .b99-spec-feed {
+      flex: 0.8 1 0; min-height: 0; overflow-y: auto;
+      background: var(--panel-dark); border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 9px; padding: 5px; display: flex; flex-direction: column; gap: 3px;
+      font-size: 0.69rem;
+    }
+
     /* ===== 모달 ===== */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(3, 10, 28, 0.78); backdrop-filter: blur(4px);
@@ -981,7 +1097,7 @@
         <a href="./index.html" class="icon-btn">🏠 놀이터</a>
         <div class="top-bar-right">
           <span id="net-status" class="net-pill">🟢 온라인</span>
-          <button type="button" class="icon-btn" id="btn-rot-home" title="회전 방식 (SRS / 넷마블 클래식)">🔄 SRS</button>
+          <button type="button" class="icon-btn" id="btn-rot-home" title="회전 방식 (SRS /  클래식)">🔄 SRS</button>
           <button type="button" class="icon-btn" id="btn-theme-home" title="배경 테마 전환">🔵 블루</button>
           <button type="button" class="icon-btn" id="btn-fs-home" title="전체화면 (F)">⛶ 전체화면</button>
           <button type="button" class="icon-btn active" id="btn-bgm-home">🎵 BGM</button>
@@ -1068,11 +1184,11 @@
       <div class="top-bar">
         <span class="mode-pill" id="game-mode-pill">🧱 흥스택</span>
         <div class="top-bar-right">
-          <button type="button" class="icon-btn" id="btn-rot-game" title="회전 방식 (SRS / 넷마블 클래식)">🔄 SRS</button>
+          <button type="button" class="icon-btn" id="btn-rot-game" title="회전 방식 (SRS /  클래식)">🔄 SRS</button>
           <button type="button" class="icon-btn" id="btn-theme-game" title="배경 테마 전환">🔵</button>
           <button type="button" class="icon-btn hidden" id="btn-mob-chat" title="채팅창 열기">💬<span class="unread-dot hidden" id="chat-unread-dot"></span></button>
           <button type="button" class="icon-btn" id="btn-fs-game" title="전체화면 (F)">⛶</button>
-          <button type="button" class="icon-btn" id="btn-pad-mode">➕ 십자키</button>
+          <button type="button" class="icon-btn" id="btn-pad-mode">◀▼▶ 키패드</button>
           <button type="button" class="icon-btn" id="btn-toggle-touch">📱 패드</button>
           <button type="button" class="icon-btn active" id="btn-bgm-game">🎵</button>
           <button type="button" class="icon-btn active" id="btn-sfx-game">🔊</button>
@@ -1126,10 +1242,38 @@
 
       <div class="arena-viewport" id="arena-viewport">
       <div class="arena-wrap" id="arena-wrap">
+        <!-- 흥스택 99 마스터 전용 PC 중계·관전 대시보드 -->
+        <div class="b99-spec-wrap hidden" id="b99-spec-wrap">
+          <div class="b99-spec-main">
+            <div class="b99-spec-section humans-sec">
+              <div class="b99-spec-sec-hdr">
+                <span>🎓 실제 참가 유저 (앞번호 1번~)</span>
+                <span id="b99-spec-human-summary" style="color:var(--text-sub); font-size:0.72rem;">대기 중</span>
+              </div>
+              <div class="b99-spec-humans-grid" id="b99-spec-humans-grid"></div>
+            </div>
+            <div class="b99-spec-section bots-sec">
+              <div class="b99-spec-sec-hdr">
+                <span style="color:var(--lbl-color);">🤖 AI 봇 현황 (부족 인원 자동 투입)</span>
+                <span id="b99-spec-bot-summary" style="color:var(--text-sub); font-size:0.72rem;">-</span>
+              </div>
+              <div class="b99-spec-bots-grid" id="b99-spec-bots-grid"></div>
+            </div>
+          </div>
+          <div class="b99-spec-sidebar">
+            <div style="font-size:0.8rem; font-weight:900; color:var(--gold); text-align:center;">🎙️ 마스터 실시간 중계판</div>
+            <div style="font-size:0.7rem; color:var(--text-sub); text-align:center;" id="b99-spec-status-line">마스터는 관전 모드로 참여합니다 (99인 미포함)</div>
+            <div style="font-size:0.72rem; font-weight:900; color:var(--lbl-color);">🏆 실제 유저 실시간 순위</div>
+            <div class="b99-spec-ranklist" id="b99-spec-ranklist"></div>
+            <div style="font-size:0.72rem; font-weight:900; color:var(--lbl-color);">📢 중계 로그</div>
+            <div class="b99-spec-feed" id="b99-spec-feed"></div>
+          </div>
+        </div>
+
         <!-- 흥스택 99 좌측 49인 미니보드 -->
         <div class="b99-side-panel hidden" id="b99-left-panel"><div class="b99-grid" id="b99-grid-left"></div></div>
 
-        <!-- 좌측: 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) -->
+        <!-- 좌측: 식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) -->
         <div class="opponents-panel" id="opponents-panel">
           <div class="opp-grid" id="opp-grid"></div>
         </div>
@@ -1235,7 +1379,7 @@
       </div>
 
       </div>
-      <!-- 모바일 터치 컨트롤러 (기본 십자키 ▲=회전/◀▼▶ + 우측 홀드/역회전/하드드롭) -->
+      <!-- 모바일 터치 컨트롤러 (좌: ◀▼▶ 3방향 키패드 / 우: 4방향 액션 조이패드 ▲회전 ▶역회전 ◀홀드 ▼드롭) -->
       <div class="touch-controls" id="touch-controls">
         <div class="pad-left">
           <div class="joy-pad hidden" id="joy-pad">
@@ -1243,18 +1387,21 @@
             <div class="joy-knob" id="joy-knob"></div>
           </div>
           <div class="dpad-grid" id="dpad-grid">
-            <span class="dpad-spacer"></span>
-            <button type="button" class="ctrl-btn rot-btn" data-act="cw" title="회전">▲<small>회전</small></button>
-            <span class="dpad-spacer"></span>
             <button type="button" class="ctrl-btn" data-act="left" data-hold-dir="left">◀</button>
             <button type="button" class="ctrl-btn" data-act="down" data-hold-dir="down">▼</button>
             <button type="button" class="ctrl-btn" data-act="right" data-hold-dir="right">▶</button>
           </div>
         </div>
         <div class="pad-right">
-          <button type="button" class="ctrl-btn" data-act="hold">📦 홀드<small>C / Shift</small></button>
-          <button type="button" class="ctrl-btn rot-btn" data-act="ccw">↺ 역회전<small>Z / Ctrl</small></button>
-          <button type="button" class="ctrl-btn drop-btn" data-act="hard" style="grid-column: span 2;">⏬ 하드드롭<small>Space</small></button>
+          <div class="action-joy-pad" id="act-joy-pad" title="▲회전 · ▶역회전 · ◀홀드 · ▼드롭">
+            <div class="act-joy-labels">
+              <span class="aj-u" id="aj-lbl-u">▲회전</span>
+              <span class="aj-r" id="aj-lbl-r">역회전▶</span>
+              <span class="aj-l" id="aj-lbl-l">◀홀드</span>
+              <span class="aj-d" id="aj-lbl-d">▼드롭</span>
+            </div>
+            <div class="act-joy-knob" id="act-joy-knob"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -1425,7 +1572,8 @@
       // [설정] Firebase 콘솔(프로젝트 설정 > 웹 앱)의 apiKey와 마스터 구글 이메일을 넣어주세요.
       // =========================================================================
       const FIREBASE_CONFIG = {
-        apiKey: 'AIzaSyDmuwESrTchaMUM_hXn_qjwZdwteOpDeRY',
+        apiKey: 'AIzaSyDmuwESrTchaMUM_hXn_qjwZdwteOpDeRY
+',
         authDomain: 'jawblin.firebaseapp.com',
         databaseURL: 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app',
         projectId: 'jawblin'
@@ -1524,7 +1672,7 @@
         };
       }
 
-      // ===== 회전 방식 (SRS 4방향 vs 넷마블 클래식 2방향) =====
+      // ===== 회전 방식 (SRS 4방향 vs  클래식 2방향) =====
       let rotMode = 'srs';
       try {
         const sr = localStorage.getItem('heungstack_rot');
@@ -1942,7 +2090,7 @@
         rotate(dir) {
           if (!this.alive || !this.cur) return false;
           const from = this.cur.rot;
-          // 클래식(넷마블식) 모드: 하늘(I=1), 초록(S=4), 빨강(Z=5)은 가로(0)↔세로(1) 2방향 고정!
+          // 클래식(식) 모드: 하늘(I=1), 초록(S=4), 빨강(Z=5)은 가로(0)↔세로(1) 2방향 고정!
           if (!this.isBot && rotMode === 'classic' && (this.cur.type === 1 || this.cur.type === 4 || this.cur.type === 5)) {
             const to = (from % 2 === 0) ? 1 : 0;
             const kicks = [[0,0], [-1,0], [1,0], [0,-1], [-2,0], [2,0]];
@@ -2580,6 +2728,12 @@
         joyPad: document.getElementById('joy-pad'),
         joyKnob: document.getElementById('joy-knob'),
         dpadGrid: document.getElementById('dpad-grid'),
+        actJoyPad: document.getElementById('act-joy-pad'),
+        actJoyKnob: document.getElementById('act-joy-knob'),
+        ajLblU: document.getElementById('aj-lbl-u'),
+        ajLblD: document.getElementById('aj-lbl-d'),
+        ajLblL: document.getElementById('aj-lbl-l'),
+        ajLblR: document.getElementById('aj-lbl-r'),
         modalBotSlot: document.getElementById('modal-bot-slot'),
         botSlotTitle: document.getElementById('bot-slot-title'),
         homeB99Card: document.getElementById('home-b99-card'),
@@ -2598,6 +2752,14 @@
         b99RightPanel: document.getElementById('b99-right-panel'),
         b99GridLeft: document.getElementById('b99-grid-left'),
         b99GridRight: document.getElementById('b99-grid-right'),
+        b99SpecWrap: document.getElementById('b99-spec-wrap'),
+        b99SpecHumanSummary: document.getElementById('b99-spec-human-summary'),
+        b99SpecHumansGrid: document.getElementById('b99-spec-humans-grid'),
+        b99SpecBotSummary: document.getElementById('b99-spec-bot-summary'),
+        b99SpecBotsGrid: document.getElementById('b99-spec-bots-grid'),
+        b99SpecStatusLine: document.getElementById('b99-spec-status-line'),
+        b99SpecRanklist: document.getElementById('b99-spec-ranklist'),
+        b99SpecFeed: document.getElementById('b99-spec-feed'),
         botModalTier: document.getElementById('bot-modal-tier'),
         botModalDivWrap: document.getElementById('bot-modal-div-wrap'),
         botModalDiv: document.getElementById('bot-modal-div'),
@@ -3177,16 +3339,24 @@
       function renderRoomPanels() {
         const isSolo = (sessionKind === 'solo');
         const is99 = (sessionKind === 'battle99');
+        const is99Spec = (is99 && isB99Spectator());
         el.b99HudBar.classList.toggle('hidden', !is99);
-        el.b99LeftPanel.classList.toggle('hidden', !is99);
-        el.b99RightPanel.classList.toggle('hidden', !is99);
+        el.b99SpecWrap.classList.toggle('hidden', !is99Spec);
+        el.myStageFrame.classList.toggle('hidden', is99Spec);
+        el.b99LeftPanel.classList.toggle('hidden', !is99 || is99Spec);
+        el.b99RightPanel.classList.toggle('hidden', !is99 || is99Spec);
+        el.b99TargetGroup.classList.toggle('hidden', is99Spec);
+        el.b99KoPill.classList.toggle('hidden', is99Spec);
+        el.touchControls.classList.toggle('hidden', is99Spec);
         el.opponentsPanel.classList.toggle('hidden', isSolo || is99);
         el.roomPanel.classList.toggle('hidden', isSolo || is99);
         el.mobileWaitBar.classList.toggle('playing-hide', isSolo || is99 || isRoomPlaying());
         if (is99) {
-          const myMeta = getMyAccountMeta();
-          const myTierTxt = myMeta.isGuest ? '비로그인' : `${getTierInfo(myMeta.rp).icon}${getTierInfo(myMeta.rp).name} ${myMeta.rp}RP`;
-          el.mySlotBanner.innerHTML = `<div>🔥 ${myMeta.name}</div><div style="font-size:0.62rem; opacity:0.9;">${myTierTxt}</div>`;
+          if (!is99Spec) {
+            const myMeta = getMyAccountMeta();
+            const myTierTxt = myMeta.isGuest ? '비로그인' : `${getTierInfo(myMeta.rp).icon}${getTierInfo(myMeta.rp).name} ${myMeta.rp}RP`;
+            el.mySlotBanner.innerHTML = `<div>🔥 ${myMeta.name}</div><div style="font-size:0.62rem; opacity:0.9;">${myTierTxt}</div>`;
+          }
           el.itemDock.classList.add('hidden');
           fitMainCanvas();
           return;
@@ -3247,7 +3417,7 @@
         el.pcBtnStart.textContent = playing ? '🔥 경기 진행 중' : (isHost ? '🚀 Start! [F2]' : '⏳ 방장 대기');
         el.mobBtnStart.textContent = playing ? '🔥 진행중' : '🚀 시작';
 
-        // ===== 좌측 넷마블식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) =====
+        // ===== 좌측 식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) =====
         oppCanvases = {};
         el.oppGrid.innerHTML = '';
         const previewMap = (!playing && room.mapKey !== 'random') ? buildMapBoard(room.mapKey || 'flat', !!room.itemMode, false) : null;
@@ -4049,7 +4219,11 @@
       }
 
 
-      /* ================= 🔥 흥스택 99 (전교생 배틀로얄 모드) ================= */
+      /* ================= 🔥 흥스택 99 (전교생 배틀로얄 + 마스터 관전·중계 모드) ================= */
+      let b99SpecHumanEls = {};
+      let b99SpecBotEls = {};
+      let b99SpecAnnounced = new Set();
+
       function seededRand(seed) {
         let s = (seed >>> 0) || 123456789;
         return () => {
@@ -4062,6 +4236,11 @@
         return !!(currentAccount && currentAccount.isMaster) || (b99State && b99State.hostId === myId);
       }
 
+      // 마스터는 99인 모드에서 플레이어 대신 PC 중계·관전 모드로 참여!
+      function isB99Spectator() {
+        return !!(currentAccount && currentAccount.isMaster);
+      }
+
       function getB99KoMult(kos) {
         if (kos >= 30) return 2.0;
         if (kos >= 14) return 1.75;
@@ -4072,9 +4251,19 @@
 
       function getB99AliveCount() {
         if (sessionKind !== 'battle99') return 0;
-        let cnt = (myEngine && myEngine.alive && gamePhase === 'playing') ? 1 : 0;
+        let cnt = (!isB99Spectator() && myEngine && myEngine.alive && gamePhase === 'playing') ? 1 : 0;
         b99Opponents.forEach(o => { if (o.alive) cnt++; });
         return cnt;
+      }
+
+      function addB99SpecLog(msg, cls = '') {
+        if (!el.b99SpecFeed) return;
+        const div = document.createElement('div');
+        div.className = `feed-line ${cls}`;
+        div.textContent = msg;
+        el.b99SpecFeed.appendChild(div);
+        while (el.b99SpecFeed.children.length > 40) el.b99SpecFeed.firstChild.remove();
+        el.b99SpecFeed.scrollTop = el.b99SpecFeed.scrollHeight;
       }
 
       function refreshHomeB99Card() {
@@ -4086,10 +4275,10 @@
         if (isOpen) {
           const pCount = b99State.players ? Object.keys(b99State.players).length : 0;
           el.homeB99Status.textContent = b99State.status === 'waiting'
-            ? `🟢 소집 중! (현재 ${pCount}명 입장)`
-            : `🔥 경기 진행 중 (${pCount}명 참가)`;
+            ? `🟢 소집 중! (실제 유저 ${pCount}명 입장)`
+            : `🔥 경기 진행 중 (실제 유저 ${pCount}명 참가)`;
         } else {
-          el.homeB99Status.textContent = '마스터 전용 오픈';
+          el.homeB99Status.textContent = '마스터 전용 오픈 (관전·중계)';
         }
       }
 
@@ -4108,8 +4297,8 @@
             return;
           }
 
-          // 마스터가 99 방을 열면 방 번호 없이 전교생 강제 자동 입장!
-          if (data.status === 'waiting' && sessionKind !== 'battle99' && data.sessionId !== b99DismissedSession) {
+          // 마스터가 99 방을 열면 방 번호 없이 전교생 강제 자동 입장! (마스터 본인은 버튼으로 입장)
+          if (data.status === 'waiting' && sessionKind !== 'battle99' && data.sessionId !== b99DismissedSession && !isB99Spectator()) {
             joinBattle99(true);
             return;
           }
@@ -4128,7 +4317,6 @@
         const sessionId = Date.now();
         b99DismissedSession = 0;
         if (!db) {
-          // 오프라인 테스트 모드
           b99State = { status: 'waiting', sessionId, hostId: myId, players: {} };
           joinBattle99(false);
           return;
@@ -4144,7 +4332,7 @@
           attacks: null
         });
         joinBattle99(false);
-        showToast('🔥 흥스택 99 오픈! 접속 중인 모든 학생이 자동 소집됩니다.');
+        showToast('👑 흥스택 99 중계방 오픈! 접속 중인 모든 학생이 자동 소집됩니다.');
       }
 
       function joinBattle99(isAuto = false) {
@@ -4163,17 +4351,23 @@
         b99LastMatchSeed = 0;
         myMatchLines = 0;
         myMatchElapsedSec = 0;
+        b99SpecAnnounced.clear();
 
+        const isSpec = isB99Spectator();
         const meta = getMyAccountMeta();
-        myEngine = new StackEngine({ id: myId, name: meta.name, isPractice: true, mapKey: 'flat' });
-        el.gameModePill.textContent = '🔥 흥스택 99 · 전교생 배틀로얄';
+        myEngine = isSpec ? null : new StackEngine({ id: myId, name: meta.name, isPractice: true, mapKey: 'flat' });
+        el.gameModePill.textContent = isSpec ? '👑 흥스택 99 · 마스터 중계 관전' : '🔥 흥스택 99 · 전교생 배틀로얄';
         el.b99MasterCtrls.classList.toggle('hidden', !isB99Host());
 
-        if (db) {
+        if (isSpec) {
+          el.b99SpecFeed.innerHTML = '';
+          addB99SpecLog('👑 마스터 관전·중계 모드로 입장했습니다.', 'sys');
+          addB99SpecLog('실제 참가 유저는 1번부터 앞번호에 자동 정렬됩니다.', 'good');
+        } else if (db) {
           const pRef = db.ref(`${B99_PATH}/players/${myId}`);
           pRef.set({
             id: myId, name: meta.name, rp: meta.rp, isGuest: meta.isGuest,
-            h: 0, alive: true, kos: 0, targetId: '', updatedAt: nowServer()
+            h: 0, alive: true, kos: 0, koRank: 0, targetId: '', joinedAt: nowServer(), updatedAt: nowServer()
           }).catch(() => {});
           pRef.onDisconnect().remove();
 
@@ -4194,33 +4388,39 @@
         buildB99OpponentRoster(b99State || { players: {} }, 12345);
         renderRoomPanels();
         showScreen('game');
-        el.boardOverlay.classList.remove('ko-dim');
-        el.boardOverlay.innerHTML = `<div class="wait-hint-box">🔥 <strong>흥스택 99 대기실</strong>에 입장했습니다!<br/>마스터가 시작하면 부족한 인원만큼 봇이 자동 투입됩니다.<br/>대기 중 <strong>Space</strong>로 손풀기 가능!</div>`;
+        if (!isSpec) {
+          el.boardOverlay.classList.remove('ko-dim');
+          el.boardOverlay.innerHTML = `<div class="wait-hint-box">🔥 <strong>흥스택 99 대기실</strong>에 입장했습니다!<br/>마스터가 시작하면 부족한 인원만큼 봇이 자동 투입됩니다.<br/>대기 중 <strong>Space</strong>로 손풀기 가능!</div>`;
+        }
         updateB99Hud();
         setTimeout(() => { fitMainCanvas(); startLoop(); }, 40);
         if (isAuto) showToast('🔥 마스터가 흥스택 99를 열었습니다! 자동 입장 완료!');
       }
 
+      // ===== 실제 유저를 항상 앞번호(1번~N번)로 고정 배치 + 부족 인원만 봇으로 뒤에 채우기! =====
       function buildB99OpponentRoster(data, seed) {
         const rand = seededRand(seed);
-        const humans = Object.values((data && data.players) || {}).filter(p => p && p.id && p.id !== myId);
-        const roster = [];
+        const isSpec = isB99Spectator();
+        const totalSlots = isSpec ? 99 : 98;
+        const rawHumans = Object.values((data && data.players) || {}).filter(p => p && p.id && (isSpec || p.id !== myId));
+        // 입장 순서(joinedAt) → 이름순으로 고정 정렬해 번호가 흔들리지 않게 유지
+        rawHumans.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0) || String(a.name || '').localeCompare(String(b.name || '')));
 
-        humans.slice(0, 98).forEach(h => {
-          roster.push({
-            id: h.id, name: h.name || '유저', rp: h.rp, isGuest: !!h.isGuest,
-            isBot: false, h: Number(h.h) || 0, alive: h.alive !== false,
-            kos: Number(h.kos) || 0, targetId: h.targetId || ''
-          });
-        });
+        const humanRoster = rawHumans.slice(0, totalSlots).map((h, idx) => ({
+          slotNum: idx + 1,
+          id: h.id, name: h.name || '유저', rp: h.rp, isGuest: !!h.isGuest,
+          isBot: false, h: Number(h.h) || 0, alive: h.alive !== false,
+          kos: Number(h.kos) || 0, koRank: Number(h.koRank) || 0, targetId: h.targetId || ''
+        }));
 
         // 부족한 인원은 꼴등 방지 비율(아이언40% / 브론즈·실버35% / 골드·플래20% / 다이아·마스터5%)로 자동 채우기!
-        const needBots = Math.max(0, 98 - roster.length);
+        const needBots = Math.max(0, totalSlots - humanRoster.length);
         const ironPool = ['iron_4','iron_4','iron_3','iron_2'];
         const midLowPool = ['bronze_4','bronze_3','bronze_2','bronze_1','silver_4','silver_3','silver_2','silver_1'];
         const midHighPool = ['gold_4','gold_3','gold_2','gold_1','platinum_4','platinum_2'];
         const bossPool = ['diamond_4','diamond_2','master'];
 
+        const botRoster = [];
         for (let i = 0; i < needBots; i++) {
           const r = rand();
           let bKey = 'iron_4';
@@ -4229,20 +4429,24 @@
           else if (r < 0.95) bKey = midHighPool[Math.floor(rand() * midHighPool.length)];
           else bKey = bossPool[Math.floor(rand() * bossPool.length)];
           const spec = getBotSpec(bKey);
-          roster.push({
+          botRoster.push({
+            slotNum: 0,
             id: `b99_bot_${i}`, name: `${spec.icon}${spec.label.replace(' 봇','')}`,
             rp: spec.rp, isGuest: false, isBot: true, botKey: bKey,
-            h: 0, alive: true, kos: 0, targetId: '', accMs: rand() * 800
+            h: 0, alive: true, kos: 0, koRank: 0, targetId: '', accMs: rand() * 800
           });
         }
 
-        // 결정론적 셔플로 좌우 49칸에 골고루 배치
-        for (let i = roster.length - 1; i > 0; i--) {
+        // 봇들만 셔플하고 실제 유저는 항상 앞번호에 고정!
+        for (let i = botRoster.length - 1; i > 0; i--) {
           const j = Math.floor(rand() * (i + 1));
-          [roster[i], roster[j]] = [roster[j], roster[i]];
+          [botRoster[i], botRoster[j]] = [botRoster[j], botRoster[i]];
         }
-        b99Opponents = roster;
-        renderB99GridSkeleton();
+        botRoster.forEach((b, idx) => { b.slotNum = humanRoster.length + idx + 1; });
+
+        b99Opponents = [...humanRoster, ...botRoster];
+        if (isSpec) renderB99SpecSkeleton();
+        else renderB99GridSkeleton();
       }
 
       function renderB99GridSkeleton() {
@@ -4252,7 +4456,8 @@
         b99Opponents.forEach((o, idx) => {
           const cell = document.createElement('div');
           cell.className = 'b99-cell' + (o.isBot ? '' : ' human');
-          cell.innerHTML = `<div class="b99-fill"></div><div class="b99-tag">${o.name}</div><div class="b99-ko-x hidden">✕</div>`;
+          const lbl = o.isBot ? o.name : `${o.slotNum}.${o.name}`;
+          cell.innerHTML = `<div class="b99-fill"></div><div class="b99-tag">${lbl}</div><div class="b99-ko-x hidden">✕</div>`;
           (idx < 49 ? el.b99GridLeft : el.b99GridRight).appendChild(cell);
           b99CellEls[o.id] = {
             el: cell,
@@ -4262,11 +4467,70 @@
         });
       }
 
+      function renderB99SpecSkeleton() {
+        b99SpecHumanEls = {};
+        b99SpecBotEls = {};
+        el.b99SpecHumansGrid.innerHTML = '';
+        el.b99SpecBotsGrid.innerHTML = '';
+
+        const humans = b99Opponents.filter(o => !o.isBot);
+        const bots = b99Opponents.filter(o => o.isBot);
+
+        if (humans.length === 0) {
+          el.b99SpecHumansGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:26px; color:var(--text-sub); font-size:0.84rem; font-weight:800;">⏳ 학생들의 입장을 기다리는 중... (입장 즉시 1번부터 자동 표시됩니다)</div>`;
+        } else {
+          humans.forEach(h => {
+            const t = (!h.isGuest && h.rp !== null && h.rp !== undefined) ? getTierInfo(h.rp) : null;
+            const tierTxt = t ? `${t.icon}${t.name}` : '게스트';
+            const card = document.createElement('div');
+            card.className = 'b99-spec-hcard';
+            card.innerHTML = `
+              <div class="h-fill"></div>
+              <div class="h-top">
+                <span class="h-num">${h.slotNum}번</span>
+                <span class="h-ko-tag">생존</span>
+              </div>
+              <div class="h-name">${h.name}</div>
+              <div class="h-sub"><span>${tierTxt}</span><span class="h-kos">💀0</span></div>
+            `;
+            el.b99SpecHumansGrid.appendChild(card);
+            b99SpecHumanEls[h.id] = {
+              el: card,
+              fill: card.querySelector('.h-fill'),
+              statusTag: card.querySelector('.h-ko-tag'),
+              kosEl: card.querySelector('.h-kos')
+            };
+          });
+        }
+
+        bots.forEach(b => {
+          const cell = document.createElement('div');
+          cell.className = 'b99-cell';
+          cell.innerHTML = `<div class="b99-fill"></div><div class="b99-tag">${b.slotNum}.${b.name}</div><div class="b99-ko-x hidden">✕</div>`;
+          el.b99SpecBotsGrid.appendChild(cell);
+          b99SpecBotEls[b.id] = {
+            el: cell,
+            fill: cell.querySelector('.b99-fill'),
+            koX: cell.querySelector('.b99-ko-x')
+          };
+        });
+        updateB99SpecVisuals();
+      }
+
       function syncBattle99State(data) {
+        const isSpec = isB99Spectator();
         el.b99MasterCtrls.classList.toggle('hidden', !isB99Host());
         const humanList = Object.values(data.players || {}).filter(p => p && p.id);
-        el.b99HumanCount.textContent = `사람 ${humanList.length}명 (봇 ${Math.max(0, 99 - humanList.length)}명)`;
-        el.btnB99Start.disabled = (data.status === 'playing');
+        el.b99HumanCount.textContent = `실제 유저 ${humanList.length}명 (봇 ${Math.max(0, 99 - humanList.length)}명)`;
+        el.btnB99Start.disabled = (data.status === 'playing' && !b99MatchEnded);
+
+        if (data.status === 'waiting') {
+          // 대기 중 새 학생이 들어올 때마다 앞번호 목록 즉시 갱신!
+          buildB99OpponentRoster(data, 12345);
+          if (isSpec) el.b99SpecStatusLine.textContent = `⏳ 대기 중 · 실제 유저 ${humanList.length}명 소집 완료 (F2로 시작)`;
+          updateB99Hud();
+          return;
+        }
 
         if (data.status === 'playing' && data.matchSeed && data.matchSeed !== b99LastMatchSeed) {
           b99LastMatchSeed = data.matchSeed;
@@ -4274,19 +4538,26 @@
           return;
         }
 
-        // 진행 중 사람 플레이어 높이·생존 동기화
+        // 진행 중 사람 플레이어 높이·생존·탈락 등수 실시간 동기화
         if (data.players) {
           b99Opponents.forEach(o => {
             if (o.isBot) return;
             const live = data.players[o.id];
             if (!live) { o.alive = false; return; }
+            const wasAlive = o.alive;
             o.h = Number(live.h) || 0;
             o.alive = live.alive !== false;
             o.kos = Number(live.kos) || 0;
+            o.koRank = Number(live.koRank) || o.koRank || 0;
             o.targetId = live.targetId || '';
+            if (isSpec && wasAlive && !o.alive) {
+              const rTxt = o.koRank ? `${o.koRank}위` : `${getB99AliveCount() + 1}위`;
+              addB99SpecLog(`💀 [${o.slotNum}번] ${o.name} · ${rTxt} 탈락!`, 'bad');
+            }
           });
         }
-        updateB99GridVisuals();
+        if (isSpec) updateB99SpecVisuals();
+        else updateB99GridVisuals();
         updateB99Hud();
       }
 
@@ -4314,21 +4585,36 @@
       }
 
       function beginBattle99Match(data) {
+        const isSpec = isB99Spectator();
         b99MatchEnded = false;
         b99MyKOs = 0;
         myMatchLines = 0;
         myMatchElapsedSec = 0;
+        b99SpecAnnounced.clear();
         el.modalResult.classList.add('hidden');
         el.boardCanvasBox.classList.remove('ko-dark');
         el.boardOverlay.classList.remove('ko-dim');
 
-        const meta = getMyAccountMeta();
-        myEngine = new StackEngine({ id: myId, name: meta.name, isPractice: false, itemMode: false, mapKey: 'flat' });
         buildB99OpponentRoster(data, data.matchSeed || 777);
         b99LastBotTickAt = performance.now();
 
+        if (isSpec) {
+          myEngine = null;
+          gamePhase = 'playing';
+          matchActive = true;
+          gameStartAt = Date.now();
+          el.b99SpecStatusLine.textContent = '🔥 99인 배틀로얄 실시간 중계 진행 중!';
+          addB99SpecLog('🚀 99인 배틀로얄 경기 시작!!', 'sys');
+          renderRoomPanels();
+          updateB99SpecVisuals();
+          updateB99Hud();
+          return;
+        }
+
+        const meta = getMyAccountMeta();
+        myEngine = new StackEngine({ id: myId, name: meta.name, isPractice: false, itemMode: false, mapKey: 'flat' });
         if (db) {
-          db.ref(`${B99_PATH}/players/${myId}`).update({ h: 0, alive: true, kos: 0, targetId: '' }).catch(() => {});
+          db.ref(`${B99_PATH}/players/${myId}`).update({ h: 0, alive: true, kos: 0, koRank: 0, targetId: '' }).catch(() => {});
         }
         renderRoomPanels();
         runCountdown();
@@ -4351,7 +4637,7 @@
       }
 
       function sendBattle99Attack(rawLines) {
-        if (rawLines <= 0 || gamePhase !== 'playing' || !myEngine || !myEngine.alive) return;
+        if (isB99Spectator() || rawLines <= 0 || gamePhase !== 'playing' || !myEngine || !myEngine.alive) return;
         const mult = getB99KoMult(b99MyKOs);
         const lines = Math.max(1, Math.round(rawLines * mult));
         const targets = pickB99Targets();
@@ -4382,6 +4668,7 @@
         const dt = Math.min(1000, nowMs - b99LastBotTickAt);
         b99LastBotTickAt = nowMs;
 
+        const isSpec = isB99Spectator();
         const aliveCnt = getB99AliveCount();
         const elapsedSec = gameStartAt ? (Date.now() - gameStartAt) / 1000 : 0;
         const phasePressure = aliveCnt <= 10 ? 1.8 : (aliveCnt <= 50 ? 1.25 : 1.0);
@@ -4393,29 +4680,30 @@
           if (o.accMs < 650) return;
           o.accMs = 0;
 
-          // 하위 봇(아이언)은 초반에 자연스럽게 쌓여 탈락, 상위 봇은 낮게 버티며 공격!
           const climb = (spec.mistakeP * 2.1 + 0.35) * phasePressure + (elapsedSec > 90 ? 0.45 : 0);
           const clear = (1.15 - spec.mistakeP * 0.95) * (0.9 + Math.random() * 0.7);
           o.h = Math.max(0, Math.min(20, o.h + climb - clear));
 
-          // 가끔 플레이어를 타겟팅해 공격 전송
-          if (o.targetId === '' && Math.random() < 0.04) {
-            o.targetId = (Math.random() < (aliveCnt <= 15 ? 0.35 : 0.06)) ? myId : 'other';
-          }
-          if (o.targetId === myId && Math.random() < (0.045 * (1 - spec.mistakeP * 0.75) * phasePressure)) {
-            if (myEngine && myEngine.alive) {
-              const dmg = spec.rp >= 2000 ? 2 : 1;
-              receiveAttack(myEngine, dmg);
+          if (!isSpec) {
+            if (o.targetId === '' && Math.random() < 0.04) {
+              o.targetId = (Math.random() < (aliveCnt <= 15 ? 0.35 : 0.06)) ? myId : 'other';
+            }
+            if (o.targetId === myId && Math.random() < (0.045 * (1 - spec.mistakeP * 0.75) * phasePressure)) {
+              if (myEngine && myEngine.alive) {
+                const dmg = spec.rp >= 2000 ? 2 : 1;
+                receiveAttack(myEngine, dmg);
+              }
             }
           }
           if (o.h >= 20) {
             o.alive = false;
+            o.koRank = getB99AliveCount() + 1;
             o.targetId = '';
           }
         });
 
-        // 900ms마다 내 상태 초경량 동기화
-        if (db && Date.now() - b99LastSyncAt > 900 && myEngine) {
+        // 일반 플레이어만 900ms마다 내 상태 초경량 동기화
+        if (!isSpec && db && Date.now() - b99LastSyncAt > 900 && myEngine) {
           b99LastSyncAt = Date.now();
           const curTarget = pickB99Targets()[0];
           db.ref(`${B99_PATH}/players/${myId}`).update({
@@ -4427,12 +4715,81 @@
           }).catch(() => {});
         }
 
-        updateB99GridVisuals();
+        if (isSpec) {
+          const curAlive = getB99AliveCount();
+          if (curAlive <= 50 && !b99SpecAnnounced.has(50)) { b99SpecAnnounced.add(50); addB99SpecLog('⚡ TOP 50 돌파! 속도 가속 시작!', 'sys'); }
+          if (curAlive <= 10 && !b99SpecAnnounced.has(10)) { b99SpecAnnounced.add(10); addB99SpecLog('🔥 TOP 10 결승전! 서든데스 돌입!', 'bad'); }
+          if (curAlive <= 1 && !b99MatchEnded) {
+            b99MatchEnded = true;
+            matchActive = false;
+            const winner = b99Opponents.find(o => o.alive);
+            const wTxt = winner ? `${winner.slotNum}번 ${winner.name}` : '경기 종료';
+            el.b99SpecStatusLine.textContent = `👑 최종 우승: ${wTxt}! (F2로 다음 판 시작 가능)`;
+            addB99SpecLog(`👑 최종 우승자 탄생: ${wTxt}!!`, 'sys');
+            el.btnB99Start.disabled = false;
+          }
+          updateB99SpecVisuals();
+        } else {
+          updateB99GridVisuals();
+          if (myEngine && myEngine.alive && getB99AliveCount() <= 1 && !b99MatchEnded) {
+            finishBattle99ForMe(1);
+          }
+        }
         updateB99Hud();
+      }
 
-        // 최후의 1인 우승 체크!
-        if (myEngine && myEngine.alive && getB99AliveCount() <= 1 && !b99MatchEnded) {
-          finishBattle99ForMe(1);
+      function updateB99SpecVisuals() {
+        const humans = b99Opponents.filter(o => !o.isBot);
+        const bots = b99Opponents.filter(o => o.isBot);
+        const aliveHumans = humans.filter(h => h.alive).length;
+        const aliveBots = bots.filter(b => b.alive).length;
+
+        el.b99SpecHumanSummary.textContent = `생존 ${aliveHumans} / ${humans.length}명`;
+        el.b99SpecBotSummary.textContent = `생존 ${aliveBots} / ${bots.length}명`;
+
+        humans.forEach(h => {
+          const ui = b99SpecHumanEls[h.id];
+          if (!ui) return;
+          const isWin = (b99MatchEnded && h.alive);
+          ui.el.classList.toggle('ko', !h.alive);
+          ui.el.classList.toggle('win', isWin);
+          ui.el.classList.toggle('warn', h.alive && h.h >= 11 && h.h < 15);
+          ui.el.classList.toggle('crit', h.alive && h.h >= 15);
+          ui.fill.style.height = h.alive ? `${Math.min(100, Math.round((h.h / 20) * 100))}%` : '0%';
+          ui.statusTag.textContent = isWin ? '👑 1위' : (h.alive ? '생존' : (h.koRank ? `${h.koRank}위` : '탈락'));
+          ui.kosEl.textContent = `💀${h.kos || 0}`;
+        });
+
+        bots.forEach(b => {
+          const ui = b99SpecBotEls[b.id];
+          if (!ui) return;
+          ui.el.classList.toggle('ko', !b.alive);
+          ui.el.classList.toggle('warn', b.alive && b.h >= 11 && b.h < 15);
+          ui.el.classList.toggle('crit', b.alive && b.h >= 15);
+          ui.fill.style.height = b.alive ? `${Math.min(100, Math.round((b.h / 20) * 100))}%` : '0%';
+          ui.koX.classList.toggle('hidden', b.alive);
+        });
+
+        // 우측 실제 유저 실시간 중계 순위표 갱신
+        const rankedHumans = humans.slice().sort((a, b) => {
+          if (a.alive !== b.alive) return a.alive ? -1 : 1;
+          if (a.alive) return (b.kos - a.kos) || (a.h - b.h) || (a.slotNum - b.slotNum);
+          return (a.koRank || 99) - (b.koRank || 99);
+        });
+        if (rankedHumans.length === 0) {
+          el.b99SpecRanklist.innerHTML = `<div style="text-align:center; padding:12px; color:var(--text-sub); font-size:0.72rem;">입장한 유저가 없습니다.</div>`;
+        } else {
+          el.b99SpecRanklist.innerHTML = rankedHumans.map(h => {
+            const st = h.alive ? (b99MatchEnded ? '👑 1위' : '🟢 생존') : `💀 ${h.koRank || '-'}위`;
+            return `
+              <div class="b99-spec-rrow ${h.alive ? '' : 'ko'}">
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <strong style="color:#fde047;">#${h.slotNum}</strong> ${h.name}
+                </span>
+                <span style="flex-shrink:0; font-size:0.68rem;">${st} · 💀${h.kos || 0}</span>
+              </div>
+            `;
+          }).join('');
         }
       }
 
@@ -4456,11 +4813,11 @@
         el.b99AlivePill.textContent = `👥 생존 ${alive} / 99`;
         const mult = getB99KoMult(b99MyKOs);
         el.b99KoPill.textContent = `💀 ${b99MyKOs} K.O. (×${mult.toFixed(2).replace(/\.00$/, '.0')})`;
-        if (alive <= 10 && gamePhase === 'playing') bgmDanger = true;
+        if (!isB99Spectator() && alive <= 10 && gamePhase === 'playing') bgmDanger = true;
       }
 
       function finishBattle99ForMe(rank) {
-        if (b99MatchEnded) return;
+        if (b99MatchEnded || isB99Spectator()) return;
         b99MatchEnded = true;
         gamePhase = 'finished';
         matchActive = false;
@@ -4475,7 +4832,6 @@
         const iWon = (rank === 1);
         if (iWon) sfxWin(); else sfxLose();
 
-        // ===== 99인 모드 RP & 흥코인 정산 =====
         const playedLines = myEngine ? myEngine.lines : myMatchLines;
         const playedSec = gameStartAt ? Math.floor((Date.now() - gameStartAt) / 1000) : myMatchElapsedSec;
         const allHumans = Object.values((b99State && b99State.players) || {}).filter(p => p && !p.isGuest);
@@ -4493,7 +4849,6 @@
           else if (rank <= 75) delta = -8;
           else delta = -18;
 
-          // 고티어 보정 (상위 티어일수록 높은 등수 필요, 봇 단독 파밍 방지)
           if (myRP >= 2000 && delta > 0 && humanCount < 2) delta = Math.min(5, delta);
           else if (myRP >= 1600 && delta > 0) delta = Math.round(delta * 0.75);
           else if (myRP < 400 && delta < 0) delta = Math.round(delta * 0.5);
@@ -4557,7 +4912,7 @@
       function leaveBattle99(markDismissed = true) {
         if (markDismissed && b99State && b99State.sessionId) b99DismissedSession = b99State.sessionId;
         if (b99AttackRef && b99AttackListener) { b99AttackRef.off('child_added', b99AttackListener); b99AttackRef = null; }
-        if (db) {
+        if (db && !isB99Spectator()) {
           db.ref(`${B99_PATH}/players/${myId}`).onDisconnect().cancel().catch(() => {});
           db.ref(`${B99_PATH}/players/${myId}`).remove().catch(() => {});
         }
@@ -5183,7 +5538,7 @@
 
         // 방장 게임 스타트 단축키 F2 (6인방 & 99인방 모두 지원!)
         if (c === 'F2' && !e.repeat) {
-          if (sessionKind === 'battle99' && isB99Host() && (!b99State || b99State.status !== 'playing')) {
+          if (sessionKind === 'battle99' && isB99Host() && (!b99State || b99State.status !== 'playing' || b99MatchEnded)) {
             e.preventDefault();
             startBattle99AsMaster();
             return;
@@ -5258,6 +5613,64 @@
       };
       el.joyPad.addEventListener('pointerup', resetJoy);
       el.joyPad.addEventListener('pointercancel', resetJoy);
+
+      /* ================= 오른손 4방향 액션 조이패드 (▲회전 ▶역회전 ◀홀드 ▼드롭) ================= */
+      const actJoy = { active: false, pid: null, sx: 0, sy: 0, triggered: false, litTimer: null };
+      function flashActLabel(dirKey) {
+        [el.ajLblU, el.ajLblD, el.ajLblL, el.ajLblR].forEach(x => x && x.classList.remove('lit'));
+        const map = { u: el.ajLblU, d: el.ajLblD, l: el.ajLblL, r: el.ajLblR };
+        if (map[dirKey]) map[dirKey].classList.add('lit');
+        if (actJoy.litTimer) clearTimeout(actJoy.litTimer);
+        actJoy.litTimer = setTimeout(() => {
+          [el.ajLblU, el.ajLblD, el.ajLblL, el.ajLblR].forEach(x => x && x.classList.remove('lit'));
+        }, 180);
+      }
+      function fireActJoyDir(dx, dy) {
+        if (Math.abs(dx) >= Math.abs(dy)) {
+          if (dx > 0) { flashActLabel('r'); triggerAction('ccw'); }
+          else { flashActLabel('l'); triggerAction('hold'); }
+        } else {
+          if (dy < 0) { flashActLabel('u'); triggerAction('cw'); }
+          else { flashActLabel('d'); triggerAction('hard'); }
+        }
+      }
+      el.actJoyPad.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); getAudio();
+        actJoy.active = true; actJoy.pid = e.pointerId;
+        actJoy.sx = e.clientX; actJoy.sy = e.clientY;
+        actJoy.triggered = false;
+        try { el.actJoyPad.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      el.actJoyPad.addEventListener('pointermove', (e) => {
+        if (!actJoy.active || e.pointerId !== actJoy.pid) return;
+        e.preventDefault();
+        const dx = e.clientX - actJoy.sx, dy = e.clientY - actJoy.sy;
+        const dist = Math.hypot(dx, dy);
+        const clampedX = Math.max(-34, Math.min(34, dx));
+        const clampedY = Math.max(-34, Math.min(34, dy));
+        el.actJoyKnob.style.transform = `translate(${clampedX}px, ${clampedY}px)`;
+        if (!actJoy.triggered && dist >= 22) {
+          actJoy.triggered = true;
+          fireActJoyDir(dx, dy);
+        } else if (actJoy.triggered && dist < 11) {
+          // 중앙으로 되돌리면 손 떼지 않고도 연속 입력 가능!
+          actJoy.triggered = false;
+        }
+      });
+      const releaseActJoy = (e) => {
+        if (!actJoy.active || (e && e.pointerId !== actJoy.pid)) return;
+        // 드래그 없이 가장자리 방향을 짧게 탭한 경우에도 해당 방향 액션 실행!
+        if (!actJoy.triggered && e && e.type === 'pointerup') {
+          const rect = el.actJoyPad.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+          const tdx = e.clientX - cx, tdy = e.clientY - cy;
+          if (Math.hypot(tdx, tdy) >= 18) fireActJoyDir(tdx, tdy);
+        }
+        actJoy.active = false; actJoy.pid = null; actJoy.triggered = false;
+        el.actJoyKnob.style.transform = 'translate(0px, 0px)';
+      };
+      el.actJoyPad.addEventListener('pointerup', releaseActJoy);
+      el.actJoyPad.addEventListener('pointercancel', releaseActJoy);
 
       document.querySelectorAll('.ctrl-btn[data-act]').forEach(btn => {
         const holdDir = btn.dataset.holdDir;
@@ -5341,7 +5754,7 @@
         rotMode = (rotMode === 'srs') ? 'classic' : 'srs';
         try { localStorage.setItem('heungstack_rot', rotMode); } catch (_) {}
         updateRotModeUI();
-        showToast(rotMode === 'classic' ? '🔄 회전 방식: 넷마블 클래식 (S·Z·I 2방향 고정)' : '🔄 회전 방식: 최신 SRS (4방향 표준)');
+        showToast(rotMode === 'classic' ? '🔄 회전 방식:  클래식 (S·Z·I 2방향 고정)' : '🔄 회전 방식: 최신 SRS (4방향 표준)');
       };
       el.btnRotHome.addEventListener('click', toggleRotMode);
       el.btnRotGame.addEventListener('click', toggleRotMode);
@@ -5451,7 +5864,7 @@
         padStyle = (padStyle === 'joy') ? 'dpad' : 'joy';
         el.joyPad.classList.toggle('hidden', padStyle !== 'joy');
         el.dpadGrid.classList.toggle('hidden', padStyle !== 'dpad');
-        el.btnPadMode.textContent = padStyle === 'joy' ? '🕹️ 조이스틱' : '➕ 십자키';
+        el.btnPadMode.textContent = padStyle === 'joy' ? '🕹️ 좌조이스틱' : '◀▼▶ 키패드';
       });
       el.btnToggleTouch.addEventListener('click', () => {
         if (window.innerWidth <= 960) el.touchControls.classList.toggle('force-hide');
