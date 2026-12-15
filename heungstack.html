@@ -1,4 +1,18 @@
-
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>흥스택 - 흥수학 놀이터</title>
+  <meta name="theme-color" content="#0b1d4a" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <style>
+    :root, :root[data-theme="blue"] {
+      --bg-top: #15357a;
       --bg-mid: #0e2558;
       --bg-bot: #071433;
       --glow-1: rgba(56, 189, 248, 0.22);
@@ -233,7 +247,7 @@
     .seg-btn.active { background: rgba(14, 165, 233, 0.32); border-color: #38bdf8; color: #ffffff; }
     .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* ===== 통합 경기장 (좌: 3×2  상대슬롯 / 중: 내 보드(최대화) / 우: 방·채팅 패널) ===== */
+    /* ===== 통합 경기장 (좌: 3×2 상대슬롯 / 중: 내 보드(최대화) / 우: 방·채팅 패널) ===== */
     #game-screen { gap: 5px; }
 
     .arena-viewport {
@@ -256,7 +270,7 @@
       display: inline-block; margin-left: 2px;
     }
 
-    /* 좌측: 식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵/컨셉 정보 카드) */
+    /* 좌측: 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵/컨셉 정보 카드) */
     .opponents-panel {
       flex: 1.15 1 0; max-width: 500px; min-width: 280px; min-height: 0;
       background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
@@ -805,7 +819,7 @@
     body[data-layout="mob-landscape"] .dpad-grid { grid-template-columns: repeat(3, 45px); grid-template-rows: 58px; gap: 3px; }
 
 
-    /* ===== 티어 배지 & 확대된 상대 이름표(식 2단) ===== */
+    /* ===== 티어 배지 & 확대된 상대 이름표(2단) ===== */
     .tier-badge {
       display: inline-flex; align-items: center; gap: 2px;
       font-size: 0.6rem; font-weight: 900; padding: 1px 5px; border-radius: 5px;
@@ -1097,7 +1111,7 @@
         <a href="./index.html" class="icon-btn">🏠 놀이터</a>
         <div class="top-bar-right">
           <span id="net-status" class="net-pill">🟢 온라인</span>
-          <button type="button" class="icon-btn" id="btn-rot-home" title="회전 방식 (SRS /  클래식)">🔄 SRS</button>
+          <button type="button" class="icon-btn" id="btn-rot-home" title="회전 방식 (SRS / 클래식)">🔄 SRS</button>
           <button type="button" class="icon-btn" id="btn-theme-home" title="배경 테마 전환">🔵 블루</button>
           <button type="button" class="icon-btn" id="btn-fs-home" title="전체화면 (F)">⛶ 전체화면</button>
           <button type="button" class="icon-btn active" id="btn-bgm-home">🎵 BGM</button>
@@ -1184,7 +1198,7 @@
       <div class="top-bar">
         <span class="mode-pill" id="game-mode-pill">🧱 흥스택</span>
         <div class="top-bar-right">
-          <button type="button" class="icon-btn" id="btn-rot-game" title="회전 방식 (SRS /  클래식)">🔄 SRS</button>
+          <button type="button" class="icon-btn" id="btn-rot-game" title="회전 방식 (SRS / 클래식)">🔄 SRS</button>
           <button type="button" class="icon-btn" id="btn-theme-game" title="배경 테마 전환">🔵</button>
           <button type="button" class="icon-btn hidden" id="btn-mob-chat" title="채팅창 열기">💬<span class="unread-dot hidden" id="chat-unread-dot"></span></button>
           <button type="button" class="icon-btn" id="btn-fs-game" title="전체화면 (F)">⛶</button>
@@ -1273,7 +1287,7 @@
         <!-- 흥스택 99 좌측 49인 미니보드 -->
         <div class="b99-side-panel hidden" id="b99-left-panel"><div class="b99-grid" id="b99-grid-left"></div></div>
 
-        <!-- 좌측: 식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) -->
+        <!-- 좌측: 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) -->
         <div class="opponents-panel" id="opponents-panel">
           <div class="opp-grid" id="opp-grid"></div>
         </div>
@@ -1572,8 +1586,7 @@
       // [설정] Firebase 콘솔(프로젝트 설정 > 웹 앱)의 apiKey와 마스터 구글 이메일을 넣어주세요.
       // =========================================================================
       const FIREBASE_CONFIG = {
-        apiKey: 'AIzaSyDmuwESrTchaMUM_hXn_qjwZdwteOpDeRY
-',
+        apiKey: 'AIzaSyDmuwESrTchaMUM_hXn_qjwZdwteOpDeRY',
         authDomain: 'jawblin.firebaseapp.com',
         databaseURL: 'https://jawblin-default-rtdb.asia-southeast1.firebasedatabase.app',
         projectId: 'jawblin'
@@ -2090,7 +2103,7 @@
         rotate(dir) {
           if (!this.alive || !this.cur) return false;
           const from = this.cur.rot;
-          // 클래식(식) 모드: 하늘(I=1), 초록(S=4), 빨강(Z=5)은 가로(0)↔세로(1) 2방향 고정!
+          // 클래식 모드: 하늘(I=1), 초록(S=4), 빨강(Z=5)은 가로(0)↔세로(1) 2방향 고정!
           if (!this.isBot && rotMode === 'classic' && (this.cur.type === 1 || this.cur.type === 4 || this.cur.type === 5)) {
             const to = (from % 2 === 0) ? 1 : 0;
             const kicks = [[0,0], [-1,0], [1,0], [0,-1], [-2,0], [2,0]];
@@ -3417,7 +3430,7 @@
         el.pcBtnStart.textContent = playing ? '🔥 경기 진행 중' : (isHost ? '🚀 Start! [F2]' : '⏳ 방장 대기');
         el.mobBtnStart.textContent = playing ? '🔥 진행중' : '🚀 시작';
 
-        // ===== 좌측 식 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) =====
+        // ===== 좌측 3열 × 2행 그리드 (5개 고정 슬롯 + 6번째 맵 컨셉 카드) =====
         oppCanvases = {};
         el.oppGrid.innerHTML = '';
         const previewMap = (!playing && room.mapKey !== 'random') ? buildMapBoard(room.mapKey || 'flat', !!room.itemMode, false) : null;
@@ -5754,7 +5767,7 @@
         rotMode = (rotMode === 'srs') ? 'classic' : 'srs';
         try { localStorage.setItem('heungstack_rot', rotMode); } catch (_) {}
         updateRotModeUI();
-        showToast(rotMode === 'classic' ? '🔄 회전 방식:  클래식 (S·Z·I 2방향 고정)' : '🔄 회전 방식: 최신 SRS (4방향 표준)');
+        showToast(rotMode === 'classic' ? '🔄 회전 방식: 클래식 (S·Z·I 2방향 고정)' : '🔄 회전 방식: 최신 SRS (4방향 표준)');
       };
       el.btnRotHome.addEventListener('click', toggleRotMode);
       el.btnRotGame.addEventListener('click', toggleRotMode);
