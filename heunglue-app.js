@@ -1,487 +1,716 @@
-  (function () {
-    'use strict';
+/* ============================================================================
+ * 흥루 (Heung-Clue) v2 — 가로 2분할 원탁 무대 · 세로 3등분 클루 수첩 · 지도/주사위 팝업
+ * ============================================================================ */
+(function () {
+  'use strict';
 
-    /* ================= 모바일/PWA 안전 뷰포트 높이 동기화 ================= */
-    function syncViewportHeight() {
-      const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-      document.documentElement.style.setProperty('--app-h', Math.floor(h) + 'px');
+  function syncViewportHeight() {
+    const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    document.documentElement.style.setProperty('--app-h', Math.floor(h) + 'px');
+  }
+  syncViewportHeight();
+  window.addEventListener('resize', syncViewportHeight);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
+
+  const $ = id => document.getElementById(id);
+  const Engine = window.HeunglueEngine;
+  const AudioMgr = window.HeunglueAudio;
+  const Net = window.HeunglueNet;
+  const Art = window.HeunglueArt;
+
+  /* ================= 상태 변수 ================= */
+  let gameData = null;
+  let netCtrl = null;
+  let curRoom = null;
+
+  // 추리 수첩 100% 수동 기록: key = `${cardId}__${playerId}` -> { mark: ''|'O'|'X', nums: [1..5] }
+  let notebookData = {};
+  let activePicker = null; // { cardId, playerId, cellEl }
+
+  // 팝업 / 연출 제어
+  let editingSeatIdx = -1;
+  let sugPick = { suspect: null, weapon: null };
+  let accPick = { suspect: null, weapon: null, room: null };
+  let lastSeenLogCount = 0;
+  let lastAutoMapTurnKey = '';
+  let mapDismissedTurnKey = '';
+  let lastAutoSuggestSeq = -1;
+  let lastSoundSeq = -1;
+  let lastGameOverShown = false;
+  let isRollingAnim = false;
+
+  // 타이머들
+  let turnTimerId = null;
+  let turnRemainSec = 0;
+  let lastTurnTimerKey = '';
+  let pauseTickId = null;
+  let toastTimer = null;
+
+  /* ================= 기본 유틸 ================= */
+  function showToast(msg) {
+    const el = $('toast-msg');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  function syncAudioUI() {
+    const muted = AudioMgr.isMuted();
+    $('entry-mute-btn').textContent = muted ? '🔇' : '🔊';
+    $('stage-mute-btn').textContent = muted ? '🔇' : '🔊';
+  }
+
+  function setViewScreen(mode) {
+    const inStage = mode === 'stage';
+    $('screen-entry').classList.toggle('hidden', inStage);
+    $('screen-stage').classList.toggle('hidden', !inStage);
+    document.body.classList.toggle('in-stage', inStage);
+    if (!inStage) {
+      stopTurnTimer();
+      stopPauseTick();
+      closeCellPicker();
+      AudioMgr.setDramatic(false);
+      AudioMgr.stopBGM();
     }
-    syncViewportHeight();
-    window.addEventListener('resize', syncViewportHeight);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewportHeight);
+  }
 
-    const $ = id => document.getElementById(id);
-    const Engine = window.HeunglueEngine;
-    const AudioMgr = window.HeunglueAudio;
-    const Net = window.HeunglueNet;
+  function getSeatRelPos(seatIndex, mySeatIdx) {
+    return ((seatIndex - mySeatIdx) % 6 + 6) % 6;
+  }
 
-    /* ================= 앱 UI 상태 ================= */
-    let gameData = null;
-    let netCtrl = null;
-    let curState = null;
-    let curMeta = { mode: 'single', myPlayerIdx: 0, isHost: true, roomCode: null };
-    let curLobby = null;
-    let lastSingleConfig = null;
+  /* ================= 주사위 1~6 눈 SVG/그리드 렌더링 ================= */
+  const PIP_MAP = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
 
-    // 홈 설정값
-    const homeCfg = {
-      mode: 'classic',
-      timerSec: 45,
-      playerCount: 4,
-      detectiveId: 'det_owl',
-      botDiffs: ['easy', 'normal', 'hard', 'normal', 'easy']
-    };
-
-    // 추리 노트 수동 기록 (절대 자동 갱신 금지 — 오직 사용자 터치로만 변경!)
-    // 값: 0(미확인) -> 1(X 제외) -> 2(? 유력) -> 3(O 확정)
-    let notebookMarks = {};
-    let activeNbTab = 'suspect';
-    let activeMobileTab = 'map';
-    let lastSeenLogCount = 0;
-
-    // 모달 임시 선택값
-    let sugPick = { suspect: null, weapon: null };
-    let accPick = { suspect: null, weapon: null, room: null };
-    let lastRevealSeq = -1;
-    let lastAutoSuggestSeq = -1;
-    let lastGameOverShown = false;
-
-    // 턴 타이머
-    let turnTimerId = null;
-    let turnRemainSec = 0;
-    let lastTurnTimerKey = '';
-
-    /* ================= 토스트 & 화면 전환 ================= */
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = $('toast-msg');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
-
-    function showScreen(name) {
-      $('screen-home').classList.toggle('hidden', name !== 'home');
-      $('screen-lobby').classList.toggle('hidden', name !== 'lobby');
-      $('screen-game').classList.toggle('hidden', name !== 'game');
-      if (name !== 'game') {
-        stopTurnTimer();
-        AudioMgr.setDramatic(false);
-        AudioMgr.stopBGM();
+  function renderDieFace(el, val) {
+    const v = PIP_MAP[val] ? val : 1;
+    const set = new Set(PIP_MAP[v]);
+    let html = '';
+    for (let i = 0; i < 9; i++) {
+      if (set.has(i)) {
+        html += `<span class="pip${v === 1 ? ' red' : ''}"></span>`;
+      } else {
+        html += '<span></span>';
       }
     }
+    el.innerHTML = html;
+  }
 
-    function syncAudioUI() {
-      const muted = AudioMgr.isMuted();
-      const vol = Math.round(AudioMgr.getVolume() * 100);
-      $('home-mute-btn').textContent = muted ? '🔇' : '🔊';
-      $('hud-mute-btn').textContent = muted ? '🔇' : '🔊';
-      $('home-vol-range').value = String(vol);
+  /* ================= 수첩 100% 수동 기록 (B안 팝업 + 1~5 중복 기입) ================= */
+  function resetNotebookManual() {
+    notebookData = {};
+    closeCellPicker();
+    renderNotebook();
+  }
+
+  function getCellData(cardId, playerId) {
+    const k = `${cardId}__${playerId}`;
+    return notebookData[k] || { mark: '', nums: [] };
+  }
+
+  function setCellMarkManual(cardId, playerId, markVal) {
+    AudioMgr.sfxNoteTick();
+    const k = `${cardId}__${playerId}`;
+    const cur = notebookData[k] ? { mark: notebookData[k].mark, nums: notebookData[k].nums.slice() } : { mark: '', nums: [] };
+    cur.mark = cur.mark === markVal ? '' : markVal;
+    if (!cur.mark && !cur.nums.length) delete notebookData[k];
+    else notebookData[k] = cur;
+    renderNotebook();
+    syncPickerHighlight();
+  }
+
+  function toggleCellNumManual(cardId, playerId, numVal) {
+    AudioMgr.sfxNoteTick();
+    const k = `${cardId}__${playerId}`;
+    const cur = notebookData[k] ? { mark: notebookData[k].mark, nums: notebookData[k].nums.slice() } : { mark: '', nums: [] };
+    const idx = cur.nums.indexOf(numVal);
+    if (idx >= 0) cur.nums.splice(idx, 1);
+    else {
+      cur.nums.push(numVal);
+      cur.nums.sort((a, b) => a - b);
     }
+    if (!cur.mark && !cur.nums.length) delete notebookData[k];
+    else notebookData[k] = cur;
+    renderNotebook();
+    syncPickerHighlight();
+  }
 
-    /* ================= 수동 추리 노트 (100% 수동 전용) ================= */
-    const MARK_CYCLE = [
-      { cls: '', label: '미확인' },
-      { cls: 'mark-x', label: '✕ 제외' },
-      { cls: 'mark-q', label: '? 유력' },
-      { cls: 'mark-o', label: '⭕ 확정' }
+  function clearCellManual(cardId, playerId) {
+    AudioMgr.sfxNoteTick();
+    delete notebookData[`${cardId}__${playerId}`];
+    renderNotebook();
+    syncPickerHighlight();
+  }
+
+  function closeCellPicker() {
+    activePicker = null;
+    $('cell-picker').classList.add('hidden');
+    document.querySelectorAll('.note-cell.active-cell').forEach(el => el.classList.remove('active-cell'));
+  }
+
+  function syncPickerHighlight() {
+    if (!activePicker) return;
+    const d = getCellData(activePicker.cardId, activePicker.playerId);
+    document.querySelectorAll('[data-pk-mark]').forEach(btn => {
+      btn.classList.toggle('on', d.mark === btn.dataset.pkMark);
+    });
+    document.querySelectorAll('[data-pk-num]').forEach(btn => {
+      btn.classList.toggle('on', d.nums.includes(Number(btn.dataset.pkNum)));
+    });
+  }
+
+  function openCellPicker(cardId, cardName, playerId, playerName, cellEl) {
+    AudioMgr.sfxClick();
+    activePicker = { cardId, playerId, cellEl };
+    $('picker-title').textContent = `${cardName} × ${playerName}`;
+    syncPickerHighlight();
+
+    const picker = $('cell-picker');
+    picker.classList.remove('hidden');
+
+    const rect = cellEl.getBoundingClientRect();
+    const pw = 224;
+    const ph = 132;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let left = rect.left - pw + rect.width;
+    if (left < 8) left = Math.min(vw - pw - 8, rect.left);
+    if (left + pw > vw - 8) left = vw - pw - 8;
+    let top = rect.bottom + 5;
+    if (top + ph > vh - 8) top = Math.max(8, rect.top - ph - 5);
+
+    picker.style.left = `${Math.round(left)}px`;
+    picker.style.top = `${Math.round(top)}px`;
+
+    document.querySelectorAll('.note-cell.active-cell').forEach(el => el.classList.remove('active-cell'));
+    cellEl.classList.add('active-cell');
+  }
+
+  /* ================= 세로 3등분 클루 수첩 렌더링 (1. 누구 · 2. 도구 · 3. 장소) ================= */
+  function renderNotebook() {
+    if (!gameData || !curRoom) return;
+    const state = curRoom.state;
+    const mode = state ? state.mode : curRoom.mode;
+    const reg = Engine.buildRegistry(gameData, mode);
+
+    const cols = state
+      ? state.players
+      : curRoom.seats.filter(Boolean);
+
+    const me = state && curRoom.myPlayerIdx >= 0 ? state.players[curRoom.myPlayerIdx] : null;
+    const myHandSet = new Set(me ? me.hand : []);
+    const publicSet = new Set(state ? (state.publicCards || []) : []);
+
+    const table = $('clue-sheet');
+    table.innerHTML = '';
+
+    const thead = document.createElement('thead');
+    const hTr = document.createElement('tr');
+    const itemTh = document.createElement('th');
+    itemTh.className = 'col-item';
+    itemTh.textContent = '증거 카드 (내 손패·공개)';
+    hTr.appendChild(itemTh);
+
+    cols.forEach(pl => {
+      const th = document.createElement('th');
+      th.innerHTML =
+        `<div class="col-head-inner">` +
+        `<div class="col-head-ava">${Art.getDetectiveSvg(pl.detectiveId)}</div>` +
+        `<div class="col-head-nm" title="${pl.name}">${pl.name}</div>` +
+        `</div>`;
+      hTr.appendChild(th);
+    });
+    thead.appendChild(hTr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    const sections = [
+      { title: '🐾 1. 누구 (용의자 6)', items: reg.suspects },
+      { title: '🧰 2. 도구 (6)', items: reg.weapons },
+      { title: `🏰 3. 장소 (${reg.rooms.length})`, items: reg.rooms }
     ];
 
-    function resetNotebookManual() {
-      notebookMarks = {};
-      renderNotebook();
-    }
+    sections.forEach(sec => {
+      const divTr = document.createElement('tr');
+      divTr.className = 'sec-divider';
+      const divTd = document.createElement('td');
+      divTd.colSpan = cols.length + 1;
+      divTd.textContent = sec.title;
+      divTr.appendChild(divTd);
+      tbody.appendChild(divTr);
 
-    function toggleNotebookMark(cardId) {
-      AudioMgr.sfxNoteTick();
-      const cur = notebookMarks[cardId] || 0;
-      notebookMarks[cardId] = (cur + 1) % 4;
-      renderNotebook();
-    }
+      sec.items.forEach(item => {
+        const isMine = myHandSet.has(item.id);
+        const isPub = publicSet.has(item.id);
+        const tr = document.createElement('tr');
+        if (isMine) tr.className = 'row-mine';
+        else if (isPub) tr.className = 'row-pub';
 
-    function renderNotebook() {
-      if (!gameData) return;
-      const mode = curState ? curState.mode : homeCfg.mode;
-      const reg = Engine.buildRegistry(gameData, mode);
-      let items = [];
-      if (activeNbTab === 'suspect') items = reg.suspects;
-      else if (activeNbTab === 'room') items = reg.rooms;
-      else items = reg.weapons;
+        const nameTd = document.createElement('td');
+        nameTd.className = 'item-cell';
+        const badgeHtml = isMine
+          ? `<span class="own-tag mine">내 손패</span>`
+          : (isPub ? `<span class="own-tag pub">공개 증거</span>` : '');
+        nameTd.innerHTML =
+          `<div class="item-cell-inner">` +
+          `<div class="nb-thumb">${Art.getCardSvg(item.id)}</div>` +
+          `<span class="nb-name" title="${item.name}">${item.shortName || item.name}</span>` +
+          `${badgeHtml}` +
+          `</div>`;
+        tr.appendChild(nameTd);
 
-      const listEl = $('nb-list');
-      listEl.innerHTML = '';
-      items.forEach(item => {
-        const markIdx = notebookMarks[item.id] || 0;
-        const mInfo = MARK_CYCLE[markIdx];
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'nb-row ' + mInfo.cls;
-        btn.innerHTML =
-          `<span class="left"><span>${item.icon}</span><span class="card-label">${item.name}</span></span>` +
-          `<span class="mark-badge">${mInfo.label}</span>`;
-        btn.addEventListener('click', () => toggleNotebookMark(item.id));
-        listEl.appendChild(btn);
-      });
-    }
+        cols.forEach(pl => {
+          const td = document.createElement('td');
+          td.className = 'note-cell';
+          const isActive = activePicker && activePicker.cardId === item.id && activePicker.playerId === pl.id;
+          if (isActive) td.classList.add('active-cell');
 
-    /* ================= 홈 화면 렌더링 ================= */
-    function renderHomeDetectives() {
-      const grid = $('home-det-grid');
-      grid.innerHTML = '';
-      gameData.detectives.forEach(det => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'det-item' + (homeCfg.detectiveId === det.id ? ' active' : '');
-        btn.innerHTML = `<span class="em">${det.icon}</span><span class="nm">${det.name}</span>`;
-        btn.addEventListener('click', () => {
-          AudioMgr.sfxClick();
-          homeCfg.detectiveId = det.id;
-          renderHomeDetectives();
-        });
-        grid.appendChild(btn);
-      });
-      const sel = gameData.detectives.find(d => d.id === homeCfg.detectiveId) || gameData.detectives[0];
-      $('home-det-preview').innerHTML =
-        `<div><strong>${sel.icon} ${sel.name}</strong> (${sel.animal}) — ${sel.trait}</div>` +
-        `<div class="quote">“${sel.quote}”</div>`;
-    }
-
-    function renderHomeBotSlots() {
-      const wrap = $('home-bot-slots');
-      wrap.innerHTML = '';
-      const botCount = homeCfg.playerCount - 1;
-      for (let i = 0; i < botCount; i++) {
-        const row = document.createElement('div');
-        row.className = 'bot-slot-row';
-        const curDiff = homeCfg.botDiffs[i] || 'normal';
-        const label = document.createElement('span');
-        label.textContent = `🤖 AI 탐정 ${i + 1}`;
-        const sel = document.createElement('select');
-        sel.className = 'diff-select';
-        gameData.botDifficulties.forEach(bd => {
-          const opt = document.createElement('option');
-          opt.value = bd.id;
-          opt.textContent = `${bd.icon} ${bd.name}`;
-          if (bd.id === curDiff) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        sel.addEventListener('change', () => {
-          AudioMgr.sfxClick();
-          homeCfg.botDiffs[i] = sel.value;
-        });
-        row.appendChild(label);
-        row.appendChild(sel);
-        wrap.appendChild(row);
-      }
-    }
-
-    /* ================= 온라인 대기실 렌더링 ================= */
-    function renderLobby(room) {
-      curLobby = room;
-      if (!room) {
-        showScreen('home');
-        return;
-      }
-      if (room.status === 'playing') return;
-
-      showScreen('lobby');
-      $('lobby-code-text').textContent = room.code || '----';
-      $('lobby-host-config').classList.toggle('hidden', !room.isHost);
-      $('btn-lobby-start').classList.toggle('hidden', !room.isHost);
-
-      $('lobby-mode-classic').style.background = room.mode === 'classic' ? '#2b2019' : '';
-      $('lobby-mode-classic').style.color = room.mode === 'classic' ? '#fef3c7' : '';
-      $('lobby-mode-quick').style.background = room.mode === 'quick' ? '#2b2019' : '';
-      $('lobby-mode-quick').style.color = room.mode === 'quick' ? '#fef3c7' : '';
-
-      const slots = room.slots || [];
-      const wrap = $('lobby-slots');
-      wrap.innerHTML = '';
-
-      for (let i = 0; i < 6; i++) {
-        const s = slots[i];
-        const row = document.createElement('div');
-        if (!s) {
-          row.className = 'lobby-slot empty';
-          row.textContent = `${i + 1}번 자리 — 비어 있음 (친구 초대 또는 AI 봇 추가)`;
-          wrap.appendChild(row);
-          continue;
-        }
-        row.className = 'lobby-slot';
-        const det = gameData.detectives.find(d => d.id === s.detectiveId) || gameData.detectives[0];
-        const left = document.createElement('div');
-        left.style.display = 'flex';
-        left.style.alignItems = 'center';
-        left.style.gap = '7px';
-        const isMe = s.id === room.myPlayerId;
-        left.innerHTML = `<span style="font-size:20px;">${det.icon}</span><span>${s.name}${isMe ? ' (나)' : ''}${s.id === room.hostId ? ' 👑' : ''}</span>`;
-
-        const right = document.createElement('div');
-        right.style.display = 'flex';
-        right.style.alignItems = 'center';
-        right.style.gap = '5px';
-
-        if (isMe) {
-          const detSel = document.createElement('select');
-          detSel.className = 'diff-select';
-          gameData.detectives.forEach(d => {
-            const opt = document.createElement('option');
-            opt.value = d.id;
-            opt.textContent = `${d.icon} ${d.name}`;
-            if (d.id === s.detectiveId) opt.selected = true;
-            detSel.appendChild(opt);
-          });
-          detSel.addEventListener('change', () => netCtrl.updateMyDetective(detSel.value));
-          right.appendChild(detSel);
-        }
-
-        if (s.isBot && room.isHost) {
-          const dSel = document.createElement('select');
-          dSel.className = 'diff-select';
-          gameData.botDifficulties.forEach(bd => {
-            const opt = document.createElement('option');
-            opt.value = bd.id;
-            opt.textContent = `${bd.icon} ${bd.name}`;
-            if (bd.id === s.botDiff) opt.selected = true;
-            dSel.appendChild(opt);
-          });
-          dSel.addEventListener('change', () => netCtrl.updateBotSlotDiff(s.id, dSel.value));
-          right.appendChild(dSel);
-        } else if (s.isBot) {
-          const bd = gameData.botDifficulties.find(b => b.id === s.botDiff);
-          const tag = document.createElement('span');
-          tag.style.fontSize = '11.5px';
-          tag.textContent = bd ? `${bd.icon} ${bd.name}` : 'AI';
-          right.appendChild(tag);
-        }
-
-        if (room.isHost && s.id !== room.hostId) {
-          const rmBtn = document.createElement('button');
-          rmBtn.className = 'btn-paper';
-          rmBtn.style.padding = '3px 7px';
-          rmBtn.style.fontSize = '11px';
-          rmBtn.textContent = '✕';
-          rmBtn.addEventListener('click', () => netCtrl.removeSlot(s.id));
-          right.appendChild(rmBtn);
-        }
-
-        row.appendChild(left);
-        row.appendChild(right);
-        wrap.appendChild(row);
-      }
-
-      const okCount = slots.length >= 4 && slots.length <= 6;
-      $('btn-lobby-start').disabled = !okCount;
-      $('btn-lobby-add-bot').disabled = slots.length >= 6;
-      $('lobby-hint').textContent = okCount
-        ? `현재 ${slots.length}명 준비 완료! (${room.mode === 'quick' ? '퀵 모드' : '일반 모드'})`
-        : `최소 4명이 필요합니다. (현재 ${slots.length}/4~6명 — 빈자리에 AI 봇을 추가할 수 있어요)`;
-    }
-
-    /* ================= 턴 제한 시간 & 심장박동 연출 ================= */
-    function stopTurnTimer() {
-      if (turnTimerId) {
-        clearInterval(turnTimerId);
-        turnTimerId = null;
-      }
-      $('urgent-vignette').classList.remove('urgent-active');
-      $('hud-timer').classList.remove('urgent');
-    }
-
-    function handleTurnTimeout() {
-      if (!curState || curState.status !== 'playing') return;
-      const myIdx = curMeta.myPlayerIdx;
-
-      // 내가 반박해야 하는 단계에서 시간 초과 -> 철 일치 카드 자동 제시
-      if (curState.phase === 'REFUTE' && curState.activeSuggestion && curState.activeSuggestion.refuterIdx === myIdx) {
-        const firstCard = curState.activeSuggestion.matchingCards[0];
-        if (firstCard) {
-          $('modal-refute-pick').classList.add('hidden');
-          netCtrl.dispatchTransition(s => Engine.submitRefutation(s, gameData, myIdx, firstCard));
-          showToast('시간 초과로 반박 카드가 자동 제시되었습니다.');
-        }
-        return;
-      }
-
-      // 내가 카드 확인 중 시간 초과 -> 자동 확인
-      if (curState.phase === 'REFUTE_REVEAL' && curState.activeSuggestion && curState.activeSuggestion.askerIdx === myIdx) {
-        $('modal-refute-reveal').classList.add('hidden');
-        netCtrl.dispatchTransition(s => Engine.acknowledgeRefutation(s));
-        return;
-      }
-
-      // 내 턴 시간 초과 -> 안전하게 턴 종료
-      if (curState.turnIndex === myIdx) {
-        closeActionModals();
-        netCtrl.dispatchTransition(s => Engine.endTurn(s, gameData));
-        showToast('턴 시간이 종료되어 다음 탐정에게 넘어갑니다.');
-      }
-    }
-
-    function syncTurnTimer(state) {
-      if (!state || state.status !== 'playing' || !state.timerSec) {
-        stopTurnTimer();
-        $('hud-timer').textContent = '♾️';
-        AudioMgr.setDramatic(false);
-        return;
-      }
-
-      const myIdx = curMeta.myPlayerIdx;
-      const isMyAction =
-        (state.phase === 'REFUTE' && state.activeSuggestion && state.activeSuggestion.refuterIdx === myIdx) ||
-        (state.phase === 'REFUTE_REVEAL' && state.activeSuggestion && state.activeSuggestion.askerIdx === myIdx) ||
-        (state.turnIndex === myIdx && state.phase !== 'REFUTE');
-
-      const timerKey = `${state.turnNumber}_${state.turnIndex}_${state.phase === 'REFUTE' ? 'REF' : 'MAIN'}`;
-      if (timerKey !== lastTurnTimerKey) {
-        lastTurnTimerKey = timerKey;
-        turnRemainSec = state.phase === 'REFUTE' ? Math.min(20, state.timerSec) : state.timerSec;
-      }
-
-      stopTurnTimer();
-      const updateBadge = () => {
-        $('hud-timer').textContent = `${turnRemainSec}s`;
-        const urgent = isMyAction && turnRemainSec <= 10 && turnRemainSec > 0;
-        $('hud-timer').classList.toggle('urgent', urgent);
-        $('urgent-vignette').classList.toggle('urgent-active', urgent);
-        AudioMgr.setDramatic(urgent);
-      };
-      updateBadge();
-
-      if (!isMyAction) return;
-
-      turnTimerId = setInterval(() => {
-        turnRemainSec = Math.max(0, turnRemainSec - 1);
-        updateBadge();
-        if (turnRemainSec <= 10 && turnRemainSec > 0) {
-          AudioMgr.sfxHeartbeat();
-        }
-        if (turnRemainSec <= 0) {
-          stopTurnTimer();
-          handleTurnTimeout();
-        }
-      }, 1000);
-    }
-
-    /* ================= 게임 화면 렌더링 ================= */
-    function renderPlayersStrip(state, reg) {
-      const strip = $('players-strip');
-      strip.innerHTML = '';
-      state.players.forEach((p, idx) => {
-        const det = reg.detectivesById[p.detectiveId] || gameData.detectives[0];
-        const chip = document.createElement('div');
-        chip.className = 'p-chip' +
-          (idx === state.turnIndex && state.status === 'playing' ? ' active' : '') +
-          (p.eliminated ? ' eliminated' : '');
-
-        let stLabel = '대기';
-        if (p.eliminated) stLabel = '탈락 (반박참여)';
-        else if (idx === state.turnIndex && state.status === 'playing') stLabel = '🔎 수사 중';
-        else if (state.phase === 'REFUTE' && state.activeSuggestion && state.activeSuggestion.refuterIdx === idx) stLabel = '🃏 반박 중';
-
-        const isMe = idx === curMeta.myPlayerIdx;
-        chip.innerHTML =
-          `<span class="em">${det.icon}</span>` +
-          `<div class="info"><div class="nm">${p.name}${isMe ? ' ★' : ''}</div><div class="st">${stLabel}</div></div>`;
-        strip.appendChild(chip);
-      });
-    }
-
-    function createTokenEl(p, idx, reg) {
-      const det = reg.detectivesById[p.detectiveId] || gameData.detectives[0];
-      const sp = document.createElement('span');
-      sp.className = 'det-token' + (idx === curMeta.myPlayerIdx ? ' is-me' : '');
-      sp.style.background = det.color;
-      sp.title = `${p.name} (${det.name})`;
-      sp.textContent = det.icon;
-      return sp;
-    }
-
-    function renderBoard(state, reg) {
-      const stage = $('board-stage');
-      stage.innerHTML = '';
-      const isMyMove = state.status === 'playing' && state.turnIndex === curMeta.myPlayerIdx && state.phase === 'MOVE';
-      const reachRooms = new Set(isMyMove ? (state.reachable.rooms || []) : []);
-      const reachTiles = new Set(isMyMove ? (state.reachable.tiles || []).map(([r, c]) => `${r},${c}`) : []);
-      const me = state.players[curMeta.myPlayerIdx];
-      const myRoomId = me && me.pos && me.pos.type === 'room' ? me.pos.id : null;
-
-      if (state.mode === 'quick') {
-        const grid = document.createElement('div');
-        grid.className = 'quick-grid';
-        reg.rooms.forEach(rm => {
-          const box = document.createElement('div');
-          const canClick = reachRooms.has(rm.id);
-          box.className = 'room-box' +
-            (canClick ? ' reachable' : '') +
-            (myRoomId === rm.id ? ' current-room' : '');
-          box.innerHTML =
-            `<div class="room-head"><span class="room-icon">${rm.icon}</span><span class="room-name">${rm.name}</span></div>`;
-          const tray = document.createElement('div');
-          tray.className = 'token-tray';
-          state.players.forEach((p, idx) => {
-            if (p.pos && p.pos.type === 'room' && p.pos.id === rm.id) {
-              tray.appendChild(createTokenEl(p, idx, reg));
-            }
-          });
-          box.appendChild(tray);
-          if (canClick) {
-            box.addEventListener('click', () => {
-              AudioMgr.sfxClick();
-              netCtrl.dispatchTransition(s => Engine.moveToRoom(s, gameData, rm.id));
+          const d = getCellData(item.id, pl.id);
+          let valHtml = '';
+          if (d.mark === 'O') valHtml += `<span class="mk-o">O</span>`;
+          else if (d.mark === 'X') valHtml += `<span class="mk-x">X</span>`;
+          if (d.nums && d.nums.length) {
+            d.nums.forEach(n => {
+              valHtml += `<span class="mk-num n${n}">${n}</span>`;
             });
           }
-          grid.appendChild(box);
+          td.innerHTML = `<div class="cell-val">${valHtml}</div>`;
+          td.addEventListener('click', e => {
+            e.stopPropagation();
+            openCellPicker(item.id, item.shortName || item.name, pl.id, pl.name, td);
+          });
+          tr.appendChild(td);
         });
-        stage.appendChild(grid);
-        return;
+
+        tbody.appendChild(tr);
+      });
+    });
+
+    table.appendChild(tbody);
+  }
+
+  /* ================= 좌측 원탁 좌석 렌더링 (대기실 & 게임 공용, 전환 없음!) ================= */
+  function renderSeats() {
+    if (!gameData || !curRoom) return;
+    const layer = $('seats-layer');
+    layer.innerHTML = '';
+
+    const isPlaying = curRoom.status === 'playing' && curRoom.state;
+    const state = curRoom.state;
+    const mySeatIdx = curRoom.mySeatIdx;
+
+    if (!isPlaying) {
+      for (let sIdx = 0; sIdx < 6; sIdx++) {
+        const slot = curRoom.seats[sIdx];
+        const relPos = getSeatRelPos(sIdx, mySeatIdx);
+        const node = document.createElement('div');
+        const isMe = slot && slot.id === curRoom.myPlayerId;
+        const canEditBot = curRoom.isHost && (!slot || slot.isBot);
+        node.className = `seat-node pos-${relPos}` +
+          (isMe ? ' is-me clickable' : '') +
+          (!slot ? ' is-empty' : '') +
+          (canEditBot ? ' clickable' : '');
+
+        if (!slot) {
+          node.innerHTML =
+            `<div class="seat-avatar">${curRoom.isHost ? '+' : '·'}</div>` +
+            `<div class="seat-nick">${curRoom.isHost ? '빈자리 (+봇)' : '대기 중'}</div>`;
+          if (curRoom.isHost) {
+            node.addEventListener('click', () => openSeatBotModal(sIdx));
+          }
+        } else {
+          const diffObj = slot.isBot ? gameData.botDifficulties.find(b => b.id === slot.botDiff) : null;
+          const tagHtml = isMe
+            ? `<span class="seat-status-tag checking">캐릭터 변경</span>`
+            : (diffObj ? `<span class="seat-status-tag passed">${diffObj.icon} ${diffObj.name}</span>` : `<span class="seat-status-tag turn">친구</span>`);
+          node.innerHTML =
+            `<div class="seat-avatar">${Art.getDetectiveSvg(slot.detectiveId)}</div>` +
+            `<div class="seat-nick">${slot.name}${slot.id === curRoom.hostId ? ' 👑' : ''}</div>` +
+            `${tagHtml}`;
+          if (isMe) {
+            node.addEventListener('click', openDetectiveModal);
+          } else if (curRoom.isHost && slot.isBot) {
+            node.addEventListener('click', () => openSeatBotModal(sIdx));
+          }
+        }
+        layer.appendChild(node);
+      }
+      return;
+    }
+
+    const sug = state.activeSuggestion;
+    state.players.forEach((p, pIdx) => {
+      const relPos = getSeatRelPos(p.seatIndex, mySeatIdx);
+      const isMe = pIdx === curRoom.myPlayerIdx;
+      const isTurn = state.status === 'playing' && state.turnIndex === pIdx;
+      const isRefuterHighlight = sug && state.phase === 'ROUND_PAUSE' && sug.refuterIdx === pIdx;
+      const isCheckingNow = sug && state.phase === 'REFUTE_WAIT' && sug.currentCheckerIdx === pIdx;
+      const hasPassed = sug && Array.isArray(sug.passedIndices) && sug.passedIndices.includes(pIdx);
+
+      const node = document.createElement('div');
+      node.className = `seat-node pos-${relPos}` +
+        (isMe ? ' is-me' : '') +
+        (isTurn ? ' is-turn' : '') +
+        (p.eliminated ? ' is-eliminated' : '');
+
+      let stHtml = '';
+      if (p.eliminated) stHtml = `<span class="seat-status-tag passed">탈락</span>`;
+      else if (isRefuterHighlight) stHtml = `<span class="seat-status-tag refuted">✨ 카드 제시!</span>`;
+      else if (isCheckingNow) stHtml = `<span class="seat-status-tag checking">🃏 확인 중...</span>`;
+      else if (hasPassed) stHtml = `<span class="seat-status-tag passed">없음(패스)</span>`;
+      else if (isTurn) stHtml = `<span class="seat-status-tag turn">🔎 차례</span>`;
+
+      node.innerHTML =
+        `<div class="seat-avatar">${Art.getDetectiveSvg(p.detectiveId)}</div>` +
+        `<div class="seat-nick${isRefuterHighlight ? ' nick-glow' : ''}">${p.name}</div>` +
+        `${stHtml}`;
+      layer.appendChild(node);
+    });
+  }
+
+  /* ================= 원탁 중앙: 대기실 설정 OR 추리 말풍선(3장 카드) ================= */
+  function renderTableCenter() {
+    if (!gameData || !curRoom) return;
+    const wrap = $('table-center-layer');
+    wrap.innerHTML = '';
+
+    if (curRoom.status !== 'playing' || !curRoom.state) {
+      const seatedCount = curRoom.seats.filter(Boolean).length;
+      const card = document.createElement('div');
+      card.className = 'paper-box lobby-center-card';
+
+      const pausePresets = gameData.pausePresets || [];
+      const curPause = pausePresets.find(p => p.id === curRoom.pausePreset) || pausePresets[1];
+
+      if (curRoom.isHost) {
+        card.innerHTML =
+          `<div class="lobby-row"><strong>모드</strong><div class="mini-seg">` +
+          `<button data-cfg-mode="classic" class="${curRoom.mode === 'classic' ? 'active' : ''}">일반 9방</button>` +
+          `<button data-cfg-mode="quick" class="${curRoom.mode === 'quick' ? 'active' : ''}">퀵 6방</button>` +
+          `</div></div>` +
+          `<div class="lobby-row"><strong>정리 시간</strong><div class="mini-seg">` +
+          pausePresets.map(p => `<button data-cfg-pause="${p.id}" class="${curRoom.pausePreset === p.id ? 'active' : ''}">${p.name}</button>`).join('') +
+          `</div></div>` +
+          `<div class="lobby-row"><strong>턴 타이머</strong><div class="mini-seg">` +
+          `<button data-cfg-timer="45" class="${curRoom.timerSec === 45 ? 'active' : ''}">45초</button>` +
+          `<button data-cfg-timer="30" class="${curRoom.timerSec === 30 ? 'active' : ''}">30초</button>` +
+          `<button data-cfg-timer="0" class="${curRoom.timerSec === 0 ? 'active' : ''}">무제한</button>` +
+          `</div></div>` +
+          `<div style="font-size:10.5px;color:var(--ink-muted);text-align:center;">${curPause ? curPause.desc : ''} · 빈 좌석 클릭으로 봇 배치 (${seatedCount}/4~6명)</div>` +
+          `<div style="display:flex;gap:5px;">` +
+          `<button id="btn-center-det" class="btn-paper" style="flex:1;padding:6px 4px;font-size:11.5px;">🕵️ 내 캐릭터</button>` +
+          `<button id="btn-center-start" class="btn-brass" style="flex:1.25;padding:6px 4px;font-size:12px;" ${seatedCount < 4 || seatedCount > 6 ? 'disabled' : ''}>🔎 수사 시작!</button>` +
+          `</div>`;
+
+        card.querySelectorAll('[data-cfg-mode]').forEach(b => b.addEventListener('click', () => {
+          AudioMgr.sfxClick();
+          netCtrl.updateRoomConfig({ mode: b.dataset.cfgMode });
+        }));
+        card.querySelectorAll('[data-cfg-pause]').forEach(b => b.addEventListener('click', () => {
+          AudioMgr.sfxClick();
+          netCtrl.updateRoomConfig({ pausePreset: b.dataset.cfgPause });
+        }));
+        card.querySelectorAll('[data-cfg-timer]').forEach(b => b.addEventListener('click', () => {
+          AudioMgr.sfxClick();
+          netCtrl.updateRoomConfig({ timerSec: Number(b.dataset.cfgTimer) });
+        }));
+        card.querySelector('#btn-center-det').addEventListener('click', openDetectiveModal);
+        card.querySelector('#btn-center-start').addEventListener('click', () => {
+          AudioMgr.unlock();
+          AudioMgr.sfxClick();
+          resetNotebookManual();
+          lastAutoMapTurnKey = '';
+          mapDismissedTurnKey = '';
+          lastAutoSuggestSeq = -1;
+          lastSoundSeq = -1;
+          lastGameOverShown = false;
+          AudioMgr.startBGM();
+          netCtrl.startGame();
+        });
+      } else {
+        card.innerHTML =
+          `<div style="text-align:center;font-weight:800;">방장이 수사 시작을 준비 중입니다 (${seatedCount}명 착석)</div>` +
+          `<div style="font-size:11px;color:var(--ink-muted);text-align:center;">모드: ${curRoom.mode === 'quick' ? '퀵 6방' : '일반 9방'} · 정리: ${curPause ? curPause.desc : ''}</div>` +
+          `<button id="btn-center-det" class="btn-brass" style="width:100%;padding:7px;">🕵️ 내 캐릭터 고르기</button>`;
+        card.querySelector('#btn-center-det').addEventListener('click', openDetectiveModal);
       }
 
-      // 일반 모드 11x11 저택 맵
-      const grid = document.createElement('div');
-      grid.className = 'classic-grid';
+      wrap.appendChild(card);
+      return;
+    }
 
-      // 1) 방 9개 배치
+    const state = curRoom.state;
+    const reg = Engine.buildRegistry(gameData, state.mode);
+    const sug = state.activeSuggestion;
+    const myIdx = curRoom.myPlayerIdx;
+
+    if (sug && (state.phase === 'REFUTE_WAIT' || state.phase === 'REFUTE_STEP_PAUSE' || state.phase === 'ROUND_PAUSE')) {
+      const asker = state.players[sug.askerIdx];
+      const askerRel = getSeatRelPos(asker.seatIndex, curRoom.mySeatIdx);
+      const bubble = document.createElement('div');
+      bubble.className = `speech-bubble tail-${askerRel}`;
+
+      const trioIds = [sug.suspect, sug.weapon, sug.room];
+      const isMyCheck = state.phase === 'REFUTE_WAIT' && sug.currentCheckerIdx === myIdx;
+      const myMatches = isMyCheck ? (sug.currentMatches || []) : [];
+      const isRefutedDone = state.phase === 'ROUND_PAUSE' && sug.refuterIdx !== null;
+      const isAskerMe = sug.askerIdx === myIdx;
+
+      let subText = '';
+      if (state.phase === 'REFUTE_WAIT') {
+        const checker = state.players[sug.currentCheckerIdx];
+        if (isMyCheck) {
+          subText = myMatches.length > 0
+            ? '✨ 빛나는 카드 중 1장을 눌러 제시하세요!'
+            : '가진 카드가 없습니다. 아래 [제출할 카드 없음] 버튼을 누르세요.';
+        } else {
+          subText = `🃏 ${checker ? checker.name : ''}님이 반박 카드를 확인 중입니다...`;
+        }
+      } else if (state.phase === 'REFUTE_STEP_PAUSE') {
+        const actor = sug.lastEvent ? state.players[sug.lastEvent.actorIdx] : null;
+        subText = `❌ ${actor ? actor.name : ''}님: 제출할 카드 없음 (패스) · 수첩을 정리하세요!`;
+      } else if (state.phase === 'ROUND_PAUSE') {
+        if (isRefutedDone) {
+          const refuter = state.players[sug.refuterIdx];
+          subText = isAskerMe
+            ? `✨ ${refuter.name}님이 빛나는 카드를 보여줬습니다! 수첩에 기록하세요.`
+            : `❗ ${refuter.name}님이 3장 중 1장을 제시했습니다! 수첩에 기록하세요.`;
+        } else {
+          subText = '❗ 아무도 반박하지 못했습니다! 수첩을 정리하세요.';
+        }
+      }
+
+      const cardsHtml = trioIds.map(cid => {
+        const c = reg.cardsById[cid];
+        let cls = 'clue-card';
+        let bang = '';
+        if (isMyCheck && myMatches.includes(cid)) {
+          cls += ' blink-pick';
+        } else if (isRefutedDone && isAskerMe && sug.shownCardId === cid) {
+          cls += ' blink-revealed';
+        } else if (isRefutedDone && !isAskerMe) {
+          cls += ' blink-secret';
+          bang = `<span class="secret-bang">!</span>`;
+        }
+        return `<div class="${cls}" data-trio-card="${cid}">` +
+          `${bang}` +
+          `<span class="cat-pill">${Art.getCategoryLabel(c.category)}</span>` +
+          `<div class="art-frame">${Art.getCardSvg(cid)}</div>` +
+          `<div class="card-nm">${c.shortName || c.name}</div>` +
+          `</div>`;
+      }).join('');
+
+      let actionsHtml = '';
+      if (isMyCheck && myMatches.length === 0) {
+        actionsHtml = `<div class="bubble-actions"><button id="btn-refute-pass" class="btn-crimson" style="width:100%;padding:7px;font-size:12px;">❌ 제출할 카드 없음 (패스)</button></div>`;
+      }
+
+      bubble.innerHTML =
+        `<div class="speech-tail"></div>` +
+        `<div class="bubble-head">💬 <span>${asker.name}</span>의 추리</div>` +
+        `<div class="trio-cards">${cardsHtml}</div>` +
+        `<div id="bubble-sub-msg" class="bubble-sub">${subText}</div>` +
+        `${actionsHtml}`;
+
+      if (isMyCheck && myMatches.length > 0) {
+        bubble.querySelectorAll('[data-trio-card]').forEach(el => {
+          const cid = el.dataset.trioCard;
+          if (!myMatches.includes(cid)) return;
+          el.addEventListener('click', () => {
+            AudioMgr.sfxCardFlip();
+            netCtrl.dispatchState(cur => Engine.submitRefutationCard(cur, gameData, myIdx, cid));
+          });
+        });
+      }
+
+      const passBtn = bubble.querySelector('#btn-refute-pass');
+      if (passBtn) {
+        passBtn.addEventListener('click', () => {
+          AudioMgr.sfxClick();
+          netCtrl.dispatchState(cur => Engine.submitRefutationPass(cur, gameData, myIdx));
+        });
+      }
+
+      wrap.appendChild(bubble);
+      return;
+    }
+
+    const curP = state.players[state.turnIndex];
+    const isMyTurn = state.status === 'playing' && state.turnIndex === myIdx;
+    const box = document.createElement('div');
+    box.className = 'paper-box lobby-center-card';
+    box.style.textAlign = 'center';
+
+    let msg = `${curP ? curP.name : ''}님의 차례입니다.`;
+    let btns = `<button id="btn-c-map" class="btn-paper" style="flex:1;padding:7px;font-size:12px;">🗺️ 지도 보기</button>`;
+
+    if (state.status === 'finished') {
+      msg = '🏆 사건이 종결되었습니다!';
+      btns = `<button id="btn-c-res" class="btn-brass" style="flex:1;padding:7px;">🏆 결과 보기</button>`;
+    } else if (isMyTurn && (state.phase === 'ROLL_OR_PORTAL' || state.phase === 'MOVE')) {
+      msg = state.mode === 'quick' ? '⚡ 지도에서 이동할 방을 선택하세요!' : '🎲 지도에서 주사위를 던져 이동하세요!';
+      btns = `<button id="btn-c-map" class="btn-brass" style="flex:1;padding:7px;font-size:12.5px;">🗺️ 지도 &amp; 주사위 열기</button>`;
+    } else if (isMyTurn && state.phase === 'SUGGEST') {
+      const rm = curP && curP.pos && curP.pos.id ? reg.roomsById[curP.pos.id] : null;
+      msg = `📍 [${rm ? rm.name : '방'}] 도착! 원탁에서 추리를 제시하세요.`;
+      btns =
+        `<button id="btn-c-sug" class="btn-brass" style="flex:1.2;padding:7px;font-size:12.5px;">🔍 추리하기</button>` +
+        `<button id="btn-c-end" class="btn-dark" style="flex:0.8;padding:7px;font-size:12px;">턴 종료</button>`;
+    } else if (isMyTurn && state.phase === 'TURN_END') {
+      msg = '복도에 도착했습니다. 최종 지목하거나 턴을 마치세요.';
+      btns = `<button id="btn-c-end" class="btn-brass" style="flex:1;padding:7px;font-size:12.5px;">다음 차례로 ▶</button>`;
+    }
+
+    box.innerHTML =
+      `<div style="font-family:var(--font-serif);font-weight:700;font-size:13px;">${msg}</div>` +
+      `<div style="display:flex;gap:6px;">${btns}</div>`;
+
+    const cMap = box.querySelector('#btn-c-map');
+    if (cMap) cMap.addEventListener('click', () => { AudioMgr.sfxClick(); openMapModal(); });
+    const cSug = box.querySelector('#btn-c-sug');
+    if (cSug) cSug.addEventListener('click', () => { AudioMgr.sfxClick(); openSuggestModal(); });
+    const cEnd = box.querySelector('#btn-c-end');
+    if (cEnd) cEnd.addEventListener('click', () => { AudioMgr.sfxClick(); netCtrl.dispatchState(s => Engine.endTurn(s, gameData)); });
+    const cRes = box.querySelector('#btn-c-res');
+    if (cRes) cRes.addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-gameover').classList.remove('hidden'); });
+
+    wrap.appendChild(box);
+  }
+
+  /* ================= 하단 내 손패 & 공개 증거 미니 바 ================= */
+  function renderHandBar() {
+    const bar = $('hand-bar');
+    bar.innerHTML = '';
+    if (!curRoom || curRoom.status !== 'playing' || !curRoom.state) {
+      bar.innerHTML = `<span class="hand-label">🕵️ 원탁의 내 좌석을 누르면 캐릭터를, 빈 좌석을 누르면 봇 난이도를 바꿀 수 있어요!</span>`;
+      return;
+    }
+    const state = curRoom.state;
+    const reg = Engine.buildRegistry(gameData, state.mode);
+    const me = state.players[curRoom.myPlayerIdx];
+
+    const hGrp = document.createElement('div');
+    hGrp.className = 'hand-group';
+    hGrp.innerHTML = `<span class="hand-label">🃏 내 손패(${me ? me.hand.length : 0})</span>`;
+    if (me && me.hand) {
+      me.hand.forEach(cid => {
+        const c = reg.cardsById[cid];
+        if (!c) return;
+        const sp = document.createElement('span');
+        sp.className = 'mini-chip';
+        sp.innerHTML = `<span class="thumb">${Art.getCardSvg(cid)}</span><span>${c.shortName || c.name}</span>`;
+        hGrp.appendChild(sp);
+      });
+    }
+    bar.appendChild(hGrp);
+
+    if (state.publicCards && state.publicCards.length > 0) {
+      const pGrp = document.createElement('div');
+      pGrp.className = 'hand-group';
+      pGrp.innerHTML = `<span class="hand-label">📌 공개 증거(${state.publicCards.length})</span>`;
+      state.publicCards.forEach(cid => {
+        const c = reg.cardsById[cid];
+        if (!c) return;
+        const sp = document.createElement('span');
+        sp.className = 'mini-chip public';
+        sp.innerHTML = `<span class="thumb">${Art.getCardSvg(cid)}</span><span>${c.shortName || c.name}</span>`;
+        pGrp.appendChild(sp);
+      });
+      bar.appendChild(pGrp);
+    }
+  }
+
+  /* ================= 지도 & 주사위 팝업 렌더링 (이동 시 모두에게 표시!) ================= */
+  function renderMapModal() {
+    if (!curRoom || !curRoom.state || !gameData) return;
+    const state = curRoom.state;
+    const reg = Engine.buildRegistry(gameData, state.mode);
+    const myIdx = curRoom.myPlayerIdx;
+    const curP = state.players[state.turnIndex];
+    const isMyTurn = state.status === 'playing' && state.turnIndex === myIdx;
+    const isMyMove = isMyTurn && state.phase === 'MOVE';
+
+    $('map-modal-title').textContent = state.mode === 'quick'
+      ? `🗺️ 달빛 저택 지도 (퀵 6방) — ${curP ? curP.name : ''}님 차례`
+      : `🗺️ 달빛 저택 지도 (일반 9방) — ${curP ? curP.name : ''}님 차례`;
+
+    const stage = $('map-stage-wrap');
+    stage.innerHTML = '';
+
+    const reachRooms = new Set(isMyMove ? (state.reachable.rooms || []) : []);
+    const reachTiles = new Set(isMyMove ? (state.reachable.tiles || []).map(([r, c]) => `${r},${c}`) : []);
+    const me = state.players[myIdx];
+    const myRoomId = me && me.pos && me.pos.type === 'room' ? me.pos.id : null;
+
+    const makeTok = (p, idx) => {
+      const sp = document.createElement('span');
+      sp.className = 'map-tok' + (idx === myIdx ? ' is-me' : '');
+      sp.title = p.name;
+      sp.innerHTML = Art.getDetectiveSvg(p.detectiveId);
+      return sp;
+    };
+
+    if (state.mode === 'quick') {
+      const grid = document.createElement('div');
+      grid.className = 'quick-grid';
       reg.rooms.forEach(rm => {
         const box = document.createElement('div');
         const canClick = reachRooms.has(rm.id);
-        box.className = 'room-box' +
-          (canClick ? ' reachable' : '') +
-          (myRoomId === rm.id ? ' current-room' : '');
-        box.style.gridRow = `${rm.rect.r + 1} / span ${rm.rect.rows}`;
-        box.style.gridColumn = `${rm.rect.c + 1} / span ${rm.rect.cols}`;
-
-        let portalHtml = '';
-        if (rm.portalTo && reg.roomsById[rm.portalTo]) {
-          portalHtml = `<span class="portal-tag" style="background:${rm.portalColor || '#7e22ce'};">🌀 ${rm.portalLabel || '포탈'}</span>`;
-        }
-
-        box.innerHTML =
-          `<div class="room-head"><span class="room-icon">${rm.icon}</span><span class="room-name">${rm.shortName}</span></div>${portalHtml}`;
-
+        box.className = 'room-box' + (canClick ? ' reachable' : '') + (myRoomId === rm.id ? ' current-room' : '');
+        box.innerHTML = `<div class="room-art">${Art.getCardSvg(rm.id)}</div><div class="room-name">${rm.name}</div>`;
         const tray = document.createElement('div');
         tray.className = 'token-tray';
         state.players.forEach((p, idx) => {
-          if (p.pos && p.pos.type === 'room' && p.pos.id === rm.id) {
-            tray.appendChild(createTokenEl(p, idx, reg));
-          }
+          if (p.pos && p.pos.type === 'room' && p.pos.id === rm.id) tray.appendChild(makeTok(p, idx));
         });
         box.appendChild(tray);
-
         if (canClick) {
           box.addEventListener('click', () => {
             AudioMgr.sfxClick();
-            netCtrl.dispatchTransition(s => Engine.moveToRoom(s, gameData, rm.id));
+            netCtrl.dispatchState(s => Engine.moveToRoom(s, gameData, rm.id));
+          });
+        }
+        grid.appendChild(box);
+      });
+      stage.appendChild(grid);
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'classic-grid';
+
+      reg.rooms.forEach(rm => {
+        const box = document.createElement('div');
+        const canClick = reachRooms.has(rm.id);
+        box.className = 'room-box' + (canClick ? ' reachable' : '') + (myRoomId === rm.id ? ' current-room' : '');
+        box.style.gridRow = `${rm.rect.r + 1} / span ${rm.rect.rows}`;
+        box.style.gridColumn = `${rm.rect.c + 1} / span ${rm.rect.cols}`;
+
+        const pTag = rm.portalTo && reg.roomsById[rm.portalTo]
+          ? `<span class="portal-tag" style="background:${rm.portalColor || '#7e22ce'};">🌀포탈</span>` : '';
+        box.innerHTML = `<div class="room-name">${rm.shortName}</div>${pTag}`;
+        const tray = document.createElement('div');
+        tray.className = 'token-tray';
+        state.players.forEach((p, idx) => {
+          if (p.pos && p.pos.type === 'room' && p.pos.id === rm.id) tray.appendChild(makeTok(p, idx));
+        });
+        box.appendChild(tray);
+        if (canClick) {
+          box.addEventListener('click', () => {
+            AudioMgr.sfxClick();
+            netCtrl.dispatchState(s => Engine.moveToRoom(s, gameData, rm.id));
           });
         }
         grid.appendChild(box);
       });
 
-      // 2) 복도 칸 배치
-      const size = reg.size;
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
+      for (let r = 0; r < reg.size; r++) {
+        for (let c = 0; c < reg.size; c++) {
           if (!Engine.isCorridorTile(reg, r, c)) continue;
           const tile = document.createElement('div');
           const key = `${r},${c}`;
@@ -492,640 +721,601 @@
           tile.style.gridColumn = String(c + 1);
 
           const occIdx = state.players.findIndex(p => p.pos && p.pos.type === 'corridor' && p.pos.r === r && p.pos.c === c);
-          if (occIdx >= 0) {
-            tile.appendChild(createTokenEl(state.players[occIdx], occIdx, reg));
-          }
-
+          if (occIdx >= 0) tile.appendChild(makeTok(state.players[occIdx], occIdx));
           if (canClick) {
             tile.addEventListener('click', () => {
               AudioMgr.sfxClick();
-              netCtrl.dispatchTransition(s => Engine.moveToTile(s, gameData, r, c));
+              netCtrl.dispatchState(s => Engine.moveToTile(s, gameData, r, c));
             });
           }
           grid.appendChild(tile);
         }
       }
-
       stage.appendChild(grid);
     }
 
-    function renderCardsTray(state, reg) {
-      const tray = $('cards-tray');
-      tray.innerHTML = '';
-      const me = state.players[curMeta.myPlayerIdx];
+    const diceBtn = $('btn-dice-visual');
+    const portalBtn = $('btn-map-portal');
+    const endBtn = $('btn-map-endturn');
+    const statusEl = $('map-turn-status');
 
-      const handGroup = document.createElement('div');
-      handGroup.className = 'tray-group';
-      handGroup.innerHTML = `<span class="tray-label">🃏 내 손패(${me ? me.hand.length : 0})</span>`;
-      if (me && me.hand) {
-        me.hand.forEach(cid => {
-          const c = reg.cardsById[cid];
-          if (!c) return;
-          const sp = document.createElement('span');
-          sp.className = 'mini-card';
-          sp.textContent = `${c.icon} ${c.shortName || c.name}`;
-          handGroup.appendChild(sp);
-        });
-      }
-      tray.appendChild(handGroup);
+    portalBtn.classList.add('hidden');
+    endBtn.classList.add('hidden');
 
-      if (state.publicCards && state.publicCards.length > 0) {
-        const pubGroup = document.createElement('div');
-        pubGroup.className = 'tray-group';
-        pubGroup.innerHTML = `<span class="tray-label">📌 공개 증거(${state.publicCards.length})</span>`;
-        state.publicCards.forEach(cid => {
-          const c = reg.cardsById[cid];
-          if (!c) return;
-          const sp = document.createElement('span');
-          sp.className = 'mini-card public';
-          sp.textContent = `${c.icon} ${c.shortName || c.name}`;
-          pubGroup.appendChild(sp);
-        });
-        tray.appendChild(pubGroup);
-      }
-    }
+    if (state.mode === 'classic') {
+      diceBtn.classList.remove('hidden');
+      const d1 = state.dicePair ? state.dicePair[0] : 5;
+      const d2 = state.dicePair ? state.dicePair[1] : 2;
+      renderDieFace($('die-1'), d1);
+      renderDieFace($('die-2'), d2);
 
-    function renderLogs(state) {
-      const list = $('log-list');
-      list.innerHTML = '';
-      const logs = state.logs || [];
-      $('log-count').textContent = `${logs.length}건`;
-      logs.forEach(entry => {
-        const div = document.createElement('div');
-        div.className = `log-item type-${entry.type || 'info'}`;
-        div.textContent = `[T${entry.turn}] ${entry.text}`;
-        list.appendChild(div);
-      });
-      list.scrollTop = list.scrollHeight;
+      const canRollNow = isMyTurn && state.phase === 'ROLL_OR_PORTAL' && !isRollingAnim;
+      diceBtn.disabled = !canRollNow;
 
-      if (activeMobileTab === 'log') {
-        lastSeenLogCount = logs.length;
-        $('log-unread-dot').classList.add('hidden');
-      } else if (logs.length > lastSeenLogCount) {
-        $('log-unread-dot').classList.remove('hidden');
-      }
-    }
-
-    function renderActionControls(state, reg) {
-      const myIdx = curMeta.myPlayerIdx;
-      const isMyTurn = state.status === 'playing' && state.turnIndex === myIdx;
-      const curP = state.players[state.turnIndex];
-      const me = state.players[myIdx];
-
-      $('hud-mode-pill').textContent = state.mode === 'quick' ? '⚡ 퀵 모드' : '🗺️ 일반 모드';
-      $('hud-turn-text').textContent = state.status === 'finished'
-        ? '🏆 사건 종결'
-        : (isMyTurn ? `내 차례! (턴 ${state.turnNumber})` : `${curP ? curP.name : ''}님 수사 중 (턴 ${state.turnNumber})`);
-
-      const btnRoll = $('btn-roll');
-      const btnPortal = $('btn-portal');
-      const btnSuggest = $('btn-suggest');
-      const btnRefuteOpen = $('btn-refute-open');
-      const btnAccuse = $('btn-accuse');
-      const btnEnd = $('btn-end-turn');
-
-      btnRoll.classList.add('hidden');
-      btnPortal.classList.add('hidden');
-      btnSuggest.classList.add('hidden');
-      btnRefuteOpen.classList.add('hidden');
-      btnEnd.classList.add('hidden');
-      btnAccuse.disabled = !(isMyTurn && me && !me.eliminated && state.phase !== 'REFUTE' && state.phase !== 'REFUTE_REVEAL');
-
-      let hint = '';
-      const isMyRefute = state.status === 'playing' && state.phase === 'REFUTE' &&
-        state.activeSuggestion && state.activeSuggestion.refuterIdx === myIdx;
-
-      if (state.status === 'finished') {
-        hint = '사건이 종결되었습니다.';
-      } else if (isMyRefute) {
-        hint = '🃏 당신 차례의 반박! 일치하는 카드 1장을 선택해 보여주세요.';
-        btnRefuteOpen.classList.remove('hidden');
-      } else if (!isMyTurn) {
-        hint = `${curP ? curP.name : '다른 탐정'}님이 추리를 진행하고 있습니다...`;
-      } else if (state.phase === 'ROLL_OR_PORTAL') {
-        btnRoll.classList.remove('hidden');
-        const pDest = Engine.canUsePortal(gameData, state, myIdx);
-        if (pDest && reg.roomsById[pDest]) {
-          btnPortal.classList.remove('hidden');
-          btnPortal.textContent = `🌀 포탈 → ${reg.roomsById[pDest].shortName}`;
-          hint = '주사위를 굴리거나 포탈로 건너편 방에 즉시 이동하세요!';
+      if (state.phase === 'ROLL_OR_PORTAL') {
+        $('dice-label').textContent = isMyTurn ? '🎲 클릭해서 주사위 던지기!' : `${curP.name}님이 주사위를 준비 중...`;
+        if (isMyTurn) {
+          const pDest = Engine.canUsePortal(gameData, state, myIdx);
+          if (pDest && reg.roomsById[pDest]) {
+            portalBtn.classList.remove('hidden');
+            portalBtn.textContent = `🌀 포탈 → ${reg.roomsById[pDest].shortName}`;
+            statusEl.textContent = '주사위를 클릭해 던지거나, 포탈로 건너편 방에 즉시 이동하세요!';
+          } else {
+            statusEl.textContent = '내 차례입니다! 아래 주사위를 클릭해 굴려 주세요.';
+          }
         } else {
-          hint = '🎲 주사위를 굴려 이동할 곳을 정하세요.';
+          statusEl.textContent = `${curP.name}님의 이동 차례를 관전 중입니다.`;
         }
       } else if (state.phase === 'MOVE') {
-        hint = state.mode === 'quick'
-          ? '⚡ 이동할 방을 클릭하면 탐정 말이 즉시 배치됩니다!'
-          : `🎲 주사위 [${state.diceValue}] — 빛나는 방 또는 복도 칸을 클릭해 배치하세요!`;
-      } else if (state.phase === 'SUGGEST') {
-        const rm = me && me.pos && me.pos.id ? reg.roomsById[me.pos.id] : null;
-        hint = `${rm ? rm.icon + ' ' + rm.name : '방'}에 도착했습니다! 추리를 제시하거나 턴을 마치세요.`;
-        btnSuggest.classList.remove('hidden');
-        btnEnd.classList.remove('hidden');
-      } else if (state.phase === 'REFUTE') {
-        const refP = state.players[state.activeSuggestion.refuterIdx];
-        hint = `🃏 ${refP ? refP.name : '상대'}님이 반박 카드를 고르고 있습니다...`;
-      } else if (state.phase === 'REFUTE_REVEAL') {
-        hint = '✨ 반박 카드를 확인해 주세요!';
-      } else if (state.phase === 'TURN_END') {
-        hint = '최종 지목을 하거나 턴을 종료하세요.';
-        btnEnd.classList.remove('hidden');
+        $('dice-label').textContent = `🎲 ${d1} + ${d2} = ${state.diceValue}칸!`;
+        statusEl.textContent = isMyTurn
+          ? '노랗게 빛나는 방이나 복도 칸을 클릭해 즉시 배치하세요!'
+          : `${curP.name}님이 ${state.diceValue}칸 이동할 곳을 고르고 있습니다...`;
+      } else if (state.phase === 'TURN_END' && isMyTurn) {
+        $('dice-label').textContent = state.diceValue ? `🎲 ${d1} + ${d2} = ${state.diceValue}` : '이동 완료';
+        statusEl.textContent = '복도에 도착했습니다. 턴을 종료하거나 최종 지목하세요.';
+        endBtn.classList.remove('hidden');
+      } else {
+        $('dice-label').textContent = state.diceValue ? `🎲 ${d1} + ${d2} = ${state.diceValue}` : '달빛 저택 지도';
+        statusEl.textContent = '지도 현황을 확인하고 있습니다.';
       }
-      $('action-hint').textContent = hint;
+    } else {
+      diceBtn.classList.add('hidden');
+      if (state.phase === 'MOVE') {
+        statusEl.textContent = isMyTurn
+          ? '⚡ 퀵 모드: 원하는 방을 클릭하면 탐정 말이 즉시 배치됩니다!'
+          : `⚡ ${curP.name}님이 이동할 방을 선택하고 있습니다...`;
+      } else {
+        statusEl.textContent = '⚡ 퀵 모드 6개 방 현황';
+      }
     }
+  }
 
-    function closeActionModals() {
-      $('modal-suggest').classList.add('hidden');
-      $('modal-accuse').classList.add('hidden');
-    }
+  function openMapModal() {
+    if (!curRoom || !curRoom.state) return;
+    renderMapModal();
+    $('modal-map').classList.remove('hidden');
+  }
 
-    /* ================= 모달 제어: 추리 / 반박 / 카드 공개 / 최종 지목 / 종료 ================= */
-    function openSuggestModal() {
-      if (!curState || curState.phase !== 'SUGGEST') return;
-      const reg = Engine.buildRegistry(gameData, curState.mode);
-      const me = curState.players[curMeta.myPlayerIdx];
-      const rm = me && me.pos && me.pos.id ? reg.roomsById[me.pos.id] : null;
-      if (!rm) return;
+  /* ================= 로그 팝업 렌더링 (카드 칩 시각화!) ================= */
+  function renderLogModal() {
+    if (!curRoom || !curRoom.state || !gameData) return;
+    const state = curRoom.state;
+    const reg = Engine.buildRegistry(gameData, state.mode);
+    const list = $('log-list');
+    list.innerHTML = '';
 
-      $('sug-room-banner').textContent = `📍 현재 장소: ${rm.icon} ${rm.name} (고정)`;
-      sugPick = { suspect: reg.suspects[0].id, weapon: reg.weapons[0].id };
+    (state.logs || []).forEach(entry => {
+      const row = document.createElement('div');
+      row.className = `log-row type-${entry.type || 'info'}`;
+      let cardsHtml = '';
+      if (Array.isArray(entry.cards) && entry.cards.length) {
+        cardsHtml = `<div class="log-cards-row">` +
+          entry.cards.map(cid => {
+            const c = reg.cardsById[cid];
+            if (!c) return '';
+            return `<span class="mini-chip"><span class="thumb">${Art.getCardSvg(cid)}</span><span>${c.shortName || c.name}</span></span>`;
+          }).join('') +
+          `</div>`;
+      }
+      row.innerHTML = `<div><strong>[T${entry.turn}]</strong> ${entry.text}</div>${cardsHtml}`;
+      list.appendChild(row);
+    });
+    list.scrollTop = list.scrollHeight;
+  }
 
-      const renderChoices = () => {
-        const sg = $('sug-suspect-grid');
-        sg.innerHTML = '';
-        reg.suspects.forEach(s => {
+  /* ================= 추리 · 최종 지목 · 탐정 · 좌석 봇 · 종료 모달 ================= */
+  function openSuggestModal() {
+    if (!curRoom || !curRoom.state || curRoom.state.phase !== 'SUGGEST') return;
+    const state = curRoom.state;
+    const reg = Engine.buildRegistry(gameData, state.mode);
+    const me = state.players[curRoom.myPlayerIdx];
+    const rm = me && me.pos && me.pos.id ? reg.roomsById[me.pos.id] : null;
+    if (!rm) return;
+
+    $('sug-room-banner').innerHTML = `📍 현재 장소(고정): <strong>${rm.name}</strong>`;
+    sugPick = { suspect: reg.suspects[0].id, weapon: reg.weapons[0].id };
+
+    const draw = () => {
+      const fill = (elId, arr, key) => {
+        const el = $(elId);
+        el.innerHTML = '';
+        arr.forEach(item => {
           const b = document.createElement('button');
           b.type = 'button';
-          b.className = 'choice-btn' + (sugPick.suspect === s.id ? ' selected' : '');
-          b.innerHTML = `<span>${s.icon}</span><span>${s.shortName}</span>`;
-          b.addEventListener('click', () => { AudioMgr.sfxClick(); sugPick.suspect = s.id; renderChoices(); });
-          sg.appendChild(b);
-        });
-
-        const wg = $('sug-weapon-grid');
-        wg.innerHTML = '';
-        reg.weapons.forEach(w => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'choice-btn' + (sugPick.weapon === w.id ? ' selected' : '');
-          b.innerHTML = `<span>${w.icon}</span><span>${w.shortName}</span>`;
-          b.addEventListener('click', () => { AudioMgr.sfxClick(); sugPick.weapon = w.id; renderChoices(); });
-          wg.appendChild(b);
+          b.className = 'pick-card-btn' + (sugPick[key] === item.id ? ' selected' : '');
+          b.innerHTML = `<div class="art">${Art.getCardSvg(item.id)}</div><span>${item.shortName || item.name}</span>`;
+          b.addEventListener('click', () => { AudioMgr.sfxClick(); sugPick[key] = item.id; draw(); });
+          el.appendChild(b);
         });
       };
-      renderChoices();
-      $('modal-suggest').classList.remove('hidden');
-    }
+      fill('sug-suspect-grid', reg.suspects, 'suspect');
+      fill('sug-weapon-grid', reg.weapons, 'weapon');
+    };
+    draw();
+    $('modal-suggest').classList.remove('hidden');
+  }
 
-    function openRefutePickModal(state, reg) {
-      const sug = state.activeSuggestion;
-      if (!sug) return;
-      const asker = state.players[sug.askerIdx];
-      const sC = reg.cardsById[sug.suspect];
-      const wC = reg.cardsById[sug.weapon];
-      const rC = reg.cardsById[sug.room];
-      $('refute-pick-desc').innerHTML =
-        `<strong>${asker.name}</strong>님이 <strong>[${sC.shortName} · ${wC.shortName} · ${rC.shortName}]</strong>을(를) 추리했습니다.<br/>가지고 있는 아래 카드 중 <strong>1장</strong>을 선택해 비밀리에 보여주세요.`;
+  function openAccuseModal() {
+    if (!curRoom || !curRoom.state || curRoom.state.status !== 'playing') return;
+    const reg = Engine.buildRegistry(gameData, curRoom.state.mode);
+    accPick = { suspect: reg.suspects[0].id, weapon: reg.weapons[0].id, room: reg.rooms[0].id };
 
-      const grid = $('refute-pick-grid');
+    const draw = () => {
+      const fill = (elId, arr, key) => {
+        const el = $(elId);
+        el.innerHTML = '';
+        arr.forEach(item => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pick-card-btn' + (accPick[key] === item.id ? ' selected' : '');
+          b.innerHTML = `<div class="art">${Art.getCardSvg(item.id)}</div><span>${item.shortName || item.name}</span>`;
+          b.addEventListener('click', () => { AudioMgr.sfxClick(); accPick[key] = item.id; draw(); });
+          el.appendChild(b);
+        });
+      };
+      fill('acc-suspect-grid', reg.suspects, 'suspect');
+      fill('acc-weapon-grid', reg.weapons, 'weapon');
+      fill('acc-room-grid', reg.rooms, 'room');
+    };
+    draw();
+    AudioMgr.setDramatic(true);
+    $('modal-accuse').classList.remove('hidden');
+  }
+
+  function openDetectiveModal() {
+    if (!gameData || !curRoom) return;
+    const mySlot = curRoom.seats[curRoom.mySeatIdx];
+    const curDetId = mySlot ? mySlot.detectiveId : gameData.detectives[0].id;
+
+    const draw = selectedId => {
+      const grid = $('det-pick-grid');
       grid.innerHTML = '';
-      sug.matchingCards.forEach(cid => {
-        const c = reg.cardsById[cid];
-        if (!c) return;
+      gameData.detectives.forEach(det => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'choice-btn';
-        b.innerHTML = `<span style="font-size:20px;">${c.icon}</span><span>${c.name}</span>`;
+        b.className = 'pick-card-btn' + (selectedId === det.id ? ' selected' : '');
+        b.innerHTML = `<div class="art">${Art.getDetectiveSvg(det.id)}</div><span>${det.name}</span>`;
         b.addEventListener('click', () => {
-          AudioMgr.sfxCardFlip();
-          $('modal-refute-pick').classList.add('hidden');
-          netCtrl.dispatchTransition(cur => Engine.submitRefutation(cur, gameData, curMeta.myPlayerIdx, cid));
+          AudioMgr.sfxClick();
+          netCtrl.updateMyDetective(det.id);
+          draw(det.id);
         });
         grid.appendChild(b);
       });
-      $('modal-refute-pick').classList.remove('hidden');
+      const sel = gameData.detectives.find(d => d.id === selectedId) || gameData.detectives[0];
+      $('det-pick-preview').innerHTML = `<strong>${sel.name}</strong> (${sel.animal}) — ${sel.trait}<br/><em>“${sel.quote}”</em>`;
+    };
+    draw(curDetId);
+    $('modal-detective').classList.remove('hidden');
+  }
+
+  function openSeatBotModal(seatIdx) {
+    editingSeatIdx = seatIdx;
+    const existing = curRoom && curRoom.seats[seatIdx];
+    $('seat-bot-title').textContent = `🤖 ${seatIdx + 1}번 좌석 봇 설정`;
+    $('btn-seat-clear').classList.toggle('hidden', !existing);
+    $('modal-seat-bot').classList.remove('hidden');
+  }
+
+  function openGameOverModal(state, reg) {
+    const sol = state.solution;
+    const trio = [
+      { lb: '진범', card: reg.cardsById[sol.suspect] },
+      { lb: '도구', card: reg.cardsById[sol.weapon] },
+      { lb: '장소', card: reg.cardsById[sol.room] }
+    ];
+    const winner = state.winnerIdx >= 0 ? state.players[state.winnerIdx] : null;
+    const iWon = state.winnerIdx === curRoom.myPlayerIdx;
+
+    $('go-emoji').textContent = iWon ? '🏆' : (winner ? '🔎' : '🍮');
+    $('go-title').textContent = iWon ? '명탐정 승리! 사건 해결!' : (winner ? `${winner.name} 탐정 승리!` : '범인이 도망쳤습니다!');
+    $('go-reason').textContent = state.winReason || '';
+    $('go-envelope').innerHTML = trio.map(t =>
+      `<div class="env-card"><div class="art">${Art.getCardSvg(t.card.id)}</div>` +
+      `<div style="font-size:10px;color:#d6c5ab;">${t.lb}</div>` +
+      `<div style="font-size:11.5px;font-weight:800;">${t.card.name}</div></div>`
+    ).join('');
+
+    $('btn-go-lobby').classList.toggle('hidden', !curRoom.isHost);
+    $('modal-gameover').classList.remove('hidden');
+    if (iWon) AudioMgr.sfxWin();
+    else AudioMgr.sfxElim();
+  }
+
+  /* ================= 강제 정리 시간 카운트다운 & 턴 타이머 ================= */
+  function stopPauseTick() {
+    if (pauseTickId) { clearInterval(pauseTickId); pauseTickId = null; }
+    $('pause-badge').classList.add('hidden');
+  }
+
+  function syncPauseCountdown(state) {
+    stopPauseTick();
+    if (!state || (state.phase !== 'REFUTE_STEP_PAUSE' && state.phase !== 'ROUND_PAUSE')) return;
+    const badge = $('pause-badge');
+    badge.classList.remove('hidden');
+
+    const update = () => {
+      const sec = Math.max(1, Math.ceil(((state.pauseUntil || Date.now()) - Date.now()) / 1000));
+      badge.textContent = state.phase === 'ROUND_PAUSE'
+        ? `📝 추리 정리 ${sec}s`
+        : `📝 응답 정리 ${sec}s`;
+    };
+    update();
+    pauseTickId = setInterval(update, 250);
+  }
+
+  function stopTurnTimer() {
+    if (turnTimerId) { clearInterval(turnTimerId); turnTimerId = null; }
+    $('urgent-vignette').classList.remove('urgent-active');
+    $('hud-timer').classList.remove('urgent');
+  }
+
+  function syncTurnTimer(state) {
+    const badge = $('hud-timer');
+    if (!state || state.status !== 'playing') {
+      stopTurnTimer();
+      badge.classList.add('hidden');
+      AudioMgr.setDramatic(false);
+      return;
+    }
+    badge.classList.remove('hidden');
+    if (!state.timerSec) {
+      stopTurnTimer();
+      badge.textContent = '♾️';
+      AudioMgr.setDramatic(false);
+      return;
     }
 
-    function openRefuteRevealModal(state, reg) {
-      const sug = state.activeSuggestion;
-      if (!sug || !sug.shownCardId) return;
-      const refuter = state.players[sug.refuterIdx];
-      const card = reg.cardsById[sug.shownCardId];
-      if (!card) return;
+    const myIdx = curRoom.myPlayerIdx;
+    const isPause = state.phase === 'REFUTE_STEP_PAUSE' || state.phase === 'ROUND_PAUSE';
+    const isMyRefute = state.phase === 'REFUTE_WAIT' && state.activeSuggestion && state.activeSuggestion.currentCheckerIdx === myIdx;
+    const isMyAction = !isPause && (isMyRefute || (state.turnIndex === myIdx && state.phase !== 'REFUTE_WAIT'));
 
-      const catLabel = card.category === 'suspect' ? '🐾 용의자' : (card.category === 'weapon' ? '🧰 도구' : '🏰 장소');
-      $('reveal-subtitle').textContent = `${refuter.name}님이 아래 카드를 보여줬습니다.`;
-      $('reveal-cat').textContent = catLabel;
-      $('reveal-icon').textContent = card.icon;
-      $('reveal-name').textContent = card.name;
-
-      const stage = $('reveal-flip-stage');
-      stage.classList.remove('revealed');
-      $('modal-refute-reveal').classList.remove('hidden');
-
-      setTimeout(() => {
-        AudioMgr.sfxCardFlip();
-        stage.classList.add('revealed');
-      }, 170);
+    const tKey = `${state.turnNumber}_${state.turnIndex}_${state.phase}_${state.activeSuggestion ? state.activeSuggestion.checkPos : 0}`;
+    if (tKey !== lastTurnTimerKey) {
+      lastTurnTimerKey = tKey;
+      turnRemainSec = isMyRefute ? Math.min(20, state.timerSec) : state.timerSec;
     }
 
-    function openAccuseModal() {
-      if (!curState || curState.status !== 'playing') return;
-      const reg = Engine.buildRegistry(gameData, curState.mode);
-      accPick = {
-        suspect: reg.suspects[0].id,
-        weapon: reg.weapons[0].id,
-        room: reg.rooms[0].id
-      };
+    stopTurnTimer();
+    const draw = () => {
+      badge.textContent = isPause ? '정리' : `${turnRemainSec}s`;
+      const urgent = isMyAction && turnRemainSec <= 10 && turnRemainSec > 0;
+      badge.classList.toggle('urgent', urgent);
+      $('urgent-vignette').classList.toggle('urgent-active', urgent);
+      AudioMgr.setDramatic(urgent);
+    };
+    draw();
+    if (!isMyAction) return;
 
-      const renderAll = () => {
-        const fill = (elId, arr, key) => {
-          const el = $(elId);
-          el.innerHTML = '';
-          arr.forEach(item => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'choice-btn' + (accPick[key] === item.id ? ' selected' : '');
-            b.innerHTML = `<span>${item.icon}</span><span>${item.shortName || item.name}</span>`;
-            b.addEventListener('click', () => { AudioMgr.sfxClick(); accPick[key] = item.id; renderAll(); });
-            el.appendChild(b);
-          });
-        };
-        fill('acc-suspect-grid', reg.suspects, 'suspect');
-        fill('acc-weapon-grid', reg.weapons, 'weapon');
-        fill('acc-room-grid', reg.rooms, 'room');
-      };
-      renderAll();
-      AudioMgr.setDramatic(true);
-      $('modal-accuse').classList.remove('hidden');
+    turnTimerId = setInterval(() => {
+      turnRemainSec = Math.max(0, turnRemainSec - 1);
+      draw();
+      if (turnRemainSec <= 10 && turnRemainSec > 0) AudioMgr.sfxHeartbeat();
+      if (turnRemainSec <= 0) {
+        stopTurnTimer();
+        if (isMyRefute) {
+          const matches = state.activeSuggestion.currentMatches || [];
+          if (matches.length > 0) netCtrl.dispatchState(s => Engine.submitRefutationCard(s, gameData, myIdx, matches[0]));
+          else netCtrl.dispatchState(s => Engine.submitRefutationPass(s, gameData, myIdx));
+        } else if (state.turnIndex === myIdx) {
+          $('modal-suggest').classList.add('hidden');
+          $('modal-accuse').classList.add('hidden');
+          netCtrl.dispatchState(s => Engine.endTurn(s, gameData));
+        }
+      }
+    }, 1000);
+  }
+
+  /* ================= 방/게임 통합 메인 업데이트 핸들러 ================= */
+  function onRoomUpdate(room) {
+    curRoom = room;
+    if (!room) {
+      setViewScreen('entry');
+      return;
     }
+    setViewScreen('stage');
 
-    function openGameOverModal(state, reg) {
-      const sol = state.solution;
-      const sC = reg.cardsById[sol.suspect];
-      const wC = reg.cardsById[sol.weapon];
-      const rC = reg.cardsById[sol.room];
-      const winner = state.winnerIdx >= 0 ? state.players[state.winnerIdx] : null;
-      const iWon = state.winnerIdx === curMeta.myPlayerIdx;
+    const isPlaying = room.status === 'playing' && room.state;
+    const state = room.state;
 
-      $('go-emoji').textContent = iWon ? '🏆' : (winner ? '🔎' : '🍮');
-      $('go-title').textContent = iWon
-        ? '명탐정 승리! 사건 해결!'
-        : (winner ? `${winner.name} 탐정 승리!` : '범인이 푸딩을 들고 도망쳤습니다!');
-      $('go-reason').textContent = state.winReason || '';
-      $('go-envelope').innerHTML =
-        `<div class="env-item"><div class="em">${sC.icon}</div><div class="lb">진범</div><div class="vl">${sC.name}</div></div>` +
-        `<div class="env-item"><div class="em">${wC.icon}</div><div class="lb">도구</div><div class="vl">${wC.name}</div></div>` +
-        `<div class="env-item"><div class="em">${rC.icon}</div><div class="lb">장소</div><div class="vl">${rC.name}</div></div>`;
+    $('btn-copy-code').textContent = room.isLocal ? '로컬 방' : `방 #${room.code} 📋`;
+    $('btn-open-map').classList.toggle('hidden', !isPlaying);
+    $('btn-open-log').classList.toggle('hidden', !isPlaying);
+    $('btn-open-accuse').classList.toggle('hidden', !isPlaying);
 
-      $('btn-go-replay').classList.toggle('hidden', curMeta.mode !== 'single');
-      $('modal-gameover').classList.remove('hidden');
-      if (iWon) AudioMgr.sfxWin();
-      else AudioMgr.sfxElim();
-    }
-
-    /* ================= 상태 수신 메인 핸들러 ================= */
-    function onGameState(state, meta) {
-      curState = state;
-      curMeta = meta;
-      if (!state || !gameData) return;
-
-      showScreen('game');
-      const reg = Engine.buildRegistry(gameData, state.mode);
-
-      renderPlayersStrip(state, reg);
-      renderBoard(state, reg);
-      renderCardsTray(state, reg);
-      renderActionControls(state, reg);
-      renderLogs(state);
+    if (!isPlaying) {
+      $('modal-map').classList.add('hidden');
+      $('modal-suggest').classList.add('hidden');
+      $('modal-gameover').classList.add('hidden');
+      const cnt = room.seats.filter(Boolean).length;
+      $('stage-status-text').textContent = `원탁 대기실 (${cnt}/4~6명) — 캐릭터·봇 배치 후 시작`;
+      stopPauseTick();
+      stopTurnTimer();
+      renderSeats();
+      renderTableCenter();
+      renderHandBar();
       renderNotebook();
-      syncTurnTimer(state);
+      return;
+    }
 
-      // 사람 플레이어가 방에 진입한 직후 자동으로 추리 모달 띄워 속도감 극대화
-      const isMyTurn = state.status === 'playing' && state.turnIndex === meta.myPlayerIdx;
-      if (isMyTurn && state.phase === 'SUGGEST' && lastAutoSuggestSeq !== state.seq) {
-        lastAutoSuggestSeq = state.seq;
-        openSuggestModal();
-      }
+    $('modal-detective').classList.add('hidden');
+    $('modal-seat-bot').classList.add('hidden');
 
-      // 내가 반박해야 하는 차례면 즉시 반박 선택 팝업 오픈
-      if (state.status === 'playing' && state.phase === 'REFUTE' &&
-          state.activeSuggestion && state.activeSuggestion.refuterIdx === meta.myPlayerIdx) {
-        openRefutePickModal(state, reg);
-      } else {
-        $('modal-refute-pick').classList.add('hidden');
-      }
+    const reg = Engine.buildRegistry(gameData, state.mode);
+    const curP = state.players[state.turnIndex];
+    const me = state.players[room.myPlayerIdx];
+    const isMyTurn = state.status === 'playing' && state.turnIndex === room.myPlayerIdx;
 
-      // 내 추리에 대한 반박 카드 공개 연출 (카드 뒤집기 + 미스터리 빛)
-      if (state.status === 'playing' && state.phase === 'REFUTE_REVEAL' &&
-          state.activeSuggestion && state.activeSuggestion.askerIdx === meta.myPlayerIdx &&
-          lastRevealSeq !== state.seq) {
-        lastRevealSeq = state.seq;
-        openRefuteRevealModal(state, reg);
-      }
+    $('stage-status-text').textContent = state.status === 'finished'
+      ? '🏆 사건 종결'
+      : `턴 ${state.turnNumber} · ${curP ? curP.name : ''}님 차례 (${state.mode === 'quick' ? '퀵' : '일반'})`;
 
-      // 게임 종료 즉시 결과 모달
-      if (state.status === 'finished' && !lastGameOverShown) {
-        lastGameOverShown = true;
-        closeActionModals();
-        $('modal-refute-pick').classList.add('hidden');
-        $('modal-refute-reveal').classList.add('hidden');
-        openGameOverModal(state, reg);
+    $('btn-open-accuse').disabled = !(
+      state.status === 'playing' && me && !me.eliminated &&
+      isMyTurn && state.phase !== 'REFUTE_WAIT' && state.phase !== 'REFUTE_STEP_PAUSE'
+    );
+
+    const logLen = (state.logs || []).length;
+    if ($('modal-log').classList.contains('hidden')) {
+      if (logLen > lastSeenLogCount) $('log-unread-dot').classList.remove('hidden');
+    } else {
+      lastSeenLogCount = logLen;
+      renderLogModal();
+    }
+
+    if (lastSoundSeq !== state.seq) {
+      lastSoundSeq = state.seq;
+      if (state.phase === 'ROUND_PAUSE' && state.activeSuggestion && state.activeSuggestion.refuterIdx !== null) {
+        AudioMgr.sfxCardFlip();
+      } else if (state.phase === 'REFUTE_WAIT' && state.activeSuggestion && state.activeSuggestion.checkPos === 0) {
+        AudioMgr.sfxSuggest();
       }
     }
 
-    /* ================= 게임 시작 헬퍼 ================= */
-    function startSingleFromHome() {
+    renderSeats();
+    renderTableCenter();
+    renderHandBar();
+    renderNotebook();
+    syncPauseCountdown(state);
+    syncTurnTimer(state);
+
+    const moveTurnKey = `${state.turnNumber}_${state.turnIndex}`;
+    const isMovePhase = state.status === 'playing' && (state.phase === 'ROLL_OR_PORTAL' || state.phase === 'MOVE');
+    if (isMovePhase) {
+      if (lastAutoMapTurnKey !== moveTurnKey && mapDismissedTurnKey !== moveTurnKey) {
+        lastAutoMapTurnKey = moveTurnKey;
+        openMapModal();
+      } else if (!$('modal-map').classList.contains('hidden')) {
+        renderMapModal();
+      }
+    } else {
+      if (!$('modal-map').classList.contains('hidden') && (state.phase === 'SUGGEST' || state.phase === 'REFUTE_WAIT')) {
+        $('modal-map').classList.add('hidden');
+      } else if (!$('modal-map').classList.contains('hidden')) {
+        renderMapModal();
+      }
+    }
+
+    if (isMyTurn && state.phase === 'SUGGEST' && lastAutoSuggestSeq !== state.seq) {
+      lastAutoSuggestSeq = state.seq;
+      openSuggestModal();
+    }
+
+    if (state.status === 'finished' && !lastGameOverShown) {
+      lastGameOverShown = true;
+      $('modal-map').classList.add('hidden');
+      $('modal-suggest').classList.add('hidden');
+      $('modal-accuse').classList.add('hidden');
+      openGameOverModal(state, reg);
+    }
+  }
+
+  /* ================= 이벤트 바인딩 ================= */
+  function bindEvents() {
+    $('btn-force-landscape').addEventListener('click', async () => {
+      try {
+        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+      } catch (_) {
+        showToast('기기를 가로로 직접 돌려 주세요!');
+      }
+    });
+
+    const muteClick = () => { AudioMgr.toggleMute(); syncAudioUI(); };
+    $('entry-mute-btn').addEventListener('click', muteClick);
+    $('stage-mute-btn').addEventListener('click', muteClick);
+    $('entry-rules-btn').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-rules').classList.remove('hidden'); });
+    $('stage-rules-btn').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-rules').classList.remove('hidden'); });
+    $('btn-rules-close').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-rules').classList.add('hidden'); });
+
+    $('btn-create-room').addEventListener('click', async () => {
       AudioMgr.unlock();
       AudioMgr.sfxClick();
       const nick = ($('nickname-input').value || '').trim() || 'zl존흥진';
-      const usedDets = new Set([homeCfg.detectiveId]);
-      const freeDets = gameData.detectives.filter(d => !usedDets.has(d.id));
+      await netCtrl.createRoom(gameData, { nickname: nick });
+    });
+    $('btn-join-room').addEventListener('click', async () => {
+      AudioMgr.unlock();
+      AudioMgr.sfxClick();
+      const nick = ($('nickname-input').value || '').trim() || 'zl존흥진';
+      await netCtrl.joinRoom(gameData, $('join-code-input').value, { nickname: nick });
+    });
 
-      const players = [
-        {
-          id: 'human_0',
-          name: nick,
-          detectiveId: homeCfg.detectiveId,
-          isBot: false,
-          botDiff: null
-        }
-      ];
-
-      for (let i = 0; i < homeCfg.playerCount - 1; i++) {
-        const diff = homeCfg.botDiffs[i] || 'normal';
-        const diffMeta = gameData.botDifficulties.find(b => b.id === diff) || gameData.botDifficulties[1];
-        const det = freeDets[i % freeDets.length];
-        players.push({
-          id: `bot_${i + 1}`,
-          name: `${diffMeta.name} ${i + 1}`,
-          detectiveId: det.id,
-          isBot: true,
-          botDiff: diff
-        });
+    $('btn-copy-code').addEventListener('click', () => {
+      if (!curRoom || curRoom.isLocal) return;
+      AudioMgr.sfxClick();
+      if (navigator.clipboard) navigator.clipboard.writeText(curRoom.code).catch(() => {});
+      showToast(`방 코드 [${curRoom.code}] 복사 완료!`);
+    });
+    $('btn-open-map').addEventListener('click', () => { AudioMgr.sfxClick(); openMapModal(); });
+    $('btn-map-close').addEventListener('click', () => {
+      AudioMgr.sfxClick();
+      if (curRoom && curRoom.state) {
+        mapDismissedTurnKey = `${curRoom.state.turnNumber}_${curRoom.state.turnIndex}`;
       }
-
-      lastSingleConfig = {
-        mode: homeCfg.mode,
-        timerSec: homeCfg.timerSec,
-        players
-      };
-
-      resetNotebookManual();
-      lastRevealSeq = -1;
-      lastAutoSuggestSeq = -1;
-      lastGameOverShown = false;
-      lastSeenLogCount = 0;
-      lastTurnTimerKey = '';
+      $('modal-map').classList.add('hidden');
+    });
+    $('btn-open-log').addEventListener('click', () => {
+      AudioMgr.sfxClick();
+      if (curRoom && curRoom.state) lastSeenLogCount = (curRoom.state.logs || []).length;
+      $('log-unread-dot').classList.add('hidden');
+      renderLogModal();
+      $('modal-log').classList.remove('hidden');
+    });
+    $('btn-log-close').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-log').classList.add('hidden'); });
+    $('btn-open-accuse').addEventListener('click', () => { AudioMgr.sfxClick(); openAccuseModal(); });
+    $('btn-leave-room').addEventListener('click', async () => {
+      AudioMgr.sfxClick();
+      await netCtrl.leaveRoom();
       $('modal-gameover').classList.add('hidden');
-      AudioMgr.startBGM();
-      netCtrl.startSingle(gameData, lastSingleConfig);
-    }
+    });
 
-    /* ================= 이벤트 바인딩 ================= */
-    function bindEvents() {
-      // 모드 / 타이머 / 인원 선택 버튼
-      document.querySelectorAll('[data-mode]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          AudioMgr.sfxClick();
-          homeCfg.mode = btn.dataset.mode;
-          document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b === btn));
-        });
-      });
-      document.querySelectorAll('[data-timer]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          AudioMgr.sfxClick();
-          homeCfg.timerSec = Number(btn.dataset.timer);
-          document.querySelectorAll('[data-timer]').forEach(b => b.classList.toggle('active', b === btn));
-        });
-      });
-      document.querySelectorAll('[data-pcount]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          AudioMgr.sfxClick();
-          homeCfg.playerCount = Number(btn.dataset.pcount);
-          document.querySelectorAll('[data-pcount]').forEach(b => b.classList.toggle('active', b === btn));
-          renderHomeBotSlots();
-        });
-      });
+    $('btn-dice-visual').addEventListener('click', () => {
+      if (!curRoom || !curRoom.state || curRoom.state.phase !== 'ROLL_OR_PORTAL' || isRollingAnim) return;
+      isRollingAnim = true;
+      AudioMgr.sfxDice();
+      $('die-1').classList.add('rolling');
+      $('die-2').classList.add('rolling');
+      $('dice-label').textContent = '🎲 주사위 굴리는 중...';
+      setTimeout(() => {
+        $('die-1').classList.remove('rolling');
+        $('die-2').classList.remove('rolling');
+        isRollingAnim = false;
+        netCtrl.dispatchState(s => Engine.rollDice(s, gameData));
+      }, 340);
+    });
+    $('btn-map-portal').addEventListener('click', () => {
+      AudioMgr.sfxPortal();
+      netCtrl.dispatchState(s => Engine.usePortal(s, gameData));
+    });
+    $('btn-map-endturn').addEventListener('click', () => {
+      AudioMgr.sfxClick();
+      $('modal-map').classList.add('hidden');
+      netCtrl.dispatchState(s => Engine.endTurn(s, gameData));
+    });
 
-      // 사운드
-      const toggleMuteHandler = () => {
-        AudioMgr.toggleMute();
-        syncAudioUI();
-      };
-      $('home-mute-btn').addEventListener('click', toggleMuteHandler);
-      $('hud-mute-btn').addEventListener('click', toggleMuteHandler);
-      $('home-vol-range').addEventListener('input', e => {
-        AudioMgr.setVolume(Number(e.target.value) / 100);
-        syncAudioUI();
-      });
+    $('btn-sug-close').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-suggest').classList.add('hidden'); });
+    $('btn-sug-skip').addEventListener('click', () => {
+      AudioMgr.sfxClick();
+      $('modal-suggest').classList.add('hidden');
+      netCtrl.dispatchState(s => Engine.skipSuggestion(s));
+    });
+    $('btn-sug-submit').addEventListener('click', () => {
+      AudioMgr.sfxSuggest();
+      $('modal-suggest').classList.add('hidden');
+      netCtrl.dispatchState(s => Engine.makeSuggestion(s, gameData, sugPick.suspect, sugPick.weapon));
+    });
 
-      // 규칙 모달
-      $('home-rules-btn').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-rules').classList.remove('hidden'); });
-      $('hud-rules-btn').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-rules').classList.remove('hidden'); });
-      $('btn-rules-close').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-rules').classList.add('hidden'); });
+    $('btn-acc-close').addEventListener('click', () => {
+      AudioMgr.sfxClick();
+      AudioMgr.setDramatic(false);
+      $('modal-accuse').classList.add('hidden');
+    });
+    $('btn-acc-submit').addEventListener('click', () => {
+      AudioMgr.sfxAccuseDramatic();
+      $('modal-accuse').classList.add('hidden');
+      netCtrl.dispatchState(s => Engine.makeAccusation(s, gameData, accPick.suspect, accPick.weapon, accPick.room));
+    });
 
-      // 홈 시작 / 방 만들기 / 코드 입장
-      $('btn-start-single').addEventListener('click', startSingleFromHome);
-      $('btn-create-room').addEventListener('click', async () => {
-        AudioMgr.unlock();
+    $('btn-det-close').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-detective').classList.add('hidden'); });
+    $('btn-seat-bot-close').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-seat-bot').classList.add('hidden'); });
+    document.querySelectorAll('[data-set-bot]').forEach(btn => {
+      btn.addEventListener('click', () => {
         AudioMgr.sfxClick();
-        const nick = ($('nickname-input').value || '').trim() || 'zl존흥진';
-        resetNotebookManual();
-        lastRevealSeq = -1;
-        lastAutoSuggestSeq = -1;
-        lastGameOverShown = false;
-        await netCtrl.createOnlineRoom(gameData, {
-          nickname: nick,
-          detectiveId: homeCfg.detectiveId,
-          mode: homeCfg.mode,
-          timerSec: homeCfg.timerSec
-        });
+        if (editingSeatIdx >= 0) netCtrl.setSeatBot(editingSeatIdx, btn.dataset.setBot);
+        $('modal-seat-bot').classList.add('hidden');
       });
-      $('btn-join-room').addEventListener('click', async () => {
-        AudioMgr.unlock();
-        AudioMgr.sfxClick();
-        const nick = ($('nickname-input').value || '').trim() || 'zl존흥진';
-        resetNotebookManual();
-        lastRevealSeq = -1;
-        lastAutoSuggestSeq = -1;
-        lastGameOverShown = false;
-        await netCtrl.joinOnlineRoom(gameData, $('join-code-input').value, {
-          nickname: nick,
-          detectiveId: homeCfg.detectiveId
-        });
-      });
+    });
+    $('btn-seat-clear').addEventListener('click', () => {
+      AudioMgr.sfxClick();
+      if (editingSeatIdx >= 0) netCtrl.clearSeat(editingSeatIdx);
+      $('modal-seat-bot').classList.add('hidden');
+    });
 
-      // 로비 버튼
-      $('btn-copy-code').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        const code = $('lobby-code-text').textContent;
-        if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
-        showToast(`방 코드 [${code}] 복사 완료!`);
-      });
-      $('lobby-mode-classic').addEventListener('click', () => { AudioMgr.sfxClick(); netCtrl.updateLobbyConfig({ mode: 'classic' }); });
-      $('lobby-mode-quick').addEventListener('click', () => { AudioMgr.sfxClick(); netCtrl.updateLobbyConfig({ mode: 'quick' }); });
-      $('btn-lobby-add-bot').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        netCtrl.addBotSlot($('lobby-add-bot-diff').value);
-      });
-      $('btn-lobby-start').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        AudioMgr.startBGM();
-        netCtrl.startOnlineGame();
-      });
-      $('btn-lobby-leave').addEventListener('click', async () => {
-        AudioMgr.sfxClick();
-        await netCtrl.leaveRoom();
-        showScreen('home');
-      });
+    $('btn-go-lobby').addEventListener('click', async () => {
+      AudioMgr.sfxClick();
+      $('modal-gameover').classList.add('hidden');
+      lastGameOverShown = false;
+      await netCtrl.returnToLobby();
+    });
+    $('btn-go-leave').addEventListener('click', async () => {
+      AudioMgr.sfxClick();
+      $('modal-gameover').classList.add('hidden');
+      await netCtrl.leaveRoom();
+    });
 
-      // 게임 내 액션 버튼
-      $('btn-roll').addEventListener('click', () => {
-        AudioMgr.sfxDice();
-        netCtrl.dispatchTransition(s => Engine.rollDice(s, gameData));
+    $('btn-nb-reset').addEventListener('click', () => {
+      AudioMgr.sfxClick();
+      resetNotebookManual();
+    });
+    $('btn-picker-close').addEventListener('click', closeCellPicker);
+    $('btn-picker-clear').addEventListener('click', () => {
+      if (activePicker) clearCellManual(activePicker.cardId, activePicker.playerId);
+    });
+    document.querySelectorAll('[data-pk-mark]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (activePicker) setCellMarkManual(activePicker.cardId, activePicker.playerId, btn.dataset.pkMark);
       });
-      $('btn-portal').addEventListener('click', () => {
-        AudioMgr.sfxPortal();
-        netCtrl.dispatchTransition(s => Engine.usePortal(s, gameData));
+    });
+    document.querySelectorAll('[data-pk-num]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (activePicker) toggleCellNumManual(activePicker.cardId, activePicker.playerId, Number(btn.dataset.pkNum));
       });
-      $('btn-suggest').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        openSuggestModal();
-      });
-      $('btn-refute-open').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        if (curState) openRefutePickModal(curState, Engine.buildRegistry(gameData, curState.mode));
-      });
-      $('btn-accuse').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        openAccuseModal();
-      });
-      $('btn-end-turn').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        netCtrl.dispatchTransition(s => Engine.endTurn(s, gameData));
-      });
-      $('hud-exit-btn').addEventListener('click', async () => {
-        AudioMgr.sfxClick();
-        await netCtrl.leaveRoom();
-        $('modal-gameover').classList.add('hidden');
-        showScreen('home');
-      });
-
-      // 추리 모달
-      $('btn-sug-close').addEventListener('click', () => { AudioMgr.sfxClick(); $('modal-suggest').classList.add('hidden'); });
-      $('btn-sug-skip').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        $('modal-suggest').classList.add('hidden');
-        netCtrl.dispatchTransition(s => Engine.skipSuggestion(s));
-      });
-      $('btn-sug-submit').addEventListener('click', () => {
-        AudioMgr.sfxSuggest();
-        $('modal-suggest').classList.add('hidden');
-        netCtrl.dispatchTransition(s => Engine.makeSuggestion(s, gameData, sugPick.suspect, sugPick.weapon));
-      });
-
-      // 반박 카드 확인 완료
-      $('btn-reveal-ok').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        $('modal-refute-reveal').classList.add('hidden');
-        netCtrl.dispatchTransition(s => Engine.acknowledgeRefutation(s));
-      });
-
-      // 최종 지목 모달
-      $('btn-acc-close').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        AudioMgr.setDramatic(false);
-        $('modal-accuse').classList.add('hidden');
-      });
-      $('btn-acc-submit').addEventListener('click', () => {
-        AudioMgr.sfxAccuseDramatic();
-        $('modal-accuse').classList.add('hidden');
-        netCtrl.dispatchTransition(s => Engine.makeAccusation(s, gameData, accPick.suspect, accPick.weapon, accPick.room));
-      });
-
-      // 게임 종료 모달
-      $('btn-go-replay').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        if (lastSingleConfig) {
-          resetNotebookManual();
-          lastRevealSeq = -1;
-          lastAutoSuggestSeq = -1;
-          lastGameOverShown = false;
-          lastSeenLogCount = 0;
-          lastTurnTimerKey = '';
-          $('modal-gameover').classList.add('hidden');
-          AudioMgr.startBGM();
-          netCtrl.startSingle(gameData, lastSingleConfig);
-        }
-      });
-      $('btn-go-home').addEventListener('click', async () => {
-        AudioMgr.sfxClick();
-        await netCtrl.leaveRoom();
-        $('modal-gameover').classList.add('hidden');
-        showScreen('home');
-      });
-
-      // 수동 추리 노트 탭 & 초기화
-      document.querySelectorAll('.nb-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-          AudioMgr.sfxClick();
-          activeNbTab = tab.dataset.nbtab;
-          document.querySelectorAll('.nb-tab').forEach(t => t.classList.toggle('active', t === tab));
-          renderNotebook();
-        });
-      });
-      $('btn-nb-reset').addEventListener('click', () => {
-        AudioMgr.sfxClick();
-        resetNotebookManual();
-      });
-
-      // 모바일 하단 탭 전환
-      document.querySelectorAll('[data-mtab-btn]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          AudioMgr.sfxClick();
-          activeMobileTab = btn.dataset.mtabBtn;
-          $('game-workspace').setAttribute('data-mtab', activeMobileTab);
-          document.querySelectorAll('[data-mtab-btn]').forEach(b => b.classList.toggle('active', b === btn));
-          if (activeMobileTab === 'log' && curState) {
-            lastSeenLogCount = (curState.logs || []).length;
-            $('log-unread-dot').classList.add('hidden');
-          }
-        });
-      });
-    }
-
-    /* ================= 초기화 ================= */
-    async function init() {
-      syncAudioUI();
-      bindEvents();
-
-      try {
-        const res = await fetch('./heunglue-data.json');
-        if (!res.ok) throw new Error('데이터 로드 실패');
-        gameData = await res.json();
-      } catch (e) {
-        console.error(e);
-        showToast('게임 데이터(heunglue-data.json)를 불러오지 못했습니다.');
-        return;
+    });
+    document.addEventListener('click', e => {
+      const picker = $('cell-picker');
+      if (!picker.classList.contains('hidden') && !picker.contains(e.target) && !e.target.closest('.note-cell')) {
+        closeCellPicker();
       }
+    });
+  }
 
-      $('hero-case-title').textContent = `🔍 ${gameData.meta.gameTitle} — ${gameData.meta.caseTitle}`;
-      $('hero-case-sub').textContent = gameData.meta.caseSubtitle;
-
-      renderHomeDetectives();
-      renderHomeBotSlots();
-
-      netCtrl = Net.createController({
-        onState: (st, meta) => {
-          if (meta.mode === 'online' && st.status === 'playing') {
-            AudioMgr.startBGM();
-          }
-          onGameState(st, meta);
-        },
-        onRoom: room => renderLobby(room),
-        onError: msg => showToast(msg)
-      });
+  /* ================= 초기화 ================= */
+  async function init() {
+    syncAudioUI();
+    bindEvents();
+    try {
+      const res = await fetch('./heunglue-data.json');
+      if (!res.ok) throw new Error('JSON load error');
+      gameData = await res.json();
+    } catch (e) {
+      console.error(e);
+      showToast('heunglue-data.json을 불러오지 못했습니다.');
+      return;
     }
+    $('entry-case-title').textContent = `🔍 ${gameData.meta.gameTitle} — ${gameData.meta.caseTitle}`;
+    $('entry-case-sub').textContent = gameData.meta.caseSubtitle;
 
-    init();
-  }());
+    netCtrl = Net.createController({
+      onRoomUpdate: room => {
+        if (room && room.status === 'playing') AudioMgr.startBGM();
+        onRoomUpdate(room);
+      },
+      onError: msg => showToast(msg)
+    });
+  }
+
+  init();
+}());
