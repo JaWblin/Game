@@ -1,4 +1,4 @@
-
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
@@ -60,13 +60,13 @@
 
     .hub-container {
       width: 100%;
-      max-width: 1140px;
+      max-width: 1220px;
       height: 100%;
-      max-height: 780px;
+      max-height: 100%;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      gap: 12px;
+      justify-content: flex-start;
+      gap: 10px;
       min-height: 0;
     }
 
@@ -209,46 +209,28 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 10px;
     }
 
-    /* 놀이터 그리드 (PC: 4×2 8개 한 화면) */
+    /* 놀이터 그리드 (PC: 12개 카드 4×3 / 중간 3×4 / 카드 내용 절대 잘림 방지) */
     .games-grid {
       flex: 1 1 auto;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-template-rows: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: auto;
+      align-content: start;
+      align-items: stretch;
       gap: 12px;
       min-height: 0;
-      max-height: 560px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 4px 6px 12px 2px;
     }
-
-    .games-grid .game-card {
-      flex-direction: column;
-    }
-    .games-grid .card-thumb {
-      width: 100%;
-      min-width: 0;
-      max-width: none;
-      height: 114px;
-      padding: 8px 10px;
-    }
-    .games-grid .card-body {
-      padding: 11px 14px 12px;
-    }
-    .games-grid .card-name {
-      font-size: 1.12rem;
-      margin-bottom: 4px;
-    }
-    .games-grid .card-desc {
-      font-size: 0.78rem;
-      line-height: 1.38;
-      margin-bottom: 8px;
-    }
-    .games-grid .play-cta {
-      padding: 8px 10px;
-      font-size: 0.82rem;
+    .games-grid::-webkit-scrollbar { width: 7px; }
+    .games-grid::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 999px;
     }
 
     .game-card {
@@ -300,25 +282,13 @@
     .game-card.heungbox:hover { border-color: #ff2a85; }
     .game-card.heungcode { border-color: #67e8f9; }
     .game-card.heungcode:hover { border-color: #06b6d4; }
+    .game-card.heungstack { border-color: #93c5fd; }
+    .game-card.heungstack:hover { border-color: #2563eb; }
 
-    /* 놀이터 카드 9개 대응: 넓은 PC는 3×3 딱 맞춤 (또는 스크롤 가능) */
-    @media (min-width: 1000px) {
+    /* 넓은 PC(1100px+): 4열×3행(12개 균형), 중간 폭(781~1099px): 3열×4행 */
+    @media (min-width: 1100px) {
       .games-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        grid-template-rows: none;
-        grid-auto-rows: minmax(175px, auto);
-        max-height: none;
-        overflow-y: auto;
-        padding-right: 2px;
-      }
-      .games-grid .card-thumb { height: 92px; }
-    }
-    @media (min-width: 781px) and (max-width: 999px) {
-      .games-grid {
-        grid-template-rows: none;
-        grid-auto-rows: minmax(210px, auto);
-        max-height: none;
-        overflow-y: auto;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
 
@@ -346,6 +316,7 @@
     .game-card.heungnogram .card-thumb { background: radial-gradient(circle at top, #064e3b 0%, #0f172a 100%); }
     .game-card.heungbox .card-thumb { background: radial-gradient(circle at 25% 20%, rgba(255,42,133,0.22), transparent 55%), radial-gradient(circle at 80% 85%, rgba(0,229,255,0.22), transparent 55%), #090e1a; }
     .game-card.heungcode .card-thumb { background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.24), transparent 55%), radial-gradient(circle at 80% 85%, rgba(16,185,129,0.24), transparent 55%), #0b1120; }
+    .game-card.heungstack .card-thumb { background: radial-gradient(circle at 25% 15%, rgba(56,189,248,0.28), transparent 55%), radial-gradient(circle at 80% 85%, rgba(250,204,21,0.22), transparent 55%), #071433; }
 
     .card-thumb svg {
       width: 100%;
@@ -390,6 +361,7 @@
     .game-card.heungnogram .tag { background: #d1fae5; color: #065f46; }
     .game-card.heungbox .tag { background: #fce7f3; color: #be185d; }
     .game-card.heungcode .tag { background: #cffafe; color: #155e75; }
+    .game-card.heungstack .tag { background: #dbeafe; color: #1d4ed8; }
 
     .card-name {
       margin: 0 0 6px;
@@ -433,6 +405,39 @@
     .game-card.heungnogram .play-cta { background: linear-gradient(180deg, #34d399, #059669); box-shadow: 0 3px 0 #047857; }
     .game-card.heungbox .play-cta { background: linear-gradient(135deg, #ff2a85, #0891b2); box-shadow: 0 3px 0 #831843; }
     .game-card.heungcode .play-cta { background: linear-gradient(135deg, #0284c7, #10b981); box-shadow: 0 3px 0 #075985; }
+    .game-card.heungstack .play-cta { background: linear-gradient(135deg, #2563eb, #0284c7); box-shadow: 0 3px 0 #1e3a8a; }
+
+    /* 놀이터 카드 전용 세로형 레이아웃 (.card-body 등 기본 규칙 뒤에 선언해 확실히 적용) */
+    .games-grid .game-card {
+      flex-direction: column;
+      min-height: auto;
+      height: 100%;
+    }
+    .games-grid .card-thumb {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      height: 98px;
+      padding: 7px 10px;
+    }
+    .games-grid .card-body {
+      padding: 10px 13px 12px;
+      justify-content: flex-start;
+    }
+    .games-grid .card-name {
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+    }
+    .games-grid .card-desc {
+      font-size: 0.76rem;
+      line-height: 1.38;
+      margin-bottom: 9px;
+    }
+    .games-grid .play-cta {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      margin-top: auto;
+    }
 
     /* 흥수학교실 전용 학년 필터 & 그리드 */
     .grade-bar {
@@ -548,15 +553,18 @@
       .games-grid {
         grid-template-columns: 1fr;
         grid-template-rows: none;
-        grid-auto-rows: minmax(98px, auto);
+        grid-auto-rows: auto;
+        align-content: start;
         gap: 8px;
         max-height: none;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        padding-bottom: 6px;
+        padding: 2px 2px 8px;
       }
       .games-grid .game-card {
         flex-direction: row;
+        min-height: 102px;
+        height: auto;
       }
       .games-grid .card-thumb {
         width: 31%;
@@ -744,7 +752,7 @@
         <nav class="hub-tabs" role="tablist" aria-label="포털 전환">
           <button type="button" class="hub-tab-btn active" role="tab" aria-selected="true" data-tab="playground" id="tab-playground">
             <span>🎪 흥수학 놀이터</span>
-            <span class="tab-count">11</span>
+            <span class="tab-count">12</span>
           </button>
           <button type="button" class="hub-tab-btn" role="tab" aria-selected="false" data-tab="classroom" id="tab-classroom">
             <span>🏫 흥수학교실</span>
@@ -1177,6 +1185,58 @@
               <h2 class="card-name">🔐 흥코드</h2>
               <p class="card-desc">질문 카드로 숨겨진 타일 5개(숫자+색깔)를 추리! 동시 턴·메모장·1:1 실시간.</p>
               <div class="play-cta">▶️ 흥코드 시작</div>
+            </div>
+          </a>
+
+          <!-- 12. 흥스택 (99 배틀로얄 · 최대 6인 대전 전략 테트리스) -->
+          <a href="./heungstack.html" class="game-card heungstack">
+            <div class="card-thumb">
+              <svg viewBox="0 0 240 130" aria-hidden="true">
+                <!-- 보드 배경 -->
+                <rect x="64" y="10" width="112" height="110" rx="10" fill="#040917" stroke="#38bdf8" stroke-width="2.4"/>
+                <!-- 상단 99 배틀 배지 -->
+                <rect x="13" y="16" width="44" height="22" rx="8" fill="rgba(250,204,21,0.18)" stroke="#facc15" stroke-width="1.6"/>
+                <text x="35" y="31" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">99전</text>
+                <rect x="183" y="16" width="44" height="22" rx="8" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="1.6"/>
+                <text x="205" y="31" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="900">6인방</text>
+                <!-- 낙하 중인 T 블록 (보라) -->
+                <g fill="#a855f7" stroke="#e9d5ff" stroke-width="1.2">
+                  <rect x="108" y="20" width="16" height="16" rx="3"/>
+                  <rect x="92" y="36" width="16" height="16" rx="3"/>
+                  <rect x="108" y="36" width="16" height="16" rx="3"/>
+                  <rect x="124" y="36" width="16" height="16" rx="3"/>
+                </g>
+                <!-- 바닥 쌓인 블록들 -->
+                <g stroke="rgba(255,255,255,0.45)" stroke-width="1.2">
+                  <!-- I 블록 (시안) -->
+                  <rect x="76" y="96" width="16" height="16" rx="3" fill="#06b6d4"/>
+                  <rect x="92" y="96" width="16" height="16" rx="3" fill="#06b6d4"/>
+                  <rect x="108" y="96" width="16" height="16" rx="3" fill="#06b6d4"/>
+                  <rect x="124" y="96" width="16" height="16" rx="3" fill="#06b6d4"/>
+                  <!-- O 블록 (노랑) -->
+                  <rect x="140" y="80" width="16" height="16" rx="3" fill="#facc15"/>
+                  <rect x="156" y="80" width="16" height="16" rx="3" fill="#facc15"/>
+                  <rect x="140" y="96" width="16" height="16" rx="3" fill="#facc15"/>
+                  <rect x="156" y="96" width="16" height="16" rx="3" fill="#facc15"/>
+                  <!-- L 블록 (오렌지) -->
+                  <rect x="76" y="80" width="16" height="16" rx="3" fill="#f97316"/>
+                  <rect x="76" y="64" width="16" height="16" rx="3" fill="#f97316"/>
+                  <rect x="92" y="80" width="16" height="16" rx="3" fill="#f97316"/>
+                  <!-- S 블록 (초록) -->
+                  <rect x="108" y="80" width="16" height="16" rx="3" fill="#22c55e"/>
+                  <rect x="124" y="80" width="16" height="16" rx="3" fill="#22c55e"/>
+                  <rect x="124" y="64" width="16" height="16" rx="3" fill="#22c55e"/>
+                </g>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="tag">99 배틀 · 6인 대전</span>
+                <span class="tag">싱글 · 랭크 티어</span>
+              </div>
+              <h2 class="card-name">🧱 흥스택</h2>
+              <p class="card-desc">블록을 쌓아 줄을 없애는 전략 테트리스! 99 배틀로얄·최대 6인 실시간 대전.</p>
+              <div class="play-cta">▶️ 흥스택 시작</div>
             </div>
           </a>
         </div>
