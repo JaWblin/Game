@@ -1,9 +1,8 @@
 /* ============================================================================
- * 흥루 (Heung-Clue) v2 — 통합 원탁 방 & 실시간 동기화 통신 레이어
- * - 혼자 플레이 / 친구 멀티플레이 모두 동일한 "원탁 방" 흐름으로 통일
- * - 6개 원탁 좌석별 자유 봇 배치(초보/중급/명탐정) · 실시간 캐릭터 교체
- * - Firebase RTDB 경로: ssagwa_rankings/heunglue_rooms/{code} (오프라인 시 로컬 폴백)
- * - 단계별 강제 정리 시간(REFUTE_STEP_PAUSE / ROUND_PAUSE) & 봇 자동 드라이버
+ * 흥루 (Heung-Clue) v3 — 통합 원탁 방 & 실시간 동기화 통신 레이어
+ * - Firebase null/빈배열 생략 완전 정규화 (무반박 턴 정지 버그 근본 해결)
+ * - 하트비트(hostActiveAt) 단독 갱신 시 불필요한 DOM 재렌더링 차단
+ * - 초기 브리핑(PREP_PAUSE) · 강제 정리시간 자동 드라이버 + [▶ 바로 진행] skipPause
  * ============================================================================ */
 (function (root) {
   'use strict';
@@ -52,6 +51,9 @@
     if (!raw) return null;
     const s = Object.assign({}, raw);
     s.publicCards = Array.isArray(s.publicCards) ? s.publicCards : [];
+    s.diceValue = typeof s.diceValue === 'number' ? s.diceValue : 0;
+    s.dicePair = Array.isArray(s.dicePair) ? s.dicePair : [];
+    s.winnerIdx = typeof s.winnerIdx === 'number' ? s.winnerIdx : -1;
     s.logs = Array.isArray(s.logs)
       ? s.logs.map(l => Object.assign({}, l, { cards: Array.isArray(l.cards) ? l.cards : [] }))
       : [];
@@ -59,14 +61,28 @@
     s.reachable.tiles = Array.isArray(s.reachable.tiles) ? s.reachable.tiles : [];
     s.reachable.rooms = Array.isArray(s.reachable.rooms) ? s.reachable.rooms : [];
     s.players = Array.isArray(s.players)
-      ? s.players.map(p => Object.assign({}, p, { hand: Array.isArray(p.hand) ? p.hand : [] }))
+      ? s.players.map(p => Object.assign({}, p, {
+          hand: Array.isArray(p.hand) ? p.hand : [],
+          pos: p.pos ? {
+            type: p.pos.type || 'start',
+            r: typeof p.pos.r === 'number' ? p.pos.r : null,
+            c: typeof p.pos.c === 'number' ? p.pos.c : null,
+            id: p.pos.id || null
+          } : { type: 'start', r: null, c: null, id: null }
+        }))
       : [];
     if (s.activeSuggestion) {
+      const rIdx = s.activeSuggestion.refuterIdx;
       s.activeSuggestion = Object.assign({}, s.activeSuggestion, {
         order: Array.isArray(s.activeSuggestion.order) ? s.activeSuggestion.order : [],
         currentMatches: Array.isArray(s.activeSuggestion.currentMatches) ? s.activeSuggestion.currentMatches : [],
-        passedIndices: Array.isArray(s.activeSuggestion.passedIndices) ? s.activeSuggestion.passedIndices : []
+        passedIndices: Array.isArray(s.activeSuggestion.passedIndices) ? s.activeSuggestion.passedIndices : [],
+        refuterIdx: (typeof rIdx === 'number' && rIdx >= 0) ? rIdx : -1,
+        shownCardId: s.activeSuggestion.shownCardId || '',
+        lastEvent: s.activeSuggestion.lastEvent || null
       });
+    } else {
+      s.activeSuggestion = null;
     }
     const ai = {};
     if (s.aiMemory && typeof s.aiMemory === 'object') {
@@ -76,7 +92,9 @@
           diff: m.diff || 'normal',
           knownOwner: m.knownOwner || {},
           notOwned: m.notOwned || {},
-          constraints: Array.isArray(m.constraints) ? m.constraints : [],
+          constraints: Array.isArray(m.constraints)
+            ? m.constraints.map(c => ({ holderIdx: c.holderIdx, cards: Array.isArray(c.cards) ? c.cards : [] }))
+            : [],
           shownCounts: m.shownCounts || {},
           shownTo: m.shownTo || {}
         };
@@ -101,12 +119,15 @@
     let currentRoom = null;
 
     let driverTimer = null;
+    let driverScheduledSeq = -1;
     let heartbeatTimer = null;
     let staleTimer = null;
     let lastDrivenSeq = -1;
+    let lastRoomSig = '';
 
     function clearDriver() {
       if (driverTimer) { clearTimeout(driverTimer); driverTimer = null; }
+      driverScheduledSeq = -1;
     }
 
     function clearOnlineTimers() {
@@ -127,6 +148,7 @@
       isHost = false;
       isLocal = false;
       lastDrivenSeq = -1;
+      lastRoomSig = '';
     }
 
     function buildRoomView(raw) {
@@ -159,7 +181,11 @@
       currentRoom = raw;
       const view = buildRoomView(raw);
       isHost = !!(view && view.isHost);
-      onRoomUpdate(view);
+      try {
+        onRoomUpdate(view);
+      } catch (err) {
+        console.error('Heunglue UI render error:', err);
+      }
       if (view && view.status === 'playing' && view.state) {
         scheduleDriver(view.state);
       } else {
@@ -167,21 +193,40 @@
       }
     }
 
-    /* ================= 봇 & 강제 정리 시간 자동 드라이버 ================= */
     function scheduleDriver(state) {
-      clearDriver();
-      if (!state || state.status !== 'playing' || !dataRef) return;
-      if (!isHost) return;
+      if (!state || state.status !== 'playing' || !dataRef) { clearDriver(); return; }
+      if (!isHost) { clearDriver(); return; }
       const Engine = root.HeunglueEngine;
       if (!Engine) return;
       if (lastDrivenSeq === state.seq) return;
+      if (driverTimer && driverScheduledSeq === state.seq) return;
 
-      if (state.phase === 'REFUTE_STEP_PAUSE' || state.phase === 'ROUND_PAUSE') {
-        const durMs = (state.pauseDurationSec || (state.phase === 'ROUND_PAUSE' ? 6 : 3)) * 1000;
-        const remain = state.pauseUntil ? Math.max(300, Math.min(durMs + 200, state.pauseUntil - Date.now())) : durMs;
+      clearDriver();
+      const targetSeq = state.seq;
+
+      function runDriverDispatch(mutator) {
+        driverTimer = null;
+        driverScheduledSeq = -1;
+        lastDrivenSeq = targetSeq;
+        dispatchState(mutator).then(ok => {
+          if (!ok && currentRoom && currentRoom.state && currentRoom.state.seq === targetSeq && currentRoom.state.status === 'playing') {
+            lastDrivenSeq = -1;
+            setTimeout(() => {
+              if (currentRoom && currentRoom.state && currentRoom.state.seq === targetSeq) {
+                scheduleDriver(normalizeState(currentRoom.state));
+              }
+            }, 600);
+          }
+        });
+      }
+
+      if (state.phase === 'PREP_PAUSE' || state.phase === 'REFUTE_STEP_PAUSE' || state.phase === 'ROUND_PAUSE') {
+        const fallbackSec = state.phase === 'PREP_PAUSE' ? 20 : (state.phase === 'ROUND_PAUSE' ? 12 : 6);
+        const durMs = (state.pauseDurationSec || fallbackSec) * 1000;
+        const remain = state.pauseUntil ? Math.max(350, Math.min(durMs + 300, state.pauseUntil - Date.now())) : durMs;
+        driverScheduledSeq = targetSeq;
         driverTimer = setTimeout(() => {
-          lastDrivenSeq = state.seq;
-          dispatchState(cur => Engine.advanceAfterPause(cur, dataRef));
+          runDriverDispatch(cur => Engine.advanceAfterPause(cur, dataRef));
         }, remain);
         return;
       }
@@ -190,16 +235,16 @@
         const cIdx = state.activeSuggestion.currentCheckerIdx;
         const checker = state.players[cIdx];
         if (checker && checker.isBot) {
+          driverScheduledSeq = targetSeq;
           driverTimer = setTimeout(() => {
-            lastDrivenSeq = state.seq;
             const matches = state.activeSuggestion.currentMatches || [];
             if (matches.length > 0) {
               const cardId = Engine.chooseBotRefuteCard(state, cIdx);
-              if (cardId) dispatchState(cur => Engine.submitRefutationCard(cur, dataRef, cIdx, cardId));
+              if (cardId) runDriverDispatch(cur => Engine.submitRefutationCard(cur, dataRef, cIdx, cardId));
             } else {
-              dispatchState(cur => Engine.submitRefutationPass(cur, dataRef, cIdx));
+              runDriverDispatch(cur => Engine.submitRefutationPass(cur, dataRef, cIdx));
             }
-          }, 780);
+          }, 950);
         }
         return;
       }
@@ -208,17 +253,17 @@
       if (!curP || !curP.isBot || curP.eliminated) return;
 
       const delayMap = {
-        ROLL_OR_PORTAL: 950,
-        MOVE: 1150,
-        SUGGEST: 850,
-        TURN_END: 650
+        ROLL_OR_PORTAL: 1150,
+        MOVE: 1350,
+        SUGGEST: 1050,
+        TURN_END: 800
       };
-      const delay = delayMap[state.phase] || 750;
+      const delay = delayMap[state.phase] || 950;
+      driverScheduledSeq = targetSeq;
       driverTimer = setTimeout(() => {
-        lastDrivenSeq = state.seq;
         const act = Engine.computeBotAction(state, dataRef);
         if (!act) return;
-        dispatchState(cur => {
+        runDriverDispatch(cur => {
           if (act.type === 'ROLL') return Engine.rollDice(cur, dataRef);
           if (act.type === 'PORTAL') return Engine.usePortal(cur, dataRef);
           if (act.type === 'MOVE_ROOM') return Engine.moveToRoom(cur, dataRef, act.roomId);
@@ -228,6 +273,16 @@
           return Engine.endTurn(cur, dataRef);
         });
       }, delay);
+    }
+
+    function skipPause() {
+      if (!isHost || !currentRoom || !currentRoom.state || !dataRef) return Promise.resolve(false);
+      const Engine = root.HeunglueEngine;
+      const ph = currentRoom.state.phase;
+      if (ph !== 'PREP_PAUSE' && ph !== 'REFUTE_STEP_PAUSE' && ph !== 'ROUND_PAUSE') return Promise.resolve(false);
+      clearDriver();
+      lastDrivenSeq = currentRoom.state.seq;
+      return dispatchState(cur => Engine.advanceAfterPause(cur, dataRef));
     }
 
     function dispatchState(mutator) {
@@ -271,6 +326,14 @@
           onError('방장이 방을 닫았거나 시간 초과로 정리되었습니다.');
           return;
         }
+        const sigObj = Object.assign({}, val);
+        delete sigObj.hostActiveAt;
+        const sig = JSON.stringify(sigObj);
+        if (sig === lastRoomSig && currentRoom) {
+          currentRoom.hostActiveAt = val.hostActiveAt;
+          return;
+        }
+        lastRoomSig = sig;
         emitRoom(Object.assign({}, val, { code }));
       };
       roomRef.on('value', roomListener);
@@ -560,6 +623,7 @@
       startGame,
       returnToLobby,
       dispatchState,
+      skipPause,
       leaveRoom
     };
   }

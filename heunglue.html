@@ -13,7 +13,6 @@
   <div id="urgent-vignette"></div>
   <div id="toast-msg" class="hidden"></div>
 
-  <!-- 모바일 세로 방향일 때 가로 모드 유도 오버레이 -->
   <div id="rotate-overlay">
     <div class="rot-icon">📱</div>
     <h2 style="font-family:var(--font-serif);margin:0;">화면을 가로로 돌려 주세요!</h2>
@@ -24,7 +23,6 @@
   </div>
 
   <div id="app-shell">
-    <!-- ==================== 1. 심플 입장 화면 (닉네임 -> 방 만들기 / 코드 입장) ==================== -->
     <section id="screen-entry">
       <div class="paper-box entry-card">
         <div class="entry-top">
@@ -61,13 +59,13 @@
       </div>
     </section>
 
-    <!-- ==================== 2. 메인 가로 2분할 화면 (원탁 대기실 & 게임 무대 통합!) ==================== -->
     <section id="screen-stage" class="hidden">
       <header class="stage-topbar">
         <div class="tb-left">
           <button id="btn-copy-code" class="room-code-pill" title="방 코드 복사">방 #0000 📋</button>
           <span id="stage-status-text" class="status-banner">원탁 대기실 — 캐릭터와 봇을 배치하세요</span>
-          <span id="pause-badge" class="pause-pill hidden">📝 정리 시간 3s</span>
+          <span id="pause-badge" class="pause-pill hidden">📝 정리 시간 6s</span>
+          <button id="btn-skip-pause" class="tb-btn accent hidden" style="padding:3px 9px;font-size:11px;">▶ 바로 진행</button>
         </div>
         <div class="tb-right">
           <span id="hud-timer" class="tb-timer hidden">--</span>
@@ -81,24 +79,79 @@
       </header>
 
       <div class="split-body">
-        <!-- 좌측 50%: 원탁 무대 (대기실 -> 게임 전환 없이 그대로 이어짐!) -->
         <div id="roundtable-pane">
           <div class="table-arena">
-            <div class="wood-table"></div>
-            <div id="seats-layer"></div>
-            <div id="table-center-layer" class="table-center-layer"></div>
+            <div id="table-scene" class="table-scene">
+              <div id="seats-layer"></div>
+              <div id="table-center-layer" class="table-center-layer"></div>
+            </div>
           </div>
           <div id="hand-bar" class="hand-bar"></div>
+
+          <div id="modal-map" class="left-overlay hidden">
+            <div class="paper-box left-overlay-box">
+              <div class="modal-head">
+                <h3 id="map-modal-title">🗺️ 달빛 저택 지도</h3>
+                <button id="btn-map-close" class="btn-paper" style="padding:4px 10px;font-size:12px;">닫기</button>
+              </div>
+              <div class="map-modal-body">
+                <div id="map-stage-wrap" class="map-stage-wrap"></div>
+                <div id="map-side-controls" class="map-side-controls">
+                  <div id="map-turn-status" style="font-size:12px;font-weight:800;line-height:1.45;"></div>
+                  <button id="btn-dice-visual" class="dice-btn hidden" type="button">
+                    <div class="dice-pair">
+                      <div id="die-1" class="die-cube"></div>
+                      <div id="die-2" class="die-cube"></div>
+                    </div>
+                    <div id="dice-label" class="dice-total-badge">🎲 주사위를 클릭해 던지세요!</div>
+                  </button>
+                  <button id="btn-map-portal" class="btn-portal hidden" type="button">🌀 포탈 이동</button>
+                  <button id="btn-map-endturn" class="btn-dark hidden" type="button">턴 종료</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="modal-suggest" class="left-overlay hidden">
+            <div class="paper-box left-overlay-box">
+              <div class="modal-head">
+                <h3>🔍 추리(질문) 제시</h3>
+                <button id="btn-sug-close" class="btn-paper" style="padding:4px 9px;font-size:12px;">닫기</button>
+              </div>
+              <div id="sug-room-banner" style="font-size:12px;font-weight:800;background:var(--paper-2);padding:6px 10px;border-radius:8px;"></div>
+              <div>
+                <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;">1. 누구 (용의자)</div>
+                <div id="sug-suspect-grid" class="card-pick-grid"></div>
+              </div>
+              <div>
+                <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;">2. 도구</div>
+                <div id="sug-weapon-grid" class="card-pick-grid"></div>
+              </div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button id="btn-sug-skip" class="btn-paper">추리 생략</button>
+                <button id="btn-sug-submit" class="btn-brass">💬 원탁에서 추리하기!</button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- 우측 50%: 세로 3등분 클루 종이 수첩 (누구 / 도구 / 장소) -->
         <aside id="notebook-pane">
           <div class="nb-topbar">
             <div>
               <h2>📒 형사 추리 수첩</h2>
-              <div class="nb-hint">칸 클릭 → O · X · 1~5(중복 가능) 직접 기록</div>
+              <div class="nb-hint">펜 선택 후 칸 1클릭 즉시 기록 · 카드 이름 클릭 → O 확정 / 일괄 X</div>
             </div>
             <button id="btn-nb-reset" class="btn-paper" style="padding:4px 9px;font-size:11px;">기록 초기화</button>
+          </div>
+          <div id="pen-toolbar" class="pen-toolbar" role="toolbar" aria-label="원터치 수첩 펜">
+            <span class="pen-label">✏️ 펜:</span>
+            <button type="button" class="pen-btn is-o" data-pen="O" title="칸에 O 찍기 (나머지 칸 자동 X · 재클릭 원복)">⭕ O</button>
+            <button type="button" class="pen-btn is-x active" data-pen="X" title="칸에 X 찍기/지우기">✕ X</button>
+            <button type="button" class="pen-btn is-n n1" data-pen="1">1</button>
+            <button type="button" class="pen-btn is-n n2" data-pen="2">2</button>
+            <button type="button" class="pen-btn is-n n3" data-pen="3">3</button>
+            <button type="button" class="pen-btn is-n n4" data-pen="4">4</button>
+            <button type="button" class="pen-btn is-n n5" data-pen="5">5</button>
           </div>
           <div class="nb-scroll">
             <table id="clue-sheet" class="clue-sheet"></table>
@@ -108,75 +161,17 @@
     </section>
   </div>
 
-  <!-- B안: 수첩 칸 클릭 시 뜨는 미니 기호 선택 팝업 (O, X, 1~5 겹쳐 적기, 지우기) -->
-  <div id="cell-picker" class="hidden">
+  <div id="row-picker" class="hidden">
     <div class="picker-head">
-      <span id="picker-title">카드 × 탐정</span>
-      <button id="btn-picker-close" class="btn-paper" style="padding:2px 7px;font-size:10.5px;">닫기</button>
+      <span id="row-picker-title">카드 설정</span>
+      <button id="btn-row-picker-close" class="btn-paper" style="padding:2px 7px;font-size:10.5px;">닫기</button>
     </div>
-    <div class="picker-row">
-      <button type="button" class="pk-btn is-o" data-pk-mark="O">⭕ O</button>
-      <button type="button" class="pk-btn is-x" data-pk-mark="X">✕ X</button>
-      <button type="button" class="pk-btn" id="btn-picker-clear">지우기</button>
-    </div>
-    <div class="picker-row nums">
-      <button type="button" class="pk-btn" data-pk-num="1">1</button>
-      <button type="button" class="pk-btn" data-pk-num="2">2</button>
-      <button type="button" class="pk-btn" data-pk-num="3">3</button>
-      <button type="button" class="pk-btn" data-pk-num="4">4</button>
-      <button type="button" class="pk-btn" data-pk-num="5">5</button>
+    <div class="row-picker-actions">
+      <button type="button" id="btn-row-clue-o" class="pk-btn is-o">⭕ O 확정 (최종지목 연동)</button>
+      <button type="button" id="btn-row-bulk-x" class="pk-btn is-x">✕ 나머지 칸 일괄 X</button>
     </div>
   </div>
 
-  <!-- 모달: 지도 & 주사위 팝업 (이동 차례 시 모두에게 표시!) -->
-  <div id="modal-map" class="modal-backdrop hidden">
-    <div class="paper-box modal-box wide">
-      <div class="modal-head">
-        <h3 id="map-modal-title">🗺️ 달빛 저택 지도</h3>
-        <button id="btn-map-close" class="btn-paper" style="padding:4px 10px;font-size:12px;">닫기</button>
-      </div>
-      <div class="map-modal-body">
-        <div id="map-stage-wrap" class="map-stage-wrap"></div>
-        <div id="map-side-controls" class="map-side-controls">
-          <div id="map-turn-status" style="font-size:12.5px;font-weight:800;line-height:1.45;"></div>
-          <button id="btn-dice-visual" class="dice-btn hidden" type="button">
-            <div class="dice-pair">
-              <div id="die-1" class="die-cube"></div>
-              <div id="die-2" class="die-cube"></div>
-            </div>
-            <div id="dice-label" class="dice-total-badge">🎲 주사위를 클릭해 던지세요!</div>
-          </button>
-          <button id="btn-map-portal" class="btn-portal hidden" type="button">🌀 포탈 이동</button>
-          <button id="btn-map-endturn" class="btn-dark hidden" type="button">턴 종료</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 모달: 추리 제시 (누구 + 도구 선택, 현재 장소 자동 고정) -->
-  <div id="modal-suggest" class="modal-backdrop hidden">
-    <div class="paper-box modal-box">
-      <div class="modal-head">
-        <h3>🔍 추리(질문) 제시</h3>
-        <button id="btn-sug-close" class="btn-paper" style="padding:4px 9px;font-size:12px;">닫기</button>
-      </div>
-      <div id="sug-room-banner" style="font-size:12.5px;font-weight:800;background:var(--paper-2);padding:7px 10px;border-radius:9px;"></div>
-      <div>
-        <div style="font-size:12px;font-weight:800;margin-bottom:5px;">1. 누구 (용의자)</div>
-        <div id="sug-suspect-grid" class="card-pick-grid"></div>
-      </div>
-      <div>
-        <div style="font-size:12px;font-weight:800;margin-bottom:5px;">2. 도구</div>
-        <div id="sug-weapon-grid" class="card-pick-grid"></div>
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button id="btn-sug-skip" class="btn-paper">추리 생략</button>
-        <button id="btn-sug-submit" class="btn-brass">💬 원탁에서 추리하기!</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 모달: 사건 로그 팝업 (카드 칩 표시) -->
   <div id="modal-log" class="modal-backdrop hidden">
     <div class="paper-box modal-box">
       <div class="modal-head">
@@ -187,7 +182,6 @@
     </div>
   </div>
 
-  <!-- 모달: 내 탐정 캐릭터 선택 (10종) -->
   <div id="modal-detective" class="modal-backdrop hidden">
     <div class="paper-box modal-box wide">
       <div class="modal-head">
@@ -199,7 +193,6 @@
     </div>
   </div>
 
-  <!-- 모달: 좌석별 봇 배치 / 난이도 설정 -->
   <div id="modal-seat-bot" class="modal-backdrop hidden">
     <div class="paper-box modal-box" style="max-width:340px;">
       <div class="modal-head">
@@ -215,7 +208,6 @@
     </div>
   </div>
 
-  <!-- 모달: 최종 지목 -->
   <div id="modal-accuse" class="modal-backdrop hidden">
     <div class="paper-box modal-box">
       <div class="modal-head">
@@ -225,6 +217,7 @@
       <div style="font-size:11.5px;color:var(--crimson);font-weight:800;background:#fee2e2;padding:6px 9px;border-radius:8px;">
         ⚠️ 3가지가 모두 맞으면 즉시 승리! 하나라도 틀리면 수사에서 탈락합니다. (반박은 계속 참여)
       </div>
+      <div id="acc-clue-hint" class="hidden" style="font-size:11.5px;color:#065f46;font-weight:800;background:#d1fae5;padding:6px 9px;border-radius:8px;"></div>
       <div>
         <div style="font-size:12px;font-weight:800;margin-bottom:4px;">1. 누구 (용의자)</div>
         <div id="acc-suspect-grid" class="card-pick-grid"></div>
@@ -241,7 +234,6 @@
     </div>
   </div>
 
-  <!-- 모달: 게임 종료 / 비밀 봉투 공개 -->
   <div id="modal-gameover" class="modal-backdrop hidden">
     <div class="paper-box modal-box" style="text-align:center;">
       <div id="go-emoji" style="font-size:44px;line-height:1;">🏆</div>
@@ -256,7 +248,6 @@
     </div>
   </div>
 
-  <!-- 모달: 수사 규칙 -->
   <div id="modal-rules" class="modal-backdrop hidden">
     <div class="paper-box modal-box">
       <div class="modal-head">
@@ -264,16 +255,15 @@
         <button id="btn-rules-close" class="btn-paper" style="padding:4px 9px;font-size:12px;">닫기</button>
       </div>
       <div style="font-size:12.5px;line-height:1.6;display:flex;flex-direction:column;gap:7px;">
-        <div><strong>1. 원탁 대기실:</strong> 방을 만들고 원탁 좌석을 눌러 <strong>내 캐릭터</strong>와 <strong>자리별 봇 난이도(초보/중급/명탐정)</strong>, <strong>수사 방식</strong>을 정한 뒤 시작합니다. (4~6인)</div>
-        <div><strong>2. 균등 분배 + 공개 증거:</strong> 모두가 똑같은 장수의 카드를 갖고, 남는 카드는 하단과 추리 수첩에 <strong>공개 증거</strong>로 표시됩니다.</div>
-        <div><strong>3. 이동 (지도 &amp; 주사위):</strong> 이동 차례마다 모두에게 지도가 열립니다. 일반 모드는 <strong>주사위를 클릭해 던지거나 🌀 포탈</strong>로, 퀵 모드는 원하는 방을 클릭해 즉시 이동합니다.</div>
-        <div><strong>4. 원탁 카드 추리 &amp; 정리 시간:</strong> 중앙 말풍선에 <strong>[누구 · 도구 · 장소]</strong> 3장이 뜨면 시계 방향으로 한 명씩 반박합니다. 반박자는 점멸하는 카드를 선택하거나 <strong>[제출할 카드 없음]</strong>을 누르며, <strong>매 응답마다·추리 종료 후 강제 정리 시간</strong>이 주어집니다.</div>
-        <div><strong>5. 클루 수첩:</strong> 칸을 눌러 <strong>O · X · 1~5(중복 가능)</strong>를 직접 기록하며 범인을 좁혀가세요!</div>
+        <div><strong>1. 원탁 대기실 &amp; 초기 브리핑:</strong> 방을 만들고 좌석을 눌러 <strong>내 캐릭터</strong>와 <strong>자리별 봇 난이도</strong>를 정합니다. 시작 직후 주어지는 <strong>초기 준비 시간</strong> 동안 내 손패·공개 증거·주변 탐정 순서를 먼저 파악하세요!</div>
+        <div><strong>2. 반시계 방향 진행:</strong> 턴과 반박은 내 자리(6시)에서 <strong>반시계 방향(6시→4시→2시→12시→10시→8시)</strong>으로 돌아가며, 오른쪽 추리 수첩 열 순서도 똑같이 맞춰져 있습니다.</div>
+        <div><strong>3. 이동 (수첩 비방해):</strong> 내 차례일 때만 왼쪽 원탁 위로 지도·주사위가 열리므로, 남의 턴은 물론 내 턴 중에도 오른쪽 추리 수첩을 자유롭게 적을 수 있습니다.</div>
+        <div><strong>4. 초고속 원터치 수첩:</strong> 상단에서 <strong>O · X · 1~5</strong> 펜을 고르고 칸을 1클릭하면 즉시 입력/해제됩니다! <strong>O를 찍으면 같은 줄 나머지 칸이 자동 X</strong>되고, 실수로 찍은 O를 빼면 X도 자동 원복됩니다.</div>
+        <div><strong>5. 카드 이름 O/X &amp; 최종 지목 연동:</strong> 카드 이름을 클릭해 <strong>O(영역별 1개 클루 확정)</strong>를 찍어두면 [최종 지목] 시 자동 선택되며, <strong>X</strong>를 누르면 O 칸 빼고 나머지 칸을 한 번에 X 처리(재클릭 복원)합니다.</div>
       </div>
     </div>
   </div>
 
-  <!-- Firebase & 흥루 모듈 -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <script src="./heunglue-art.js"></script>
