@@ -1,9 +1,9 @@
 /* ============================================================================
- * 흥루 (Heung-Clue) v3
+ * 흥루 (Heung-Clue) v3.1
  * - 62종 나노바나나 고퀄리티 원탁 무대 (6좌석 완벽 각도 · 반시계 방향 진행)
- * - 초기 사건 브리핑(PREP_PAUSE) · 여유로운 정리시간 · [▶ 바로 진행] 스킵
+ * - 초기 사건 브리핑(PREP_PAUSE) · 여유로운 정리시간 · [▶ 바로 진행] 스킵(Space)
  * - 남의 턴 수첩 비방해 + 내 턴 지도/추리도 왼쪽 50%에만 표시
- * - 초고속 원터치 수첩(O/X/1~5, O 찍으면 나머지 자동 X · 해제 시 원복, 지우개 없는 토글)
+ * - 초고속 원터치 수첩(O/X/1~5 + 한영 무관 Q/W/1~5 단축키, O 자동 X/원복)
  * - 카드 이름 O(영역별 1개 클루 확정 → 최종 지목 자동 선택) / X(O 제외 일괄 X · 재클릭 복원)
  * ============================================================================ */
 (function () {
@@ -659,7 +659,7 @@
       if (isMyCheck && myMatches.length === 0) {
         actionsHtml = `<div class="bubble-actions"><button id="btn-refute-pass" class="btn-crimson" style="width:100%;padding:6px;font-size:11.5px;">❌ 제출할 카드 없음 (패스)</button></div>`;
       } else if (curRoom.isHost && (state.phase === 'REFUTE_STEP_PAUSE' || state.phase === 'ROUND_PAUSE')) {
-        actionsHtml = `<div class="bubble-actions"><button id="btn-bubble-skip" class="btn-paper" style="width:100%;padding:5px;font-size:11px;">▶ 정리 끝 · 바로 넘기기</button></div>`;
+        actionsHtml = `<div class="bubble-actions"><button id="btn-bubble-skip" class="btn-paper" style="width:100%;padding:5px;font-size:11px;">▶ 정리 끝 · 바로 넘기기 (Space)</button></div>`;
       }
 
       bubble.innerHTML =
@@ -1493,6 +1493,43 @@
         closeRowPicker();
       }
     });
+
+    // 펜 키보드 단축키 (한영 전환 무관: Q/ㅂ -> O, W/ㅈ -> X, 1~5 -> 숫자 1~5, Space -> 정리 스킵)
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (!curRoom) return;
+
+      const code = e.code || '';
+      const key = (e.key || '').toLowerCase();
+      if (code === 'KeyQ' || key === 'q' || key === 'ㅂ') {
+        e.preventDefault();
+        AudioMgr.sfxClick();
+        setActivePen('O');
+      } else if (code === 'KeyW' || key === 'w' || key === 'ㅈ') {
+        e.preventDefault();
+        AudioMgr.sfxClick();
+        setActivePen('X');
+      } else if (code === 'Digit1' || code === 'Numpad1' || key === '1') {
+        e.preventDefault(); AudioMgr.sfxClick(); setActivePen('1');
+      } else if (code === 'Digit2' || code === 'Numpad2' || key === '2') {
+        e.preventDefault(); AudioMgr.sfxClick(); setActivePen('2');
+      } else if (code === 'Digit3' || code === 'Numpad3' || key === '3') {
+        e.preventDefault(); AudioMgr.sfxClick(); setActivePen('3');
+      } else if (code === 'Digit4' || code === 'Numpad4' || key === '4') {
+        e.preventDefault(); AudioMgr.sfxClick(); setActivePen('4');
+      } else if (code === 'Digit5' || code === 'Numpad5' || key === '5') {
+        e.preventDefault(); AudioMgr.sfxClick(); setActivePen('5');
+      } else if (code === 'Space' && curRoom.isHost && curRoom.state) {
+        const ph = curRoom.state.phase;
+        if (ph === 'PREP_PAUSE' || ph === 'REFUTE_STEP_PAUSE' || ph === 'ROUND_PAUSE') {
+          e.preventDefault();
+          AudioMgr.sfxClick();
+          netCtrl.skipPause();
+        }
+      }
+    });
   }
 
   async function init() {
@@ -1503,7 +1540,7 @@
     }
     bindEvents();
     try {
-      const res = await fetch('./heunglue-data.json');
+      const res = await fetch('./heunglue-data.json?v=4');
       if (!res.ok) throw new Error('JSON load error');
       gameData = await res.json();
     } catch (e) {
