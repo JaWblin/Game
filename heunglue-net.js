@@ -3,6 +3,7 @@
  * - Firebase null/빈배열 생략 완전 정규화 (무반박 턴 정지 버그 근본 해결)
  * - 하트비트(hostActiveAt) 단독 갱신 시 불필요한 DOM 재렌더링 차단
  * - 초기 브리핑(PREP_PAUSE) · 강제 정리시간 자동 드라이버 + [▶ 바로 진행] skipPause
+ * - 4인 기본 방 봇 좌석 좌우 대칭(4시 · 12시 · 8시) 배치
  * ============================================================================ */
 (function (root) {
   'use strict';
@@ -365,8 +366,8 @@
       const initialSeats = {
         0: { id: myPlayerId, name: nick, detectiveId: detId, isBot: false, botDiff: null, seatIndex: 0 },
         1: { id: genId('bot'), name: '초보 탐정 1', detectiveId: freeDets[0].id, isBot: true, botDiff: 'easy', seatIndex: 1 },
-        2: { id: genId('bot'), name: '중급 탐정 2', detectiveId: freeDets[1].id, isBot: true, botDiff: 'normal', seatIndex: 2 },
-        3: { id: genId('bot'), name: '명탐정 3', detectiveId: freeDets[2].id, isBot: true, botDiff: 'hard', seatIndex: 3 }
+        3: { id: genId('bot'), name: '중급 탐정 2', detectiveId: freeDets[1].id, isBot: true, botDiff: 'normal', seatIndex: 3 },
+        5: { id: genId('bot'), name: '명탐정 3', detectiveId: freeDets[2].id, isBot: true, botDiff: 'hard', seatIndex: 5 }
       };
 
       const db = getDb();

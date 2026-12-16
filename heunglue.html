@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./heunglue.css" />
+  <link rel="stylesheet" href="./heunglue.css?v=4" />
 </head>
 <body>
   <div id="urgent-vignette"></div>
@@ -137,21 +137,21 @@
 
         <aside id="notebook-pane">
           <div class="nb-topbar">
-            <div>
-              <h2>📒 형사 추리 수첩</h2>
-              <div class="nb-hint">펜 선택 후 칸 1클릭 즉시 기록 · 카드 이름 클릭 → O 확정 / 일괄 X</div>
+            <div class="nb-title-row">
+              <h2>📒 추리 수첩</h2>
+              <span class="nb-hint">칸 1클릭 기록 · 카드명 클릭 O/X</span>
             </div>
-            <button id="btn-nb-reset" class="btn-paper" style="padding:4px 9px;font-size:11px;">기록 초기화</button>
+            <button id="btn-nb-reset" class="btn-paper nb-reset-btn">초기화</button>
           </div>
           <div id="pen-toolbar" class="pen-toolbar" role="toolbar" aria-label="원터치 수첩 펜">
-            <span class="pen-label">✏️ 펜:</span>
-            <button type="button" class="pen-btn is-o" data-pen="O" title="칸에 O 찍기 (나머지 칸 자동 X · 재클릭 원복)">⭕ O</button>
-            <button type="button" class="pen-btn is-x active" data-pen="X" title="칸에 X 찍기/지우기">✕ X</button>
-            <button type="button" class="pen-btn is-n n1" data-pen="1">1</button>
-            <button type="button" class="pen-btn is-n n2" data-pen="2">2</button>
-            <button type="button" class="pen-btn is-n n3" data-pen="3">3</button>
-            <button type="button" class="pen-btn is-n n4" data-pen="4">4</button>
-            <button type="button" class="pen-btn is-n n5" data-pen="5">5</button>
+            <span class="pen-label">✏️</span>
+            <button type="button" class="pen-btn is-o" data-pen="O" title="단축키 Q — O 찍기 (나머지 자동 X · 재클릭 원복)">⭕ O <kbd class="pk-kbd">Q</kbd></button>
+            <button type="button" class="pen-btn is-x active" data-pen="X" title="단축키 W — X 찍기/지우기">✕ X <kbd class="pk-kbd">W</kbd></button>
+            <button type="button" class="pen-btn is-n n1" data-pen="1" title="단축키 1">1</button>
+            <button type="button" class="pen-btn is-n n2" data-pen="2" title="단축키 2">2</button>
+            <button type="button" class="pen-btn is-n n3" data-pen="3" title="단축키 3">3</button>
+            <button type="button" class="pen-btn is-n n4" data-pen="4" title="단축키 4">4</button>
+            <button type="button" class="pen-btn is-n n5" data-pen="5" title="단축키 5">5</button>
           </div>
           <div class="nb-scroll">
             <table id="clue-sheet" class="clue-sheet"></table>
@@ -258,7 +258,7 @@
         <div><strong>1. 원탁 대기실 &amp; 초기 브리핑:</strong> 방을 만들고 좌석을 눌러 <strong>내 캐릭터</strong>와 <strong>자리별 봇 난이도</strong>를 정합니다. 시작 직후 주어지는 <strong>초기 준비 시간</strong> 동안 내 손패·공개 증거·주변 탐정 순서를 먼저 파악하세요!</div>
         <div><strong>2. 반시계 방향 진행:</strong> 턴과 반박은 내 자리(6시)에서 <strong>반시계 방향(6시→4시→2시→12시→10시→8시)</strong>으로 돌아가며, 오른쪽 추리 수첩 열 순서도 똑같이 맞춰져 있습니다.</div>
         <div><strong>3. 이동 (수첩 비방해):</strong> 내 차례일 때만 왼쪽 원탁 위로 지도·주사위가 열리므로, 남의 턴은 물론 내 턴 중에도 오른쪽 추리 수첩을 자유롭게 적을 수 있습니다.</div>
-        <div><strong>4. 초고속 원터치 수첩:</strong> 상단에서 <strong>O · X · 1~5</strong> 펜을 고르고 칸을 1클릭하면 즉시 입력/해제됩니다! <strong>O를 찍으면 같은 줄 나머지 칸이 자동 X</strong>되고, 실수로 찍은 O를 빼면 X도 자동 원복됩니다.</div>
+        <div><strong>4. 초고속 원터치 수첩 &amp; 단축키:</strong> 상단에서 <strong>O(Q) · X(W) · 1~5</strong> 펜을 고르고 칸을 1클릭하면 즉시 입력/해제됩니다! <strong>O를 찍으면 같은 줄 나머지 칸이 자동 X</strong>되고, 실수로 찍은 O를 빼면 X도 자동 원복됩니다.</div>
         <div><strong>5. 카드 이름 O/X &amp; 최종 지목 연동:</strong> 카드 이름을 클릭해 <strong>O(영역별 1개 클루 확정)</strong>를 찍어두면 [최종 지목] 시 자동 선택되며, <strong>X</strong>를 누르면 O 칸 빼고 나머지 칸을 한 번에 X 처리(재클릭 복원)합니다.</div>
       </div>
     </div>
@@ -266,10 +266,10 @@
 
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-  <script src="./heunglue-art.js"></script>
-  <script src="./heunglue-engine.js"></script>
-  <script src="./heunglue-audio.js"></script>
-  <script src="./heunglue-net.js"></script>
-  <script src="./heunglue-app.js"></script>
+  <script src="./heunglue-art.js?v=4"></script>
+  <script src="./heunglue-engine.js?v=4"></script>
+  <script src="./heunglue-audio.js?v=4"></script>
+  <script src="./heunglue-net.js?v=4"></script>
+  <script src="./heunglue-app.js?v=4"></script>
 </body>
 </html>
