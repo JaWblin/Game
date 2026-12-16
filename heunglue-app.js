@@ -1,5 +1,10 @@
 /* ============================================================================
- * 흥루 (Heung-Clue) v2 — 가로 2분할 원탁 무대 · 세로 3등분 클루 수첩 · 지도/주사위 팝업
+ * 흥루 (Heung-Clue) v3
+ * - 62종 나노바나나 고퀄리티 원탁 무대 (6좌석 완벽 각도 · 반시계 방향 진행)
+ * - 초기 사건 브리핑(PREP_PAUSE) · 여유로운 정리시간 · [▶ 바로 진행] 스킵
+ * - 남의 턴 수첩 비방해 + 내 턴 지도/추리도 왼쪽 50%에만 표시
+ * - 초고속 원터치 수첩(O/X/1~5, O 찍으면 나머지 자동 X · 해제 시 원복, 지우개 없는 토글)
+ * - 카드 이름 O(영역별 1개 클루 확정 → 최종 지목 자동 선택) / X(O 제외 일괄 X · 재클릭 복원)
  * ============================================================================ */
 (function () {
   'use strict';
@@ -18,16 +23,17 @@
   const Net = window.HeunglueNet;
   const Art = window.HeunglueArt;
 
-  /* ================= 상태 변수 ================= */
   let gameData = null;
   let netCtrl = null;
   let curRoom = null;
 
-  // 추리 수첩 100% 수동 기록: key = `${cardId}__${playerId}` -> { mark: ''|'O'|'X', nums: [1..5] }
   let notebookData = {};
-  let activePicker = null; // { cardId, playerId, cellEl }
+  let activePen = 'X';
+  let autoXByO = {};
+  let bulkXBackups = {};
+  let clueConfirmed = { suspect: null, weapon: null, room: null };
+  let activeRowPicker = null;
 
-  // 팝업 / 연출 제어
   let editingSeatIdx = -1;
   let sugPick = { suspect: null, weapon: null };
   let accPick = { suspect: null, weapon: null, room: null };
@@ -39,14 +45,12 @@
   let lastGameOverShown = false;
   let isRollingAnim = false;
 
-  // 타이머들
   let turnTimerId = null;
   let turnRemainSec = 0;
   let lastTurnTimerKey = '';
   let pauseTickId = null;
   let toastTimer = null;
 
-  /* ================= 기본 유틸 ================= */
   function showToast(msg) {
     const el = $('toast-msg');
     el.textContent = msg;
@@ -69,7 +73,7 @@
     if (!inStage) {
       stopTurnTimer();
       stopPauseTick();
-      closeCellPicker();
+      closeRowPicker();
       AudioMgr.setDramatic(false);
       AudioMgr.stopBGM();
     }
@@ -79,7 +83,18 @@
     return ((seatIndex - mySeatIdx) % 6 + 6) % 6;
   }
 
-  /* ================= 주사위 1~6 눈 SVG/그리드 렌더링 ================= */
+  function getPoseForRelPos(relPos) {
+    if (relPos === 0) return 'back';
+    if (relPos === 3) return 'front';
+    if (relPos === 2 || relPos === 4) return 'p10';
+    return 'p8';
+  }
+
+  function cloneCell(c) {
+    if (!c) return null;
+    return { mark: c.mark || '', nums: Array.isArray(c.nums) ? c.nums.slice() : [] };
+  }
+
   const PIP_MAP = {
     1: [4],
     2: [0, 8],
@@ -94,19 +109,26 @@
     const set = new Set(PIP_MAP[v]);
     let html = '';
     for (let i = 0; i < 9; i++) {
-      if (set.has(i)) {
-        html += `<span class="pip${v === 1 ? ' red' : ''}"></span>`;
-      } else {
-        html += '<span></span>';
-      }
+      html += set.has(i) ? `<span class="pip${v === 1 ? ' red' : ''}"></span>` : '<span></span>';
     }
     el.innerHTML = html;
   }
 
-  /* ================= 수첩 100% 수동 기록 (B안 팝업 + 1~5 중복 기입) ================= */
+  function getNotebookColumns() {
+    if (!curRoom) return [];
+    const base = curRoom.state
+      ? curRoom.state.players.slice()
+      : curRoom.seats.filter(Boolean);
+    const mySeat = curRoom.mySeatIdx;
+    return base.sort((a, b) => getSeatRelPos(a.seatIndex, mySeat) - getSeatRelPos(b.seatIndex, mySeat));
+  }
+
   function resetNotebookManual() {
     notebookData = {};
-    closeCellPicker();
+    autoXByO = {};
+    bulkXBackups = {};
+    clueConfirmed = { suspect: null, weapon: null, room: null };
+    closeRowPicker();
     renderNotebook();
   }
 
@@ -115,94 +137,179 @@
     return notebookData[k] || { mark: '', nums: [] };
   }
 
-  function setCellMarkManual(cardId, playerId, markVal) {
-    AudioMgr.sfxNoteTick();
+  function setCellRaw(cardId, playerId, cellObj) {
     const k = `${cardId}__${playerId}`;
-    const cur = notebookData[k] ? { mark: notebookData[k].mark, nums: notebookData[k].nums.slice() } : { mark: '', nums: [] };
-    cur.mark = cur.mark === markVal ? '' : markVal;
-    if (!cur.mark && !cur.nums.length) delete notebookData[k];
-    else notebookData[k] = cur;
-    renderNotebook();
-    syncPickerHighlight();
-  }
-
-  function toggleCellNumManual(cardId, playerId, numVal) {
-    AudioMgr.sfxNoteTick();
-    const k = `${cardId}__${playerId}`;
-    const cur = notebookData[k] ? { mark: notebookData[k].mark, nums: notebookData[k].nums.slice() } : { mark: '', nums: [] };
-    const idx = cur.nums.indexOf(numVal);
-    if (idx >= 0) cur.nums.splice(idx, 1);
-    else {
-      cur.nums.push(numVal);
-      cur.nums.sort((a, b) => a - b);
+    if (!cellObj || (!cellObj.mark && (!cellObj.nums || !cellObj.nums.length))) {
+      delete notebookData[k];
+    } else {
+      notebookData[k] = { mark: cellObj.mark || '', nums: (cellObj.nums || []).slice() };
     }
-    if (!cur.mark && !cur.nums.length) delete notebookData[k];
-    else notebookData[k] = cur;
-    renderNotebook();
-    syncPickerHighlight();
   }
 
-  function clearCellManual(cardId, playerId) {
+  function restoreAutoXForO(cardId, ownerId) {
+    const bk = autoXByO[cardId];
+    if (!bk || bk.ownerId !== ownerId) return;
+    Object.keys(bk.prev).forEach(pid => {
+      if (pid === ownerId) return;
+      const cur = getCellData(cardId, pid);
+      if (cur.mark === 'X' && cur.nums.length === 0) {
+        setCellRaw(cardId, pid, bk.prev[pid]);
+      }
+    });
+    delete autoXByO[cardId];
+  }
+
+  function handleCellOneTouch(cardId, playerId) {
     AudioMgr.sfxNoteTick();
-    delete notebookData[`${cardId}__${playerId}`];
+    const cur = getCellData(cardId, playerId);
+    const cols = getNotebookColumns();
+
+    if (activePen === 'O') {
+      if (cur.mark === 'O') {
+        setCellRaw(cardId, playerId, null);
+        restoreAutoXForO(cardId, playerId);
+      } else {
+        const prevMap = {};
+        cols.forEach(pl => {
+          if (pl.id !== playerId) prevMap[pl.id] = cloneCell(notebookData[`${cardId}__${pl.id}`]);
+        });
+        setCellRaw(cardId, playerId, { mark: 'O', nums: [] });
+        cols.forEach(pl => {
+          if (pl.id === playerId) return;
+          const other = getCellData(cardId, pl.id);
+          if (other.mark !== 'O') {
+            setCellRaw(cardId, pl.id, { mark: 'X', nums: [] });
+          }
+        });
+        autoXByO[cardId] = { ownerId: playerId, prev: prevMap };
+      }
+    } else if (activePen === 'X') {
+      if (cur.mark === 'X') {
+        setCellRaw(cardId, playerId, { mark: '', nums: cur.nums });
+      } else {
+        if (cur.mark === 'O') restoreAutoXForO(cardId, playerId);
+        setCellRaw(cardId, playerId, { mark: 'X', nums: [] });
+      }
+    } else {
+      const n = Number(activePen);
+      if (cur.mark === 'O' || cur.mark === 'X') {
+        if (cur.mark === 'O') restoreAutoXForO(cardId, playerId);
+        setCellRaw(cardId, playerId, { mark: '', nums: [n] });
+      } else {
+        const nextNums = cur.nums.slice();
+        const idx = nextNums.indexOf(n);
+        if (idx >= 0) nextNums.splice(idx, 1);
+        else {
+          nextNums.push(n);
+          nextNums.sort((a, b) => a - b);
+        }
+        setCellRaw(cardId, playerId, { mark: '', nums: nextNums });
+      }
+    }
+
     renderNotebook();
-    syncPickerHighlight();
   }
 
-  function closeCellPicker() {
-    activePicker = null;
-    $('cell-picker').classList.add('hidden');
-    document.querySelectorAll('.note-cell.active-cell').forEach(el => el.classList.remove('active-cell'));
-  }
-
-  function syncPickerHighlight() {
-    if (!activePicker) return;
-    const d = getCellData(activePicker.cardId, activePicker.playerId);
-    document.querySelectorAll('[data-pk-mark]').forEach(btn => {
-      btn.classList.toggle('on', d.mark === btn.dataset.pkMark);
-    });
-    document.querySelectorAll('[data-pk-num]').forEach(btn => {
-      btn.classList.toggle('on', d.nums.includes(Number(btn.dataset.pkNum)));
+  function setActivePen(pen) {
+    activePen = String(pen);
+    document.querySelectorAll('[data-pen]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.pen === activePen);
     });
   }
 
-  function openCellPicker(cardId, cardName, playerId, playerName, cellEl) {
+  function closeRowPicker() {
+    activeRowPicker = null;
+    $('row-picker').classList.add('hidden');
+  }
+
+  function syncRowPickerButtons() {
+    if (!activeRowPicker) return;
+    const { cardId, category } = activeRowPicker;
+    const isClueO = clueConfirmed[category] === cardId;
+    const isBulkX = !!bulkXBackups[cardId];
+    const btnO = $('btn-row-clue-o');
+    const btnX = $('btn-row-bulk-x');
+    btnO.classList.toggle('on', isClueO);
+    btnO.textContent = isClueO ? '⭕ O 확정 해제' : '⭕ O 확정 (최종지목 연동)';
+    btnX.classList.toggle('on', isBulkX);
+    btnX.textContent = isBulkX ? '↩️ 일괄 X 되돌리기 (복원)' : '✕ 나머지 칸 일괄 X';
+  }
+
+  function openRowPicker(item, cellEl) {
     AudioMgr.sfxClick();
-    activePicker = { cardId, playerId, cellEl };
-    $('picker-title').textContent = `${cardName} × ${playerName}`;
-    syncPickerHighlight();
+    activeRowPicker = {
+      cardId: item.id,
+      category: item.category,
+      cardName: item.shortName || item.name
+    };
+    $('row-picker-title').textContent = `📌 ${activeRowPicker.cardName}`;
+    syncRowPickerButtons();
 
-    const picker = $('cell-picker');
+    const picker = $('row-picker');
     picker.classList.remove('hidden');
 
     const rect = cellEl.getBoundingClientRect();
-    const pw = 224;
-    const ph = 132;
+    const pw = 236;
+    const ph = 114;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    let left = rect.left - pw + rect.width;
-    if (left < 8) left = Math.min(vw - pw - 8, rect.left);
-    if (left + pw > vw - 8) left = vw - pw - 8;
-    let top = rect.bottom + 5;
-    if (top + ph > vh - 8) top = Math.max(8, rect.top - ph - 5);
-
+    let left = Math.min(vw - pw - 8, Math.max(8, rect.left + 12));
+    let top = rect.bottom + 4;
+    if (top + ph > vh - 8) top = Math.max(8, rect.top - ph - 4);
     picker.style.left = `${Math.round(left)}px`;
     picker.style.top = `${Math.round(top)}px`;
-
-    document.querySelectorAll('.note-cell.active-cell').forEach(el => el.classList.remove('active-cell'));
-    cellEl.classList.add('active-cell');
   }
 
-  /* ================= 세로 3등분 클루 수첩 렌더링 (1. 누구 · 2. 도구 · 3. 장소) ================= */
+  function toggleRowClueO() {
+    if (!activeRowPicker) return;
+    AudioMgr.sfxNoteTick();
+    const { cardId, category } = activeRowPicker;
+    if (clueConfirmed[category] === cardId) {
+      clueConfirmed[category] = null;
+    } else {
+      clueConfirmed[category] = cardId;
+    }
+    renderNotebook();
+    closeRowPicker();
+  }
+
+  function toggleRowBulkX() {
+    if (!activeRowPicker) return;
+    AudioMgr.sfxNoteTick();
+    const { cardId } = activeRowPicker;
+    const cols = getNotebookColumns();
+
+    if (bulkXBackups[cardId]) {
+      const prev = bulkXBackups[cardId];
+      cols.forEach(pl => {
+        if (Object.prototype.hasOwnProperty.call(prev, pl.id)) {
+          setCellRaw(cardId, pl.id, prev[pl.id]);
+        }
+      });
+      delete bulkXBackups[cardId];
+    } else {
+      const snap = {};
+      cols.forEach(pl => {
+        snap[pl.id] = cloneCell(notebookData[`${cardId}__${pl.id}`]);
+      });
+      bulkXBackups[cardId] = snap;
+      cols.forEach(pl => {
+        const cur = getCellData(cardId, pl.id);
+        if (cur.mark !== 'O') {
+          setCellRaw(cardId, pl.id, { mark: 'X', nums: [] });
+        }
+      });
+    }
+    renderNotebook();
+    closeRowPicker();
+  }
+
   function renderNotebook() {
     if (!gameData || !curRoom) return;
     const state = curRoom.state;
     const mode = state ? state.mode : curRoom.mode;
     const reg = Engine.buildRegistry(gameData, mode);
-
-    const cols = state
-      ? state.players
-      : curRoom.seats.filter(Boolean);
+    const cols = getNotebookColumns();
 
     const me = state && curRoom.myPlayerIdx >= 0 ? state.players[curRoom.myPlayerIdx] : null;
     const myHandSet = new Set(me ? me.hand : []);
@@ -215,15 +322,16 @@
     const hTr = document.createElement('tr');
     const itemTh = document.createElement('th');
     itemTh.className = 'col-item';
-    itemTh.textContent = '증거 카드 (내 손패·공개)';
+    itemTh.textContent = '증거 카드 (클릭: O/X)';
     hTr.appendChild(itemTh);
 
     cols.forEach(pl => {
       const th = document.createElement('th');
+      const isMeCol = pl.id === curRoom.myPlayerId;
       th.innerHTML =
         `<div class="col-head-inner">` +
-        `<div class="col-head-ava">${Art.getDetectiveSvg(pl.detectiveId)}</div>` +
-        `<div class="col-head-nm" title="${pl.name}">${pl.name}</div>` +
+        `<div class="col-head-ava">${Art.getDetectiveSvg(pl.detectiveId, 'front')}</div>` +
+        `<div class="col-head-nm" title="${pl.name}">${isMeCol ? '★' : ''}${pl.name}</div>` +
         `</div>`;
       hTr.appendChild(th);
     });
@@ -249,29 +357,39 @@
       sec.items.forEach(item => {
         const isMine = myHandSet.has(item.id);
         const isPub = publicSet.has(item.id);
+        const isClueO = clueConfirmed[item.category] === item.id;
+        const isBulkX = !!bulkXBackups[item.id];
+
         const tr = document.createElement('tr');
-        if (isMine) tr.className = 'row-mine';
-        else if (isPub) tr.className = 'row-pub';
+        const rowCls = [];
+        if (isMine) rowCls.push('row-mine');
+        else if (isPub) rowCls.push('row-pub');
+        if (isClueO) rowCls.push('row-clue-o');
+        if (isBulkX) rowCls.push('row-x-bulk');
+        tr.className = rowCls.join(' ');
 
         const nameTd = document.createElement('td');
         nameTd.className = 'item-cell';
-        const badgeHtml = isMine
-          ? `<span class="own-tag mine">내 손패</span>`
-          : (isPub ? `<span class="own-tag pub">공개 증거</span>` : '');
+        let badgeHtml = '';
+        if (isClueO) badgeHtml += `<span class="own-tag clue-o">⭕ O</span>`;
+        if (isMine) badgeHtml += `<span class="own-tag mine">내 손패</span>`;
+        else if (isPub) badgeHtml += `<span class="own-tag pub">공개</span>`;
+
         nameTd.innerHTML =
           `<div class="item-cell-inner">` +
           `<div class="nb-thumb">${Art.getCardSvg(item.id)}</div>` +
-          `<span class="nb-name" title="${item.name}">${item.shortName || item.name}</span>` +
+          `<span class="nb-name" title="${item.name} (클릭해 O 확정 / 일괄 X)">${item.shortName || item.name}</span>` +
           `${badgeHtml}` +
           `</div>`;
+        nameTd.addEventListener('click', e => {
+          e.stopPropagation();
+          openRowPicker(item, nameTd);
+        });
         tr.appendChild(nameTd);
 
         cols.forEach(pl => {
           const td = document.createElement('td');
           td.className = 'note-cell';
-          const isActive = activePicker && activePicker.cardId === item.id && activePicker.playerId === pl.id;
-          if (isActive) td.classList.add('active-cell');
-
           const d = getCellData(item.id, pl.id);
           let valHtml = '';
           if (d.mark === 'O') valHtml += `<span class="mk-o">O</span>`;
@@ -284,7 +402,8 @@
           td.innerHTML = `<div class="cell-val">${valHtml}</div>`;
           td.addEventListener('click', e => {
             e.stopPropagation();
-            openCellPicker(item.id, item.shortName || item.name, pl.id, pl.name, td);
+            closeRowPicker();
+            handleCellOneTouch(item.id, pl.id);
           });
           tr.appendChild(td);
         });
@@ -296,7 +415,6 @@
     table.appendChild(tbody);
   }
 
-  /* ================= 좌측 원탁 좌석 렌더링 (대기실 & 게임 공용, 전환 없음!) ================= */
   function renderSeats() {
     if (!gameData || !curRoom) return;
     const layer = $('seats-layer');
@@ -310,6 +428,7 @@
       for (let sIdx = 0; sIdx < 6; sIdx++) {
         const slot = curRoom.seats[sIdx];
         const relPos = getSeatRelPos(sIdx, mySeatIdx);
+        const pose = getPoseForRelPos(relPos);
         const node = document.createElement('div');
         const isMe = slot && slot.id === curRoom.myPlayerId;
         const canEditBot = curRoom.isHost && (!slot || slot.isBot);
@@ -319,9 +438,7 @@
           (canEditBot ? ' clickable' : '');
 
         if (!slot) {
-          node.innerHTML =
-            `<div class="seat-avatar">${curRoom.isHost ? '+' : '·'}</div>` +
-            `<div class="seat-nick">${curRoom.isHost ? '빈자리 (+봇)' : '대기 중'}</div>`;
+          node.innerHTML = `<div class="seat-empty-pill">${curRoom.isHost ? '+ 봇 배치' : '빈 자리'}</div>`;
           if (curRoom.isHost) {
             node.addEventListener('click', () => openSeatBotModal(sIdx));
           }
@@ -331,9 +448,11 @@
             ? `<span class="seat-status-tag checking">캐릭터 변경</span>`
             : (diffObj ? `<span class="seat-status-tag passed">${diffObj.icon} ${diffObj.name}</span>` : `<span class="seat-status-tag turn">친구</span>`);
           node.innerHTML =
-            `<div class="seat-avatar">${Art.getDetectiveSvg(slot.detectiveId)}</div>` +
+            `<div class="seat-sprite-wrap">${Art.getDetectiveSvg(slot.detectiveId, pose)}</div>` +
+            `<div class="seat-meta">` +
             `<div class="seat-nick">${slot.name}${slot.id === curRoom.hostId ? ' 👑' : ''}</div>` +
-            `${tagHtml}`;
+            `${tagHtml}` +
+            `</div>`;
           if (isMe) {
             node.addEventListener('click', openDetectiveModal);
           } else if (curRoom.isHost && slot.isBot) {
@@ -346,11 +465,14 @@
     }
 
     const sug = state.activeSuggestion;
+    const hasRefuter = !!(sug && typeof sug.refuterIdx === 'number' && sug.refuterIdx >= 0 && state.players[sug.refuterIdx]);
+
     state.players.forEach((p, pIdx) => {
       const relPos = getSeatRelPos(p.seatIndex, mySeatIdx);
+      const pose = getPoseForRelPos(relPos);
       const isMe = pIdx === curRoom.myPlayerIdx;
-      const isTurn = state.status === 'playing' && state.turnIndex === pIdx;
-      const isRefuterHighlight = sug && state.phase === 'ROUND_PAUSE' && sug.refuterIdx === pIdx;
+      const isTurn = state.status === 'playing' && state.phase !== 'PREP_PAUSE' && state.turnIndex === pIdx;
+      const isRefuterHighlight = hasRefuter && state.phase === 'ROUND_PAUSE' && sug.refuterIdx === pIdx;
       const isCheckingNow = sug && state.phase === 'REFUTE_WAIT' && sug.currentCheckerIdx === pIdx;
       const hasPassed = sug && Array.isArray(sug.passedIndices) && sug.passedIndices.includes(pIdx);
 
@@ -368,14 +490,15 @@
       else if (isTurn) stHtml = `<span class="seat-status-tag turn">🔎 차례</span>`;
 
       node.innerHTML =
-        `<div class="seat-avatar">${Art.getDetectiveSvg(p.detectiveId)}</div>` +
-        `<div class="seat-nick${isRefuterHighlight ? ' nick-glow' : ''}">${p.name}</div>` +
-        `${stHtml}`;
+        `<div class="seat-sprite-wrap">${Art.getDetectiveSvg(p.detectiveId, pose)}</div>` +
+        `<div class="seat-meta">` +
+        `<div class="seat-nick${isRefuterHighlight ? ' nick-glow' : ''}">${isRefuterHighlight ? '★ ' : ''}${p.name}${isMe ? ' (나)' : ''}</div>` +
+        `${stHtml}` +
+        `</div>`;
       layer.appendChild(node);
     });
   }
 
-  /* ================= 원탁 중앙: 대기실 설정 OR 추리 말풍선(3장 카드) ================= */
   function renderTableCenter() {
     if (!gameData || !curRoom) return;
     const wrap = $('table-center-layer');
@@ -403,7 +526,7 @@
           `<button data-cfg-timer="30" class="${curRoom.timerSec === 30 ? 'active' : ''}">30초</button>` +
           `<button data-cfg-timer="0" class="${curRoom.timerSec === 0 ? 'active' : ''}">무제한</button>` +
           `</div></div>` +
-          `<div style="font-size:10.5px;color:var(--ink-muted);text-align:center;">${curPause ? curPause.desc : ''} · 빈 좌석 클릭으로 봇 배치 (${seatedCount}/4~6명)</div>` +
+          `<div style="font-size:10px;color:var(--ink-muted);text-align:center;">${curPause ? curPause.desc : ''} · 반시계 진행 (${seatedCount}/4~6명)</div>` +
           `<div style="display:flex;gap:5px;">` +
           `<button id="btn-center-det" class="btn-paper" style="flex:1;padding:6px 4px;font-size:11.5px;">🕵️ 내 캐릭터</button>` +
           `<button id="btn-center-start" class="btn-brass" style="flex:1.25;padding:6px 4px;font-size:12px;" ${seatedCount < 4 || seatedCount > 6 ? 'disabled' : ''}>🔎 수사 시작!</button>` +
@@ -436,8 +559,8 @@
         });
       } else {
         card.innerHTML =
-          `<div style="text-align:center;font-weight:800;">방장이 수사 시작을 준비 중입니다 (${seatedCount}명 착석)</div>` +
-          `<div style="font-size:11px;color:var(--ink-muted);text-align:center;">모드: ${curRoom.mode === 'quick' ? '퀵 6방' : '일반 9방'} · 정리: ${curPause ? curPause.desc : ''}</div>` +
+          `<div style="text-align:center;font-weight:800;">방장이 수사 시작을 준비 중 (${seatedCount}명)</div>` +
+          `<div style="font-size:10.5px;color:var(--ink-muted);text-align:center;">${curRoom.mode === 'quick' ? '퀵 6방' : '일반 9방'} · ${curPause ? curPause.desc : ''}</div>` +
           `<button id="btn-center-det" class="btn-brass" style="width:100%;padding:7px;">🕵️ 내 캐릭터 고르기</button>`;
         card.querySelector('#btn-center-det').addEventListener('click', openDetectiveModal);
       }
@@ -451,6 +574,30 @@
     const sug = state.activeSuggestion;
     const myIdx = curRoom.myPlayerIdx;
 
+    if (state.phase === 'PREP_PAUSE') {
+      const box = document.createElement('div');
+      box.className = 'paper-box lobby-center-card';
+      box.style.textAlign = 'center';
+      const orderNames = getNotebookColumns().map(pl => pl.name).join(' → ');
+      const skipBtnHtml = curRoom.isHost
+        ? `<button id="btn-prep-skip" class="btn-brass" style="width:100%;padding:7px;font-size:12px;">▶ 정리 완료 · 1턴 바로 시작!</button>`
+        : `<div style="font-size:10.5px;color:var(--ink-muted);">잠시 후 1턴이 자동으로 시작됩니다.</div>`;
+      box.innerHTML =
+        `<div style="font-family:var(--font-serif);font-weight:700;font-size:13.5px;color:#92400e;">📋 사건 브리핑 — 수첩 정리 시간</div>` +
+        `<div style="font-size:11px;line-height:1.45;color:var(--ink);">오른쪽 수첩에 <strong>내 손패</strong>와 <strong>공개 증거</strong>를 먼저 표시하고<br/>주변 탐정 순서를 확인하세요!</div>` +
+        `<div style="font-size:10.5px;background:var(--paper-2);padding:5px 7px;border-radius:7px;font-weight:800;">↺ 반시계 순서: ${orderNames}</div>` +
+        `${skipBtnHtml}`;
+      const skipBtn = box.querySelector('#btn-prep-skip');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', () => {
+          AudioMgr.sfxClick();
+          netCtrl.skipPause();
+        });
+      }
+      wrap.appendChild(box);
+      return;
+    }
+
     if (sug && (state.phase === 'REFUTE_WAIT' || state.phase === 'REFUTE_STEP_PAUSE' || state.phase === 'ROUND_PAUSE')) {
       const asker = state.players[sug.askerIdx];
       const askerRel = getSeatRelPos(asker.seatIndex, curRoom.mySeatIdx);
@@ -460,7 +607,8 @@
       const trioIds = [sug.suspect, sug.weapon, sug.room];
       const isMyCheck = state.phase === 'REFUTE_WAIT' && sug.currentCheckerIdx === myIdx;
       const myMatches = isMyCheck ? (sug.currentMatches || []) : [];
-      const isRefutedDone = state.phase === 'ROUND_PAUSE' && sug.refuterIdx !== null;
+      const hasRefuter = typeof sug.refuterIdx === 'number' && sug.refuterIdx >= 0 && !!state.players[sug.refuterIdx];
+      const isRefutedDone = state.phase === 'ROUND_PAUSE' && hasRefuter;
       const isAskerMe = sug.askerIdx === myIdx;
 
       let subText = '';
@@ -471,19 +619,19 @@
             ? '✨ 빛나는 카드 중 1장을 눌러 제시하세요!'
             : '가진 카드가 없습니다. 아래 [제출할 카드 없음] 버튼을 누르세요.';
         } else {
-          subText = `🃏 ${checker ? checker.name : ''}님이 반박 카드를 확인 중입니다...`;
+          subText = `🃏 ${checker ? checker.name : ''}님이 반박 카드를 확인 중...`;
         }
       } else if (state.phase === 'REFUTE_STEP_PAUSE') {
-        const actor = sug.lastEvent ? state.players[sug.lastEvent.actorIdx] : null;
-        subText = `❌ ${actor ? actor.name : ''}님: 제출할 카드 없음 (패스) · 수첩을 정리하세요!`;
+        const actor = sug.lastEvent && state.players[sug.lastEvent.actorIdx] ? state.players[sug.lastEvent.actorIdx] : null;
+        subText = `❌ ${actor ? actor.name : ''}님: 없음(패스) · 수첩에 X를 기록하세요!`;
       } else if (state.phase === 'ROUND_PAUSE') {
         if (isRefutedDone) {
           const refuter = state.players[sug.refuterIdx];
           subText = isAskerMe
-            ? `✨ ${refuter.name}님이 빛나는 카드를 보여줬습니다! 수첩에 기록하세요.`
-            : `❗ ${refuter.name}님이 3장 중 1장을 제시했습니다! 수첩에 기록하세요.`;
+            ? `✨ ${refuter.name}님이 빛나는 카드를 보여줬습니다! 수첩에 O 기록!`
+            : `❗ ${refuter.name}님이 3장 중 1장을 제시했습니다! 수첩에 기록!`;
         } else {
-          subText = '❗ 아무도 반박하지 못했습니다! 수첩을 정리하세요.';
+          subText = '❗ 아무도 반박하지 못했습니다! 수첩을 정리하세요!';
         }
       }
 
@@ -509,7 +657,9 @@
 
       let actionsHtml = '';
       if (isMyCheck && myMatches.length === 0) {
-        actionsHtml = `<div class="bubble-actions"><button id="btn-refute-pass" class="btn-crimson" style="width:100%;padding:7px;font-size:12px;">❌ 제출할 카드 없음 (패스)</button></div>`;
+        actionsHtml = `<div class="bubble-actions"><button id="btn-refute-pass" class="btn-crimson" style="width:100%;padding:6px;font-size:11.5px;">❌ 제출할 카드 없음 (패스)</button></div>`;
+      } else if (curRoom.isHost && (state.phase === 'REFUTE_STEP_PAUSE' || state.phase === 'ROUND_PAUSE')) {
+        actionsHtml = `<div class="bubble-actions"><button id="btn-bubble-skip" class="btn-paper" style="width:100%;padding:5px;font-size:11px;">▶ 정리 끝 · 바로 넘기기</button></div>`;
       }
 
       bubble.innerHTML =
@@ -538,6 +688,14 @@
         });
       }
 
+      const bSkip = bubble.querySelector('#btn-bubble-skip');
+      if (bSkip) {
+        bSkip.addEventListener('click', () => {
+          AudioMgr.sfxClick();
+          netCtrl.skipPause();
+        });
+      }
+
       wrap.appendChild(bubble);
       return;
     }
@@ -549,28 +707,45 @@
     box.style.textAlign = 'center';
 
     let msg = `${curP ? curP.name : ''}님의 차례입니다.`;
-    let btns = `<button id="btn-c-map" class="btn-paper" style="flex:1;padding:7px;font-size:12px;">🗺️ 지도 보기</button>`;
+    let btns = '';
 
     if (state.status === 'finished') {
       msg = '🏆 사건이 종결되었습니다!';
       btns = `<button id="btn-c-res" class="btn-brass" style="flex:1;padding:7px;">🏆 결과 보기</button>`;
     } else if (isMyTurn && (state.phase === 'ROLL_OR_PORTAL' || state.phase === 'MOVE')) {
-      msg = state.mode === 'quick' ? '⚡ 지도에서 이동할 방을 선택하세요!' : '🎲 지도에서 주사위를 던져 이동하세요!';
-      btns = `<button id="btn-c-map" class="btn-brass" style="flex:1;padding:7px;font-size:12.5px;">🗺️ 지도 &amp; 주사위 열기</button>`;
+      msg = state.mode === 'quick' ? '⚡ 내 차례! 지도에서 이동할 방을 선택하세요.' : '🎲 내 차례! 주사위를 던져 이동하세요.';
+      btns = `<button id="btn-c-map" class="btn-brass" style="flex:1;padding:7px;font-size:12px;">🗺️ 지도 &amp; 주사위 열기</button>`;
     } else if (isMyTurn && state.phase === 'SUGGEST') {
       const rm = curP && curP.pos && curP.pos.id ? reg.roomsById[curP.pos.id] : null;
-      msg = `📍 [${rm ? rm.name : '방'}] 도착! 원탁에서 추리를 제시하세요.`;
+      msg = `📍 [${rm ? rm.name : '방'}] 도착! 추리를 제시하세요.`;
       btns =
-        `<button id="btn-c-sug" class="btn-brass" style="flex:1.2;padding:7px;font-size:12.5px;">🔍 추리하기</button>` +
-        `<button id="btn-c-end" class="btn-dark" style="flex:0.8;padding:7px;font-size:12px;">턴 종료</button>`;
+        `<button id="btn-c-sug" class="btn-brass" style="flex:1.2;padding:7px;font-size:12px;">🔍 추리하기</button>` +
+        `<button id="btn-c-end" class="btn-dark" style="flex:0.8;padding:7px;font-size:11.5px;">턴 종료</button>`;
     } else if (isMyTurn && state.phase === 'TURN_END') {
       msg = '복도에 도착했습니다. 최종 지목하거나 턴을 마치세요.';
-      btns = `<button id="btn-c-end" class="btn-brass" style="flex:1;padding:7px;font-size:12.5px;">다음 차례로 ▶</button>`;
+      btns = `<button id="btn-c-end" class="btn-brass" style="flex:1;padding:7px;font-size:12px;">다음 차례로 ▶</button>`;
+    } else {
+      if (state.phase === 'ROLL_OR_PORTAL') {
+        msg = `🎲 ${curP ? curP.name : ''}님이 주사위를 던지고 있습니다...`;
+      } else if (state.phase === 'MOVE') {
+        if (state.mode === 'classic' && state.diceValue > 0) {
+          const dPair = state.dicePair && state.dicePair.length === 2 ? `(${state.dicePair[0]}+${state.dicePair[1]}) ` : '';
+          msg = `🎲 ${curP.name}님 주사위 ${dPair}${state.diceValue}칸 이동 중...`;
+        } else {
+          msg = `⚡ ${curP ? curP.name : ''}님이 이동할 방을 고르고 있습니다...`;
+        }
+      } else if (state.phase === 'SUGGEST') {
+        const rm = curP && curP.pos && curP.pos.id ? reg.roomsById[curP.pos.id] : null;
+        msg = `🚪 ${curP.name}님이 [${rm ? rm.name : '방'}]에서 추리를 준비 중...`;
+      } else {
+        msg = `⏳ ${curP ? curP.name : ''}님이 턴을 마무리하고 있습니다...`;
+      }
+      btns = `<button id="btn-c-map" class="btn-paper" style="flex:1;padding:5px;font-size:11px;">🗺️ 지도 현황 보기</button>`;
     }
 
     box.innerHTML =
-      `<div style="font-family:var(--font-serif);font-weight:700;font-size:13px;">${msg}</div>` +
-      `<div style="display:flex;gap:6px;">${btns}</div>`;
+      `<div style="font-family:var(--font-serif);font-weight:700;font-size:12.5px;line-height:1.4;">${msg}</div>` +
+      (btns ? `<div style="display:flex;gap:6px;">${btns}</div>` : '');
 
     const cMap = box.querySelector('#btn-c-map');
     if (cMap) cMap.addEventListener('click', () => { AudioMgr.sfxClick(); openMapModal(); });
@@ -584,12 +759,11 @@
     wrap.appendChild(box);
   }
 
-  /* ================= 하단 내 손패 & 공개 증거 미니 바 ================= */
   function renderHandBar() {
     const bar = $('hand-bar');
     bar.innerHTML = '';
     if (!curRoom || curRoom.status !== 'playing' || !curRoom.state) {
-      bar.innerHTML = `<span class="hand-label">🕵️ 원탁의 내 좌석을 누르면 캐릭터를, 빈 좌석을 누르면 봇 난이도를 바꿀 수 있어요!</span>`;
+      bar.innerHTML = `<span class="hand-label">🕵️ 내 자리(6시)를 눌러 캐릭터를, 빈 자리를 눌러 봇 난이도를 설정하세요! (반시계 방향 진행)</span>`;
       return;
     }
     const state = curRoom.state;
@@ -627,7 +801,6 @@
     }
   }
 
-  /* ================= 지도 & 주사위 팝업 렌더링 (이동 시 모두에게 표시!) ================= */
   function renderMapModal() {
     if (!curRoom || !curRoom.state || !gameData) return;
     const state = curRoom.state;
@@ -638,8 +811,8 @@
     const isMyMove = isMyTurn && state.phase === 'MOVE';
 
     $('map-modal-title').textContent = state.mode === 'quick'
-      ? `🗺️ 달빛 저택 지도 (퀵 6방) — ${curP ? curP.name : ''}님 차례`
-      : `🗺️ 달빛 저택 지도 (일반 9방) — ${curP ? curP.name : ''}님 차례`;
+      ? `🗺️ 지도 (퀵 6방) — ${curP ? curP.name : ''}님`
+      : `🗺️ 지도 (일반 9방) — ${curP ? curP.name : ''}님`;
 
     const stage = $('map-stage-wrap');
     stage.innerHTML = '';
@@ -653,7 +826,7 @@
       const sp = document.createElement('span');
       sp.className = 'map-tok' + (idx === myIdx ? ' is-me' : '');
       sp.title = p.name;
-      sp.innerHTML = Art.getDetectiveSvg(p.detectiveId);
+      sp.innerHTML = Art.getDetectiveSvg(p.detectiveId, 'front');
       return sp;
     };
 
@@ -744,8 +917,8 @@
 
     if (state.mode === 'classic') {
       diceBtn.classList.remove('hidden');
-      const d1 = state.dicePair ? state.dicePair[0] : 5;
-      const d2 = state.dicePair ? state.dicePair[1] : 2;
+      const d1 = state.dicePair && state.dicePair.length === 2 ? state.dicePair[0] : 5;
+      const d2 = state.dicePair && state.dicePair.length === 2 ? state.dicePair[1] : 2;
       renderDieFace($('die-1'), d1);
       renderDieFace($('die-2'), d2);
 
@@ -764,13 +937,13 @@
             statusEl.textContent = '내 차례입니다! 아래 주사위를 클릭해 굴려 주세요.';
           }
         } else {
-          statusEl.textContent = `${curP.name}님의 이동 차례를 관전 중입니다.`;
+          statusEl.textContent = `${curP.name}님의 이동 현황입니다.`;
         }
       } else if (state.phase === 'MOVE') {
         $('dice-label').textContent = `🎲 ${d1} + ${d2} = ${state.diceValue}칸!`;
         statusEl.textContent = isMyTurn
-          ? '노랗게 빛나는 방이나 복도 칸을 클릭해 즉시 배치하세요!'
-          : `${curP.name}님이 ${state.diceValue}칸 이동할 곳을 고르고 있습니다...`;
+          ? '노랗게 빛나는 방이나 복도 칸을 클릭해 배치하세요!'
+          : `${curP.name}님이 이동 위치를 고르고 있습니다.`;
       } else if (state.phase === 'TURN_END' && isMyTurn) {
         $('dice-label').textContent = state.diceValue ? `🎲 ${d1} + ${d2} = ${state.diceValue}` : '이동 완료';
         statusEl.textContent = '복도에 도착했습니다. 턴을 종료하거나 최종 지목하세요.';
@@ -784,7 +957,7 @@
       if (state.phase === 'MOVE') {
         statusEl.textContent = isMyTurn
           ? '⚡ 퀵 모드: 원하는 방을 클릭하면 탐정 말이 즉시 배치됩니다!'
-          : `⚡ ${curP.name}님이 이동할 방을 선택하고 있습니다...`;
+          : `⚡ ${curP.name}님이 이동할 방을 고르고 있습니다.`;
       } else {
         statusEl.textContent = '⚡ 퀵 모드 6개 방 현황';
       }
@@ -797,7 +970,6 @@
     $('modal-map').classList.remove('hidden');
   }
 
-  /* ================= 로그 팝업 렌더링 (카드 칩 시각화!) ================= */
   function renderLogModal() {
     if (!curRoom || !curRoom.state || !gameData) return;
     const state = curRoom.state;
@@ -824,7 +996,6 @@
     list.scrollTop = list.scrollHeight;
   }
 
-  /* ================= 추리 · 최종 지목 · 탐정 · 좌석 봇 · 종료 모달 ================= */
   function openSuggestModal() {
     if (!curRoom || !curRoom.state || curRoom.state.phase !== 'SUGGEST') return;
     const state = curRoom.state;
@@ -859,7 +1030,28 @@
   function openAccuseModal() {
     if (!curRoom || !curRoom.state || curRoom.state.status !== 'playing') return;
     const reg = Engine.buildRegistry(gameData, curRoom.state.mode);
-    accPick = { suspect: reg.suspects[0].id, weapon: reg.weapons[0].id, room: reg.rooms[0].id };
+
+    const cSus = clueConfirmed.suspect && reg.cardsById[clueConfirmed.suspect] ? clueConfirmed.suspect : null;
+    const cWea = clueConfirmed.weapon && reg.cardsById[clueConfirmed.weapon] ? clueConfirmed.weapon : null;
+    const cRm = clueConfirmed.room && reg.cardsById[clueConfirmed.room] ? clueConfirmed.room : null;
+
+    accPick = {
+      suspect: cSus || reg.suspects[0].id,
+      weapon: cWea || reg.weapons[0].id,
+      room: cRm || reg.rooms[0].id
+    };
+
+    const hintEl = $('acc-clue-hint');
+    const pickedLabels = [];
+    if (cSus) pickedLabels.push(`누구: ${reg.cardsById[cSus].shortName}`);
+    if (cWea) pickedLabels.push(`도구: ${reg.cardsById[cWea].shortName}`);
+    if (cRm) pickedLabels.push(`장소: ${reg.cardsById[cRm].shortName}`);
+    if (pickedLabels.length > 0) {
+      hintEl.textContent = `⭕ 수첩 확정(O) 값 자동 선택됨: ${pickedLabels.join(' · ')}`;
+      hintEl.classList.remove('hidden');
+    } else {
+      hintEl.classList.add('hidden');
+    }
 
     const draw = () => {
       const fill = (elId, arr, key) => {
@@ -895,7 +1087,7 @@
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'pick-card-btn' + (selectedId === det.id ? ' selected' : '');
-        b.innerHTML = `<div class="art">${Art.getDetectiveSvg(det.id)}</div><span>${det.name}</span>`;
+        b.innerHTML = `<div class="art">${Art.getDetectiveSvg(det.id, 'front')}</div><span>${det.name}</span>`;
         b.addEventListener('click', () => {
           AudioMgr.sfxClick();
           netCtrl.updateMyDetective(det.id);
@@ -943,23 +1135,26 @@
     else AudioMgr.sfxElim();
   }
 
-  /* ================= 강제 정리 시간 카운트다운 & 턴 타이머 ================= */
   function stopPauseTick() {
     if (pauseTickId) { clearInterval(pauseTickId); pauseTickId = null; }
     $('pause-badge').classList.add('hidden');
+    $('btn-skip-pause').classList.add('hidden');
   }
 
   function syncPauseCountdown(state) {
     stopPauseTick();
-    if (!state || (state.phase !== 'REFUTE_STEP_PAUSE' && state.phase !== 'ROUND_PAUSE')) return;
+    if (!state || (state.phase !== 'PREP_PAUSE' && state.phase !== 'REFUTE_STEP_PAUSE' && state.phase !== 'ROUND_PAUSE')) return;
     const badge = $('pause-badge');
     badge.classList.remove('hidden');
+    if (curRoom && curRoom.isHost) {
+      $('btn-skip-pause').classList.remove('hidden');
+    }
 
     const update = () => {
       const sec = Math.max(1, Math.ceil(((state.pauseUntil || Date.now()) - Date.now()) / 1000));
-      badge.textContent = state.phase === 'ROUND_PAUSE'
-        ? `📝 추리 정리 ${sec}s`
-        : `📝 응답 정리 ${sec}s`;
+      if (state.phase === 'PREP_PAUSE') badge.textContent = `📋 브리핑 ${sec}s`;
+      else if (state.phase === 'ROUND_PAUSE') badge.textContent = `📝 추리 정리 ${sec}s`;
+      else badge.textContent = `📝 응답 정리 ${sec}s`;
     };
     update();
     pauseTickId = setInterval(update, 250);
@@ -988,14 +1183,14 @@
     }
 
     const myIdx = curRoom.myPlayerIdx;
-    const isPause = state.phase === 'REFUTE_STEP_PAUSE' || state.phase === 'ROUND_PAUSE';
+    const isPause = state.phase === 'PREP_PAUSE' || state.phase === 'REFUTE_STEP_PAUSE' || state.phase === 'ROUND_PAUSE';
     const isMyRefute = state.phase === 'REFUTE_WAIT' && state.activeSuggestion && state.activeSuggestion.currentCheckerIdx === myIdx;
     const isMyAction = !isPause && (isMyRefute || (state.turnIndex === myIdx && state.phase !== 'REFUTE_WAIT'));
 
     const tKey = `${state.turnNumber}_${state.turnIndex}_${state.phase}_${state.activeSuggestion ? state.activeSuggestion.checkPos : 0}`;
     if (tKey !== lastTurnTimerKey) {
       lastTurnTimerKey = tKey;
-      turnRemainSec = isMyRefute ? Math.min(20, state.timerSec) : state.timerSec;
+      turnRemainSec = isMyRefute ? Math.min(25, state.timerSec) : state.timerSec;
     }
 
     stopTurnTimer();
@@ -1028,7 +1223,6 @@
     }, 1000);
   }
 
-  /* ================= 방/게임 통합 메인 업데이트 핸들러 ================= */
   function onRoomUpdate(room) {
     curRoom = room;
     if (!room) {
@@ -1068,13 +1262,17 @@
     const me = state.players[room.myPlayerIdx];
     const isMyTurn = state.status === 'playing' && state.turnIndex === room.myPlayerIdx;
 
-    $('stage-status-text').textContent = state.status === 'finished'
-      ? '🏆 사건 종결'
-      : `턴 ${state.turnNumber} · ${curP ? curP.name : ''}님 차례 (${state.mode === 'quick' ? '퀵' : '일반'})`;
+    if (state.status === 'finished') {
+      $('stage-status-text').textContent = '🏆 사건 종결';
+    } else if (state.phase === 'PREP_PAUSE') {
+      $('stage-status-text').textContent = '📋 초기 사건 브리핑 — 수첩에 내 손패·공개 증거를 정리하세요!';
+    } else {
+      $('stage-status-text').textContent = `턴 ${state.turnNumber} · ${curP ? curP.name : ''}님 차례 (${state.mode === 'quick' ? '퀵' : '일반'} · 반시계)`;
+    }
 
     $('btn-open-accuse').disabled = !(
       state.status === 'playing' && me && !me.eliminated &&
-      isMyTurn && state.phase !== 'REFUTE_WAIT' && state.phase !== 'REFUTE_STEP_PAUSE'
+      isMyTurn && state.phase !== 'PREP_PAUSE' && state.phase !== 'REFUTE_WAIT' && state.phase !== 'REFUTE_STEP_PAUSE'
     );
 
     const logLen = (state.logs || []).length;
@@ -1087,7 +1285,8 @@
 
     if (lastSoundSeq !== state.seq) {
       lastSoundSeq = state.seq;
-      if (state.phase === 'ROUND_PAUSE' && state.activeSuggestion && state.activeSuggestion.refuterIdx !== null) {
+      const hasRef = state.activeSuggestion && typeof state.activeSuggestion.refuterIdx === 'number' && state.activeSuggestion.refuterIdx >= 0;
+      if (state.phase === 'ROUND_PAUSE' && hasRef) {
         AudioMgr.sfxCardFlip();
       } else if (state.phase === 'REFUTE_WAIT' && state.activeSuggestion && state.activeSuggestion.checkPos === 0) {
         AudioMgr.sfxSuggest();
@@ -1102,8 +1301,8 @@
     syncTurnTimer(state);
 
     const moveTurnKey = `${state.turnNumber}_${state.turnIndex}`;
-    const isMovePhase = state.status === 'playing' && (state.phase === 'ROLL_OR_PORTAL' || state.phase === 'MOVE');
-    if (isMovePhase) {
+    const isMyMovePhase = isMyTurn && (state.phase === 'ROLL_OR_PORTAL' || state.phase === 'MOVE');
+    if (isMyMovePhase) {
       if (lastAutoMapTurnKey !== moveTurnKey && mapDismissedTurnKey !== moveTurnKey) {
         lastAutoMapTurnKey = moveTurnKey;
         openMapModal();
@@ -1111,16 +1310,22 @@
         renderMapModal();
       }
     } else {
-      if (!$('modal-map').classList.contains('hidden') && (state.phase === 'SUGGEST' || state.phase === 'REFUTE_WAIT')) {
-        $('modal-map').classList.add('hidden');
-      } else if (!$('modal-map').classList.contains('hidden')) {
-        renderMapModal();
+      if (!$('modal-map').classList.contains('hidden') && (state.phase === 'SUGGEST' || state.phase === 'REFUTE_WAIT' || !isMyTurn)) {
+        if (!isMyTurn && lastAutoMapTurnKey !== moveTurnKey) {
+          $('modal-map').classList.add('hidden');
+        } else if (state.phase === 'SUGGEST' || state.phase === 'REFUTE_WAIT') {
+          $('modal-map').classList.add('hidden');
+        } else {
+          renderMapModal();
+        }
       }
     }
 
     if (isMyTurn && state.phase === 'SUGGEST' && lastAutoSuggestSeq !== state.seq) {
       lastAutoSuggestSeq = state.seq;
       openSuggestModal();
+    } else if ((!isMyTurn || state.phase !== 'SUGGEST') && !$('modal-suggest').classList.contains('hidden')) {
+      $('modal-suggest').classList.add('hidden');
     }
 
     if (state.status === 'finished' && !lastGameOverShown) {
@@ -1132,7 +1337,6 @@
     }
   }
 
-  /* ================= 이벤트 바인딩 ================= */
   function bindEvents() {
     $('btn-force-landscape').addEventListener('click', async () => {
       try {
@@ -1168,6 +1372,10 @@
       AudioMgr.sfxClick();
       if (navigator.clipboard) navigator.clipboard.writeText(curRoom.code).catch(() => {});
       showToast(`방 코드 [${curRoom.code}] 복사 완료!`);
+    });
+    $('btn-skip-pause').addEventListener('click', () => {
+      AudioMgr.sfxClick();
+      netCtrl.skipPause();
     });
     $('btn-open-map').addEventListener('click', () => { AudioMgr.sfxClick(); openMapModal(); });
     $('btn-map-close').addEventListener('click', () => {
@@ -1270,31 +1478,29 @@
       AudioMgr.sfxClick();
       resetNotebookManual();
     });
-    $('btn-picker-close').addEventListener('click', closeCellPicker);
-    $('btn-picker-clear').addEventListener('click', () => {
-      if (activePicker) clearCellManual(activePicker.cardId, activePicker.playerId);
-    });
-    document.querySelectorAll('[data-pk-mark]').forEach(btn => {
+    document.querySelectorAll('[data-pen]').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (activePicker) setCellMarkManual(activePicker.cardId, activePicker.playerId, btn.dataset.pkMark);
+        AudioMgr.sfxClick();
+        setActivePen(btn.dataset.pen);
       });
     });
-    document.querySelectorAll('[data-pk-num]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (activePicker) toggleCellNumManual(activePicker.cardId, activePicker.playerId, Number(btn.dataset.pkNum));
-      });
-    });
+    $('btn-row-picker-close').addEventListener('click', closeRowPicker);
+    $('btn-row-clue-o').addEventListener('click', toggleRowClueO);
+    $('btn-row-bulk-x').addEventListener('click', toggleRowBulkX);
     document.addEventListener('click', e => {
-      const picker = $('cell-picker');
-      if (!picker.classList.contains('hidden') && !picker.contains(e.target) && !e.target.closest('.note-cell')) {
-        closeCellPicker();
+      const rp = $('row-picker');
+      if (!rp.classList.contains('hidden') && !rp.contains(e.target) && !e.target.closest('.item-cell')) {
+        closeRowPicker();
       }
     });
   }
 
-  /* ================= 초기화 ================= */
   async function init() {
     syncAudioUI();
+    setActivePen('X');
+    if (Art && Art.getTableUrl) {
+      $('table-scene').style.backgroundImage = `url("${Art.getTableUrl()}")`;
+    }
     bindEvents();
     try {
       const res = await fetch('./heunglue-data.json');
