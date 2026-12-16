@@ -3,12 +3,13 @@
     "gameTitle": "흥루",
     "caseTitle": "전설의 「황금 도토리 푸딩」 먹튀 사건",
     "caseSubtitle": "어젯밤 달빛 저택의 특급 황금 도토리 푸딩이 흔적도 없이 사라졌다! 누가, 어떤 도구로, 어디서 푸딩을 빼돌렸을까?",
-    "version": "2.0.0"
+    "version": "3.0.0"
   },
   "pausePresets": [
-    { "id": "fast", "name": "빠름", "stepSec": 2, "roundSec": 4, "desc": "응답 2초 · 추리 후 4초" },
-    { "id": "normal", "name": "보통", "stepSec": 3, "roundSec": 6, "desc": "응답 3초 · 추리 후 6초" },
-    { "id": "relaxed", "name": "넉넉", "stepSec": 5, "roundSec": 8, "desc": "응답 5초 · 추리 후 8초" }
+    { "id": "fast", "name": "빠름", "stepSec": 4, "roundSec": 7, "prepSec": 15, "desc": "응답 4초 · 추리 후 7초 · 시작 15초" },
+    { "id": "normal", "name": "보통", "stepSec": 6, "roundSec": 12, "prepSec": 20, "desc": "응답 6초 · 추리 후 12초 · 시작 20초" },
+    { "id": "relaxed", "name": "넉넉", "stepSec": 10, "roundSec": 18, "prepSec": 25, "desc": "응답 10초 · 추리 후 18초 · 시작 25초" },
+    { "id": "leisure", "name": "여유", "stepSec": 15, "roundSec": 25, "prepSec": 30, "desc": "응답 15초 · 추리 후 25초 · 시작 30초" }
   ],
   "botDifficulties": [
     { "id": "easy", "name": "초보 탐정", "icon": "🟢", "desc": "직접 본 카드만 기억 · 아직 안 보여준 패를 우선 공개" },

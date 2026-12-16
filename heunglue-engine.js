@@ -1,7 +1,7 @@
 /* ============================================================================
- * 흥루 (Heung-Clue) v2 — 순수 게임 규칙 엔진 + 3단계 추론 AI
- * - 시계 방향 1명씩 순차 반박(카드 제시 / 없음 직접 패스)
- * - 응답마다 강제 정리 시간(REFUTE_STEP_PAUSE) + 추리 종료 정리 시간(ROUND_PAUSE)
+ * 흥루 (Heung-Clue) v3 — 순수 게임 규칙 엔진 + 3단계 추론 AI
+ * - 반시계 방향 1명씩 순차 반박(카드 제시 / 없음 직접 패스)
+ * - 초기 브리핑(PREP_PAUSE) + 응답마다 정리(REFUTE_STEP_PAUSE) + 추리 후 정리(ROUND_PAUSE)
  * - 4~6인 균등 분배 + 남는 카드 전체 공개 + 포탈 이동 + 3단계 AI(초보/중급/명탐정)
  * ============================================================================ */
 (function (root, factory) {
@@ -36,15 +36,20 @@
 
   function resolvePauseSec(data, presetId) {
     const presets = (data && data.pausePresets) || [
-      { id: 'fast', stepSec: 2, roundSec: 4 },
-      { id: 'normal', stepSec: 3, roundSec: 6 },
-      { id: 'relaxed', stepSec: 5, roundSec: 8 }
+      { id: 'fast', stepSec: 4, roundSec: 7, prepSec: 15 },
+      { id: 'normal', stepSec: 6, roundSec: 12, prepSec: 20 },
+      { id: 'relaxed', stepSec: 10, roundSec: 18, prepSec: 25 },
+      { id: 'leisure', stepSec: 15, roundSec: 25, prepSec: 30 }
     ];
-    const found = presets.find(p => p.id === presetId) || presets[1] || { stepSec: 3, roundSec: 6 };
-    return { stepSec: found.stepSec, roundSec: found.roundSec, presetId: found.id };
+    const found = presets.find(p => p.id === presetId) || presets[1] || { id: 'normal', stepSec: 6, roundSec: 12, prepSec: 20 };
+    return {
+      stepSec: found.stepSec || 6,
+      roundSec: found.roundSec || 12,
+      prepSec: found.prepSec || 20,
+      presetId: found.id
+    };
   }
 
-  /* ================= 데이터 레지스트리 ================= */
   function buildRegistry(data, mode) {
     const activeRooms = mode === 'quick'
       ? data.rooms.filter(r => r.quick)
@@ -189,7 +194,6 @@
     return { tiles, rooms: Array.from(reachableRooms) };
   }
 
-  /* ================= AI 지식 메모리 & 제약 전파 ================= */
   function createAIMemory(reg, players, publicCards) {
     const mem = {};
     players.forEach((p, idx) => {
@@ -260,16 +264,21 @@
     if (state.logs.length > 90) state.logs.shift();
   }
 
-  /* ================= 새 게임 생성 ================= */
   function createGameState(data, config, rng) {
     const mode = config.mode === 'quick' ? 'quick' : 'classic';
     const reg = buildRegistry(data, mode);
-    const rawPlayers = config.players || [];
+    const rawPlayers = (config.players || []).slice().sort((a, b) => {
+      const sa = typeof a.seatIndex === 'number' ? a.seatIndex : 99;
+      const sb = typeof b.seatIndex === 'number' ? b.seatIndex : 99;
+      return sa - sb;
+    });
     if (rawPlayers.length < 4 || rawPlayers.length > 6) {
       throw new Error(`흥루는 4~6인 게임입니다. (현재 ${rawPlayers.length}명)`);
     }
 
     const pause = resolvePauseSec(data, config.pausePreset || 'normal');
+    const now = typeof config.nowMs === 'number' ? config.nowMs : Date.now();
+    const skipPrep = !!config.skipPrep;
     const solSuspect = pick(reg.suspects, rng).id;
     const solWeapon = pick(reg.weapons, rng).id;
     const solRoom = pick(reg.rooms, rng).id;
@@ -308,15 +317,17 @@
       {
         turn: 1,
         type: 'system',
-        text: `🍮 사건 발생! ${pCount}명에게 각 ${perPlayer}장씩 균등 분배${publicCards.length ? ` · 공개 증거 ${publicCards.length}장` : ''}`,
+        text: `🍮 사건 발생! ${pCount}명에게 각 ${perPlayer}장씩 균등 분배${publicCards.length ? ` · 공개 증거 ${publicCards.length}장` : ''} (반시계 방향 진행)`,
         cards: publicCards.slice()
-      },
-      {
+      }
+    ];
+    if (skipPrep) {
+      logs.push({
         turn: 1,
         type: 'turn',
         text: `${firstDet ? firstDet.icon : '🔎'} ${players[0].name}님의 차례가 시작되었습니다.`
-      }
-    ];
+      });
+    }
 
     return {
       mode,
@@ -324,15 +335,16 @@
       pausePreset: pause.presetId,
       pauseStepSec: pause.stepSec,
       pauseRoundSec: pause.roundSec,
-      pauseUntil: 0,
-      pauseDurationSec: 0,
+      pausePrepSec: pause.prepSec,
+      pauseUntil: skipPrep ? 0 : (now + pause.prepSec * 1000),
+      pauseDurationSec: skipPrep ? 0 : pause.prepSec,
       status: 'playing',
-      phase: mode === 'classic' ? 'ROLL_OR_PORTAL' : 'MOVE',
+      phase: skipPrep ? (mode === 'classic' ? 'ROLL_OR_PORTAL' : 'MOVE') : 'PREP_PAUSE',
       turnNumber: 1,
       turnIndex: 0,
-      diceValue: null,
-      dicePair: null,
-      reachable: mode === 'quick'
+      diceValue: 0,
+      dicePair: [],
+      reachable: (skipPrep && mode === 'quick')
         ? { tiles: [], rooms: reg.rooms.map(r => r.id) }
         : { tiles: [], rooms: [] },
       solution,
@@ -348,7 +360,6 @@
     };
   }
 
-  /* ================= 주사위 · 포탈 · 이동 ================= */
   function rollDice(state, data, rng) {
     if (state.status !== 'playing' || state.mode !== 'classic' || state.phase !== 'ROLL_OR_PORTAL') return null;
     const rand = rng || Math.random;
@@ -378,8 +389,8 @@
     const p = next.players[next.turnIndex];
     const destRm = reg.roomsById[destId];
     p.pos = { type: 'room', id: destId, r: null, c: null };
-    next.diceValue = null;
-    next.dicePair = null;
+    next.diceValue = 0;
+    next.dicePair = [];
     next.reachable = { tiles: [], rooms: [] };
     next.phase = 'SUGGEST';
     next.seq++;
@@ -424,7 +435,6 @@
     return next;
   }
 
-  /* ================= 추리 제시 -> 시계 방향 1명씩 순차 반박 (REFUTE_WAIT) ================= */
   function makeSuggestion(state, data, suspectId, weaponId) {
     if (state.status !== 'playing' || state.phase !== 'SUGGEST') return null;
     const reg = buildRegistry(data, state.mode);
@@ -468,8 +478,8 @@
       currentCheckerIdx: firstChecker,
       currentMatches: firstMatches,
       passedIndices: [],
-      refuterIdx: null,
-      shownCardId: null,
+      refuterIdx: -1,
+      shownCardId: '',
       lastEvent: null
     };
     next.phase = 'REFUTE_WAIT';
@@ -479,7 +489,6 @@
     return next;
   }
 
-  /* ================= 봇 반박 카드 선택 전략 ================= */
   function chooseBotRefuteCard(state, checkerIdx, rng) {
     const sug = state.activeSuggestion;
     if (!sug || sug.currentCheckerIdx !== checkerIdx) return null;
@@ -522,7 +531,6 @@
     return pick(matches, rand);
   }
 
-  /* ================= 반박: 제출할 카드 없음(패스) 클릭 -> 강제 정리 시간 ================= */
   function submitRefutationPass(state, data, checkerIdx, nowMs) {
     if (state.status !== 'playing' || state.phase !== 'REFUTE_WAIT' || !state.activeSuggestion) return null;
     const sug = state.activeSuggestion;
@@ -549,20 +557,19 @@
     if (hasNext) {
       nsug.lastEvent = { type: 'pass', actorIdx: checkerIdx };
       next.phase = 'REFUTE_STEP_PAUSE';
-      next.pauseDurationSec = next.pauseStepSec || 3;
+      next.pauseDurationSec = next.pauseStepSec || 6;
       next.pauseUntil = now + next.pauseDurationSec * 1000;
     } else {
       appendLog(next, 'norefute', `❗ 아무도 반박하지 못했습니다!`, trio);
       nsug.lastEvent = { type: 'norefute', actorIdx: checkerIdx };
       next.phase = 'ROUND_PAUSE';
-      next.pauseDurationSec = next.pauseRoundSec || 6;
+      next.pauseDurationSec = next.pauseRoundSec || 12;
       next.pauseUntil = now + next.pauseDurationSec * 1000;
     }
     next.seq++;
     return next;
   }
 
-  /* ================= 반박: 카드 1장 제시 -> 닉네임 발광 + 카드 점멸 + 추리 종료 정리 시간 ================= */
   function submitRefutationCard(state, data, checkerIdx, cardId, nowMs) {
     if (state.status !== 'playing' || state.phase !== 'REFUTE_WAIT' || !state.activeSuggestion) return null;
     const sug = state.activeSuggestion;
@@ -603,15 +610,33 @@
     appendLog(next, 'refute', `✨ ${refuter.name}님이 ${asker.name}님에게 3장 중 1장을 제시했습니다!`, trio);
 
     next.phase = 'ROUND_PAUSE';
-    next.pauseDurationSec = next.pauseRoundSec || 6;
+    next.pauseDurationSec = next.pauseRoundSec || 12;
     next.pauseUntil = now + next.pauseDurationSec * 1000;
     next.seq++;
     return next;
   }
 
-  /* ================= 강제 정리 시간 종료 후 다음 단계로 자동 전환 ================= */
   function advanceAfterPause(state, data) {
     if (state.status !== 'playing') return null;
+
+    if (state.phase === 'PREP_PAUSE') {
+      const next = cloneDeep(state);
+      const reg = buildRegistry(data, next.mode);
+      next.pauseUntil = 0;
+      next.pauseDurationSec = 0;
+      if (next.mode === 'quick') {
+        next.phase = 'MOVE';
+        next.reachable = { tiles: [], rooms: reg.rooms.map(r => r.id) };
+      } else {
+        next.phase = 'ROLL_OR_PORTAL';
+        next.reachable = { tiles: [], rooms: [] };
+      }
+      const firstP = next.players[next.turnIndex];
+      const firstDet = firstP ? reg.detectivesById[firstP.detectiveId] : null;
+      appendLog(next, 'turn', `${firstDet ? firstDet.icon : '🔎'} ${firstP ? firstP.name : ''}님의 1턴이 시작되었습니다!`);
+      next.seq++;
+      return next;
+    }
 
     if (state.phase === 'REFUTE_STEP_PAUSE' && state.activeSuggestion) {
       const next = cloneDeep(state);
@@ -647,7 +672,6 @@
     return next;
   }
 
-  /* ================= 최종 지목 ================= */
   function makeAccusation(state, data, suspectId, weaponId, roomId) {
     if (state.status !== 'playing') return null;
     const reg = buildRegistry(data, state.mode);
@@ -714,7 +738,6 @@
     return advanceToNextTurn(next, data);
   }
 
-  /* ================= 다음 턴 전환 ================= */
   function advanceToNextTurn(state, data) {
     const next = cloneDeep(state);
     const pCount = next.players.length;
@@ -735,8 +758,8 @@
     next.turnIndex = nextIdx;
     next.turnNumber = (next.turnNumber || 1) + 1;
     next.players[nextIdx].status = 'active';
-    next.diceValue = null;
-    next.dicePair = null;
+    next.diceValue = 0;
+    next.dicePair = [];
     next.activeSuggestion = null;
     next.pauseUntil = 0;
     next.pauseDurationSec = 0;
@@ -761,7 +784,6 @@
     return advanceToNextTurn(state, data);
   }
 
-  /* ================= 봇 턴 의사결정 ================= */
   function computeBotAction(state, data, rng) {
     if (state.status !== 'playing') return null;
     const rand = rng || Math.random;
@@ -875,6 +897,7 @@
     submitRefutationCard,
     submitRefutation: submitRefutationCard,
     advanceAfterPause,
+    skipCurrentPause: advanceAfterPause,
     skipSuggestion,
     makeAccusation,
     endTurn,
