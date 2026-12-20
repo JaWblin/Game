@@ -284,6 +284,8 @@
     .game-card.heungcode:hover { border-color: #06b6d4; }
     .game-card.heungstack { border-color: #93c5fd; }
     .game-card.heungstack:hover { border-color: #2563eb; }
+    .game-card.heungtdice { border-color: #eab308; }
+    .game-card.heungtdice:hover { border-color: #ca8a04; }
 
     /* 넓은 PC(1100px+): 4열×3행(12개 균형), 중간 폭(781~1099px): 3열×4행 */
     @media (min-width: 1100px) {
@@ -317,6 +319,7 @@
     .game-card.heungbox .card-thumb { background: radial-gradient(circle at 25% 20%, rgba(255,42,133,0.22), transparent 55%), radial-gradient(circle at 80% 85%, rgba(0,229,255,0.22), transparent 55%), #090e1a; }
     .game-card.heungcode .card-thumb { background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.24), transparent 55%), radial-gradient(circle at 80% 85%, rgba(16,185,129,0.24), transparent 55%), #0b1120; }
     .game-card.heungstack .card-thumb { background: radial-gradient(circle at 25% 15%, rgba(56,189,248,0.28), transparent 55%), radial-gradient(circle at 80% 85%, rgba(250,204,21,0.22), transparent 55%), #071433; }
+    .game-card.heungtdice .card-thumb { background: radial-gradient(circle at 50% 45%, #7c1425 0%, #3d0a16 55%, #0c1a33 100%); }
 
     .card-thumb svg {
       width: 100%;
@@ -362,6 +365,7 @@
     .game-card.heungbox .tag { background: #fce7f3; color: #be185d; }
     .game-card.heungcode .tag { background: #cffafe; color: #155e75; }
     .game-card.heungstack .tag { background: #dbeafe; color: #1d4ed8; }
+    .game-card.heungtdice .tag { background: #fef3c7; color: #92400e; }
 
     .card-name {
       margin: 0 0 6px;
@@ -406,6 +410,7 @@
     .game-card.heungbox .play-cta { background: linear-gradient(135deg, #ff2a85, #0891b2); box-shadow: 0 3px 0 #831843; }
     .game-card.heungcode .play-cta { background: linear-gradient(135deg, #0284c7, #10b981); box-shadow: 0 3px 0 #075985; }
     .game-card.heungstack .play-cta { background: linear-gradient(135deg, #2563eb, #0284c7); box-shadow: 0 3px 0 #1e3a8a; }
+    .game-card.heungtdice .play-cta { background: linear-gradient(135deg, #b45309, #991b1b); box-shadow: 0 3px 0 #450a0a; }
 
     /* 놀이터 카드 전용 세로형 레이아웃 (.card-body 등 기본 규칙 뒤에 선언해 확실히 적용) */
     .games-grid .game-card {
@@ -752,7 +757,7 @@
         <nav class="hub-tabs" role="tablist" aria-label="포털 전환">
           <button type="button" class="hub-tab-btn active" role="tab" aria-selected="true" data-tab="playground" id="tab-playground">
             <span>🎪 흥수학 놀이터</span>
-            <span class="tab-count">12</span>
+            <span class="tab-count">13</span>
           </button>
           <button type="button" class="hub-tab-btn" role="tab" aria-selected="false" data-tab="classroom" id="tab-classroom">
             <span>🏫 흥수학교실</span>
@@ -1237,6 +1242,58 @@
               <h2 class="card-name">🧱 흥스택</h2>
               <p class="card-desc">블록을 쌓아 줄을 없애는 전략 테트리스! 99 배틀로얄·최대 6인 실시간 대전.</p>
               <div class="play-cta">▶️ 흥스택 시작</div>
+            </div>
+          </a>
+          <!-- 13. 흥트 다이스 (3D 물리 주사위 12라운드 두뇌 대전) -->
+          <a href="./heungtdice.html" class="game-card heungtdice">
+            <div class="card-thumb">
+              <svg viewBox="0 0 240 130" aria-hidden="true">
+                <!-- 레드 벨벳 트레이 + 골드 프레임 -->
+                <rect x="20" y="12" width="152" height="106" rx="14" fill="#6b1020" stroke="#dfb75c" stroke-width="4"/>
+                <rect x="28" y="20" width="136" height="90" rx="9" fill="none" stroke="rgba(246,224,162,0.35)" stroke-width="1.5"/>
+                <!-- 주사위 1 (눈 5) -->
+                <g transform="translate(46, 36) rotate(-10)">
+                  <rect x="0" y="0" width="38" height="38" rx="8" fill="#faf2df" stroke="#cbb892" stroke-width="2"/>
+                  <circle cx="11" cy="11" r="3.6" fill="#1b1e26"/>
+                  <circle cx="27" cy="11" r="3.6" fill="#1b1e26"/>
+                  <circle cx="19" cy="19" r="3.6" fill="#1b1e26"/>
+                  <circle cx="11" cy="27" r="3.6" fill="#1b1e26"/>
+                  <circle cx="27" cy="27" r="3.6" fill="#1b1e26"/>
+                </g>
+                <!-- 주사위 2 (눈 1 - 레드) -->
+                <g transform="translate(98, 28) rotate(12)">
+                  <rect x="0" y="0" width="38" height="38" rx="8" fill="#fffdf7" stroke="#cbb892" stroke-width="2"/>
+                  <circle cx="19" cy="19" r="6.2" fill="#c71f32"/>
+                </g>
+                <!-- 주사위 3 (눈 6) -->
+                <g transform="translate(80, 68) rotate(-4)">
+                  <rect x="0" y="0" width="38" height="38" rx="8" fill="#f7eed8" stroke="#cbb892" stroke-width="2"/>
+                  <circle cx="11" cy="10" r="3.2" fill="#1b1e26"/>
+                  <circle cx="27" cy="10" r="3.2" fill="#1b1e26"/>
+                  <circle cx="11" cy="19" r="3.2" fill="#1b1e26"/>
+                  <circle cx="27" cy="19" r="3.2" fill="#1b1e26"/>
+                  <circle cx="11" cy="28" r="3.2" fill="#1b1e26"/>
+                  <circle cx="27" cy="28" r="3.2" fill="#1b1e26"/>
+                </g>
+                <!-- 우측 네이비 가죽 컵 + 골드 림 -->
+                <g transform="translate(178, 34) rotate(18)">
+                  <path d="M8 10 L42 10 L36 68 L14 68 Z" fill="#162d52" stroke="#dfb75c" stroke-width="2.5"/>
+                  <ellipse cx="25" cy="10" rx="17" ry="6" fill="#4f0b17" stroke="#f0cd78" stroke-width="3"/>
+                  <line x1="12" y1="22" x2="38" y2="22" stroke="rgba(240,205,120,0.6)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                </g>
+                <!-- 상단 YACHT 배지 -->
+                <rect x="174" y="10" width="56" height="20" rx="10" fill="rgba(223,183,92,0.25)" stroke="#dfb75c" stroke-width="1.5"/>
+                <text x="202" y="24" text-anchor="middle" fill="#ffe79e" font-size="10.5" font-weight="900">50점 요트!</text>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="tag">3D 물리 손맛</span>
+                <span class="tag">1:1 · AI · 관전</span>
+              </div>
+              <h2 class="card-name">🎲 흥트 다이스</h2>
+              <p class="card-desc">가죽 컵을 흔들어 던지는 3D 주사위 두뇌 대전! 12라운드·3단계 AI·실시간 관전.</p>
+              <div class="play-cta">▶️ 흥트 다이스 시작</div>
             </div>
           </a>
         </div>
