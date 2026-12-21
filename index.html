@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 5457b2d2b6748577dc84dedc9168296d9be90afd)
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -274,6 +275,8 @@
     .game-card.heungstack:hover { border-color: #2563eb; }
     .game-card.heungtdice { border-color: #5eead4; }
     .game-card.heungtdice:hover { border-color: #0d9488; }
+    .game-card.heungarena { border-color: #fbbf24; }
+    .game-card.heungarena:hover { border-color: #0ea5e9; }
 
     /* 넓은 PC(1100px+): 4열×3행(12개 균형), 중간 폭(781~1099px): 3열×4행 */
     @media (min-width: 1100px) {
@@ -308,6 +311,7 @@
     .game-card.heungcode .card-thumb { background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.24), transparent 55%), radial-gradient(circle at 80% 85%, rgba(16,185,129,0.24), transparent 55%), #0b1120; }
     .game-card.heungstack .card-thumb { background: radial-gradient(circle at 25% 15%, rgba(56,189,248,0.28), transparent 55%), radial-gradient(circle at 80% 85%, rgba(250,204,21,0.22), transparent 55%), #071433; }
     .game-card.heungtdice .card-thumb { background: radial-gradient(circle at 50% 45%, #163254 0%, #0d1f3a 58%, #071122 100%); }
+    .game-card.heungarena .card-thumb { background: radial-gradient(circle at 50% 35%, #17495e 0%, #0d2238 60%, #081224 100%); }
 
     .card-thumb svg {
       width: 100%;
@@ -321,7 +325,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      flex: 1 0 auto;
+      flex: 1 1 0;
       min-width: 0;
     }
 
@@ -354,6 +358,7 @@
     .game-card.heungcode .tag { background: #cffafe; color: #155e75; }
     .game-card.heungstack .tag { background: #dbeafe; color: #1d4ed8; }
     .game-card.heungtdice .tag { background: #ccfbf1; color: #0f766e; }
+    .game-card.heungarena .tag { background: #fef3c7; color: #92400e; }
 
     .card-name {
       margin: 0 0 6px;
@@ -399,6 +404,7 @@
     .game-card.heungcode .play-cta { background: linear-gradient(135deg, #0284c7, #10b981); box-shadow: 0 3px 0 #075985; }
     .game-card.heungstack .play-cta { background: linear-gradient(135deg, #2563eb, #0284c7); box-shadow: 0 3px 0 #1e3a8a; }
     .game-card.heungtdice .play-cta { background: linear-gradient(135deg, #14b8a6, #1d4ed8); box-shadow: 0 3px 0 #0f4c5c; }
+    .game-card.heungarena .play-cta { background: linear-gradient(135deg, #0d9488, #d97706); box-shadow: 0 3px 0 #78350f; }
 
     /* 놀이터 카드 전용 세로형 레이아웃 (.card-body 등 기본 규칙 뒤에 선언해 확실히 적용) */
     .games-grid .game-card {
@@ -416,6 +422,7 @@
     .games-grid .card-body {
       padding: 10px 13px 12px;
       justify-content: flex-start;
+      flex: 1 0 auto;
     }
     .games-grid .card-name {
       font-size: 1.08rem;
@@ -468,7 +475,6 @@
       gap: 14px;
       min-height: 0;
       align-content: start;
-      max-height: 490px;
     }
 
     .coming-card {
@@ -565,6 +571,8 @@
       }
       .games-grid .card-body {
         padding: 8px 10px;
+        flex: 1 1 0;
+        min-width: 0;
       }
       .games-grid .card-name {
         font-size: 1rem;
@@ -742,7 +750,7 @@
         <nav class="hub-tabs" role="tablist" aria-label="포털 전환">
           <button type="button" class="hub-tab-btn active" role="tab" aria-selected="true" data-tab="playground" id="tab-playground">
             <span>🎪 흥수학 놀이터</span>
-            <span class="tab-count">13</span>
+            <span class="tab-count">14</span>
           </button>
           <button type="button" class="hub-tab-btn" role="tab" aria-selected="false" data-tab="classroom" id="tab-classroom">
             <span>🏫 흥수학교실</span>
@@ -1279,6 +1287,51 @@
               <h2 class="card-name">🎲 흥트 다이스</h2>
               <p class="card-desc">컵을 흔들어 던지는 항공뷰 3D 주사위 대전! 12라운드·3종 테마·3단계 AI·관전.</p>
               <div class="play-cta">▶️ 흥트 다이스 시작</div>
+            </div>
+          </a>
+          <!-- 14. 흥 아레나 (동물 정령 보석 전략 보드게임 · 클래식 & 듀얼) -->
+          <a href="./heungarena.html" class="game-card heungarena">
+            <div class="card-thumb">
+              <svg viewBox="0 0 240 130" aria-hidden="true">
+                <!-- 공중 결투장 원형 마법진 -->
+                <ellipse cx="120" cy="84" rx="92" ry="34" fill="#13344d" stroke="#fbbf24" stroke-width="2.2" opacity="0.92"/>
+                <ellipse cx="120" cy="84" rx="68" ry="22" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="6 4"/>
+                <!-- 정령 카드 3장 부채꼴 -->
+                <g transform="translate(82, 16) rotate(-8)">
+                  <rect x="0" y="0" width="38" height="52" rx="6" fill="#0f2942" stroke="#38bdf8" stroke-width="1.8"/>
+                  <circle cx="19" cy="22" r="9" fill="#38bdf8" opacity="0.88"/>
+                  <rect x="8" y="37" width="22" height="5" rx="2.5" fill="#bae6fd" opacity="0.65"/>
+                </g>
+                <g transform="translate(101, 10)">
+                  <rect x="0" y="0" width="40" height="54" rx="6" fill="#1b2640" stroke="#fbbf24" stroke-width="2.2"/>
+                  <polygon points="20,11 24,19 32,20 26,26 27,34 20,30 13,34 14,26 8,20 16,19" fill="#fbbf24"/>
+                  <rect x="8" y="40" width="24" height="5" rx="2.5" fill="#fde68a" opacity="0.8"/>
+                </g>
+                <g transform="translate(122, 16) rotate(8)">
+                  <rect x="0" y="0" width="38" height="52" rx="6" fill="#2a1642" stroke="#c084fc" stroke-width="1.8"/>
+                  <circle cx="19" cy="22" r="9" fill="#a855f7" opacity="0.88"/>
+                  <rect x="8" y="37" width="22" height="5" rx="2.5" fill="#e9d5ff" opacity="0.65"/>
+                </g>
+                <!-- 6종 원소 코어 보석 링 -->
+                <circle cx="44" cy="96" r="11" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+                <circle cx="74" cy="102" r="11" fill="#a855f7" stroke="#f3e8ff" stroke-width="2"/>
+                <circle cx="104" cy="105" r="11" fill="#22c55e" stroke="#dcfce7" stroke-width="2"/>
+                <circle cx="136" cy="105" r="11" fill="#ef4444" stroke="#fee2e2" stroke-width="2"/>
+                <circle cx="166" cy="102" r="11" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+                <circle cx="196" cy="96" r="11" fill="#fbbf24" stroke="#fef9c3" stroke-width="2"/>
+                <!-- 상단 모드 배지 -->
+                <rect x="166" y="10" width="64" height="20" rx="10" fill="rgba(251,191,36,0.22)" stroke="#fbbf24" stroke-width="1.4"/>
+                <text x="198" y="24" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-weight="900">클래식·듀얼</text>
+              </svg>
+            </div>
+            <div class="card-body">
+              <div class="tag-row">
+                <span class="tag">클래식 2~4인</span>
+                <span class="tag">듀얼 1:1 · AI</span>
+              </div>
+              <h2 class="card-name">⚔️ 흥 아레나</h2>
+              <p class="card-desc">동물 정령과 원소 코어로 겨루는 보드게임! 클래식·듀얼·실시간 멀티·스포트라이트 튜토.</p>
+              <div class="play-cta">▶️ 흥 아레나 시작</div>
             </div>
           </a>
         </div>

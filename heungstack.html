@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: 0d471a58b38cffa6569a4a3d1c3c98e7ca5d9aca)
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -102,8 +103,6 @@
     :root[data-theme="white"] .feed-line.sys { color: #b45309; }
     :root[data-theme="white"] .feed-line.good { color: #0284c7; }
     :root[data-theme="white"] .feed-line.bad { color: #e11d48; }
-    :root[data-theme="white"] .mascot-box { background: linear-gradient(180deg, #f8fafc, #e2e8f0); }
-    :root[data-theme="white"] .mascot-bubble { background: #ffffff; color: #0369a1; border-color: #38bdf8; }
     :root[data-theme="white"] .rule-list li { background: #f1f5f9; color: #1e293b; }
     :root[data-theme="white"] .rule-list strong { color: #0284c7; }
     :root[data-theme="white"] .result-desc { color: #1e293b; }
@@ -404,23 +403,15 @@
     .hud-val.cyan { color: #38bdf8; }
 
     #hold-canvas { width: 122px; height: 98px; background: var(--board-bg); border-radius: 8px; display: block; }
-    #next-canvas { width: 124px; height: 282px; background: var(--board-bg); border-radius: 8px; display: block; }
-
-    /* 오리지널 아케이드 마스코트 카드 (흥몽이) */
-    .mascot-box {
-      flex: 1 1 0; min-height: 78px;
-      background: linear-gradient(180deg, rgba(14, 37, 88, 0.9), rgba(7, 17, 42, 0.95));
-      border: 1.5px solid rgba(147, 197, 253, 0.36);
-      border-radius: 11px; padding: 5px 4px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      overflow: hidden;
+    .next-hud-box {
+      flex: 1 1 0; min-height: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     }
-    .mascot-svg-wrap { width: 80px; height: 64px; display: flex; align-items: center; justify-content: center; }
-    .mascot-svg-wrap svg { width: 100%; height: 100%; display: block; }
-    .mascot-bubble {
-      font-size: 0.64rem; font-weight: 900; color: #fde047;
-      background: rgba(4, 9, 23, 0.85); border: 1px solid rgba(253, 224, 71, 0.4);
-      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    #next-canvas {
+      width: 124px; height: 100%; max-height: 472px;
+      object-fit: contain;
+      background: var(--board-bg); border-radius: 8px; display: block;
+      flex: 1 1 0; min-height: 0;
     }
 
     .my-slot-banner {
@@ -758,13 +749,13 @@
     body[data-layout="mob-portrait"] .opp-map-info-card .m-title { font-size: 0.54rem; }
     body[data-layout="mob-portrait"] .clock-now { font-size: 0.56rem; }
     body[data-layout="mob-portrait"] .clock-session { font-size: 0.48rem; }
-    body[data-layout="mob-portrait"] .mascot-box { display: none; }
+
     body[data-layout="mob-portrait"] .my-stage-frame {
       flex: 1 1 0; width: 100%; padding: 4px 5px; gap: 5px; align-items: center; justify-content: center;
     }
     body[data-layout="mob-portrait"] .side-col { width: 68px; gap: 4px; }
     body[data-layout="mob-portrait"] #hold-canvas { width: 58px; height: 48px; }
-    body[data-layout="mob-portrait"] #next-canvas { width: 58px; height: 136px; }
+    body[data-layout="mob-portrait"] #next-canvas { width: 58px; height: 218px; max-height: calc(100% - 16px); }
     body[data-layout="mob-portrait"] .hud-val { font-size: 0.76rem; }
 
     /* ===== 모바일 가로 모드 (배그식: 좌=십자키+작은상대보드 / 중우=큼직한 내 보드 / 우=액션버튼) ===== */
@@ -796,7 +787,7 @@
     body[data-layout="mob-landscape"] .clock-widget { padding: 2px 1px; }
     body[data-layout="mob-landscape"] .clock-now { font-size: 0.5rem; }
     body[data-layout="mob-landscape"] .clock-session { font-size: 0.44rem; }
-    body[data-layout="mob-landscape"] .mascot-box { display: none; }
+
     body[data-layout="mob-landscape"] .my-stage-frame {
       height: 100%; padding: 4px 6px; gap: 5px; margin-left: auto; margin-right: auto;
     }
@@ -805,7 +796,7 @@
     body[data-layout="mob-landscape"] .hud-lbl { font-size: 0.54rem; }
     body[data-layout="mob-landscape"] .hud-val { font-size: 0.72rem; }
     body[data-layout="mob-landscape"] #hold-canvas { width: 54px; height: 42px; }
-    body[data-layout="mob-landscape"] #next-canvas { width: 54px; height: 120px; }
+    body[data-layout="mob-landscape"] #next-canvas { width: 54px; height: 204px; max-height: calc(100% - 14px); }
     body[data-layout="mob-landscape"] .touch-controls {
       display: flex; position: fixed; left: 6px; right: 6px; bottom: 6px;
       pointer-events: none; z-index: 25; padding: 0;
@@ -1333,13 +1324,9 @@
           </div>
 
           <div class="side-col">
-            <div class="hud-box" style="flex:0 0 auto;">
+            <div class="hud-box next-hud-box">
               <span class="hud-lbl">NEXT</span>
-              <canvas id="next-canvas" width="128" height="292"></canvas>
-            </div>
-            <div class="mascot-box" id="mascot-box">
-              <div class="mascot-svg-wrap" id="mascot-svg-wrap"></div>
-              <div class="mascot-bubble" id="mascot-bubble">흥몽이 응원중!</div>
+              <canvas id="next-canvas" width="128" height="484"></canvas>
             </div>
           </div>
         </div>
@@ -2041,7 +2028,7 @@
           this.actualMap = built.actualMap;
           this.bag = [];
           this.queue = [];
-          for (let i = 0; i < 5; i++) this.queue.push(this.drawFromBag());
+          for (let i = 0; i < 6; i++) this.queue.push(this.drawFromBag());
           this.hold = 0; this.holdUsed = false; this.cur = null;
           this.score = 0; this.lines = 0; this.level = 1;
           this.combo = 0; this.b2b = false;
@@ -2507,9 +2494,18 @@
         const nCtx = el.nextCanvas.getContext('2d');
         nCtx.clearRect(0, 0, el.nextCanvas.width, el.nextCanvas.height);
         if (!eng || gamePhase === 'waiting') return;
-        renderPieceMini(nCtx, eng.queue[0], el.nextCanvas.width / 2, 54, 30);
-        renderPieceMini(nCtx, eng.queue[1], el.nextCanvas.width / 2, 154, 23);
-        renderPieceMini(nCtx, eng.queue[2], el.nextCanvas.width / 2, 240, 20);
+        const cx = el.nextCanvas.width / 2;
+        renderPieceMini(nCtx, eng.queue[0], cx, 48, 27);
+        nCtx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+        nCtx.lineWidth = 1.5;
+        nCtx.beginPath();
+        nCtx.moveTo(14, 92);
+        nCtx.lineTo(el.nextCanvas.width - 14, 92);
+        nCtx.stroke();
+        const nextYs = [132, 206, 280, 354, 428];
+        for (let i = 0; i < 5; i++) {
+          renderPieceMini(nCtx, eng.queue[i + 1], cx, nextYs[i], 20);
+        }
       }
 
       function renderMiniBoard(board20, canvas) {
@@ -2702,8 +2698,6 @@
         myStageFrame: document.getElementById('my-stage-frame'),
         holdCanvas: document.getElementById('hold-canvas'),
         nextCanvas: document.getElementById('next-canvas'),
-        mascotSvgWrap: document.getElementById('mascot-svg-wrap'),
-        mascotBubble: document.getElementById('mascot-bubble'),
         stat1Lbl: document.getElementById('stat-1-lbl'),
         stat1Val: document.getElementById('stat-1-val'),
         stat2Lbl: document.getElementById('stat-2-lbl'),
@@ -2827,7 +2821,6 @@
       let oppCanvases = {};
       const pageOpenedAt = Date.now();
       let gameStartAt = 0;
-      let lastMascotMood = '';
       let rafId = null;
       let lastTickTs = 0;
       let botAccMs = {};
@@ -3208,57 +3201,6 @@
         const durTxt = hPart > 0 ? `이용 ${hPart}시간 ${mPart}분` : `이용 ${mPart}분째`;
         const cls = totalMin >= 60 ? 'over' : (totalMin >= 40 ? 'warn' : '');
         return { timeStr: `${hh}:${mm}:${ss}`, durTxt, cls };
-      }
-
-      function getMascotSvg(mood) {
-        // 100% 오리지널 귀여운 날다람쥐 아케이드 마스코트 '흥몽이'
-        const cheek = mood === 'happy' ? '#fb7185' : (mood === 'panic' ? '#38bdf8' : '#fda4af');
-        const eyes = mood === 'happy'
-          ? `<path d="M35 35 L40 31 L45 35" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/><path d="M55 35 L60 31 L65 35" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>`
-          : (mood === 'panic'
-            ? `<circle cx="40" cy="34" r="4.2" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="40" cy="34" r="1.6" fill="#0f172a"/><circle cx="60" cy="34" r="4.2" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="60" cy="34" r="1.6" fill="#0f172a"/><path d="M74 22 Q78 28 74 32 Q70 28 74 22 Z" fill="#38bdf8"/>`
-            : `<circle cx="40" cy="34" r="3.4" fill="#0f172a"/><circle cx="38.8" cy="32.8" r="1.1" fill="#fff"/><circle cx="60" cy="34" r="3.4" fill="#0f172a"/><circle cx="58.8" cy="32.8" r="1.1" fill="#fff"/>`);
-        const mouth = mood === 'happy'
-          ? `<path d="M45 41 Q50 48 55 41 Z" fill="#f43f5e"/>`
-          : (mood === 'panic'
-            ? `<ellipse cx="50" cy="43" rx="4.5" ry="5.5" fill="#f43f5e"/>`
-            : `<path d="M45 40 Q48 43 50 40 Q52 43 55 40" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>`);
-        return `<svg viewBox="0 0 100 80" aria-hidden="true">
-          <path d="M24 56 C4 50, 4 22, 24 18 C34 16, 38 28, 32 42 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
-          <ellipse cx="33" cy="18" rx="7" ry="10" transform="rotate(-18 33 18)" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-          <ellipse cx="67" cy="18" rx="7" ry="10" transform="rotate(18 67 18)" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-          <ellipse cx="50" cy="42" rx="24" ry="22" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
-          <path d="M44 21 Q50 15 56 21" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
-          <ellipse cx="33" cy="40" rx="4.5" ry="3" fill="${cheek}" opacity="0.75"/>
-          <ellipse cx="67" cy="40" rx="4.5" ry="3" fill="${cheek}" opacity="0.75"/>
-          ${eyes}
-          ${mouth}
-          <ellipse cx="39" cy="54" rx="4.5" ry="3.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
-          <ellipse cx="61" cy="54" rx="4.5" ry="3.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.6"/>
-        </svg>`;
-      }
-
-      function updateMascotState() {
-        if (!el.mascotSvgWrap) return;
-        let mood = 'idle';
-        let msg = '흥몽이 응원중!';
-        if (gamePhase === 'playing' && myEngine) {
-          const h = myEngine.getStackHeight();
-          if (myEngine.debuffs.waterUntil > Date.now()) { mood = 'panic'; msg = '어푸어푸 수중전!'; }
-          else if (h >= 14) { mood = 'panic'; msg = '으악 너무 높아!!'; }
-          else if (myEngine.combo >= 3) { mood = 'happy'; msg = `${myEngine.combo}연쇄 대박!!`; }
-          else if (myEngine.getEffectiveSpeedLevel() >= 12) { mood = 'panic'; msg = '초고속 스퍼트!!'; }
-          else { mood = 'idle'; msg = '침착하게 쌓자!'; }
-        } else if (gamePhase === 'practice') {
-          mood = 'happy'; msg = '연습 모드 가동!';
-        } else if (gamePhase === 'ko_spectate') {
-          mood = 'panic'; msg = '다음 판 복수하자!';
-        }
-        if (mood !== lastMascotMood) {
-          lastMascotMood = mood;
-          el.mascotSvgWrap.innerHTML = getMascotSvg(mood);
-        }
-        el.mascotBubble.textContent = msg;
       }
 
       /* ================= 콜아웃 & 사망 관전 오버레이 ================= */
@@ -3983,7 +3925,6 @@
           cSesEl.textContent = clk.durTxt;
           cSesEl.className = `clock-session ${clk.cls}`;
         }
-        updateMascotState();
 
         if (!myEngine) return;
         const elapsed = (gamePhase === 'playing' || gamePhase === 'practice') ? (Date.now() - gameStartAt) : 0;

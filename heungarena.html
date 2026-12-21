@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>흥 아레나 (HEUNG ARENA) — 동물 정령 보석 전략 보드게임</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./heungarena.css?v=1" />
+</head>
+<body>
+  <div id="arenaBgLayer" class="arena-bg-layer" aria-hidden="true"></div>
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== 1. 입장 & 로비 화면 ==================== -->
+  <section id="screenEntry" class="screen screen-entry active">
+    <div class="glass-card entry-card">
+      <div class="entry-top-row">
+        <a href="./index.html" class="btn-ghost-pill">← 흥수학 놀이터</a>
+        <button type="button" id="btnEntrySettings" class="btn-ghost-pill">🔊 사운드·진동</button>
+      </div>
+
+      <div class="entry-brand">
+        <div class="entry-crest">⚔️</div>
+        <h1 class="entry-title">흥 아레나</h1>
+        <p class="entry-subtitle">HEUNG ARENA · 클래식 2~4인 &amp; 듀얼 1:1</p>
+      </div>
+
+      <div class="entry-form">
+        <label class="field-lbl" for="inputNickname">탐험가 닉네임</label>
+        <input id="inputNickname" type="text" maxlength="12" placeholder="zl존흥진" autocomplete="off" />
+
+        <div class="create-box">
+          <div class="create-opts-row">
+            <div class="opt-col">
+              <span class="mini-lbl">게임 모드</span>
+              <div class="seg-pair" id="entryModeSeg">
+                <button type="button" class="seg-btn active" data-mode="classic">🏛️ 클래식 (2~4인)</button>
+                <button type="button" class="seg-btn" data-mode="duel">⚔️ 듀얼 (2인)</button>
+              </div>
+            </div>
+            <div class="opt-col">
+              <span class="mini-lbl">턴 제한 시간</span>
+              <div class="seg-triple" id="entryTimerSeg">
+                <button type="button" class="seg-btn" data-timer="30">30초</button>
+                <button type="button" class="seg-btn active" data-timer="60">60초</button>
+                <button type="button" class="seg-btn" data-timer="0">무제한</button>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="btnCreateRoom" class="btn-gold-primary btn-full">🏰 방 만들기</button>
+        </div>
+
+        <div class="entry-divider"><span>또는 친구 방 코드로 입장 / 관전</span></div>
+
+        <div class="join-row">
+          <input id="inputRoomCode" type="tel" maxlength="4" placeholder="방 코드 4자리" inputmode="numeric" />
+          <button type="button" id="btnJoinRoom" class="btn-teal-secondary">방 코드 입력</button>
+        </div>
+
+        <div class="tut-entry-row">
+          <button type="button" id="btnClassicTutorial" class="btn-tut-quiet">🎓 클래식 튜토리얼</button>
+          <button type="button" id="btnDuelTutorial" class="btn-tut-quiet">🎓 듀얼 튜토리얼</button>
+        </div>
+
+        <p id="entryError" class="form-error" role="alert"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 대기실 화면 ==================== -->
+  <section id="screenLobby" class="screen screen-lobby">
+    <div class="glass-card lobby-card">
+      <header class="lobby-header">
+        <div class="lobby-title-block">
+          <span class="lobby-mode-badge" id="lobbyModeBadge">🏛️ 클래식 모드</span>
+          <div class="lobby-code-chip">
+            <span>방 코드</span>
+            <strong id="lobbyCodeText">#0000</strong>
+            <button type="button" id="btnCopyLobbyCode" class="btn-mini-gold">복사</button>
+          </div>
+        </div>
+        <div class="lobby-head-actions">
+          <span id="lobbySpectatorPill" class="spec-pill hidden">👁️ 0명 관전</span>
+          <button type="button" id="btnLobbySettings" class="btn-ghost-pill">⚙️</button>
+          <button type="button" id="btnLeaveLobby" class="btn-ghost-pill danger">나가기</button>
+        </div>
+      </header>
+
+      <div class="lobby-settings-bar" id="lobbyHostControls">
+        <div class="lobby-opt-group">
+          <span class="mini-lbl">모드</span>
+          <div class="seg-pair" id="lobbyModeSeg">
+            <button type="button" class="seg-btn active" data-mode="classic">🏛️ 클래식</button>
+            <button type="button" class="seg-btn" data-mode="duel">⚔️ 듀얼</button>
+          </div>
+        </div>
+        <div class="lobby-opt-group">
+          <span class="mini-lbl">턴 타이머</span>
+          <div class="seg-triple" id="lobbyTimerSeg">
+            <button type="button" class="seg-btn" data-timer="30">30초</button>
+            <button type="button" class="seg-btn active" data-timer="60">60초</button>
+            <button type="button" class="seg-btn" data-timer="0">무제한</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lobby-seats-grid" id="lobbySeatsGrid"></div>
+
+      <div class="avatar-picker-section">
+        <div class="section-head-line">
+          <span class="mini-lbl">동물 캐릭터 선택 (10종 · 선착순 중복 불가)</span>
+          <span class="mini-hint" id="avatarPickStatus">원하는 캐릭터를 클릭하세요</span>
+        </div>
+        <div class="avatar-picker-grid" id="avatarPickerGrid"></div>
+      </div>
+
+      <footer class="lobby-footer">
+        <p id="lobbyNoticeText" class="lobby-notice">준비가 완료되면 게임을 시작하세요!</p>
+        <button type="button" id="btnStartMatch" class="btn-gold-primary btn-full">⚔️ 게임 시작</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 메인 아레나 게임 화면 ==================== -->
+  <section id="screenGame" class="screen screen-game">
+    <!-- 상단 바 -->
+    <header class="game-topbar">
+      <div class="topbar-left">
+        <span class="arena-mini-crest">⚔️</span>
+        <div class="arena-head-titles">
+          <strong id="gameTitleText">흥 아레나 (HEUNG ARENA)</strong>
+          <span id="gameSubText">클래식 모드 · 라운드 1 · 목표 15점</span>
+        </div>
+        <button type="button" id="btnCopyGameCode" class="code-pill" title="클릭해서 방 코드 복사">#<span id="gameCodeText">0000</span></button>
+        <span id="gameSpecPill" class="spec-pill hidden">👁️ <span id="gameSpecCount">0</span></span>
+        <span id="gameSpecRoleBadge" class="spec-role-tag hidden">관전 중</span>
+      </div>
+
+      <div class="topbar-center">
+        <div id="turnBannerPill" class="turn-banner-pill">
+          <span id="turnBannerText">✨ 내 턴 · 행동을 선택하세요</span>
+          <span id="turnTimerText" class="turn-timer-val">0:60</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="btnToggleLog" class="icon-btn" title="진행 로그">📜</button>
+        <button type="button" id="btnOpenSettings" class="icon-btn" title="사운드 · 진동 설정">🔊</button>
+        <button type="button" id="btnOpenRules" class="icon-btn" title="규칙 요약">❓</button>
+        <button type="button" id="btnLeaveGame" class="icon-btn danger" title="나가기">🚪</button>
+      </div>
+    </header>
+
+    <!-- 게임 본문 (클래식 / 듀얼 구조에 따라 동적 배치) -->
+    <main id="arenaBoardRoot" class="arena-board-root mode-classic">
+      <!-- 상단/좌우 상대 영역 -->
+      <div id="oppTopSlot" class="opp-slot opp-top-slot"></div>
+      <div id="oppLeftSlot" class="opp-slot opp-left-slot"></div>
+      <div id="oppRightSlot" class="opp-slot opp-right-slot"></div>
+
+      <!-- 중앙 아레나 영역 -->
+      <div id="centerArenaArea" class="center-arena-area">
+        <!-- 클래식 전용 중앙 구성 -->
+        <div id="classicCenterWrap" class="classic-center-wrap">
+          <div id="classicGuardiansPanel" class="arena-panel guardians-panel">
+            <div class="panel-title">수호 정령</div>
+            <div id="classicGuardiansList" class="guardians-row"></div>
+          </div>
+
+          <div id="classicMarketPanel" class="arena-panel market-panel">
+            <div class="panel-title">정령 공방</div>
+            <div id="classicMarketRows" class="market-rows"></div>
+          </div>
+
+          <div id="classicBankPanel" class="arena-panel bank-panel">
+            <div class="bank-head-row">
+              <span class="panel-title">원소 코어 공급처</span>
+              <span id="classicCorePickHint" class="pick-hint">다른 색 3개 또는 4개↑ 같은 색 2개 클릭</span>
+            </div>
+            <div id="classicBankTokens" class="bank-tokens-row"></div>
+            <div id="classicCoreConfirmBar" class="core-confirm-bar hidden">
+              <div id="classicPickedPreview" class="picked-preview"></div>
+              <div class="confirm-btns">
+                <button type="button" id="btnCancelCorePick" class="btn-mini-ghost">취소</button>
+                <button type="button" id="btnConfirmCorePick" class="btn-mini-gold">코어 획득 확정</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 듀얼 전용 중앙 구성 (PC: 좌 5×5 그리드 / 우 수호 정령 4장 + 3·4·5 공방, 모바일: 위 공방 / 아래 5×5 그리드 동시 노출) -->
+        <div id="duelCenterWrap" class="duel-center-wrap hidden">
+          <div id="duelGridColumn" class="duel-grid-col">
+            <div id="duelGridPanel" class="arena-panel duel-grid-panel">
+              <div class="panel-title">코어 그리드 (5×5)</div>
+              <div id="duelGridBoard" class="duel-grid-board">
+                <svg id="duelPathSvg" class="duel-path-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                <div id="duelGridCells" class="duel-grid-cells"></div>
+              </div>
+              <div id="duelGridConfirmBar" class="core-confirm-bar hidden">
+                <div id="duelPickedPreview" class="picked-preview"></div>
+                <div class="confirm-btns">
+                  <button type="button" id="btnCancelDuelPick" class="btn-mini-ghost">취소</button>
+                  <button type="button" id="btnConfirmDuelPick" class="btn-mini-gold">코어 획득 확정</button>
+                </div>
+              </div>
+              <div id="duelGridActions" class="duel-grid-actions">
+                <div class="priv-pool-chip">
+                  <span>공용 축복 인장</span>
+                  <div id="duelPrivPoolIcons" class="priv-icons-row"></div>
+                </div>
+                <button type="button" id="btnDuelUsePriv" class="btn-teal-sm">📜 인장 사용</button>
+                <button type="button" id="btnDuelRefill" class="btn-gold-sm">🔄 코어 채우기 (<span id="duelBagCount">0</span>)</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="duelRightColumn" class="duel-right-col">
+            <div id="duelGuardiansPanel" class="arena-panel guardians-panel">
+              <div class="panel-title">수호 정령 (왕관 3·6개 선택)</div>
+              <div id="duelGuardiansList" class="guardians-row duel-guardians-row"></div>
+            </div>
+            <div id="duelMarketPanel" class="arena-panel market-panel">
+              <div class="panel-title">정령 공방</div>
+              <div id="duelMarketRows" class="market-rows duel-market-rows"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 내 패널 (6시 고정) -->
+      <div id="myPlayerSlot" class="my-player-slot"></div>
+    </main>
+
+    <!-- 플로팅 요소들: 로그 서랍 / 자리 옆 상세 서랍 / 하스스톤식 이모티콘 휠 / 토스트 -->
+    <aside id="logDrawer" class="log-drawer hidden">
+      <div class="drawer-head">
+        <strong>📜 아레나 기록</strong>
+        <button type="button" id="btnCloseLog" class="btn-close-x">✕</button>
+      </div>
+      <div id="logList" class="log-list"></div>
+    </aside>
+
+    <!-- 자리 옆에서 펼쳐지는 플레이어/예약카드 상세 말풍선 서랍 -->
+    <div id="anchoredDetailPopover" class="anchored-popover hidden"></div>
+
+    <!-- 하스스톤식 9종 이모티콘 휠 (내 초상화 클릭 시 주변 전개) -->
+    <div id="emoteWheelPopover" class="emote-wheel-popover hidden">
+      <div class="emote-wheel-head">
+        <span>감정표현 선택</span>
+        <span id="emoteCooldownLabel" class="emote-cd-label"></span>
+      </div>
+      <div id="emoteWheelGrid" class="emote-wheel-grid"></div>
+    </div>
+
+    <!-- 행동/카드/대기 선택 팝오버 -->
+    <div id="actionModalBackdrop" class="modal-backdrop hidden">
+      <div id="actionModalCard" class="glass-card action-modal-card"></div>
+    </div>
+
+    <div id="arenaToast" class="arena-toast hidden"></div>
+  </section>
+
+  <!-- ==================== 4. 스포트라이트 튜토리얼 오버레이 ==================== -->
+  <div id="tutOverlay" class="tut-overlay hidden">
+    <div id="tutSpotHole" class="tut-spot-hole"></div>
+    <div class="tut-topbar">
+      <span class="tut-progress-pill">🎓 <span id="tutModeTitle">클래식 튜토리얼</span> <b id="tutStepCount">1 / 7</b></span>
+      <button type="button" id="btnTutRestart" class="tut-top-btn">↻ 다시 하기</button>
+      <button type="button" id="btnTutSkip" class="tut-top-btn danger">건너뛰기 ✕</button>
+    </div>
+    <div id="tutFoxBubble" class="tut-fox-bubble">
+      <img id="tutFoxImg" class="tut-fox-avatar" alt="고글 여우 루미" />
+      <div class="tut-fox-text">
+        <strong id="tutBubbleTitle">안내 제목</strong>
+        <p id="tutBubbleDesc">안내 설명</p>
+        <div class="tut-bubble-actions">
+          <span id="tutActionHint" class="tut-action-hint"></span>
+          <button type="button" id="btnTutNextConfirm" class="btn-mini-gold hidden">다음으로 ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 5. 사운드·진동 설정 모달 ==================== -->
+  <div id="modalSettings" class="modal-backdrop hidden">
+    <div class="glass-card settings-modal-card">
+      <div class="modal-head">
+        <h2>🔊 사운드 &amp; 진동 설정</h2>
+        <button type="button" id="btnCloseSettings" class="btn-close-x">✕</button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-row-top">
+          <span>🎵 배경음 (BGM)</span>
+          <button type="button" id="btnToggleBgm" class="btn-mini-gold">ON</button>
+        </div>
+        <input id="sliderBgmVol" type="range" min="0" max="100" value="28" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-row-top">
+          <span>✨ 효과음 (SFX)</span>
+          <button type="button" id="btnToggleSfx" class="btn-mini-gold">ON</button>
+        </div>
+        <input id="sliderSfxVol" type="range" min="0" max="100" value="72" />
+      </div>
+      <div class="setting-row">
+        <div class="setting-row-top">
+          <span>📳 모바일 진동 (햅틱)</span>
+          <button type="button" id="btnToggleVibrate" class="btn-mini-gold">ON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. 빠른 규칙 요약 모달 ==================== -->
+  <div id="modalRules" class="modal-backdrop hidden">
+    <div class="glass-card rules-modal-card">
+      <div class="modal-head">
+        <h2>📖 흥 아레나 규칙 요약</h2>
+        <button type="button" id="btnCloseRules" class="btn-close-x">✕</button>
+      </div>
+      <div id="rulesModalBody" class="rules-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. 경기 결과 모달 ==================== -->
+  <div id="modalResult" class="modal-backdrop hidden">
+    <div class="glass-card result-modal-card">
+      <div class="result-trophy">🏆</div>
+      <h2 id="resultHeadline" class="result-headline">승리!</h2>
+      <p id="resultSubline" class="result-subline"></p>
+      <div id="resultRankingList" class="result-ranking-list"></div>
+      <div class="result-actions">
+        <button type="button" id="btnResultRematch" class="btn-gold-primary">🔄 대기실로 (다시 하기)</button>
+        <button type="button" id="btnResultExit" class="btn-teal-secondary">🚪 로비로 나가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (실시간 멀티플레이 · 오프라인 시 자동 폴백) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- 가공 완료 에셋 번들 5종 (오프라인·GitHub Pages 즉시 로드) -->
+  <script src="./heungarena-art-bg.js?v=1"></script>
+  <script src="./heungarena-art-avatars.js?v=1"></script>
+  <script src="./heungarena-art-emotes.js?v=1"></script>
+  <script src="./heungarena-art-guardians.js?v=1"></script>
+  <script src="./heungarena-art-cards.js?v=1"></script>
+
+  <!-- 코어 모듈 -->
+  <script src="./heungarena-data.js?v=1"></script>
+  <script src="./heungarena-engine.js?v=1"></script>
+  <script src="./heungarena-ai.js?v=1"></script>
+  <script src="./heungarena-audio.js?v=1"></script>
+  <script src="./heungarena-net.js?v=1"></script>
+  <script src="./heungarena-tutorial.js?v=1"></script>
+  <script src="./heungarena-app.js?v=1"></script>
+</body>
+</html>
