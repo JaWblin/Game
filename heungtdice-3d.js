@@ -420,6 +420,8 @@ function createScene(options) {
   let heldFlags = [false, false, false, false, false];
   let currentFaces = [1, 2, 3, 4, 5];
   let highlightedSet = new Set();
+  // 튜토리얼 전용 연출 눈 (실전 게임에서는 항상 null → 100% 순수 물리 결과!)
+  let tutorialForcedFaces = null;
 
   // 핵심 A안 상태:
   // - cupLoaded: 미확정 주사위가 컵 안에 담겨 있는지
@@ -525,6 +527,7 @@ function createScene(options) {
     // 왼쪽 트레이(-4.9 ~ +4.9) + 오른쪽 대기 컵(+5.3 ~ +8.1)을 여유 있게 100% 수용!
     const lookX = 1.45;
     const lookZ = 0.05;
+    // 가로 폭(약 14.0유닛)과 세로 폭(약 9.6유닛)이 화면 비율에 따라 모두 들어오도록 거리 계산
     const fovDeg = 35;
     camera.fov = fovDeg;
     const halfFovRad = THREE.MathUtils.degToRad(fovDeg / 2);
@@ -1169,6 +1172,7 @@ function createScene(options) {
   // 10) A안 전환: 컵 주워담기 → 트레이 위 공중 부양 / [↩️ HOLD 다시 고르기]
   // -------------------------------------------------------------------------
   function startGatherIntoCup(onComplete) {
+    // 먼저 컵을 트레이 위 공중(cupHoverPos)으로 올림!
     cupShakeReady = true;
     cupTargetPos.copy(cupHoverPos);
     cupTargetRot.copy(cupHoverRot);
@@ -1296,6 +1300,7 @@ function createScene(options) {
     audio && audio.sfxCupThrow && audio.sfxCupThrow(p);
     notifyCupModeState();
 
+    // 공중 컵의 현재 위치 근처(트레이 안쪽 안전 구역)에서 쏟아져 나옴!
     const launchBaseX = THREE.MathUtils.clamp(cupGroup.position.x, SAFE_X_MIN + 0.9, SAFE_X_MAX - 0.9);
     const launchBaseZ = THREE.MathUtils.clamp(cupGroup.position.z, SAFE_Z_MIN + 0.8, SAFE_Z_MAX - 0.8);
 
@@ -1445,6 +1450,10 @@ function createScene(options) {
     audio && audio.unlock && audio.unlock();
     if (simMode !== 'idle' && simMode !== 'gathering') return;
 
+    // [상태 A: Keep 선택 모드 (!cupShakeReady)]
+    // - 주사위 클릭 → 즉시 HOLD 올리기 / 내리기!
+    // - 트레이 바닥 빈 곳 클릭·드래그 → 아무 일도 안 일어남! (실수 투척 오작동 0%!)
+    // - 오직 오른쪽 대기 중인 컵을 직접 클릭/드래그했을 때만 주워담기 → 공중 흔들기 진입!
     if (!cupShakeReady) {
       if (canClickDice && simMode === 'idle') {
         const hitIdx = hitTestSceneDice(e.clientX, e.clientY);
@@ -1456,14 +1465,17 @@ function createScene(options) {
       if (!canThrow || rollsUsedState >= 3 || getUnheldIndices().length === 0) return;
 
       if (!hitTestCup(e.clientX, e.clientY)) {
+        // 선택 화면에서 바닥 빈 곳 클릭/드래그는 무시 → 절대 실수로 안 굴러감!
         return;
       }
 
+      // 오른쪽 대기 컵을 직접 터치/클릭! → 주워담기 + 공중으로 올라오며 드래그 연결!
       dragFromParkedCup = true;
       startGatherIntoCup(() => {
         notifyCupModeState();
       });
     } else {
+      // [상태 B: 컵 흔들기 모드 (cupShakeReady === true, 0/3 시작 또는 다시 굴리기 진입 후)]
       if (!canThrow) return;
       dragFromParkedCup = false;
     }
@@ -1499,6 +1511,7 @@ function createScene(options) {
     const totalDy = e.clientY - dragStartY;
     const totalDist = Math.hypot(totalDx, totalDy);
 
+    // 트레이 위 공중(y >= 3.65)에서 시원하게 흔들림! (절대 벽에 닿지 않음!)
     const normX = THREE.MathUtils.clamp(totalDx / 110, -2.0, 2.0);
     const normY = THREE.MathUtils.clamp(totalDy / 110, -1.6, 1.6);
     cupTargetPos.set(
@@ -1551,6 +1564,7 @@ function createScene(options) {
       return;
     }
 
+    // A안: 대기 중이던 컵을 '한 번 클릭/터치'했다면 → 공중 흔들기 모드로 깔끔히 진입만 하고 경고음 없이 대기!
     if (wasClickToEnter) {
       cupTargetPos.copy(cupHoverPos);
       cupTargetRot.copy(cupHoverRot);
@@ -1558,6 +1572,7 @@ function createScene(options) {
       return;
     }
 
+    // 일정 세기 미만이면 던지지 않고 공중 흔들기 대기 상태 유지 (+ [↩️ HOLD 다시 고르기] 가능!)
     if (totalDist < MIN_DRAG_DIST && speed < MIN_THROW_SPEED) {
       cupTargetPos.copy(cupHoverPos);
       cupTargetRot.copy(cupHoverRot);
@@ -1567,6 +1582,7 @@ function createScene(options) {
       return;
     }
 
+    // 일정 세기 이상 → 휙! 투척!
     const useVel = speed > 0.28;
     const dirX = useVel ? dragVelX : totalDx;
     const dirZ = useVel ? dragVelY : totalDy;
@@ -1579,6 +1595,7 @@ function createScene(options) {
   renderer.domElement.addEventListener('pointerup', (e) => finishDrag(e, false));
   renderer.domElement.addEventListener('pointercancel', (e) => finishDrag(e, true));
 
+  // 마우스 호버 시 커서 피드백 (선택 모드에서 주사위·컵 위는 pointer, 흔들기 모드는 grab)
   renderer.domElement.addEventListener('pointermove', (e) => {
     if (dragging) {
       renderer.domElement.style.cursor = 'grabbing';
@@ -1683,6 +1700,7 @@ function createScene(options) {
     const frameDt = Math.min(0.05, (now - lastLoopTime) / 1000);
     lastLoopTime = now;
 
+    // (1) 개별 HOLD <-> 중앙 선택 줄 포물선 비행
     if (flyAnims.size > 0) {
       flyAnims.forEach((anim, idx) => {
         const t = Math.min(1, (now - anim.startTime) / anim.dur);
@@ -1701,6 +1719,7 @@ function createScene(options) {
       });
     }
 
+    // (2) 톡·톡·톡 컵 주워담기 애니메이션 (컵이 공중으로 올라오며 주사위들이 쏙쏙 들어감!)
     if (simMode === 'gathering' && gatherAnim) {
       const elapsed = now - gatherAnim.startTime;
       const mouthWorld = new THREE.Vector3(0, CUP_H * 0.45, 0);
@@ -1751,6 +1770,7 @@ function createScene(options) {
       }
     }
 
+    // (3) 컵에서 다시 중앙 선택 줄로 꺼내기 애니메이션
     else if (simMode === 'unloading' && unloadAnim) {
       const elapsed = now - unloadAnim.startTime;
       let allDone = true;
@@ -1774,6 +1794,7 @@ function createScene(options) {
       }
     }
 
+    // (4) 물리 굴림 시뮬레이션 (강제 경계 클램프 → 이탈 0%)
     else if (simMode === 'rolling') {
       simElapsed += frameDt;
       physAccum += frameDt;
@@ -1824,9 +1845,14 @@ function createScene(options) {
       if (settleAccum >= 0.22 || simElapsed >= 2.5) {
         const newFaces = currentFaces.slice();
         for (const idx of activeUnheldIndices) {
-          newFaces[idx] = readTopFaceFromBody(diceBodies[idx]);
+          if (tutorialForcedFaces && typeof tutorialForcedFaces[idx] === 'number') {
+            newFaces[idx] = tutorialForcedFaces[idx];
+          } else {
+            newFaces[idx] = readTopFaceFromBody(diceBodies[idx]);
+          }
           diceBodies[idx].sleep();
         }
+        tutorialForcedFaces = null;
         currentFaces = newFaces;
         startAscendingAlignment(activeUnheldIndices, newFaces);
         callbacks.onRollSettled({
@@ -1837,6 +1863,7 @@ function createScene(options) {
       }
     }
 
+    // (5) 원격 궤적 재생
     else if (simMode === 'playback' && playbackData) {
       const elapsedMs = now - playbackStartTime;
       const frames = playbackData.frames;
@@ -1871,6 +1898,7 @@ function createScene(options) {
       }
     }
 
+    // (6) 오름차순 중앙 일렬 정렬 (선택하기 좋게 큼직하게 떠오름!)
     else if (simMode === 'aligning') {
       const progress = Math.min(1, (now - alignStartTime) / 300);
       const ease = 1 - Math.pow(1 - progress, 3);
@@ -1887,6 +1915,7 @@ function createScene(options) {
       }
     }
 
+    // (7) 컵 애니메이션 (투척 시 공중에서 엎고 → 오른쪽 대기 위치로 깔끔히 퇴장!)
     if (cupTipAnim > 0) {
       cupTipAnim = Math.max(0, cupTipAnim - frameDt * 2.2);
       const tipWave = Math.sin(cupTipAnim * Math.PI);
@@ -1902,6 +1931,7 @@ function createScene(options) {
           cupHoverRot.z + 1.15 * tipWave
         );
       } else {
+        // 투척 마무리 단계: 자연스럽게 오른쪽 바깥 대기 자리로 이동!
         cupTargetPos.copy(cupParkPos);
         cupTargetRot.copy(cupParkRot);
       }
@@ -1913,6 +1943,7 @@ function createScene(options) {
     cupGroup.rotation.y = THREE.MathUtils.lerp(cupGroup.rotation.y, cupTargetRot.y, lerpRate);
     cupGroup.rotation.z = THREE.MathUtils.lerp(cupGroup.rotation.z, cupTargetRot.z, lerpRate);
 
+    // 공중 흔들기 대기 시 미세한 부유 호흡감
     if (canThrow && cupShakeReady && !dragging && cupTipAnim <= 0 && simMode === 'idle') {
       cupGroup.position.y = cupHoverPos.y + Math.sin(now * 0.004) * 0.10;
     }
@@ -1994,6 +2025,7 @@ function createScene(options) {
         return;
       }
 
+      // 1) 새 턴 시작(0/3): 주사위 5개 전부 컵에 담고, 컵을 트레이 위 공중(cupHoverPos)에 띄워 대기!
       if (rollsUsedState === 0) {
         flyAnims.clear();
         cupLoaded = true;
@@ -2009,6 +2041,8 @@ function createScene(options) {
         return;
       }
 
+      // 2) 1/3 ~ 3/3 상태:
+      //    - 3/3이면 무조건 선택(기입) 상태 + 컵은 오른쪽 대기 자리
       if (rollsUsedState >= 3) {
         cupLoaded = false;
         cupShakeReady = false;
@@ -2093,6 +2127,7 @@ function createScene(options) {
       notifyCupModeState();
     },
 
+    /** 봇 투척: 주워담기 → 트레이 위 공중 흔들기 → 공정 3D 물리 투척! */
     playBotGatherAndThrow(power) {
       const doShakeAndThrow = () => {
         if (destroyed) return;
@@ -2166,6 +2201,75 @@ function createScene(options) {
     setHighlightedIndices(indices) {
       highlightedSet = new Set(Array.isArray(indices) ? indices : []);
       syncHighlightVisuals();
+    },
+
+    /** 튜토리얼 체험 전용: 다음 1회 굴림의 정착 눈 지정 (실전 게임에서는 절대 미사용) */
+    setTutorialForcedFaces(facesOrNull) {
+      tutorialForcedFaces = Array.isArray(facesOrNull) ? facesOrNull.slice(0, 5) : null;
+    },
+
+    /** 3D 오브젝트/영역의 현재 화면(viewport) 사각형 좌표 계산 (스포트라이트 코치마크용) */
+    getScreenRectOfTarget(targetName) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (!rect || rect.width < 10 || rect.height < 10) return null;
+
+      const projectPt = (v3) => {
+        const p = v3.clone().project(camera);
+        return {
+          x: rect.left + (p.x * 0.5 + 0.5) * rect.width,
+          y: rect.top + (-p.y * 0.5 + 0.5) * rect.height
+        };
+      };
+
+      const pts = [];
+      let padX = 18;
+      let padY = 18;
+
+      if (targetName === 'cup' || targetName === 'parkedCup') {
+        const base = targetName === 'parkedCup' ? cupParkPos : cupGroup.position;
+        const r = CUP_TOP_R + 0.22;
+        pts.push(
+          new THREE.Vector3(base.x - r, base.y + CUP_H * 0.55, base.z - r),
+          new THREE.Vector3(base.x + r, base.y + CUP_H * 0.55, base.z + r),
+          new THREE.Vector3(base.x - r, base.y - CUP_H * 0.45, base.z + r),
+          new THREE.Vector3(base.x + r, base.y - CUP_H * 0.45, base.z - r)
+        );
+        padX = 22; padY = 22;
+      } else if (targetName === 'highlightedDice') {
+        for (let i = 0; i < 5; i++) {
+          if (highlightedSet.has(i) && diceMeshes[i].visible && diceMeshes[i].parent === scene) {
+            const p = diceMeshes[i].position;
+            const half = DIE_HALF * SELECT_ROW_SCALE + 0.12;
+            pts.push(
+              new THREE.Vector3(p.x - half, p.y + half, p.z - half),
+              new THREE.Vector3(p.x + half, p.y - half, p.z + half)
+            );
+          }
+        }
+        padX = 18; padY = 16;
+      } else if (targetName === 'holdBar') {
+        pts.push(
+          new THREE.Vector3(-3.8, WALL_VISUAL_H + 0.2, HOLD_Z - 0.8),
+          new THREE.Vector3( 3.8, WALL_VISUAL_H + 0.2, HOLD_Z + 0.8)
+        );
+        padX = 14; padY = 14;
+      }
+
+      if (pts.length === 0) return null;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      pts.forEach((v) => {
+        const s = projectPt(v);
+        if (s.x < minX) minX = s.x;
+        if (s.x > maxX) maxX = s.x;
+        if (s.y < minY) minY = s.y;
+        if (s.y > maxY) maxY = s.y;
+      });
+      return {
+        left: Math.max(4, minX - padX),
+        top: Math.max(4, minY - padY),
+        width: Math.max(56, (maxX - minX) + padX * 2),
+        height: Math.max(56, (maxY - minY) + padY * 2)
+      };
     },
 
     setGyroEnabled,
