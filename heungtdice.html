@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="emerald">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,32 +7,44 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./heungtdice.css?v=2" />
+  <link rel="stylesheet" href="./heungtdice.css?v=3" />
 
   <!-- Firebase RTDB (기존 플랫폼과 동일) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 </head>
 <body>
-  <!-- 배경 장식 프레임 -->
+  <!-- 배경 프레임 -->
   <div class="bg-ornament" aria-hidden="true"></div>
   <!-- 폭죽/색종이 이펙트 캔버스 -->
   <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- 모바일 세로모드 감지 시 가로 회전 안내 오버레이 (PC/모바일 가로모드 통일!) -->
+  <div id="portraitOverlay" class="portrait-overlay" aria-live="polite">
+    <div class="portrait-card">
+      <div class="portrait-icon">📱↻</div>
+      <h2>가로 모드로 돌려주세요!</h2>
+      <p><b>흥트 다이스</b>는 왼쪽 족보표와 오른쪽 항공뷰 트레이·컵을 한 화면에서 쾌적하게 조작할 수 있도록 <b>가로 모드 전용</b>으로 설계되었습니다.</p>
+    </div>
+  </div>
 
   <!-- ======================================================================
        1. 입장 화면 (방 만들기 / 4자리 코드 입장 & 자동 관전)
        ====================================================================== -->
   <section id="screenEntry" class="screen screen-entry active">
-    <div class="entry-card gold-frame">
+    <div class="entry-card panel-frame">
       <div class="entry-top-links">
         <a href="./index.html" class="btn-ghost-sm">← 흥수학 놀이터</a>
-        <button id="btnEntryTutorial" type="button" class="btn-gold-sm">🎓 튜토리얼</button>
+        <div class="top-link-actions">
+          <button id="btnEntryTheme" type="button" class="btn-accent-sm" title="보드 테마 변경">🎨 에메랄드</button>
+          <button id="btnEntryTutorial" type="button" class="btn-accent-sm">🎓 튜토리얼</button>
+        </div>
       </div>
 
       <div class="entry-brand">
         <div class="entry-dice-icon" aria-hidden="true">🎲</div>
         <h1 class="entry-title">흥트 다이스</h1>
-        <p class="entry-sub">손맛 가득 3D 주사위 컵으로 펼치는 12라운드 두뇌 대전</p>
+        <p class="entry-sub">항공뷰 3D 주사위 컵으로 펼치는 12라운드 두뇌 대전</p>
       </div>
 
       <div class="entry-form">
@@ -40,7 +52,7 @@
         <input id="inputNickname" type="text" maxlength="12" placeholder="예: zl존흥진" autocomplete="off" />
 
         <div class="entry-actions">
-          <button id="btnCreateRoom" type="button" class="btn-primary-gold">
+          <button id="btnCreateRoom" type="button" class="btn-primary-accent">
             🏰 방 만들기 <span class="btn-sub-tag">AI · 2인 · 온라인</span>
           </button>
         </div>
@@ -58,10 +70,10 @@
   </section>
 
   <!-- ======================================================================
-       2. 대기실 화면 (모드 선택 · AI 난이도 · 타이머 · 4자리 코드 공유)
+       2. 대기실 화면 (모드 선택 · AI 난이도 · 보드 테마 · 타이머 · 코드 공유)
        ====================================================================== -->
   <section id="screenLobby" class="screen screen-lobby">
-    <div class="lobby-card gold-frame">
+    <div class="lobby-card panel-frame">
       <header class="lobby-header">
         <div class="lobby-title-wrap">
           <span class="lobby-badge">🎲 흥트 다이스 대기실</span>
@@ -73,7 +85,7 @@
         </div>
         <div class="lobby-head-right">
           <span id="lobbySpectatorBadge" class="spectator-pill hidden">👁️ 0명 관전</span>
-          <button id="btnLobbyTutorial" type="button" class="btn-gold-sm">🎓 튜토리얼</button>
+          <button id="btnLobbyTutorial" type="button" class="btn-accent-sm">🎓 튜토리얼</button>
           <button id="btnLeaveLobby" type="button" class="btn-ghost-sm">나가기</button>
         </div>
       </header>
@@ -101,7 +113,7 @@
         </div>
       </div>
 
-      <!-- 방장 전용 설정 패널 -->
+      <!-- 설정 패널 -->
       <div id="lobbySettingsPanel" class="lobby-settings">
         <div class="setting-group">
           <div class="setting-label">대전 방식</div>
@@ -126,11 +138,22 @@
           <input id="inputLocalP2Name" type="text" maxlength="12" placeholder="예: 2P 도전자" value="플레이어 2" />
         </div>
 
-        <div class="setting-group">
-          <div class="setting-label">턴 제한 시간</div>
-          <div class="seg-group" id="timerSegGroup">
-            <button type="button" class="seg-btn" data-timer="60">⏱️ 60초 (기본)</button>
-            <button type="button" class="seg-btn" data-timer="0">♾️ 무제한</button>
+        <div class="setting-row-two">
+          <div class="setting-group">
+            <div class="setting-label">턴 제한 시간</div>
+            <div class="seg-group" id="timerSegGroup">
+              <button type="button" class="seg-btn" data-timer="60">⏱️ 60초</button>
+              <button type="button" class="seg-btn" data-timer="0">♾️ 무제한</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="setting-label">내 보드 테마 <small>(경기 중 변경 가능)</small></div>
+            <div class="seg-group" id="themeSegGroup">
+              <button type="button" class="seg-btn" data-theme-choice="emerald">🌿 에메랄드</button>
+              <button type="button" class="seg-btn" data-theme-choice="cobalt">💎 코발트</button>
+              <button type="button" class="seg-btn" data-theme-choice="burgundy">🍷 버건디</button>
+            </div>
           </div>
         </div>
       </div>
@@ -138,24 +161,23 @@
       <p id="lobbyWaitNotice" class="lobby-notice">설정을 확인한 뒤 게임을 시작하세요!</p>
 
       <div class="lobby-footer">
-        <button id="btnStartGame" type="button" class="btn-primary-gold btn-lg">🎲 게임 시작</button>
+        <button id="btnStartGame" type="button" class="btn-primary-accent btn-lg">🎲 게임 시작</button>
       </div>
     </div>
   </section>
 
   <!-- ======================================================================
-       3. 메인 게임 화면 (PC 2단 고정 / 모바일 세로형)
+       3. 메인 게임 화면 (PC · 모바일 가로모드 2단 고정 레이아웃 통일!)
        ====================================================================== -->
   <section id="screenGame" class="screen screen-game">
-    <!-- 상단 HUD 바 (모바일 점수표 버튼은 하단 컵 드래그와 절대 안 겹치게 최상단 배치!) -->
     <header class="game-topbar">
       <div class="topbar-left">
         <span class="game-brand">🎲 흥트 다이스</span>
         <button id="btnCopyGameCode" type="button" class="code-pill" title="방 코드 복사 (관전자 공유용)">
           #<span id="gameCodeText">0000</span>
         </button>
-        <span id="gameSpectatorPill" class="spectator-pill hidden">👁️ <b id="gameSpectatorCount">0</b>명 관전</span>
-        <span id="spectatorModeTag" class="spectator-mode-tag hidden">관전 모드</span>
+        <span id="gameSpectatorPill" class="spectator-pill hidden">👁️ <b id="gameSpectatorCount">0</b>명</span>
+        <span id="spectatorModeTag" class="spectator-mode-tag hidden">관전</span>
       </div>
 
       <div class="topbar-center">
@@ -170,11 +192,8 @@
       </div>
 
       <div class="topbar-right">
-        <!-- 모바일 전용: 최상단 안전 위치의 점수표 버튼 (하단 컵 조작과 100% 분리!) -->
-        <button id="btnMobileScoreboard" type="button" class="btn-mobile-score">
-          📊 점수표 <b id="mobileMyTotal">0</b>점
-        </button>
-        <button id="btnToggleGyro" type="button" class="icon-btn mobile-only-btn" title="스마트폰 흔들기 센서 ON/OFF">📱</button>
+        <button id="btnCycleTheme" type="button" class="theme-cycle-btn" title="보드 색감 테마 전환 (에메랄드 · 코발트 · 버건디)">🎨 <span id="gameThemeLabel">에메랄드</span></button>
+        <button id="btnToggleGyro" type="button" class="icon-btn gyro-btn" title="스마트폰 흔들기 센서 ON/OFF">📱</button>
         <button id="btnToggleBgm" type="button" class="icon-btn" title="배경음 ON/OFF">🎵</button>
         <button id="btnToggleMute" type="button" class="icon-btn" title="전체 음소거">🔊</button>
         <button id="btnGameTutorial" type="button" class="icon-btn" title="튜토리얼">🎓</button>
@@ -182,35 +201,15 @@
       </div>
     </header>
 
-    <!-- 모바일 전용 컴팩트 플레이어 대결 바 (점수 + 현재 턴 + n/3 표시) -->
-    <div class="mobile-status-strip">
-      <div id="mobPlayer0" class="mob-pcard">
-        <span class="mob-pdot"></span>
-        <span id="mobP0Name" class="mob-pname">나</span>
-        <strong id="mobP0Score" class="mob-pscore">0</strong>
-      </div>
-      <div class="mob-mid-meta">
-        <span class="mob-round">R<b id="mobRound">1</b>/12</span>
-        <span id="mobRollCount" class="mob-rolls">굴림 0/3</span>
-        <span id="mobTimer" class="mob-timer">60s</span>
-      </div>
-      <div id="mobPlayer1" class="mob-pcard">
-        <strong id="mobP1Score" class="mob-pscore">0</strong>
-        <span id="mobP1Name" class="mob-pname">상대</span>
-        <span class="mob-pdot"></span>
-      </div>
-    </div>
-
-    <!-- 메인 게임 보드 영역 -->
+    <!-- 메인 2단 보드 (PC·모바일 가로 공통: 왼쪽 족보표 / 오른쪽 항공뷰 3D 트레이·컵) -->
     <main class="game-main">
-      <!-- [왼쪽 / 모바일 오버레이] 크림 종이 점수표 -->
+      <!-- [왼쪽] 깔끔한 족보표 (12종 신규 SVG 픽토그램) -->
       <aside id="scoreboardPanel" class="scoreboard-panel">
-        <div class="score-sheet gold-frame">
+        <div class="score-sheet panel-frame">
           <div class="sheet-top-bar">
             <div class="sheet-turn-title">
               <span id="sheetTurnBanner">턴 1 / 12</span>
             </div>
-            <button id="btnCloseMobileScore" type="button" class="btn-close-sheet">✕ 트레이 보기</button>
           </div>
 
           <div class="score-table-wrap">
@@ -229,26 +228,24 @@
                 </tr>
               </thead>
               <tbody id="scoreTableBody">
-                <!-- JS가 12개 항목 + 소계(0/63) + 보너스(+35) + 총점 렌더링 -->
+                <!-- JS가 12종 SVG 아이콘 + 소계(0/63) + 보너스(+35) + 총점 렌더링 -->
               </tbody>
             </table>
           </div>
           <div id="sheetHintFooter" class="sheet-footer">
-            주사위를 굴린 뒤 깜빡이는 칸을 한 번 눌러 점수를 기록하세요!
+            주사위를 굴린 뒤 깜빡이는 칸을 한 번 눌러 기록하세요!
           </div>
         </div>
       </aside>
 
-      <!-- [오른쪽 / 모바일 메인] HOLD 5칸 + 3D 레드 벨벳 트레이 & 가죽 컵 -->
+      <!-- [오른쪽] 완전 항공뷰 3D 트레이 + 일체형 HOLD 5칸 + 공중/대기 컵 -->
       <section class="stage-panel">
-        <!-- 상단 턴 배너 + 이모티콘 -->
         <div class="stage-top-row">
           <div id="turnStatusPill" class="turn-status-pill">
             <span class="turn-dot"></span>
             <span id="turnStatusText">준비 중...</span>
           </div>
 
-          <!-- 리액션 이모티콘 5종 -->
           <div id="emoteBar" class="emote-bar" aria-label="리액션 이모티콘">
             <button type="button" class="emote-btn" data-emote="taunt" title="도발">😏</button>
             <button type="button" class="emote-btn" data-emote="sweat" title="당황">😅</button>
@@ -258,24 +255,28 @@
           </div>
         </div>
 
-        <!-- 3D 물리 주사위 트레이 + 일체형 3D HOLD 5칸 + 가죽 컵 캔버스 -->
         <div class="tray-stage-wrap">
           <div id="threeContainer" class="three-container"></div>
 
-          <!-- 드래그 힘/준비 게이지 (드래그 중일 때만 표시) -->
+          <!-- 드래그 힘/준비 게이지 -->
           <div id="dragPowerHud" class="drag-power-hud hidden">
             <div class="drag-power-bar"><div id="dragPowerFill" class="drag-power-fill"></div></div>
             <span id="dragPowerText">흔드는 중... 조금 더 당겨서 놓으세요!</span>
           </div>
 
-          <!-- 컵에 주사위를 담은 뒤 미투척(고민 중)일 때 컵 옆에 활성화되는 꺼내기 버튼 -->
-          <button id="btnUnloadCup" type="button" class="btn-unload-cup hidden">
-            ↩️ 꺼내서 HOLD 수정
+          <!-- A안 선택 모드: 오른쪽 대기 컵 옆에 뜨는 [▶ 다시 굴리기] 진입 버튼 -->
+          <button id="btnEnterCupShake" type="button" class="btn-enter-shake hidden">
+            🥤 다시 굴리기 ▶
           </button>
 
-          <!-- 하단 손맛 조작 안내 배지 (원클릭 ROLL 버튼 없음!) -->
+          <!-- A안 공중 흔들기 모드: 고민 시 선택 화면으로 복귀하는 [↩️ HOLD 다시 고르기] 버튼 -->
+          <button id="btnUnloadCup" type="button" class="btn-unload-cup hidden">
+            ↩️ HOLD 다시 고르기
+          </button>
+
+          <!-- 하단 조작 안내 배지 -->
           <div id="throwGuideBadge" class="throw-guide-badge">
-            <span id="throwGuideText">🥤 가죽 컵을 잡고 흔든 뒤 휙! 던지세요</span>
+            <span id="throwGuideText">🥤 컵을 잡고 흔든 뒤 휙! 던지세요</span>
           </div>
 
           <!-- 특수 족보 / 요트 대형 팝업 배너 -->
@@ -284,7 +285,7 @@
           <!-- 플로팅 이모티콘 말풍선 -->
           <div id="emoteFloatingLayer" class="emote-floating-layer"></div>
 
-          <!-- 토스트 안내 (약한 투척, 코드 복사, 보너스 달성 등) -->
+          <!-- 토스트 안내 -->
           <div id="stageToast" class="stage-toast hidden"></div>
         </div>
       </section>
@@ -295,7 +296,7 @@
        4. 5단계 인터랙티브 튜토리얼 모달
        ====================================================================== -->
   <div id="modalTutorial" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
-    <div class="modal-card gold-frame">
+    <div class="modal-card panel-frame">
       <div class="modal-head">
         <h2 id="tutTitle">🎓 흥트 다이스 튜토리얼</h2>
         <button id="btnCloseTutorial" type="button" class="btn-close-x">✕</button>
@@ -304,7 +305,7 @@
       <div class="tutorial-dots" id="tutorialDots"></div>
       <div class="modal-actions">
         <button id="btnTutPrev" type="button" class="btn-secondary-navy">◀ 이전</button>
-        <button id="btnTutNext" type="button" class="btn-primary-gold">다음 ▶</button>
+        <button id="btnTutNext" type="button" class="btn-primary-accent">다음 ▶</button>
       </div>
     </div>
   </div>
@@ -313,7 +314,7 @@
        5. 경기 종료 결과 모달
        ====================================================================== -->
   <div id="modalResult" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card result-card gold-frame">
+    <div class="modal-card result-card panel-frame">
       <div id="resultTrophy" class="result-trophy">🏆</div>
       <h2 id="resultHeadline" class="result-headline">승리!</h2>
       <p id="resultReason" class="result-reason"></p>
@@ -333,17 +334,17 @@
       </div>
 
       <div class="modal-actions">
-        <button id="btnRematch" type="button" class="btn-primary-gold">🔁 다시 대결</button>
+        <button id="btnRematch" type="button" class="btn-primary-accent">🔁 다시 대결</button>
         <button id="btnResultExit" type="button" class="btn-secondary-navy">🚪 로비로 나가기</button>
       </div>
     </div>
   </div>
 
-  <!-- 스크립트 로드 -->
-  <script src="./heungtdice-engine.js?v=2"></script>
-  <script src="./heungtdice-audio.js?v=2"></script>
-  <script type="module" src="./heungtdice-3d.js?v=2"></script>
-  <script src="./heungtdice-net.js?v=2"></script>
-  <script src="./heungtdice-app.js?v=2"></script>
+  <!-- 스크립트 로드 (v3 캐시 갱신) -->
+  <script src="./heungtdice-engine.js?v=3"></script>
+  <script src="./heungtdice-audio.js?v=3"></script>
+  <script type="module" src="./heungtdice-3d.js?v=3"></script>
+  <script src="./heungtdice-net.js?v=3"></script>
+  <script src="./heungtdice-app.js?v=3"></script>
 </body>
 </html>
