@@ -113,6 +113,7 @@ html, body {
   -webkit-user-select: none;
 }
 
+/* 은은한 네이비 슬레이트 외곽 프레임 (골드 ZERO!) */
 .bg-ornament {
   position: fixed;
   inset: 7px;
@@ -135,6 +136,7 @@ html, body {
   display: none !important;
 }
 
+/* 모바일 세로모드 회전 안내 오버레이 */
 .portrait-overlay {
   display: none;
   position: fixed;
@@ -171,6 +173,7 @@ html, body {
   line-height: 1.55;
 }
 
+/* 공통 네이비 슬레이트 패널 프레임 & 버튼 */
 .panel-frame {
   border: 2px solid var(--border-frame);
   box-shadow:
@@ -266,6 +269,7 @@ button:disabled {
   font-weight: 800;
 }
 
+/* 화면 전환 */
 .screen {
   position: relative;
   z-index: 1;
@@ -277,7 +281,9 @@ button:disabled {
   display: flex;
 }
 
-/* 1. 입장 화면 */
+/* ==========================================================================
+   1. 입장 화면
+   ========================================================================== */
 .screen-entry {
   align-items: center;
   justify-content: center;
@@ -420,7 +426,9 @@ input[type="tel"]:focus {
   text-align: center;
 }
 
-/* 2. 대기실 화면 */
+/* ==========================================================================
+   2. 대기실 화면
+   ========================================================================== */
 .screen-lobby {
   align-items: center;
   justify-content: center;
@@ -626,7 +634,9 @@ input[type="tel"]:focus {
   color: #c7d6ef;
 }
 
-/* 3. 메인 게임 화면 (PC · 모바일 가로모드 2단 고정) */
+/* ==========================================================================
+   3. 메인 게임 화면 (PC · 모바일 가로모드 2단 고정 레이아웃!)
+   ========================================================================== */
 .screen-game {
   flex-direction: column;
   padding: 8px 12px 10px;
@@ -687,6 +697,7 @@ input[type="tel"]:focus {
   white-space: nowrap;
 }
 
+/* PC·모바일 공통 n/3 굴림 배지 */
 .roll-counter-pill {
   display: inline-flex;
   align-items: center;
@@ -782,6 +793,7 @@ input[type="tel"]:focus {
   border-color: #ff7c89;
 }
 
+/* 메인 2단 분할 */
 .game-main {
   flex: 1;
   min-height: 0;
@@ -790,6 +802,9 @@ input[type="tel"]:focus {
   gap: 10px;
 }
 
+/* ==========================================================================
+   왼쪽: 족보표 (12종 신규 직관적 SVG 픽토그램 · 골드 ZERO!)
+   ========================================================================== */
 .scoreboard-panel {
   min-height: 0;
   display: flex;
@@ -917,6 +932,7 @@ input[type="tel"]:focus {
   text-overflow: ellipsis;
 }
 
+/* 소계 / 보너스 / 총점 행 */
 .row-summary td {
   background: var(--sheet-alt) !important;
   font-weight: 800;
@@ -943,6 +959,7 @@ input[type="tel"]:focus {
   border-top: 2px solid var(--border-frame);
 }
 
+/* 점수 기입 셀 */
 .score-cell {
   text-align: center;
   font-weight: 800;
@@ -963,6 +980,7 @@ input[type="tel"]:focus {
   background: linear-gradient(135deg, #ffe4ec, #fecdd8) !important;
 }
 
+/* 주사위 굴린 뒤 점멸하는 선택 가능 칸 (1클릭 즉시 기입!) */
 .score-cell.selectable {
   cursor: pointer;
   background: var(--sheet-blink-a);
@@ -1007,6 +1025,9 @@ input[type="tel"]:focus {
   text-overflow: ellipsis;
 }
 
+/* ==========================================================================
+   오른쪽: 항공뷰 3D 트레이 & 공중/대기 컵 무대
+   ========================================================================== */
 .stage-panel {
   min-height: 0;
   display: flex;
@@ -1078,6 +1099,7 @@ input[type="tel"]:focus {
   transform: scale(1.12);
 }
 
+/* 3D 트레이 스테이지 */
 .tray-stage-wrap {
   position: relative;
   flex: 1;
@@ -1093,6 +1115,7 @@ input[type="tel"]:focus {
   height: 100%;
 }
 
+/* 드래그 힘/준비 게이지 */
 .drag-power-hud {
   position: absolute;
   top: 10px;
@@ -1131,6 +1154,7 @@ input[type="tel"]:focus {
   color: #f0f6ff;
 }
 
+/* A안 선택 모드: 오른쪽 대기 컵 옆 [🥤 다시 굴리기 ▶] 버튼 */
 .btn-enter-shake {
   position: absolute;
   right: 14px;
@@ -1151,6 +1175,7 @@ input[type="tel"]:focus {
   transform: translateY(-1px);
 }
 
+/* A안 공중 흔들기 모드: [↩️ HOLD 다시 고르기] 버튼 */
 .btn-unload-cup {
   position: absolute;
   right: 14px;
@@ -1171,6 +1196,7 @@ input[type="tel"]:focus {
   transform: translateY(-1px);
 }
 
+/* 하단 안내 배지 */
 .throw-guide-badge {
   position: absolute;
   bottom: 9px;
@@ -1191,6 +1217,7 @@ input[type="tel"]:focus {
   text-overflow: ellipsis;
 }
 
+/* 특수 족보 / 요트 대형 팝업 배너 */
 .combo-banner {
   position: absolute;
   top: 44%;
@@ -1218,6 +1245,7 @@ input[type="tel"]:focus {
   box-shadow: 0 0 56px rgba(244, 63, 94, 0.9), 0 0 95px rgba(251, 191, 36, 0.75);
 }
 
+/* 플로팅 이모티콘 말풍선 */
 .emote-floating-layer {
   position: absolute;
   inset: 0;
@@ -1260,6 +1288,7 @@ input[type="tel"]:focus {
   color: #fff;
 }
 
+/* 스테이지 토스트 */
 .stage-toast {
   position: absolute;
   top: 46px;
@@ -1282,7 +1311,9 @@ input[type="tel"]:focus {
   animation: screenShake 0.55s ease-in-out 2;
 }
 
-/* 4. 모달 */
+/* ==========================================================================
+   4. 모달 (튜토리얼 / 결과 화면)
+   ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1402,6 +1433,158 @@ input[type="tel"]:focus {
 .result-card {
   text-align: center;
 }
+
+/* ==========================================================================
+   4-B. 실전 체험형 스포트라이트 코치마크 오버레이 (모바일 게임 온보딩 스타일)
+   ========================================================================== */
+.tut-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 72;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 어두운 막 + 강조 대상 구멍 (box-shadow 9999px 기법으로 실제 클릭 100% 통과!) */
+.tut-spot-hole {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 140px;
+  border-radius: 20px;
+  border: 3px solid var(--accent);
+  box-shadow:
+    0 0 0 9999px rgba(4, 10, 22, 0.72),
+    0 0 28px var(--accent-glow),
+    inset 0 0 18px var(--accent-soft);
+  transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease;
+  animation: spotPulse 1.35s ease-in-out infinite;
+  pointer-events: none;
+}
+.tut-spot-hole.dim-only {
+  opacity: 0;
+}
+
+/* 상단 튜토리얼 바 (나가기 버튼만 클릭 가능) */
+.tut-topbar {
+  position: fixed;
+  top: 10px;
+  right: 14px;
+  z-index: 76;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.tut-mode-pill {
+  background: var(--surface-panel);
+  border: 1.5px solid var(--accent);
+  color: #f4f9ff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.tut-mode-pill b {
+  color: var(--accent);
+  margin-left: 3px;
+}
+.tut-exit-btn {
+  background: rgba(20, 32, 54, 0.96);
+  color: #f1f5f9;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.tut-exit-btn:hover {
+  background: rgba(220, 53, 69, 0.85);
+  border-color: #ff9aa3;
+}
+
+/* 스포트라이트 코치마크 말풍선 */
+.tut-bubble {
+  position: fixed;
+  z-index: 75;
+  max-width: 340px;
+  background: linear-gradient(165deg, rgba(16, 33, 62, 0.97), rgba(8, 18, 36, 0.98));
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  padding: 11px 15px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62), 0 0 22px var(--accent-glow);
+  pointer-events: none;
+  transition: left 0.24s ease, top 0.24s ease, opacity 0.2s ease;
+}
+.tut-bubble-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.tut-pointer {
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-block;
+  animation: pointerBounce 0.9s ease-in-out infinite;
+}
+.tut-bubble-head strong {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.3;
+}
+.tut-bubble-sub {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #cfe0f7;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.tut-bubble-sub b {
+  color: var(--accent);
+}
+
+/* 빠른 규칙 요약 카드 (경기 중 🎓 클릭 시) */
+.quick-rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.quick-rule-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.quick-rule-item strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+.quick-rule-item span {
+  font-size: 0.76rem;
+  color: #d4e2f7;
+  line-height: 1.4;
+}
+
+@keyframes spotPulse {
+  0%, 100% { border-color: var(--accent); box-shadow: 0 0 0 9999px rgba(4, 10, 22, 0.72), 0 0 22px var(--accent-glow), inset 0 0 14px var(--accent-soft); }
+  50% { border-color: #ffffff; box-shadow: 0 0 0 9999px rgba(4, 10, 22, 0.72), 0 0 34px var(--accent), inset 0 0 22px var(--accent-soft); }
+}
+
+@keyframes pointerBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.12); }
+}
 .result-trophy {
   font-size: 3rem;
   line-height: 1;
@@ -1455,7 +1638,9 @@ input[type="tel"]:focus {
   color: var(--accent);
 }
 
-/* 애니메이션 */
+/* ==========================================================================
+   애니메이션
+   ========================================================================== */
 @keyframes cellBlinkAccent {
   0%, 100% { background-color: var(--sheet-blink-a); }
   50% { background-color: var(--sheet-blink-b); }
@@ -1502,7 +1687,11 @@ input[type="tel"]:focus {
   75% { transform: rotate(-90deg); }
 }
 
-/* 전 플랫폼 가로모드 통일 반응형 */
+/* ==========================================================================
+   전 플랫폼 가로모드 통일 반응형:
+   1) 모바일 세로(Portrait)로 들면 가로 회전 안내 오버레이 표시
+   2) 모바일 가로(Landscape, 낮은 높이)에서는 PC 2단 화면을 비율에 맞춰 컴팩트 축소!
+   ========================================================================== */
 @media (orientation: portrait) and (max-width: 900px) {
   .portrait-overlay {
     display: flex;
@@ -1553,6 +1742,7 @@ input[type="tel"]:focus {
     border-radius: 7px;
   }
 
+  /* PC 2단 화면 그대로 컴팩트 축소! */
   .game-main {
     grid-template-columns: minmax(210px, 33vw) 1fr;
     gap: 6px;
@@ -1648,6 +1838,7 @@ input[type="tel"]:focus {
     padding: 12px 20px;
   }
 
+  /* 모바일 가로 대기실/입장 화면 컴팩트화 */
   .lobby-card {
     padding: 10px 14px;
     gap: 8px;
@@ -1658,5 +1849,31 @@ input[type="tel"]:focus {
   .seg-btn {
     padding: 5px 6px;
     font-size: 0.72rem;
+  }
+
+  /* 모바일 가로 스포트라이트 튜토리얼 컴팩트화 */
+  .tut-topbar {
+    top: 5px;
+    right: 8px;
+    gap: 5px;
+  }
+  .tut-mode-pill,
+  .tut-exit-btn {
+    font-size: 0.68rem;
+    padding: 3px 9px;
+  }
+  .tut-bubble {
+    max-width: 245px;
+    padding: 7px 10px;
+    border-radius: 12px;
+  }
+  .tut-pointer {
+    font-size: 1.05rem;
+  }
+  .tut-bubble-head strong {
+    font-size: 0.76rem;
+  }
+  .tut-bubble-sub {
+    font-size: 0.66rem;
   }
 }
