@@ -1124,6 +1124,27 @@ input[type="tel"]:focus {
   color: #f8ecd0;
 }
 
+/* 컵에 주사위를 담은 채 고민 중일 때 컵 옆에 활성화되는 꺼내기 버튼 */
+.btn-unload-cup {
+  position: absolute;
+  right: 16px;
+  bottom: 54px;
+  z-index: 16;
+  background: linear-gradient(180deg, #25457a 0%, #14284c 100%);
+  color: #fff3cf;
+  border: 2px solid var(--gold-400);
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 14px rgba(223, 183, 92, 0.35);
+  animation: scorePop 0.25s ease;
+}
+.btn-unload-cup:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
 /* 하단 손맛 조작 안내 배지 */
 .throw-guide-badge {
   position: absolute;
@@ -1669,6 +1690,13 @@ input[type="tel"]:focus {
   .mini-pip.red-one {
     width: 10px;
     height: 10px;
+  }
+
+  .btn-unload-cup {
+    right: 10px;
+    bottom: 44px;
+    padding: 7px 12px;
+    font-size: 0.76rem;
   }
 
   .throw-guide-badge {
