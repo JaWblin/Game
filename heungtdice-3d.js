@@ -1,11 +1,15 @@
 /* ==========================================================================
-   흥트 다이스 (Heungt Dice) v2 - 시안 기반 3D 둥근 주사위 · 깊은 트레이 · 일체형 HOLD
-   - 모서리가 매끈하게 둥근 광택 아이보리 주사위 (Rounded Cube + 음각 범프맵 + Clearcoat)
-   - 주사위 높이 2.1배의 깊은 라운드 사각 벨벳 트레이 + 골드 나침반 문양 + 샴페인 골드 코너
-   - 트레이 상단 일체형 3D HOLD 5칸 홈 + 클릭 시 포물선 비행 안착 연출
-   - 0/3 시작부터 컵 속에 주사위 5개 실제 시각화 + 흔들면 컵 안에서 데구르르 굴러다님
-   - 재굴림 시 컵을 잡거나 누르면 남은 주사위가 톡·톡·톡 포물선으로 컵 입구에 주워담김
-   - 약하게 놓아 미투척 시 컵에 담긴 대기 상태 유지 + [꺼내서 HOLD 수정] 지원
+   흥트 다이스 (Heungt Dice) v3 - 완전 항공뷰 · 공중 컵 · 3종 네이비 테마 · A안 분리
+   - 골드 테두리 전면 제거 + 3종 네이비 테마 실시간 전환 (에메랄드 / 로열 코발트 / 플럼 버건디)
+   - 완전 항공뷰(Top-down) 시점 + 트레이 안쪽 벨벳 바닥 선명 노출 (베이스 높이 보정)
+   - 컵 위치 2단계 완전 분리:
+       1) Keep 선택 / 대기 시: 트레이 오른쪽 바깥(겹침 0%)
+       2) 흔들기 / 투척 시: 트레이 위 공중(y=3.65, 바닥에 그림자, 항공뷰로 컵 안 주사위 선명!)
+   - A안 오작동 0% UX:
+       * 굴림 완료 시 리롤 주사위가 트레이 중앙에 큼직하게 가로 일렬 정렬 → 클릭으로 HOLD
+       * 선택 상태에서는 바닥/주사위 실수 드래그로 절대 굴러가지 않음!
+       * 오른쪽 컵 클릭(또는 드래그) 시에만 주워담기 → 공중 흔들기 진입 → 흔들어 휙! 투척
+       * [↩️ HOLD 다시 고르기] 버튼으로 언제든 선택 화면 복귀
    - 두꺼운 물리 내벽 + 매 서브스텝 강제 경계 보정으로 트레이 이탈 0.00% 보장
    ========================================================================== */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -32,30 +36,109 @@ const FACE_UP_QUAT = {
   6: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI, 0, 0))
 };
 
-// 보드 치수 (벽 높이가 주사위의 2배 이상 → 시각·물리 모두 완벽하게 감싸는 스위치 51 비율!)
+// 3종 네이비 기반 보드 테마 팔레트 (골드 테두리 ZERO!)
+const BOARD_THEMES = {
+  emerald: {
+    id: 'emerald',
+    feltCenter: '#207a72',
+    feltBase: '#13524d',
+    feltDark: '#0a2f2d',
+    feltLine: 'rgba(167, 243, 228, 0.24)',
+    feltFill: 'rgba(167, 243, 228, 0.06)',
+    trayColor: 0x162742,
+    trayRimColor: 0x456791,
+    cradleColor: 0x0b1627,
+    holdRimColor: 0x3b5b82,
+    cupTop: '#243c5e',
+    cupMid: '#182b47',
+    cupBot: '#101e33',
+    cupStitch: 'rgba(155, 225, 212, 0.45)',
+    cupRimColor: 0x5d82ab,
+    cupBotColor: 0x122238,
+    cupInnerColor: 0x124d48,
+    cupInnerFloorColor: 0x0d3b37,
+    highlightHex: 0x3fd3b8,
+    rimLightHex: 0x8be8d8
+  },
+  cobalt: {
+    id: 'cobalt',
+    feltCenter: '#2c5fb3',
+    feltBase: '#1b3e7c',
+    feltDark: '#0f234a',
+    feltLine: 'rgba(180, 218, 255, 0.25)',
+    feltFill: 'rgba(180, 218, 255, 0.06)',
+    trayColor: 0x17294a,
+    trayRimColor: 0x5276ad,
+    cradleColor: 0x0c1830,
+    holdRimColor: 0x466ba6,
+    cupTop: '#253f6e',
+    cupMid: '#192d54',
+    cupBot: '#11203d',
+    cupStitch: 'rgba(173, 214, 255, 0.48)',
+    cupRimColor: 0x6f98cf,
+    cupBotColor: 0x122345,
+    cupInnerColor: 0x1d508f,
+    cupInnerFloorColor: 0x143a6b,
+    highlightHex: 0x63b3ff,
+    rimLightHex: 0x99ccff
+  },
+  burgundy: {
+    id: 'burgundy',
+    feltCenter: '#87294c',
+    feltBase: '#611c36',
+    feltDark: '#360d1c',
+    feltLine: 'rgba(250, 200, 216, 0.24)',
+    feltFill: 'rgba(250, 200, 216, 0.06)',
+    trayColor: 0x1b263b,
+    trayRimColor: 0x5c6d87,
+    cradleColor: 0x0f1624,
+    holdRimColor: 0x4f5f7a,
+    cupTop: '#273550',
+    cupMid: '#1b263b',
+    cupBot: '#121a2b',
+    cupStitch: 'rgba(242, 180, 198, 0.46)',
+    cupRimColor: 0x798ba8,
+    cupBotColor: 0x141d30,
+    cupInnerColor: 0x691f3b,
+    cupInnerFloorColor: 0x4c142a,
+    highlightHex: 0xe87996,
+    rimLightHex: 0xf4a9bc
+  }
+};
+
+// 보드 치수 (깊은 벽 = 주사위 2배 높이 → 시각·물리 완벽 격납)
 const DIE_SIZE = 0.98;
 const DIE_HALF = DIE_SIZE / 2;
 
 const BED_W = 8.2;       // 내부 벨벳 X 폭 (-4.1 ~ +4.1)
-const BED_D = 5.2;       // 내부 벨벳 Z 깊이
+const BED_D = 5.3;       // 내부 벨벳 Z 깊이
 const BED_Z_CENTER = 0.85;
 const BED_X_MIN = -BED_W / 2;
 const BED_X_MAX =  BED_W / 2;
-const BED_Z_MIN = BED_Z_CENTER - BED_D / 2; // -1.75
-const BED_Z_MAX = BED_Z_CENTER + BED_D / 2; // +3.45
+const BED_Z_MIN = BED_Z_CENTER - BED_D / 2; // -1.80
+const BED_Z_MAX = BED_Z_CENTER + BED_D / 2; // +3.50
 
-const RIM_THICK = 0.72;
-const WALL_VISUAL_H = 1.92; // 주사위 높이(0.98)의 약 2배!
-const HOLD_Z = -2.85;       // 상단 일체형 3D HOLD 홈 5칸의 Z 좌표
-const HOLD_Y = 1.18;        // HOLD 홈 바닥 높이
+const WALL_VISUAL_H = 1.88; // 주사위 높이(0.98)의 약 2배!
+const HOLD_Z = -2.92;       // 상단 일체형 3D HOLD 홈 5칸의 Z 좌표
+const HOLD_Y = 1.15;        // HOLD 홈 바닥 높이
 const HOLD_X_LIST = [-3.04, -1.52, 0, 1.52, 3.04];
 
+// 트레이 외곽 치수 (X: -4.875 ~ +4.875, Z: -4.275 ~ +4.275)
+const OUTER_W = 9.75;
+const OUTER_D = 8.55;
+const OUTER_R = 0.82;
+
+// 컵 치수 (항공뷰에서 컵 속 주사위들이 훤히 보이는 넓고 안정적인 비율!)
+const CUP_TOP_R = 1.38;
+const CUP_BOT_R = 1.08;
+const CUP_H = 2.15;
+
 // 약한 던지기(고민/미투척) 임계치
-const MIN_DRAG_DIST = 66;     // px
-const MIN_THROW_SPEED = 0.40; // px/ms
+const MIN_DRAG_DIST = 62;     // px
+const MIN_THROW_SPEED = 0.38; // px/ms
 
 // ---------------------------------------------------------------------------
-// 1) 완벽한 둥근 모서리 3D 주사위 지오메트리 (6면 UV/재질 그룹 100% 유지)
+// 1) 완벽한 둥근 모서리 3D 주사위 지오메트리
 // ---------------------------------------------------------------------------
 function createRoundedDiceGeometry(size, radius, segments) {
   const seg = segments || 10;
@@ -88,7 +171,6 @@ function createRoundedDiceGeometry(size, radius, segments) {
   return geo;
 }
 
-// 라운드 사각 판/테두리용 ExtrudeGeometry 헬퍼
 function createRoundedRectShape(w, h, r) {
   const s = new THREE.Shape();
   const x = -w / 2;
@@ -122,7 +204,7 @@ function createRoundedHolePath(cx, cy, w, h, r) {
 }
 
 // ---------------------------------------------------------------------------
-// 2) 고해상도 512px 프로시저럴 텍스처 (아이보리 음각 점 + 벨벳 나침반 + 네이비 가죽)
+// 2) 고해상도 프로시저럴 텍스처 (아이보리 음각 주사위 · 테마별 벨벳 & 컵)
 // ---------------------------------------------------------------------------
 function createDieFaceTextures(num) {
   const S = 512;
@@ -134,15 +216,14 @@ function createDieFaceTextures(num) {
   cBump.width = S; cBump.height = S;
   const btx = cBump.getContext('2d');
 
-  // 따뜻한 진주빛 아이보리 레진 바탕
+  // 깔끔하고 밝은 진주 아이보리 바탕
   const bg = ctx.createRadialGradient(S * 0.44, S * 0.40, 24, S * 0.5, S * 0.5, S * 0.72);
-  bg.addColorStop(0, '#fffef9');
-  bg.addColorStop(0.62, '#f6ebd2');
-  bg.addColorStop(1, '#e1d1b0');
+  bg.addColorStop(0, '#ffffff');
+  bg.addColorStop(0.65, '#f6f0e2');
+  bg.addColorStop(1, '#e3d8c4');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, S, S);
 
-  // 범프맵 기본 표면 (높은 평면 = 밝은 회색)
   btx.fillStyle = '#e8e8e8';
   btx.fillRect(0, 0, S, S);
 
@@ -166,40 +247,36 @@ function createDieFaceTextures(num) {
   for (const key of layouts[num]) {
     const [x, y] = pos[key];
 
-    // 1) 움푹 패인 음각 림 하이라이트 (아래쪽 빛 반사 + 위쪽 그림자)
     ctx.beginPath();
     ctx.arc(x + 2, y + 4, r + 5, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
     ctx.fill();
 
     ctx.beginPath();
     ctx.arc(x - 1, y - 2, r + 3, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(130, 108, 72, 0.34)';
+    ctx.fillStyle = 'rgba(110, 100, 82, 0.30)';
     ctx.fill();
 
-    // 2) 오목한 구형 음각 점 컬러 (1은 크림슨 레드, 2~6은 딥 차콜)
     const pipGrad = ctx.createRadialGradient(x + r * 0.22, y + r * 0.25, r * 0.08, x, y, r);
     if (isOne) {
       pipGrad.addColorStop(0, '#e63946');
       pipGrad.addColorStop(0.55, '#b81524');
       pipGrad.addColorStop(1, '#5e0710');
     } else {
-      pipGrad.addColorStop(0, '#3e4452');
-      pipGrad.addColorStop(0.55, '#191c24');
-      pipGrad.addColorStop(1, '#07080b');
+      pipGrad.addColorStop(0, '#3a4252');
+      pipGrad.addColorStop(0.55, '#181c26');
+      pipGrad.addColorStop(1, '#07090d');
     }
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fillStyle = pipGrad;
     ctx.fill();
 
-    // 3) 음각 점 내부 작은 광택 하이라이트
     ctx.beginPath();
     ctx.arc(x + r * 0.28, y + r * 0.28, r * 0.22, 0, Math.PI * 2);
-    ctx.fillStyle = isOne ? 'rgba(255,205,210,0.38)' : 'rgba(255,255,255,0.22)';
+    ctx.fillStyle = isOne ? 'rgba(255,205,210,0.4)' : 'rgba(255,255,255,0.22)';
     ctx.fill();
 
-    // 4) 범프맵 오목 구형 그라데이션 (중앙이 가장 깊음 = 검정)
     const bGrad = btx.createRadialGradient(x, y, r * 0.08, x, y, r + 6);
     bGrad.addColorStop(0, '#101010');
     bGrad.addColorStop(0.76, '#484848');
@@ -219,65 +296,55 @@ function createDieFaceTextures(num) {
   return { map, bumpMap };
 }
 
-function createVelvetCompassTexture() {
+function createVelvetTexture(theme) {
   const S = 1024;
   const c = document.createElement('canvas');
   c.width = S; c.height = S;
   const ctx = c.getContext('2d');
 
-  // 깊은 와인 레드 벨벳 조명 그라데이션
-  const grad = ctx.createRadialGradient(S * 0.5, S * 0.46, 40, S * 0.5, S * 0.5, S * 0.68);
-  grad.addColorStop(0, '#961b2f');
-  grad.addColorStop(0.55, '#6e1020');
-  grad.addColorStop(1, '#3d0610');
+  const grad = ctx.createRadialGradient(S * 0.5, S * 0.48, 40, S * 0.5, S * 0.5, S * 0.68);
+  grad.addColorStop(0, theme.feltCenter);
+  grad.addColorStop(0.58, theme.feltBase);
+  grad.addColorStop(1, theme.feltDark);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, S, S);
 
   // 벨벳 미세 섬유결
-  for (let i = 0; i < 18000; i++) {
+  for (let i = 0; i < 16000; i++) {
     const x = Math.random() * S;
     const y = Math.random() * S;
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,215,215,0.032)' : 'rgba(18,0,4,0.065)';
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.032)' : 'rgba(0,0,0,0.062)';
     ctx.fillRect(x, y, 2, 2);
   }
 
-  // 시안의 은은한 골드 8각 나침반 별 엠블럼!
+  // 모던 기하학 중앙 엠블럼 (골드 대신 각 테마의 은은한 파스텔/실버 라인!)
   ctx.save();
   ctx.translate(S / 2, S / 2);
-  ctx.strokeStyle = 'rgba(229, 193, 108, 0.28)';
-  ctx.fillStyle = 'rgba(229, 193, 108, 0.08)';
+  ctx.strokeStyle = theme.feltLine;
+  ctx.fillStyle = theme.feltFill;
   ctx.lineWidth = 3;
 
-  // 원형 링
-  ctx.beginPath(); ctx.arc(0, 0, 125, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, 0, 96, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, 175, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([12, 12]);
+  ctx.beginPath(); ctx.arc(0, 0, 134, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
 
-  // 4방향 큰 별 + 4방향 대각 별
-  const drawStar = (outerR, innerR, rot) => {
-    ctx.save();
-    ctx.rotate(rot);
-    ctx.beginPath();
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      const rad = i % 2 === 0 ? outerR : innerR;
-      const px = Math.cos(a) * rad;
-      const py = Math.sin(a) * rad;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  };
-  drawStar(210, 38, 0);
-  drawStar(150, 30, Math.PI / 4);
+  // 미니멀 다이아몬드 4각 문양
+  ctx.beginPath();
+  ctx.moveTo(0, -86);
+  ctx.lineTo(86, 0);
+  ctx.lineTo(0, 86);
+  ctx.lineTo(-86, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
   ctx.restore();
 
-  // 내벽 근처 은은한 그림자 비네팅
-  const vig = ctx.createRadialGradient(S / 2, S / 2, S * 0.34, S / 2, S / 2, S * 0.72);
+  // 내벽 주변 부드러운 그림자 비네팅
+  const vig = ctx.createRadialGradient(S / 2, S / 2, S * 0.36, S / 2, S / 2, S * 0.72);
   vig.addColorStop(0, 'rgba(0,0,0,0)');
-  vig.addColorStop(1, 'rgba(15,0,4,0.52)');
+  vig.addColorStop(1, 'rgba(3,8,18,0.44)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, S, S);
 
@@ -287,36 +354,35 @@ function createVelvetCompassTexture() {
   return tex;
 }
 
-function createNavyLeatherTexture() {
+function createCupOuterTexture(theme) {
   const S = 512;
   const c = document.createElement('canvas');
   c.width = S; c.height = S;
   const ctx = c.getContext('2d');
 
   const grad = ctx.createLinearGradient(0, 0, S, S);
-  grad.addColorStop(0, '#223b63');
-  grad.addColorStop(0.5, '#172b4a');
-  grad.addColorStop(1, '#0f1e36');
+  grad.addColorStop(0, theme.cupTop);
+  grad.addColorStop(0.5, theme.cupMid);
+  grad.addColorStop(1, theme.cupBot);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, S, S);
 
-  // 천연 가죽 그레인
-  for (let i = 0; i < 6500; i++) {
+  for (let i = 0; i < 5200; i++) {
     const x = Math.random() * S;
     const y = Math.random() * S;
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(145,185,235,0.045)' : 'rgba(4,9,20,0.085)';
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(200,225,255,0.036)' : 'rgba(2,6,14,0.075)';
     ctx.beginPath();
-    ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+    ctx.arc(x, y, 1.4, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // 골드 스티치 라인 (가죽 컵 상·하단용)
-  ctx.strokeStyle = 'rgba(232, 198, 118, 0.62)';
+  // 은은한 테마 포인트 스티치 (골드 제거!)
+  ctx.strokeStyle = theme.cupStitch;
   ctx.lineWidth = 3;
   ctx.setLineDash([10, 8]);
   ctx.beginPath();
-  ctx.moveTo(0, 42); ctx.lineTo(S, 42);
-  ctx.moveTo(0, S - 42); ctx.lineTo(S, S - 42);
+  ctx.moveTo(0, 40); ctx.lineTo(S, 40);
+  ctx.moveTo(0, S - 40); ctx.lineTo(S, S - 40);
   ctx.stroke();
 
   const tex = new THREE.CanvasTexture(c);
@@ -332,6 +398,7 @@ function createNavyLeatherTexture() {
 function createScene(options) {
   const container = options.container;
   const audio = options.audio || window.HeungtdiceAudio;
+  const initialThemeId = (options.theme && BOARD_THEMES[options.theme]) ? options.theme : 'emerald';
   const callbacks = {
     onRollStarted: options.onRollStarted || (() => {}),
     onRollSettled: options.onRollSettled || (() => {}),
@@ -339,11 +406,12 @@ function createScene(options) {
     onCupPose: options.onCupPose || (() => {}),
     onWeakThrow: options.onWeakThrow || (() => {}),
     onDragVisual: options.onDragVisual || (() => {}),
-    onCupLoadedChange: options.onCupLoadedChange || (() => {})
+    onCupModeChange: options.onCupModeChange || (() => {})
   };
 
   let destroyed = false;
   let rafId = null;
+  let currentTheme = BOARD_THEMES[initialThemeId];
 
   // 게임 동기화 상태
   let canThrow = false;
@@ -353,9 +421,12 @@ function createScene(options) {
   let currentFaces = [1, 2, 3, 4, 5];
   let highlightedSet = new Set();
 
-  // 컵 적재 상태: 'loaded' (컵 안에 미고정 주사위들이 들어 있음) | 'unloaded' (바닥에 정렬돼 있음)
+  // 핵심 A안 상태:
+  // - cupLoaded: 미확정 주사위가 컵 안에 담겨 있는지
+  // - cupShakeReady: 컵이 트레이 위 공중에 올라와 흔들기 준비(또는 0/3 시작) 상태인지
   let cupLoaded = true;
-  let lastNotifiedCupLoaded = false;
+  let cupShakeReady = true;
+  let lastNotifiedModeSig = '';
 
   // 물리·연출 상태
   let simMode = 'idle'; // 'idle' | 'gathering' | 'unloading' | 'rolling' | 'aligning' | 'playback'
@@ -370,33 +441,42 @@ function createScene(options) {
   let playbackData = null;
   let playbackStartTime = 0;
 
-  // 톡·톡·톡 주워담기 애니메이션 목록
-  let gatherAnim = null; // { startTime, items: [{ idx, delay, startPos, startQuat, soundPlayed }], onComplete }
-  // 컵에서 바닥으로 꺼내기 애니메이션
+  let gatherAnim = null;
   let unloadAnim = null;
-  // HOLD <-> 트레이 개별 주사위 포물선 비행 애니메이션
-  const flyAnims = new Map(); // dieIdx -> { startTime, dur, startPos, endPos, startQuat, endQuat, arcH }
+  const flyAnims = new Map();
 
-  // 컵 안의 실제 3D 주사위 로컬 흔들림 상태 (각 주사위별 위치·속도·회전)
+  // 컵 속 실제 3D 주사위 로컬 흔들림 상태
   const inCupSim = [0, 1, 2, 3, 4].map((i) => ({
     lx: 0, ly: 0, lz: 0,
     vx: 0, vy: 0, vz: 0,
     rx: i * 0.7, ry: i * 1.1, rz: i * 0.5,
     vrx: 0, vry: 0, vrz: 0
   }));
-  let cupShakeImpulse = 0;
 
-  // 컵 포즈
-  const cupRestPos = new THREE.Vector3(5.65, 1.45, 2.05);
-  const cupRestRot = new THREE.Euler(0.32, -0.35, 0.14); // 입구가 카메라 쪽으로 살짝 기울어 속 주사위가 잘 보임!
-  let cupTargetPos = cupRestPos.clone();
-  let cupTargetRot = cupRestRot.clone();
+  // 컵 2가지 명확한 위치:
+  // (1) 대기(Park): 트레이 오른쪽 바깥 (X=6.72, 벽 끝 4.875 + 반지름 1.38 = 6.255 → 0.47 여유, 겹침 0%!)
+  // (2) 흔들기(Hover): 트레이 위 공중 (Y=3.75 > 벽 높이 1.88 → 트레이 위로 완전 공중 부양!)
+  const cupParkPos = new THREE.Vector3(6.72, 1.12, 0.85);
+  const cupParkRot = new THREE.Euler(0.06, 0, -0.05);
+  const cupHoverPos = new THREE.Vector3(1.45, 3.75, 0.85);
+  const cupHoverRot = new THREE.Euler(0.08, 0, -0.06);
+
+  let cupTargetPos = cupHoverPos.clone();
+  let cupTargetRot = cupHoverRot.clone();
   let cupTipAnim = 0;
-  let cupTipDir = new THREE.Vector2(-1, -0.4);
+  let cupTipDir = new THREE.Vector2(-1, -0.2);
+
+  function getActiveCupAnchorPos() {
+    return cupShakeReady ? cupHoverPos : cupParkPos;
+  }
+  function getActiveCupAnchorRot() {
+    return cupShakeReady ? cupHoverRot : cupParkRot;
+  }
 
   // 드래그 상태
   let dragging = false;
   let dragPointerId = null;
+  let dragFromParkedCup = false;
   let dragStartX = 0;
   let dragStartY = 0;
   let dragLastX = 0;
@@ -414,22 +494,22 @@ function createScene(options) {
   let gyroListener = null;
 
   // -------------------------------------------------------------------------
-  // Renderer, Scene, Camera, Lighting
+  // Renderer, Scene, 완전 항공뷰(Top-down) Camera, Lighting
   // -------------------------------------------------------------------------
   const scene = new THREE.Scene();
   scene.background = null;
 
   const width = Math.max(240, container.clientWidth || 640);
-  const height = Math.max(220, container.clientHeight || 480);
+  const height = Math.max(180, container.clientHeight || 420);
 
-  const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 80);
+  const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 80);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  renderer.toneMappingExposure = 1.15;
   renderer.domElement.style.width = '100%';
   renderer.domElement.style.height = '100%';
   renderer.domElement.style.display = 'block';
@@ -440,99 +520,96 @@ function createScene(options) {
   function updateCameraForSize(w, h) {
     const aspect = w / Math.max(1, h);
     camera.aspect = aspect;
-    if (aspect < 0.85) {
-      // 모바일 세로형: 위쪽 HOLD 포함 트레이 전체 + 하단 중앙 가죽 컵
-      camera.fov = 43;
-      camera.position.set(0, 17.8, 9.6);
-      camera.lookAt(0, 0.2, 0.95);
-      cupRestPos.set(0.0, 1.45, 5.55);
-      cupRestRot.set(0.36, 0.0, 0.0);
-    } else if (aspect < 1.22) {
-      camera.fov = 40;
-      camera.position.set(0.65, 16.5, 9.2);
-      camera.lookAt(0.55, 0.25, 0.25);
-      cupRestPos.set(5.45, 1.45, 2.25);
-      cupRestRot.set(0.34, -0.35, 0.12);
-    } else {
-      // PC 가로형: 시안(`heungtdice_board_concept`)과 똑같은 58도 스튜디오 3/4 구도!
-      camera.fov = 37;
-      camera.position.set(0.75, 14.8, 8.6);
-      camera.lookAt(0.75, 0.2, 0.15);
-      cupRestPos.set(5.85, 1.42, 2.05);
-      cupRestRot.set(0.34, -0.38, 0.14);
-    }
+
+    // 가로모드 전 플랫폼 통일: 거의 수직 항공뷰(약 7도 틸트)로
+    // 왼쪽 트레이(-4.9 ~ +4.9) + 오른쪽 대기 컵(+5.3 ~ +8.1)을 여유 있게 100% 수용!
+    const lookX = 1.45;
+    const lookZ = 0.05;
+    const fovDeg = 35;
+    camera.fov = fovDeg;
+    const halfFovRad = THREE.MathUtils.degToRad(fovDeg / 2);
+    const needHeightForZ = 5.2 / Math.tan(halfFovRad);
+    const needHeightForX = (7.2 / Math.max(0.85, aspect)) / Math.tan(halfFovRad);
+    const camY = Math.max(15.6, needHeightForZ, needHeightForX);
+
+    camera.position.set(lookX, camY, lookZ + camY * 0.115);
+    camera.lookAt(lookX, 0.15, lookZ);
+
     if (!dragging && cupTipAnim <= 0) {
-      cupTargetPos.copy(cupRestPos);
-      cupTargetRot.copy(cupRestRot);
+      cupTargetPos.copy(getActiveCupAnchorPos());
+      cupTargetRot.copy(getActiveCupAnchorRot());
     }
     camera.updateProjectionMatrix();
   }
   updateCameraForSize(width, height);
 
-  // 스튜디오급 3점 조명
-  const hemiLight = new THREE.HemisphereLight(0xfff7ea, 0x162845, 0.92);
+  // 깔끔한 스튜디오 탑다운 조명 (공중 컵 그림자가 트레이 바닥에 입체감 있게 떨어짐!)
+  const hemiLight = new THREE.HemisphereLight(0xf6f9ff, 0x101c33, 0.96);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.55);
-  keyLight.position.set(4.5, 16.5, 6.2);
+  const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.52);
+  keyLight.position.set(3.8, 19.0, 4.2);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.width = 1024;
   keyLight.shadow.mapSize.height = 1024;
-  keyLight.shadow.camera.near = 2;
-  keyLight.shadow.camera.far = 34;
+  keyLight.shadow.camera.near = 4;
+  keyLight.shadow.camera.far = 36;
   keyLight.shadow.camera.left = -10;
-  keyLight.shadow.camera.right = 10;
-  keyLight.shadow.camera.top = 10;
-  keyLight.shadow.camera.bottom = -10;
+  keyLight.shadow.camera.right = 11;
+  keyLight.shadow.camera.top = 9;
+  keyLight.shadow.camera.bottom = -9;
   keyLight.shadow.bias = -0.0005;
   scene.add(keyLight);
 
-  const rimLight = new THREE.PointLight(0xffd788, 1.25, 28);
-  rimLight.position.set(-6.5, 7.5, -5.0);
+  const rimLight = new THREE.PointLight(currentTheme.rimLightHex, 0.95, 30);
+  rimLight.position.set(-6.5, 9.5, -4.5);
   scene.add(rimLight);
 
-  const cupSpotLight = new THREE.PointLight(0xfff2d6, 0.85, 14);
-  cupSpotLight.position.set(5.8, 6.5, 3.5);
+  const cupSpotLight = new THREE.PointLight(0xeef6ff, 0.72, 18);
+  cupSpotLight.position.set(6.8, 9.5, 1.5);
   scene.add(cupSpotLight);
 
   // -------------------------------------------------------------------------
-  // 4) 시안 그대로의 깊은 라운드 사각 벨벳 트레이 + 일체형 3D HOLD 5칸 홈
+  // 4) 테마별 텍스처 캐시 & 골드 없는 슬레이트-네이비 트레이 + 선명한 벨벳 바닥
   // -------------------------------------------------------------------------
+  const themeTexCache = {};
+  function getThemeTextures(theme) {
+    if (!themeTexCache[theme.id]) {
+      themeTexCache[theme.id] = {
+        velvet: createVelvetTexture(theme),
+        cupOuter: createCupOuterTexture(theme)
+      };
+    }
+    return themeTexCache[theme.id];
+  }
+
+  const initTex = getThemeTextures(currentTheme);
+
   const trayGroup = new THREE.Group();
   scene.add(trayGroup);
 
-  const velvetTex = createVelvetCompassTexture();
-  const leatherTex = createNavyLeatherTexture();
-  const leatherSolidTex = createNavyLeatherTexture();
-  leatherSolidTex.repeat.set(2, 2);
-
   const velvetMat = new THREE.MeshStandardMaterial({
-    map: velvetTex,
+    map: initTex.velvet,
     roughness: 0.90,
     metalness: 0.03
   });
-  const navyLeatherMat = new THREE.MeshStandardMaterial({
-    color: 0x1e355c,
-    roughness: 0.56,
-    metalness: 0.10
+  const trayBodyMat = new THREE.MeshStandardMaterial({
+    color: currentTheme.trayColor,
+    roughness: 0.58,
+    metalness: 0.14
   });
-  const navyInnerCradleMat = new THREE.MeshStandardMaterial({
-    color: 0x0b172c,
+  const trayRimMat = new THREE.MeshStandardMaterial({
+    color: currentTheme.trayRimColor,
+    roughness: 0.36,
+    metalness: 0.45
+  });
+  const cradlePadMat = new THREE.MeshStandardMaterial({
+    color: currentTheme.cradleColor,
     roughness: 0.88,
-    metalness: 0.04
-  });
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xe3be6b,
-    roughness: 0.25,
-    metalness: 0.86
+    metalness: 0.06
   });
 
-  // 트레이 전체 외곽 크기: X = 9.7, Z = 8.4 (center Z = 0.0)
-  const OUTER_W = 9.75;
-  const OUTER_D = 8.45;
-  const OUTER_R = 0.82;
-
-  // (a) 트레이 솔리드 베이스 판
+  // (a) 트레이 베이스 판 — y=-0.16에 배치해 상단 베벨이 -0.08에서 끝나므로 벨벳 바닥(y=+0.02)을 절대 가리지 않음!
   const baseShape = createRoundedRectShape(OUTER_W, OUTER_D, OUTER_R);
   const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
     depth: 0.36,
@@ -542,158 +619,174 @@ function createScene(options) {
     bevelSegments: 3
   });
   baseGeo.rotateX(Math.PI / 2);
-  const baseMesh = new THREE.Mesh(baseGeo, navyLeatherMat);
-  baseMesh.position.set(0, 0.0, 0.0);
+  const baseMesh = new THREE.Mesh(baseGeo, trayBodyMat);
+  baseMesh.position.set(0, -0.16, 0);
   baseMesh.receiveShadow = true;
   baseMesh.castShadow = true;
   trayGroup.add(baseMesh);
 
-  // (b) 깊은 내벽 프레임 (중앙 벨벳 구멍 + 상단 HOLD 5칸 구멍을 한 몸체에서 조각!)
-  // ExtrudeGeometry는 XY 평면 → rotateX(PI/2) 시 (x, y, z) -> (x, -z, y) 이므로 Y가 곧 world +Z!
+  // (b) 깊은 내벽 프레임 (중앙 벨벳 구멍 + 상단 5칸 HOLD 구멍 일체형 조각)
   const wallShape = createRoundedRectShape(OUTER_W, OUTER_D, OUTER_R);
-  // 중앙 벨벳 바닥 구멍 (Z: -1.75 ~ +3.45 -> Y center = +0.85, height = 5.2)
-  wallShape.holes.push(createRoundedHolePath(0, BED_Z_CENTER, BED_W, BED_D, 0.45));
-  // 상단 5개 HOLD 홈 구멍 (Z = -2.85 -> Y = -2.85)
+  wallShape.holes.push(createRoundedHolePath(0, BED_Z_CENTER, BED_W, BED_D, 0.46));
   HOLD_X_LIST.forEach(hx => {
-    wallShape.holes.push(createRoundedHolePath(hx, HOLD_Z, 1.24, 1.24, 0.24));
+    wallShape.holes.push(createRoundedHolePath(hx, HOLD_Z, 1.26, 1.26, 0.24));
   });
 
   const wallGeo = new THREE.ExtrudeGeometry(wallShape, {
     depth: WALL_VISUAL_H,
     bevelEnabled: true,
-    bevelThickness: 0.14,
-    bevelSize: 0.12,
+    bevelThickness: 0.12,
+    bevelSize: 0.10,
     bevelSegments: 4
   });
   wallGeo.rotateX(Math.PI / 2);
-  const wallMesh = new THREE.Mesh(wallGeo, navyLeatherMat);
+  const wallMesh = new THREE.Mesh(wallGeo, trayBodyMat);
   wallMesh.position.set(0, WALL_VISUAL_H, 0);
   wallMesh.castShadow = true;
   wallMesh.receiveShadow = true;
   trayGroup.add(wallMesh);
 
-  // (c) 와인 레드 벨벳 바닥 (나침반 문양 포함!)
-  const feltGeo = new THREE.PlaneGeometry(BED_W + 0.16, BED_D + 0.16);
+  // (c) 선명한 테마 벨벳 바닥 (y = +0.02, 베이스보다 확실히 위!)
+  const feltGeo = new THREE.PlaneGeometry(BED_W + 0.18, BED_D + 0.18);
   const feltMesh = new THREE.Mesh(feltGeo, velvetMat);
   feltMesh.rotation.x = -Math.PI / 2;
-  feltMesh.position.set(0, 0.01, BED_Z_CENTER);
+  feltMesh.position.set(0, 0.02, BED_Z_CENTER);
   feltMesh.receiveShadow = true;
   trayGroup.add(feltMesh);
 
-  // (d) 샴페인 골드 외곽 테두리 링 (시안의 세련된 메탈릭 골드 프레임!)
-  const goldFrameShape = createRoundedRectShape(OUTER_W + 0.24, OUTER_D + 0.24, OUTER_R + 0.1);
-  goldFrameShape.holes.push(createRoundedHolePath(0, 0, OUTER_W - 0.18, OUTER_D - 0.18, OUTER_R - 0.08));
-  const goldFrameGeo = new THREE.ExtrudeGeometry(goldFrameShape, {
-    depth: 0.16,
+  // (d) 골드 없는 매트 슬레이트-스틸 외곽 림 (깔끔한 네이비 톤온톤 마감)
+  const rimFrameShape = createRoundedRectShape(OUTER_W + 0.18, OUTER_D + 0.18, OUTER_R + 0.08);
+  rimFrameShape.holes.push(createRoundedHolePath(0, 0, OUTER_W - 0.14, OUTER_D - 0.14, OUTER_R - 0.06));
+  const rimFrameGeo = new THREE.ExtrudeGeometry(rimFrameShape, {
+    depth: 0.10,
     bevelEnabled: true,
-    bevelThickness: 0.05,
-    bevelSize: 0.04,
-    bevelSegments: 3
+    bevelThickness: 0.04,
+    bevelSize: 0.03,
+    bevelSegments: 2
   });
-  goldFrameGeo.rotateX(Math.PI / 2);
-  const goldFrameMesh = new THREE.Mesh(goldFrameGeo, goldMat);
-  goldFrameMesh.position.set(0, WALL_VISUAL_H + 0.13, 0);
-  goldFrameMesh.castShadow = true;
-  trayGroup.add(goldFrameMesh);
+  rimFrameGeo.rotateX(Math.PI / 2);
+  const rimFrameMesh = new THREE.Mesh(rimFrameGeo, trayRimMat);
+  rimFrameMesh.position.set(0, WALL_VISUAL_H + 0.11, 0);
+  rimFrameMesh.castShadow = true;
+  trayGroup.add(rimFrameMesh);
 
-  // (e) 상단 5개 일체형 3D HOLD 홈 바닥 + 골드 림 + 족보 강조 글로우 링
-  const holdCradleRims = [];
+  // (e) 상단 5개 일체형 3D HOLD 홈 바닥 + 테마 스틸 림 + 족보 강조 글로우
   const holdCradleGlowMats = [];
   HOLD_X_LIST.forEach((hx, idx) => {
-    // 홈 내부 바닥 (높이 HOLD_Y - DIE_HALF 만큼 받쳐 주사위가 예쁘게 절반 쏙 들어가 안착!)
     const pad = new THREE.Mesh(
-      new THREE.BoxGeometry(1.26, HOLD_Y, 1.26),
-      navyInnerCradleMat
+      new THREE.BoxGeometry(1.28, HOLD_Y, 1.28),
+      cradlePadMat
     );
     pad.position.set(hx, HOLD_Y / 2, HOLD_Z);
     pad.receiveShadow = true;
     trayGroup.add(pad);
 
-    // 홈 상단 얇은 골드 테두리
-    const rimShape = createRoundedRectShape(1.38, 1.38, 0.28);
-    rimShape.holes.push(createRoundedHolePath(0, 0, 1.20, 1.20, 0.22));
-    const rimGeo = new THREE.ExtrudeGeometry(rimShape, { depth: 0.08, bevelEnabled: false });
+    const rimShape = createRoundedRectShape(1.40, 1.40, 0.28);
+    rimShape.holes.push(createRoundedHolePath(0, 0, 1.22, 1.22, 0.22));
+    const rimGeo = new THREE.ExtrudeGeometry(rimShape, { depth: 0.06, bevelEnabled: false });
     rimGeo.rotateX(Math.PI / 2);
     const glowMat = new THREE.MeshStandardMaterial({
-      color: 0xe3be6b,
+      color: currentTheme.holdRimColor,
       emissive: 0x000000,
       emissiveIntensity: 0.0,
-      roughness: 0.26,
-      metalness: 0.82
+      roughness: 0.38,
+      metalness: 0.40
     });
     const rimMesh = new THREE.Mesh(rimGeo, glowMat);
-    rimMesh.position.set(hx, WALL_VISUAL_H + 0.15, HOLD_Z);
+    rimMesh.position.set(hx, WALL_VISUAL_H + 0.13, HOLD_Z);
     rimMesh.userData.holdSlotIndex = idx;
     trayGroup.add(rimMesh);
 
-    holdCradleRims.push(rimMesh);
     holdCradleGlowMats.push(glowMat);
   });
 
   // -------------------------------------------------------------------------
-  // 5) 스티치 네이비 가죽 주사위 컵 (골드 림 + 내부 벨벳 안감 + 클릭 판정용 콜라이더)
+  // 5) 주사위 컵 (골드 제거 · 테마 연동 매트 네이비 외관 + 테마 벨벳 안감 + 클릭 히트박스)
   // -------------------------------------------------------------------------
   const cupGroup = new THREE.Group();
-  const CUP_TOP_R = 1.22;
-  const CUP_BOT_R = 0.96;
-  const CUP_H = 2.38;
+
+  const cupOuterMat = new THREE.MeshStandardMaterial({
+    map: initTex.cupOuter,
+    roughness: 0.52,
+    metalness: 0.12,
+    side: THREE.DoubleSide
+  });
+  const cupInnerMat = new THREE.MeshStandardMaterial({
+    color: currentTheme.cupInnerColor,
+    roughness: 0.92,
+    side: THREE.BackSide
+  });
+  const cupBotMat = new THREE.MeshStandardMaterial({
+    color: currentTheme.cupBotColor,
+    roughness: 0.62
+  });
+  const cupInnerFloorMat = new THREE.MeshStandardMaterial({
+    color: currentTheme.cupInnerFloorColor,
+    roughness: 0.92
+  });
+  const cupRimMat = new THREE.MeshStandardMaterial({
+    color: currentTheme.cupRimColor,
+    roughness: 0.34,
+    metalness: 0.48
+  });
 
   const cupOuter = new THREE.Mesh(
-    new THREE.CylinderGeometry(CUP_TOP_R, CUP_BOT_R, CUP_H, 40, 1, true),
-    new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.50, metalness: 0.10, side: THREE.DoubleSide })
+    new THREE.CylinderGeometry(CUP_TOP_R, CUP_BOT_R, CUP_H, 44, 1, true),
+    cupOuterMat
   );
   cupOuter.castShadow = true;
   cupOuter.userData.isCup = true;
   cupGroup.add(cupOuter);
 
   const cupInner = new THREE.Mesh(
-    new THREE.CylinderGeometry(CUP_TOP_R - 0.07, CUP_BOT_R - 0.06, CUP_H - 0.04, 36, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0x5c0c1b, roughness: 0.92, side: THREE.BackSide })
+    new THREE.CylinderGeometry(CUP_TOP_R - 0.08, CUP_BOT_R - 0.06, CUP_H - 0.04, 40, 1, true),
+    cupInnerMat
   );
   cupInner.userData.isCup = true;
   cupGroup.add(cupInner);
 
   const cupBottom = new THREE.Mesh(
-    new THREE.CylinderGeometry(CUP_BOT_R, CUP_BOT_R, 0.14, 32),
-    new THREE.MeshStandardMaterial({ color: 0x142542, roughness: 0.6 })
+    new THREE.CylinderGeometry(CUP_BOT_R, CUP_BOT_R, 0.14, 36),
+    cupBotMat
   );
   cupBottom.position.y = -CUP_H / 2 + 0.04;
   cupBottom.castShadow = true;
   cupBottom.userData.isCup = true;
   cupGroup.add(cupBottom);
 
-  // 내부 바닥 레드 벨벳 패드 (컵 안쪽이 시안처럼 고급스럽게 보임)
   const cupInnerFloor = new THREE.Mesh(
-    new THREE.CircleGeometry(CUP_BOT_R - 0.07, 32),
-    new THREE.MeshStandardMaterial({ color: 0x691020, roughness: 0.92 })
+    new THREE.CircleGeometry(CUP_BOT_R - 0.07, 36),
+    cupInnerFloorMat
   );
   cupInnerFloor.rotation.x = -Math.PI / 2;
   cupInnerFloor.position.y = -CUP_H / 2 + 0.13;
+  cupInnerFloor.userData.isCup = true;
   cupGroup.add(cupInnerFloor);
 
-  // 두꺼운 브러시드 골드 상단 림 + 하단 밴드
-  const cupRim = new THREE.Mesh(new THREE.TorusGeometry(CUP_TOP_R - 0.02, 0.088, 18, 44), goldMat);
+  const cupRim = new THREE.Mesh(new THREE.TorusGeometry(CUP_TOP_R - 0.02, 0.085, 18, 48), cupRimMat);
   cupRim.rotation.x = Math.PI / 2;
   cupRim.position.y = CUP_H / 2;
   cupRim.castShadow = true;
   cupRim.userData.isCup = true;
   cupGroup.add(cupRim);
 
-  const cupBotRim = new THREE.Mesh(new THREE.TorusGeometry(CUP_BOT_R, 0.048, 12, 36), goldMat);
-  cupBotRim.rotation.x = Math.PI / 2;
-  cupBotRim.position.y = -CUP_H / 2 + 0.08;
-  cupGroup.add(cupBotRim);
+  // 항공뷰에서도 컵 클릭/터치 판정이 100% 넉넉하게 먹도록 투명 상단 콜라이더 포함
+  const cupHitCollider = new THREE.Mesh(
+    new THREE.CylinderGeometry(CUP_TOP_R + 0.38, CUP_BOT_R + 0.32, CUP_H + 0.5, 24),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  cupHitCollider.userData.isCup = true;
+  cupGroup.add(cupHitCollider);
 
-  // 컵 속 주사위들을 담는 로컬 컨테이너 (컵과 함께 움직이고 흔들림!)
   const cupDiceHolder = new THREE.Group();
   cupGroup.add(cupDiceHolder);
 
-  cupGroup.position.copy(cupRestPos);
-  cupGroup.rotation.copy(cupRestRot);
+  cupGroup.position.copy(cupHoverPos);
+  cupGroup.rotation.copy(cupHoverRot);
   scene.add(cupGroup);
 
   // -------------------------------------------------------------------------
-  // 6) 5개 둥근 광택 아이보리 주사위 + 골드 하이라이트 링
+  // 6) 5개 둥근 광택 아이보리 주사위 + 테마 포인트 하이라이트 링
   // -------------------------------------------------------------------------
   const dieGeo = createRoundedDiceGeometry(DIE_SIZE, DIE_SIZE * 0.19, 10);
   const dieFaceMats = FACE_VALUES.map(num => {
@@ -711,7 +804,7 @@ function createScene(options) {
 
   const diceMeshes = [];
   const highlightRings = [];
-  const ringGeo = new THREE.RingGeometry(0.62, 0.78, 36);
+  const ringGeo = new THREE.RingGeometry(0.68, 0.85, 36);
 
   for (let i = 0; i < 5; i++) {
     const mesh = new THREE.Mesh(dieGeo, dieFaceMats);
@@ -722,17 +815,44 @@ function createScene(options) {
     diceMeshes.push(mesh);
 
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xffdc5e,
+      color: currentTheme.highlightHex,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.94
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = 0.04;
+    ring.position.y = 1.15;
     ring.visible = false;
     scene.add(ring);
     highlightRings.push(ring);
+  }
+
+  // 테마 실시간 교체 함수 (0ms 무끊김 적용!)
+  function setTheme(themeId) {
+    const next = BOARD_THEMES[themeId];
+    if (!next) return;
+    currentTheme = next;
+    const tex = getThemeTextures(next);
+
+    velvetMat.map = tex.velvet;
+    velvetMat.needsUpdate = true;
+
+    trayBodyMat.color.setHex(next.trayColor);
+    trayRimMat.color.setHex(next.trayRimColor);
+    cradlePadMat.color.setHex(next.cradleColor);
+    holdCradleGlowMats.forEach(mat => mat.color.setHex(next.holdRimColor));
+
+    cupOuterMat.map = tex.cupOuter;
+    cupOuterMat.needsUpdate = true;
+    cupInnerMat.color.setHex(next.cupInnerColor);
+    cupInnerFloorMat.color.setHex(next.cupInnerFloorColor);
+    cupBotMat.color.setHex(next.cupBotColor);
+    cupRimMat.color.setHex(next.cupRimColor);
+
+    rimLight.color.setHex(next.rimLightHex);
+    highlightRings.forEach(r => r.material.color.setHex(next.highlightHex));
+    syncHighlightVisuals();
   }
 
   // -------------------------------------------------------------------------
@@ -760,9 +880,9 @@ function createScene(options) {
     restitution: 0.42
   }));
 
-  // 바닥 & 천장 (높이 4.4 제한으로 절대 튀어 넘지 못함!)
   const floorBody = new CANNON.Body({ mass: 0, material: feltPhysMat });
   floorBody.addShape(new CANNON.Plane());
+  floorBody.position.set(0, 0.02, 0);
   floorBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
   floorBody.userData = { surface: 'felt' };
   world.addBody(floorBody);
@@ -774,7 +894,6 @@ function createScene(options) {
   ceilBody.userData = { surface: 'wall' };
   world.addBody(ceilBody);
 
-  // 초후막(두께 4.0) 4면 물리 내벽 (고속 터널링 원천 차단!)
   const W_THICK = 2.0;
   const W_HALF_H = 6.0;
   const wallSpecs = [
@@ -823,7 +942,6 @@ function createScene(options) {
     diceBodies.push(body);
   }
 
-  // 매 물리 서브스텝 후 트레이 내부 강제 경계 보정 (이탈 0.00% 수학적 보장!)
   const SAFE_X_MIN = BED_X_MIN + DIE_HALF + 0.06;
   const SAFE_X_MAX = BED_X_MAX - DIE_HALF - 0.06;
   const SAFE_Z_MIN = BED_Z_MIN + DIE_HALF + 0.06;
@@ -845,8 +963,8 @@ function createScene(options) {
       b.position.z = SAFE_Z_MAX;
       if (b.velocity.z > 0) { b.velocity.z *= -0.5; hitWall = true; }
     }
-    if (b.position.y < DIE_HALF) {
-      b.position.y = DIE_HALF;
+    if (b.position.y < DIE_HALF + 0.02) {
+      b.position.y = DIE_HALF + 0.02;
       if (b.velocity.y < 0) b.velocity.y *= -0.3;
     } else if (b.position.y > 4.2) {
       b.position.y = 4.2;
@@ -858,14 +976,14 @@ function createScene(options) {
   }
 
   // -------------------------------------------------------------------------
-  // 8) 컵 속 주사위 배치 & 실시간 굴림(텀블링) 시뮬레이션
+  // 8) 컵 속 주사위 배치 & 실시간 텀블링 시뮬레이션 (항공뷰에서 또렷하게!)
   // -------------------------------------------------------------------------
   const IN_CUP_SLOTS = [
-    [-0.42, -0.35, -0.36],
-    [ 0.42, -0.35, -0.32],
-    [ 0.00, -0.35,  0.42],
-    [-0.36,  0.42,  0.12],
-    [ 0.36,  0.42, -0.08]
+    [-0.50,  0.02, -0.44],
+    [ 0.50,  0.02, -0.38],
+    [-0.44,  0.06,  0.46],
+    [ 0.44,  0.06,  0.44],
+    [ 0.00,  0.52,  0.02]
   ];
 
   function getUnheldIndices() {
@@ -900,7 +1018,7 @@ function createScene(options) {
     if (m.parent !== cupDiceHolder) {
       cupDiceHolder.add(m);
     }
-    m.scale.setScalar(0.84); // 컵 안에 자연스럽게 5개까지 옹기종기 담기는 비율
+    m.scale.setScalar(0.84);
     m.position.set(sim.lx, sim.ly, sim.lz);
     m.rotation.set(sim.rx, sim.ry, sim.rz);
     m.visible = true;
@@ -908,13 +1026,12 @@ function createScene(options) {
   }
 
   function impulseInCupDice(dx, dy, strength) {
-    cupShakeImpulse = Math.min(1.6, cupShakeImpulse + strength * 0.45);
     const unheld = getUnheldIndices();
     unheld.forEach((idx) => {
       const s = inCupSim[idx];
       s.vx += (dx * 0.14 + (Math.random() - 0.5) * 0.18) * strength;
       s.vz += (dy * 0.14 + (Math.random() - 0.5) * 0.18) * strength;
-      s.vy += (0.08 + Math.random() * 0.16) * strength;
+      s.vy += (0.08 + Math.random() * 0.15) * strength;
       s.vrx += (Math.random() - 0.5) * 0.45 * strength;
       s.vry += (Math.random() - 0.5) * 0.45 * strength;
       s.vrz += (Math.random() - 0.5) * 0.45 * strength;
@@ -923,14 +1040,12 @@ function createScene(options) {
 
   function stepInCupDice(dt) {
     const unheld = getUnheldIndices();
-    cupShakeImpulse = Math.max(0, cupShakeImpulse - dt * 2.8);
     unheld.forEach((idx, order) => {
       const m = diceMeshes[idx];
       if (m.parent !== cupDiceHolder) return;
       const s = inCupSim[idx];
       const home = IN_CUP_SLOTS[order % IN_CUP_SLOTS.length];
 
-      // 홈 위치로 살짝 복원 + 중력 + 흔들림 관성
       s.vx += (home[0] - s.lx) * 14 * dt;
       s.vz += (home[2] - s.lz) * 14 * dt;
       s.vy += (home[1] - s.ly) * 18 * dt;
@@ -938,17 +1053,15 @@ function createScene(options) {
       s.vx *= 0.86; s.vy *= 0.84; s.vz *= 0.86;
       s.lx += s.vx; s.ly += s.vy; s.lz += s.vz;
 
-      // 컵 내벽 원형 반지름 제한
       const r = Math.hypot(s.lx, s.lz);
-      const maxR = 0.56;
+      const maxR = 0.68;
       if (r > maxR) {
         s.lx = (s.lx / r) * maxR;
         s.lz = (s.lz / r) * maxR;
         s.vx *= -0.5; s.vz *= -0.5;
       }
-      s.ly = THREE.MathUtils.clamp(s.ly, -0.58, 0.72);
+      s.ly = THREE.MathUtils.clamp(s.ly, -0.35, 0.72);
 
-      // 텀블링 회전
       s.rx += s.vrx; s.ry += s.vry; s.rz += s.vrz;
       s.vrx *= 0.90; s.vry *= 0.90; s.vrz *= 0.90;
 
@@ -958,7 +1071,7 @@ function createScene(options) {
   }
 
   // -------------------------------------------------------------------------
-  // 9) 위치 계산 (트레이 중앙 오름차순 + 상단 3D HOLD 5칸)
+  // 9) 위치 계산 (선택 상태: 중앙 공중 큼직한 가로 일렬 + 상단 5칸 HOLD 홈)
   // -------------------------------------------------------------------------
   const upVec = new THREE.Vector3(0, 1, 0);
   const tmpNormal = new THREE.Vector3();
@@ -979,13 +1092,17 @@ function createScene(options) {
     return bestVal;
   }
 
-  function computeTrayAlignedPositions(unheldList) {
+  // 3번 사진처럼 리롤할 주사위들이 트레이 중앙에 큼직하게 가로 일렬 부유 정렬!
+  const SELECT_ROW_SCALE = 1.16;
+  const SELECT_ROW_Y = 1.48;
+
+  function computeSelectRowPositions(unheldList) {
     const n = unheldList.length;
-    const spacing = n >= 5 ? 1.38 : 1.50;
+    const spacing = n >= 5 ? 1.54 : 1.66;
     const startX = -((n - 1) * spacing) / 2;
     const map = {};
     unheldList.forEach((entry, order) => {
-      map[entry.idx] = new THREE.Vector3(startX + order * spacing, DIE_HALF + 0.01, BED_Z_CENTER + 0.15);
+      map[entry.idx] = new THREE.Vector3(startX + order * spacing, SELECT_ROW_Y, BED_Z_CENTER + 0.05);
     });
     return map;
   }
@@ -1000,18 +1117,23 @@ function createScene(options) {
     heldList.forEach((entry, slotIdx) => {
       map[entry.idx] = {
         slotIdx,
-        pos: new THREE.Vector3(HOLD_X_LIST[slotIdx], HOLD_Y + DIE_HALF - 0.04, HOLD_Z)
+        pos: new THREE.Vector3(HOLD_X_LIST[slotIdx], HOLD_Y + DIE_HALF - 0.03, HOLD_Z)
       };
     });
     return map;
   }
 
-  function notifyCupLoadedState() {
-    // 1~2회 굴림 후 컵에 주사위가 담겨 있을 때만 [↩️ 꺼내서 HOLD 수정] 버튼 활성화!
-    const showUnloadBtn = canThrow && rollsUsedState >= 1 && rollsUsedState < 3 && cupLoaded && simMode === 'idle';
-    if (showUnloadBtn !== lastNotifiedCupLoaded) {
-      lastNotifiedCupLoaded = showUnloadBtn;
-      callbacks.onCupLoadedChange(showUnloadBtn);
+  function notifyCupModeState() {
+    const hasUnheld = getUnheldIndices().length > 0;
+    const isMyRollPhase = canThrow && rollsUsedState < 3 && hasUnheld;
+    const canEnterShake = isMyRollPhase && rollsUsedState >= 1 && !cupShakeReady && simMode === 'idle';
+    const showUnloadBtn = isMyRollPhase && rollsUsedState >= 1 && cupShakeReady && simMode === 'idle';
+    const shakeReady = isMyRollPhase && cupShakeReady && (simMode === 'idle' || simMode === 'gathering');
+
+    const sig = `${shakeReady}|${canEnterShake}|${showUnloadBtn}|${simMode}`;
+    if (sig !== lastNotifiedModeSig) {
+      lastNotifiedModeSig = sig;
+      callbacks.onCupModeChange({ shakeReady, canEnterShake, showUnloadBtn, simMode });
     }
   }
 
@@ -1019,36 +1141,46 @@ function createScene(options) {
     const sorted = unheldIndices
       .map(idx => ({ idx, val: faces[idx] }))
       .sort((a, b) => a.val - b.val || a.idx - b.idx);
-    const posMap = computeTrayAlignedPositions(sorted);
+    const posMap = computeSelectRowPositions(sorted);
 
     alignTargets = sorted.map(item => {
       attachDieToWorld(item.idx);
       const m = diceMeshes[item.idx];
-      m.scale.setScalar(1.0);
       return {
         idx: item.idx,
         startPos: m.position.clone(),
         endPos: posMap[item.idx],
         startQuat: m.quaternion.clone(),
-        endQuat: FACE_UP_QUAT[item.val].clone()
+        endQuat: FACE_UP_QUAT[item.val].clone(),
+        startScale: m.scale.x,
+        endScale: SELECT_ROW_SCALE
       };
     });
     alignStartTime = performance.now();
     cupLoaded = false;
+    cupShakeReady = false;
+    cupTargetPos.copy(cupParkPos);
+    cupTargetRot.copy(cupParkRot);
     simMode = 'aligning';
-    notifyCupLoadedState();
+    notifyCupModeState();
   }
 
   // -------------------------------------------------------------------------
-  // 10) 톡·톡·톡 포물선 컵 주워담기 & 컵에서 다시 꺼내기
+  // 10) A안 전환: 컵 주워담기 → 트레이 위 공중 부양 / [↩️ HOLD 다시 고르기]
   // -------------------------------------------------------------------------
   function startGatherIntoCup(onComplete) {
+    cupShakeReady = true;
+    cupTargetPos.copy(cupHoverPos);
+    cupTargetRot.copy(cupHoverRot);
+
     if (cupLoaded) {
+      notifyCupModeState();
       if (onComplete) onComplete();
       return;
     }
     const unheld = getUnheldIndices();
     if (unheld.length === 0) {
+      notifyCupModeState();
       if (onComplete) onComplete();
       return;
     }
@@ -1062,10 +1194,11 @@ function createScene(options) {
       return {
         idx,
         order,
-        delay: order * 78,
-        dur: 270,
+        delay: order * 72,
+        dur: 260,
         startPos: m.position.clone(),
         startQuat: m.quaternion.clone(),
+        startScale: m.scale.x,
         soundPlayed: false,
         done: false
       };
@@ -1077,32 +1210,43 @@ function createScene(options) {
       onComplete: onComplete || null
     };
     simMode = 'gathering';
+    notifyCupModeState();
+  }
+
+  function enterCupShakeMode() {
+    if (!canThrow || rollsUsedState < 1 || rollsUsedState >= 3) return false;
+    if (simMode !== 'idle') return false;
+    if (getUnheldIndices().length === 0) return false;
+    audio && audio.unlock && audio.unlock();
+    startGatherIntoCup(() => {
+      notifyCupModeState();
+    });
+    return true;
   }
 
   function unloadCupToTray() {
-    if (!cupLoaded || rollsUsedState < 1 || rollsUsedState >= 3 || simMode !== 'idle') return false;
+    if (!cupShakeReady || rollsUsedState < 1 || rollsUsedState >= 3 || simMode !== 'idle') return false;
     const unheld = getUnheldIndices();
     if (unheld.length === 0) return false;
 
     const sorted = unheld
       .map(idx => ({ idx, val: currentFaces[idx] }))
       .sort((a, b) => a.val - b.val || a.idx - b.idx);
-    const posMap = computeTrayAlignedPositions(sorted);
+    const posMap = computeSelectRowPositions(sorted);
 
-    // 컵 입구에서 트레이 중앙으로 부드럽게 꺼내 정렬!
-    const mouthWorld = new THREE.Vector3(0, CUP_H * 0.45, 0);
+    const mouthWorld = new THREE.Vector3(0, CUP_H * 0.35, 0);
     cupGroup.localToWorld(mouthWorld);
 
     const items = sorted.map((entry, order) => {
       attachDieToWorld(entry.idx);
       const m = diceMeshes[entry.idx];
       m.position.copy(mouthWorld);
-      m.scale.setScalar(0.88);
+      m.scale.setScalar(0.86);
       m.visible = true;
       return {
         idx: entry.idx,
-        delay: order * 45,
-        dur: 260,
+        delay: order * 42,
+        dur: 250,
         startPos: mouthWorld.clone(),
         endPos: posMap[entry.idx],
         startQuat: m.quaternion.clone(),
@@ -1112,32 +1256,33 @@ function createScene(options) {
 
     audio && audio.sfxCupUnload && audio.sfxCupUnload();
     cupLoaded = false;
+    cupShakeReady = false;
+    cupTargetPos.copy(cupParkPos);
+    cupTargetRot.copy(cupParkRot);
     unloadAnim = { startTime: performance.now(), items };
     simMode = 'unloading';
-    notifyCupLoadedState();
+    notifyCupModeState();
     return true;
   }
 
   // -------------------------------------------------------------------------
-  // 11) 공정 3D 물리 투척 (컵 입구에서 직접 쏟아져 깊은 트레이 안으로!)
+  // 11) 공정 3D 물리 투척 (공중 컵에서 깊은 벨벳 트레이로 시원하게 투척!)
   // -------------------------------------------------------------------------
   function launchThrow(dirX, dirZ, power) {
     if (simMode !== 'idle' && simMode !== 'gathering') return false;
     const unheld = getUnheldIndices();
     if (unheld.length === 0) return false;
 
-    // 혹시 아직 gather 중이었다면 즉시 정리
     gatherAnim = null;
     flyAnims.clear();
 
     const p = Math.max(0.45, Math.min(1.0, power || 0.72));
     let vx = Number.isFinite(dirX) ? dirX : -0.8;
-    let vz = Number.isFinite(dirZ) ? dirZ : -0.35;
+    let vz = Number.isFinite(dirZ) ? dirZ : -0.25;
     const mag = Math.hypot(vx, vz) || 1;
     vx /= mag;
     vz /= mag;
 
-    // 패턴 조작 방지 미세 랜덤 각도 지터
     const jitterAngle = (Math.random() - 0.5) * 0.34;
     const cosA = Math.cos(jitterAngle);
     const sinA = Math.sin(jitterAngle);
@@ -1147,12 +1292,12 @@ function createScene(options) {
     cupTipAnim = 1.0;
     cupTipDir.set(rx, rz);
     cupLoaded = false;
+    cupShakeReady = false;
     audio && audio.sfxCupThrow && audio.sfxCupThrow(p);
-    notifyCupLoadedState();
+    notifyCupModeState();
 
-    // 트레이 안쪽 안전한 투척 시작 영역 (컵 쪽 벽 근처에서 중앙을 향해 발사!)
-    const launchBaseX = THREE.MathUtils.clamp(cupRestPos.x * 0.48, SAFE_X_MIN + 0.9, SAFE_X_MAX - 0.9);
-    const launchBaseZ = THREE.MathUtils.clamp(cupRestPos.z * 0.48 + BED_Z_CENTER * 0.4, SAFE_Z_MIN + 0.8, SAFE_Z_MAX - 0.8);
+    const launchBaseX = THREE.MathUtils.clamp(cupGroup.position.x, SAFE_X_MIN + 0.9, SAFE_X_MAX - 0.9);
+    const launchBaseZ = THREE.MathUtils.clamp(cupGroup.position.z, SAFE_Z_MIN + 0.8, SAFE_Z_MAX - 0.8);
 
     activeUnheldIndices = unheld;
     recordedFrames = [];
@@ -1161,7 +1306,6 @@ function createScene(options) {
     settleAccum = 0;
     simMode = 'rolling';
 
-    // HOLD된 주사위는 상단 3D HOLD 홈에 그대로 예쁘게 남아 있고 물리만 잠재움
     for (let i = 0; i < 5; i++) {
       if (heldFlags[i]) {
         diceBodies[i].sleep();
@@ -1178,11 +1322,11 @@ function createScene(options) {
       mesh.scale.setScalar(1.0);
       body.wakeUp();
 
-      const spreadX = (k - (unheld.length - 1) / 2) * 0.48 + (Math.random() - 0.5) * 0.22;
-      const spreadZ = (Math.random() - 0.5) * 0.48;
+      const spreadX = (k - (unheld.length - 1) / 2) * 0.45 + (Math.random() - 0.5) * 0.24;
+      const spreadZ = (Math.random() - 0.5) * 0.50;
       const sx = THREE.MathUtils.clamp(launchBaseX + spreadX, SAFE_X_MIN + 0.3, SAFE_X_MAX - 0.3);
       const sz = THREE.MathUtils.clamp(launchBaseZ + spreadZ, SAFE_Z_MIN + 0.3, SAFE_Z_MAX - 0.3);
-      const sy = 2.05 + k * 0.28 + Math.random() * 0.18;
+      const sy = 2.35 + k * 0.24 + Math.random() * 0.16;
 
       body.position.set(sx, sy, sz);
 
@@ -1193,16 +1337,15 @@ function createScene(options) {
       ));
       body.quaternion.set(q.x, q.y, q.z, q.w);
 
-      // 트레이 중앙(0, BED_Z_CENTER)을 향하는 힘 + 미세 랜덤 지터
-      const toCenterX = (-sx * 0.55) + rx * 2.1;
-      const toCenterZ = (BED_Z_CENTER - sz) * 0.55 + rz * 2.1;
+      const toCenterX = (-sx * 0.45) + rx * 2.5;
+      const toCenterZ = (BED_Z_CENTER - sz) * 0.45 + rz * 2.5;
       const normC = Math.hypot(toCenterX, toCenterZ) || 1;
-      const speedScale = (3.6 + p * 3.4) * (0.88 + Math.random() * 0.24);
+      const speedScale = (3.6 + p * 3.5) * (0.88 + Math.random() * 0.24);
 
       body.velocity.set(
-        (toCenterX / normC) * speedScale + (Math.random() - 0.5) * 1.9,
-        1.15 + Math.random() * 1.35,
-        (toCenterZ / normC) * speedScale + (Math.random() - 0.5) * 1.9
+        (toCenterX / normC) * speedScale + (Math.random() - 0.5) * 2.0,
+        0.95 + Math.random() * 1.25,
+        (toCenterZ / normC) * speedScale + (Math.random() - 0.5) * 2.0
       );
 
       const sign = () => (Math.random() < 0.5 ? -1 : 1);
@@ -1222,9 +1365,6 @@ function createScene(options) {
     return true;
   }
 
-  // -------------------------------------------------------------------------
-  // 원격 플레이어 / 관전자 궤적 재생
-  // -------------------------------------------------------------------------
   function playRemoteRoll(payload) {
     if (!payload || !Array.isArray(payload.faces)) return;
     const unheld = Array.isArray(payload.unheldIndices)
@@ -1239,8 +1379,9 @@ function createScene(options) {
     });
 
     cupTipAnim = 1.0;
-    cupTipDir.set(-0.7, -0.35);
+    cupTipDir.set(-0.7, -0.25);
     cupLoaded = false;
+    cupShakeReady = false;
     audio && audio.sfxCupThrow && audio.sfxCupThrow(0.75);
 
     const frames = Array.isArray(payload.frames) ? payload.frames : [];
@@ -1262,7 +1403,7 @@ function createScene(options) {
   }
 
   // -------------------------------------------------------------------------
-  // 12) 터치/마우스 인터랙션 (주사위 HOLD 클릭 · 컵 주워담기 · 흔들기 · 투척)
+  // 12) A안 완전 분리 인터랙션 (Keep 클릭 vs 컵 흔들기 절대 안 섞임!)
   // -------------------------------------------------------------------------
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
@@ -1276,11 +1417,16 @@ function createScene(options) {
 
   function hitTestSceneDice(clientX, clientY) {
     setRay(clientX, clientY);
-    // 컵 안에 들어가 있는 주사위는 HOLD 클릭 대상에서 제외!
     const targets = diceMeshes.filter(m => m.visible && m.parent === scene);
     const hits = raycaster.intersectObjects(targets, false);
     if (hits.length > 0) return hits[0].object.userData.dieIndex;
     return -1;
+  }
+
+  function hitTestCup(clientX, clientY) {
+    setRay(clientX, clientY);
+    const hits = raycaster.intersectObjects(cupGroup.children, true);
+    return hits.length > 0;
   }
 
   function emitCupPoseThrottled(dx, dy, shaking) {
@@ -1299,18 +1445,29 @@ function createScene(options) {
     audio && audio.unlock && audio.unlock();
     if (simMode !== 'idle' && simMode !== 'gathering') return;
 
-    // 1) 트레이 바닥이나 상단 3D HOLD 홈의 주사위를 직접 클릭하면 HOLD 토글!
-    // (단, 컵에 이미 주사위를 주워담아 둔 상태라면 HOLD 변경은 [꺼내서 HOLD 수정] 버튼으로 유도하거나, HOLD된 주사위는 그대로 둠)
-    if (canClickDice && !cupLoaded && simMode === 'idle') {
-      const hitIdx = hitTestSceneDice(e.clientX, e.clientY);
-      if (hitIdx >= 0) {
-        callbacks.onDieClick(hitIdx);
+    if (!cupShakeReady) {
+      if (canClickDice && simMode === 'idle') {
+        const hitIdx = hitTestSceneDice(e.clientX, e.clientY);
+        if (hitIdx >= 0) {
+          callbacks.onDieClick(hitIdx);
+          return;
+        }
+      }
+      if (!canThrow || rollsUsedState >= 3 || getUnheldIndices().length === 0) return;
+
+      if (!hitTestCup(e.clientX, e.clientY)) {
         return;
       }
+
+      dragFromParkedCup = true;
+      startGatherIntoCup(() => {
+        notifyCupModeState();
+      });
+    } else {
+      if (!canThrow) return;
+      dragFromParkedCup = false;
     }
 
-    // 2) 내 턴이고 굴릴 수 있으면 → 먼저 남은 주사위를 컵으로 톡·톡·톡 주워담고 드래그 시작!
-    if (!canThrow) return;
     dragging = true;
     dragPointerId = e.pointerId;
     dragStartX = dragLastX = e.clientX;
@@ -1321,14 +1478,6 @@ function createScene(options) {
     dragShakeAccum = 0;
 
     try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
-
-    if (!cupLoaded && rollsUsedState >= 1) {
-      // 바닥의 미고정 주사위들을 톡·톡·톡 포물선으로 컵에 주워담기!
-      startGatherIntoCup(() => {
-        notifyCupLoadedState();
-      });
-    }
-
     callbacks.onDragVisual({ active: true, power: 0, ready: false, dx: 0, dy: 0 });
   }
 
@@ -1350,20 +1499,19 @@ function createScene(options) {
     const totalDy = e.clientY - dragStartY;
     const totalDist = Math.hypot(totalDx, totalDy);
 
-    const normX = THREE.MathUtils.clamp(totalDx / 115, -1.6, 1.6);
-    const normY = THREE.MathUtils.clamp(totalDy / 115, -1.6, 1.6);
+    const normX = THREE.MathUtils.clamp(totalDx / 110, -2.0, 2.0);
+    const normY = THREE.MathUtils.clamp(totalDy / 110, -1.6, 1.6);
     cupTargetPos.set(
-      THREE.MathUtils.clamp(cupRestPos.x + normX * 1.55, -4.5, 6.8),
-      cupRestPos.y + 0.55 + Math.min(0.5, stepDist * 0.016),
-      THREE.MathUtils.clamp(cupRestPos.z + normY * 1.25, -2.0, 6.2)
+      THREE.MathUtils.clamp(cupHoverPos.x + normX * 2.15, -3.2, 4.2),
+      cupHoverPos.y + 0.35 + Math.min(0.45, stepDist * 0.015),
+      THREE.MathUtils.clamp(cupHoverPos.z + normY * 1.55, -1.4, 3.2)
     );
     cupTargetRot.set(
-      cupRestRot.x + normY * 0.44 + (stepY * 0.014),
-      cupRestRot.y - normX * 0.26,
-      cupRestRot.z - normX * 0.52 - (stepX * 0.016)
+      cupHoverRot.x + normY * 0.36 + (stepY * 0.012),
+      cupHoverRot.y - normX * 0.22,
+      cupHoverRot.z - normX * 0.42 - (stepX * 0.014)
     );
 
-    // 컵 속 실제 주사위들에 흔들림 물리 충격 전달 + 리얼 달그락 소리!
     dragShakeAccum += stepDist;
     if (dragShakeAccum > 16) {
       const intensity = Math.min(1, stepDist / 24);
@@ -1377,7 +1525,7 @@ function createScene(options) {
 
     const speed = Math.hypot(dragVelX, dragVelY);
     const ready = totalDist >= MIN_DRAG_DIST || speed >= MIN_THROW_SPEED;
-    const power = Math.min(1, Math.max(totalDist / 160, speed / 1.1));
+    const power = Math.min(1, Math.max(totalDist / 155, speed / 1.05));
     callbacks.onDragVisual({ active: true, power, ready, dx: totalDx, dy: totalDy });
   }
 
@@ -1391,31 +1539,38 @@ function createScene(options) {
     const totalDy = (e ? e.clientY : dragLastY) - dragStartY;
     const totalDist = Math.hypot(totalDx, totalDy);
     const speed = Math.hypot(dragVelX, dragVelY);
+    const wasClickToEnter = dragFromParkedCup && totalDist < 22 && speed < 0.22;
+    dragFromParkedCup = false;
 
     callbacks.onDragVisual({ active: false, power: 0, ready: false, dx: 0, dy: 0 });
     emitCupPoseThrottled(0, 0, false);
 
     if (cancelled || !canThrow) {
-      cupTargetPos.copy(cupRestPos);
-      cupTargetRot.copy(cupRestRot);
+      cupTargetPos.copy(getActiveCupAnchorPos());
+      cupTargetRot.copy(getActiveCupAnchorRot());
       return;
     }
 
-    // 일정 세기 미만이면 던지지 않고 컵에 담긴 대기 상태 유지 (+ [꺼내서 HOLD 수정] 활성화!)
+    if (wasClickToEnter) {
+      cupTargetPos.copy(cupHoverPos);
+      cupTargetRot.copy(cupHoverRot);
+      notifyCupModeState();
+      return;
+    }
+
     if (totalDist < MIN_DRAG_DIST && speed < MIN_THROW_SPEED) {
-      cupTargetPos.copy(cupRestPos);
-      cupTargetRot.copy(cupRestRot);
+      cupTargetPos.copy(cupHoverPos);
+      cupTargetRot.copy(cupHoverRot);
       audio && audio.sfxWeakThrow && audio.sfxWeakThrow();
-      notifyCupLoadedState();
+      notifyCupModeState();
       callbacks.onWeakThrow();
       return;
     }
 
-    // 일정 세기 이상 → 휙! 투척!
     const useVel = speed > 0.28;
     const dirX = useVel ? dragVelX : totalDx;
     const dirZ = useVel ? dragVelY : totalDy;
-    const power = Math.max(0.48, Math.min(1.0, Math.max(totalDist / 165, speed / 1.15)));
+    const power = Math.max(0.48, Math.min(1.0, Math.max(totalDist / 160, speed / 1.1)));
     launchThrow(dirX, dirZ, power);
   }
 
@@ -1424,8 +1579,28 @@ function createScene(options) {
   renderer.domElement.addEventListener('pointerup', (e) => finishDrag(e, false));
   renderer.domElement.addEventListener('pointercancel', (e) => finishDrag(e, true));
 
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (dragging) {
+      renderer.domElement.style.cursor = 'grabbing';
+      return;
+    }
+    if (simMode !== 'idle') {
+      renderer.domElement.style.cursor = 'default';
+      return;
+    }
+    if (cupShakeReady && canThrow) {
+      renderer.domElement.style.cursor = 'grab';
+    } else if (!cupShakeReady) {
+      const overDie = canClickDice && hitTestSceneDice(e.clientX, e.clientY) >= 0;
+      const overCup = canThrow && rollsUsedState < 3 && getUnheldIndices().length > 0 && hitTestCup(e.clientX, e.clientY);
+      renderer.domElement.style.cursor = (overDie || overCup) ? 'pointer' : 'default';
+    } else {
+      renderer.domElement.style.cursor = 'default';
+    }
+  });
+
   // -------------------------------------------------------------------------
-  // 모바일 자이로/가속도 센서
+  // 모바일 자이로/가속도 센서 (공중 흔들기 모드일 때만 작동 → Keep 고르다 오작동 0%!)
   // -------------------------------------------------------------------------
   async function setGyroEnabled(enable) {
     if (!enable) {
@@ -1451,7 +1626,7 @@ function createScene(options) {
 
     if (!gyroListener) {
       gyroListener = (ev) => {
-        if (!gyroEnabled || !canThrow || (simMode !== 'idle' && simMode !== 'gathering') || dragging) return;
+        if (!gyroEnabled || !canThrow || !cupShakeReady || (simMode !== 'idle' && simMode !== 'gathering') || dragging) return;
         const now = performance.now();
         if (now < gyroCooldownUntil) return;
 
@@ -1465,13 +1640,10 @@ function createScene(options) {
 
         if (mag > 4.2) {
           audio && audio.unlock && audio.unlock();
-          if (!cupLoaded && rollsUsedState >= 1 && simMode === 'idle') {
-            startGatherIntoCup(() => notifyCupLoadedState());
-          }
-          const normX = THREE.MathUtils.clamp(ax / 10, -1.3, 1.3);
+          const normX = THREE.MathUtils.clamp(ax / 10, -1.5, 1.5);
           const normY = THREE.MathUtils.clamp(ay / 10, -1.3, 1.3);
-          cupTargetPos.set(cupRestPos.x + normX * 1.1, cupRestPos.y + 0.4, cupRestPos.z + normY * 0.8);
-          cupTargetRot.set(cupRestRot.x + normY * 0.4, cupRestRot.y, cupRestRot.z - normX * 0.5);
+          cupTargetPos.set(cupHoverPos.x + normX * 1.4, cupHoverPos.y + 0.35, cupHoverPos.z + normY * 1.0);
+          cupTargetRot.set(cupHoverRot.x + normY * 0.35, cupHoverRot.y, cupHoverRot.z - normX * 0.42);
           impulseInCupDice(normX * 1.4, normY * 1.4, Math.min(1.4, mag / 10));
           audio && audio.sfxCupRattle && audio.sfxCupRattle(Math.min(1, mag / 14), getUnheldIndices().length);
           emitCupPoseThrottled(normX, normY, true);
@@ -1480,13 +1652,13 @@ function createScene(options) {
           if (mag > 14.5 || (mag > 11.2 && gyroShakeEnergy > 14)) {
             gyroShakeEnergy = 0;
             gyroCooldownUntil = now + 1500;
-            launchThrow(ax, -Math.abs(ay) - 4, Math.min(1, mag / 18));
+            launchThrow(ax, -Math.abs(ay) - 3, Math.min(1, mag / 18));
           }
         } else {
           gyroShakeEnergy = Math.max(0, gyroShakeEnergy - 0.5);
           if (gyroShakeEnergy < 1 && cupTipAnim <= 0) {
-            cupTargetPos.copy(cupRestPos);
-            cupTargetRot.copy(cupRestRot);
+            cupTargetPos.copy(getActiveCupAnchorPos());
+            cupTargetRot.copy(getActiveCupAnchorRot());
           }
         }
       };
@@ -1511,7 +1683,6 @@ function createScene(options) {
     const frameDt = Math.min(0.05, (now - lastLoopTime) / 1000);
     lastLoopTime = now;
 
-    // (1) 개별 HOLD <-> 트레이 포물선 비행 애니메이션
     if (flyAnims.size > 0) {
       flyAnims.forEach((anim, idx) => {
         const t = Math.min(1, (now - anim.startTime) / anim.dur);
@@ -1520,6 +1691,9 @@ function createScene(options) {
         m.position.lerpVectors(anim.startPos, anim.endPos, ease);
         m.position.y += Math.sin(t * Math.PI) * anim.arcH;
         m.quaternion.slerpQuaternions(anim.startQuat, anim.endQuat, ease);
+        if (anim.startScale !== undefined && anim.endScale !== undefined) {
+          m.scale.setScalar(THREE.MathUtils.lerp(anim.startScale, anim.endScale, ease));
+        }
         if (t >= 1) {
           flyAnims.delete(idx);
           syncHighlightVisuals();
@@ -1527,12 +1701,11 @@ function createScene(options) {
       });
     }
 
-    // (2) 톡·톡·톡 컵 주워담기 애니메이션
     if (simMode === 'gathering' && gatherAnim) {
       const elapsed = now - gatherAnim.startTime;
-      const mouthWorld = new THREE.Vector3(0, CUP_H * 0.42, 0);
+      const mouthWorld = new THREE.Vector3(0, CUP_H * 0.45, 0);
       cupGroup.localToWorld(mouthWorld);
-      const insideWorld = new THREE.Vector3(0, 0.0, 0);
+      const insideWorld = new THREE.Vector3(0, 0.05, 0);
       cupGroup.localToWorld(insideWorld);
 
       let allDone = true;
@@ -1556,8 +1729,7 @@ function createScene(options) {
         }
         allDone = false;
         const p = Math.min(1, localT);
-        // 2차 베지어 포물선: 바닥 -> 컵 입구 위 -> 컵 속으로 쏙!
-        const ctrl = mouthWorld.clone().add(new THREE.Vector3(0, 2.35, 0));
+        const ctrl = mouthWorld.clone().add(new THREE.Vector3(0, 1.9, 0));
         const inv = 1 - p;
         m.position.set(
           inv * inv * item.startPos.x + 2 * inv * p * ctrl.x + p * p * insideWorld.x,
@@ -1566,7 +1738,7 @@ function createScene(options) {
         );
         m.rotation.x += frameDt * 9.5;
         m.rotation.z += frameDt * 7.2;
-        m.scale.setScalar(THREE.MathUtils.lerp(1.0, 0.84, p));
+        m.scale.setScalar(THREE.MathUtils.lerp(item.startScale || 1.15, 0.84, p));
       });
 
       if (allDone) {
@@ -1574,12 +1746,11 @@ function createScene(options) {
         gatherAnim = null;
         cupLoaded = true;
         simMode = 'idle';
-        notifyCupLoadedState();
+        notifyCupModeState();
         if (doneCb) doneCb();
       }
     }
 
-    // (3) 컵에서 다시 바닥으로 꺼내기 애니메이션
     else if (simMode === 'unloading' && unloadAnim) {
       const elapsed = now - unloadAnim.startTime;
       let allDone = true;
@@ -1590,19 +1761,19 @@ function createScene(options) {
         const ease = 1 - Math.pow(1 - p, 3);
         const m = diceMeshes[item.idx];
         m.position.lerpVectors(item.startPos, item.endPos, ease);
-        m.position.y += Math.sin(p * Math.PI) * 1.45;
+        m.position.y += Math.sin(p * Math.PI) * 1.15;
         m.quaternion.slerpQuaternions(item.startQuat, item.endQuat, ease);
-        m.scale.setScalar(THREE.MathUtils.lerp(0.84, 1.0, ease));
+        m.scale.setScalar(THREE.MathUtils.lerp(0.84, SELECT_ROW_SCALE, ease));
         if (p < 1) allDone = false;
       });
       if (allDone) {
         unloadAnim = null;
         simMode = 'idle';
         syncHighlightVisuals();
+        notifyCupModeState();
       }
     }
 
-    // (4) 물리 굴림 시뮬레이션 (강제 경계 클램프 포함 → 이탈 0%)
     else if (simMode === 'rolling') {
       simElapsed += frameDt;
       physAccum += frameDt;
@@ -1623,7 +1794,7 @@ function createScene(options) {
         m.position.set(b.position.x, b.position.y, b.position.z);
         m.quaternion.set(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w);
 
-        if (b.velocity.length() > 0.14 || b.angularVelocity.length() > 0.22 || b.position.y > DIE_HALF + 0.16) {
+        if (b.velocity.length() > 0.14 || b.angularVelocity.length() > 0.22 || b.position.y > DIE_HALF + 0.18) {
           allStill = false;
         }
       }
@@ -1666,7 +1837,6 @@ function createScene(options) {
       }
     }
 
-    // (5) 원격 궤적 재생
     else if (simMode === 'playback' && playbackData) {
       const elapsedMs = now - playbackStartTime;
       const frames = playbackData.frames;
@@ -1701,55 +1871,54 @@ function createScene(options) {
       }
     }
 
-    // (6) 오름차순 일렬 정렬
     else if (simMode === 'aligning') {
-      const progress = Math.min(1, (now - alignStartTime) / 280);
+      const progress = Math.min(1, (now - alignStartTime) / 300);
       const ease = 1 - Math.pow(1 - progress, 3);
       for (const item of alignTargets) {
         const m = diceMeshes[item.idx];
         m.position.lerpVectors(item.startPos, item.endPos, ease);
         m.quaternion.slerpQuaternions(item.startQuat, item.endQuat, ease);
+        m.scale.setScalar(THREE.MathUtils.lerp(item.startScale, item.endScale, ease));
       }
       if (progress >= 1) {
         simMode = 'idle';
         syncHighlightVisuals();
+        notifyCupModeState();
       }
     }
 
-    // (7) 가죽 컵 애니메이션 + 컵 속 주사위 실시간 굴림
     if (cupTipAnim > 0) {
-      cupTipAnim = Math.max(0, cupTipAnim - frameDt * 2.1);
+      cupTipAnim = Math.max(0, cupTipAnim - frameDt * 2.2);
       const tipWave = Math.sin(cupTipAnim * Math.PI);
-      cupTargetPos.set(
-        cupRestPos.x + cupTipDir.x * 1.45 * tipWave,
-        cupRestPos.y + 1.05 * tipWave,
-        cupRestPos.z + cupTipDir.y * 1.15 * tipWave
-      );
-      cupTargetRot.set(
-        cupRestRot.x - 1.45 * tipWave,
-        cupRestRot.y,
-        cupRestRot.z + 1.15 * tipWave
-      );
-      if (cupTipAnim <= 0) {
-        cupTargetPos.copy(cupRestPos);
-        cupTargetRot.copy(cupRestRot);
+      if (cupTipAnim > 0.35) {
+        cupTargetPos.set(
+          cupHoverPos.x + cupTipDir.x * 1.15 * tipWave,
+          cupHoverPos.y + 0.55 * tipWave,
+          cupHoverPos.z + cupTipDir.y * 0.85 * tipWave
+        );
+        cupTargetRot.set(
+          cupHoverRot.x - 1.35 * tipWave,
+          cupHoverRot.y,
+          cupHoverRot.z + 1.15 * tipWave
+        );
+      } else {
+        cupTargetPos.copy(cupParkPos);
+        cupTargetRot.copy(cupParkRot);
       }
     }
 
-    const lerpRate = dragging ? 0.34 : 0.16;
+    const lerpRate = dragging ? 0.36 : 0.16;
     cupGroup.position.lerp(cupTargetPos, lerpRate);
     cupGroup.rotation.x = THREE.MathUtils.lerp(cupGroup.rotation.x, cupTargetRot.x, lerpRate);
     cupGroup.rotation.y = THREE.MathUtils.lerp(cupGroup.rotation.y, cupTargetRot.y, lerpRate);
     cupGroup.rotation.z = THREE.MathUtils.lerp(cupGroup.rotation.z, cupTargetRot.z, lerpRate);
 
-    if (canThrow && !dragging && cupTipAnim <= 0 && simMode === 'idle') {
-      cupGroup.position.y = cupRestPos.y + Math.sin(now * 0.004) * 0.08;
+    if (canThrow && cupShakeReady && !dragging && cupTipAnim <= 0 && simMode === 'idle') {
+      cupGroup.position.y = cupHoverPos.y + Math.sin(now * 0.004) * 0.10;
     }
 
-    // 컵 안에 담겨 있는 주사위들 매 프레임 물리 굴림 업데이트
     stepInCupDice(frameDt);
 
-    // 족보 하이라이트 펄스
     if (highlightedSet.size > 0 && simMode === 'idle') {
       const pulse = 0.94 + Math.sin(now * 0.01) * 0.08;
       highlightRings.forEach(ring => {
@@ -1763,7 +1932,6 @@ function createScene(options) {
 
   function syncHighlightVisuals() {
     const holdPosMap = computeHoldSlotPositions();
-    // 모든 3D HOLD 홈 림 발광 초기화
     holdCradleGlowMats.forEach(mat => {
       mat.emissive.setHex(0x000000);
       mat.emissiveIntensity = 0;
@@ -1778,11 +1946,11 @@ function createScene(options) {
         ring.visible = false;
         const slIdx = holdPosMap[i].slotIdx;
         if (isHi && holdCradleGlowMats[slIdx]) {
-          holdCradleGlowMats[slIdx].emissive.setHex(0xffc933);
-          holdCradleGlowMats[slIdx].emissiveIntensity = 1.15;
+          holdCradleGlowMats[slIdx].emissive.setHex(currentTheme.highlightHex);
+          holdCradleGlowMats[slIdx].emissiveIntensity = 1.25;
         }
       } else if (m.visible && m.parent === scene && isHi) {
-        ring.position.set(m.position.x, 0.04, m.position.z);
+        ring.position.set(m.position.x, Math.max(0.06, m.position.y - 0.56), m.position.z);
         ring.visible = true;
       } else {
         ring.visible = false;
@@ -1793,7 +1961,7 @@ function createScene(options) {
   function handleResize() {
     if (destroyed) return;
     const w = Math.max(200, container.clientWidth);
-    const h = Math.max(180, container.clientHeight);
+    const h = Math.max(160, container.clientHeight);
     renderer.setSize(w, h);
     updateCameraForSize(w, h);
   }
@@ -1822,31 +1990,41 @@ function createScene(options) {
       cupGroup.visible = true;
 
       if (simMode !== 'idle') {
-        notifyCupLoadedState();
+        notifyCupModeState();
         return;
       }
 
-      // 1) 새 턴 시작(0/3): 주사위 5개 전부 가죽 컵 안에 옹기종기 실제로 담아 보여줌!
       if (rollsUsedState === 0) {
         flyAnims.clear();
         cupLoaded = true;
+        cupShakeReady = true;
+        cupTargetPos.copy(cupHoverPos);
+        cupTargetRot.copy(cupHoverRot);
         for (let i = 0; i < 5; i++) {
           attachDieToCup(i, i);
         }
         if (prevRolls !== 0) impulseInCupDice(0.2, 0.2, 0.55);
         syncHighlightVisuals();
-        notifyCupLoadedState();
+        notifyCupModeState();
         return;
       }
 
-      // 2) 1/3 ~ 3/3 상태: HOLD된 주사위는 상단 3D HOLD 홈에, 미고정 주사위는 트레이 또는 컵 안에 배치!
+      if (rollsUsedState >= 3) {
+        cupLoaded = false;
+        cupShakeReady = false;
+      }
+      if (!dragging && cupTipAnim <= 0) {
+        cupTargetPos.copy(getActiveCupAnchorPos());
+        cupTargetRot.copy(getActiveCupAnchorRot());
+      }
+
       const holdPosMap = computeHoldSlotPositions();
       const unheldSorted = [];
       for (let i = 0; i < 5; i++) {
         if (!heldFlags[i]) unheldSorted.push({ idx: i, val: currentFaces[i] });
       }
       unheldSorted.sort((a, b) => a.val - b.val || a.idx - b.idx);
-      const trayPosMap = computeTrayAlignedPositions(unheldSorted);
+      const selectPosMap = computeSelectRowPositions(unheldSorted);
 
       const now = performance.now();
 
@@ -1855,52 +2033,54 @@ function createScene(options) {
         const targetFaceQuat = FACE_UP_QUAT[currentFaces[i]] || FACE_UP_QUAT[1];
 
         if (heldFlags[i] && holdPosMap[i]) {
-          // 상단 일체형 3D HOLD 홈으로 포물선 비행!
           const wasHeld = prevHeld[i] && prevRolls === rollsUsedState;
           attachDieToWorld(i);
-          m.scale.setScalar(0.95);
           m.visible = true;
           const dest = holdPosMap[i].pos;
 
           if (!wasHeld && prevRolls > 0 && m.position.distanceTo(dest) > 0.2) {
             flyAnims.set(i, {
               startTime: now,
-              dur: 240,
+              dur: 220,
               startPos: m.position.clone(),
               endPos: dest.clone(),
               startQuat: m.quaternion.clone(),
               endQuat: targetFaceQuat.clone(),
-              arcH: 1.85
+              startScale: m.scale.x,
+              endScale: 0.96,
+              arcH: 1.45
             });
           } else {
             flyAnims.delete(i);
+            m.scale.setScalar(0.96);
             m.position.copy(dest);
             m.quaternion.copy(targetFaceQuat);
           }
         } else {
-          // 미고정 주사위
-          if (cupLoaded && rollsUsedState < 3) {
+          if (cupLoaded && cupShakeReady && rollsUsedState < 3) {
             const ord = unheldSorted.findIndex(u => u.idx === i);
             attachDieToCup(i, ord >= 0 ? ord : i);
           } else {
             const wasHeld = prevHeld[i] && prevRolls === rollsUsedState;
             attachDieToWorld(i);
-            m.scale.setScalar(1.0);
             m.visible = true;
-            const dest = trayPosMap[i];
+            const dest = selectPosMap[i];
             if (dest) {
               if (wasHeld && m.position.distanceTo(dest) > 0.2) {
                 flyAnims.set(i, {
                   startTime: now,
-                  dur: 240,
+                  dur: 220,
                   startPos: m.position.clone(),
                   endPos: dest.clone(),
                   startQuat: m.quaternion.clone(),
                   endQuat: targetFaceQuat.clone(),
-                  arcH: 1.55
+                  startScale: m.scale.x,
+                  endScale: SELECT_ROW_SCALE,
+                  arcH: 1.25
                 });
               } else {
                 flyAnims.delete(i);
+                m.scale.setScalar(SELECT_ROW_SCALE);
                 m.position.copy(dest);
                 m.quaternion.copy(targetFaceQuat);
               }
@@ -1910,26 +2090,25 @@ function createScene(options) {
       }
 
       syncHighlightVisuals();
-      notifyCupLoadedState();
+      notifyCupModeState();
     },
 
-    /** 봇/타임아웃 투척: 바닥에 주사위가 남아 있으면 먼저 톡·톡·톡 컵으로 주워담고 → 흔들고 → 투척! */
     playBotGatherAndThrow(power) {
       const doShakeAndThrow = () => {
         if (destroyed) return;
         const start = performance.now();
-        const dur = 500;
+        const dur = 520;
         const count = getUnheldIndices().length;
         const step = () => {
           if (destroyed || simMode !== 'idle') return;
           const t = performance.now() - start;
           if (t >= dur) {
-            launchThrow(-0.78 + (Math.random() - 0.5) * 0.4, -0.35 + (Math.random() - 0.5) * 0.4, power || 0.76);
+            launchThrow(-0.78 + (Math.random() - 0.5) * 0.4, -0.25 + (Math.random() - 0.5) * 0.4, power || 0.76);
             return;
           }
           const wave = Math.sin(t * 0.045);
-          cupTargetPos.set(cupRestPos.x + wave * 0.65, cupRestPos.y + 0.45, cupRestPos.z + Math.cos(t * 0.04) * 0.35);
-          cupTargetRot.set(cupRestRot.x + 0.22, cupRestRot.y, cupRestRot.z - wave * 0.48);
+          cupTargetPos.set(cupHoverPos.x + wave * 0.95, cupHoverPos.y + 0.35, cupHoverPos.z + Math.cos(t * 0.04) * 0.45);
+          cupTargetRot.set(cupHoverRot.x + 0.16, cupHoverRot.y, cupHoverRot.z - wave * 0.42);
           impulseInCupDice(wave * 1.1, Math.cos(t * 0.04) * 0.9, 0.75);
           audio && audio.sfxCupRattle && audio.sfxCupRattle(0.62, count);
           requestAnimationFrame(step);
@@ -1939,38 +2118,44 @@ function createScene(options) {
 
       if (!cupLoaded && rollsUsedState >= 1) {
         startGatherIntoCup(() => {
-          setTimeout(doShakeAndThrow, 140);
+          setTimeout(doShakeAndThrow, 160);
         });
       } else {
+        cupShakeReady = true;
+        cupTargetPos.copy(cupHoverPos);
+        cupTargetRot.copy(cupHoverRot);
         doShakeAndThrow();
       }
     },
 
     triggerPhysicsThrow(power) {
-      return launchThrow(-0.75 + (Math.random() - 0.5) * 0.4, -0.35 + (Math.random() - 0.5) * 0.4, power || 0.74);
+      return launchThrow(-0.75 + (Math.random() - 0.5) * 0.4, -0.25 + (Math.random() - 0.5) * 0.4, power || 0.74);
     },
 
+    enterCupShakeMode,
     unloadCupToTray,
+    setTheme,
 
     setRemoteCupPose(pose) {
       if (dragging || cupTipAnim > 0 || !pose) return;
       if (!pose.shaking) {
-        cupTargetPos.copy(cupRestPos);
-        cupTargetRot.copy(cupRestRot);
+        cupTargetPos.copy(getActiveCupAnchorPos());
+        cupTargetRot.copy(getActiveCupAnchorRot());
         return;
       }
       if (!cupLoaded && rollsUsedState >= 1 && simMode === 'idle') {
         startGatherIntoCup();
       }
+      cupShakeReady = true;
       cupTargetPos.set(
-        THREE.MathUtils.clamp(cupRestPos.x + (pose.dx || 0) * 1.25, -4.0, 6.5),
-        cupRestPos.y + 0.45,
-        THREE.MathUtils.clamp(cupRestPos.z + (pose.dy || 0) * 1.0, -1.6, 5.8)
+        THREE.MathUtils.clamp(cupHoverPos.x + (pose.dx || 0) * 1.4, -3.2, 4.2),
+        cupHoverPos.y + 0.35,
+        THREE.MathUtils.clamp(cupHoverPos.z + (pose.dy || 0) * 1.0, -1.4, 3.2)
       );
       cupTargetRot.set(
-        cupRestRot.x + (pose.dy || 0) * 0.38,
-        cupRestRot.y,
-        cupRestRot.z - (pose.dx || 0) * 0.46
+        cupHoverRot.x + (pose.dy || 0) * 0.34,
+        cupHoverRot.y,
+        cupHoverRot.z - (pose.dx || 0) * 0.42
       );
       impulseInCupDice((pose.dx || 0) * 0.9, (pose.dy || 0) * 0.9, 0.65);
       audio && audio.sfxCupRattle && audio.sfxCupRattle(0.48, getUnheldIndices().length);
@@ -1986,6 +2171,7 @@ function createScene(options) {
     setGyroEnabled,
     isBusy() { return simMode !== 'idle'; },
     isCupLoaded() { return cupLoaded; },
+    isCupShakeReady() { return cupShakeReady; },
     resize: handleResize,
 
     destroy() {
@@ -1999,5 +2185,5 @@ function createScene(options) {
   };
 }
 
-window.Heungtdice3D = { createScene };
+window.Heungtdice3D = { createScene, BOARD_THEMES };
 window.dispatchEvent(new CustomEvent('heungtdice3d-ready'));
