@@ -99,13 +99,25 @@
     emoteFloatingLayer: $('emoteFloatingLayer'),
     stageToast: $('stageToast'),
 
-    // 모달
+    // 모달 & 스포트라이트 튜토리얼
+    tutOverlay: $('tutOverlay'),
+    tutSpotHole: $('tutSpotHole'),
+    tutStepProgress: $('tutStepProgress'),
+    btnExitTutorial: $('btnExitTutorial'),
+    tutBubble: $('tutBubble'),
+    tutBubblePointer: $('tutBubblePointer'),
+    tutBubbleTitle: $('tutBubbleTitle'),
+    tutBubbleSub: $('tutBubbleSub'),
+
+    modalTutComplete: $('modalTutComplete'),
+    btnTutPlayNow: $('btnTutPlayNow'),
+    btnTutFinishBack: $('btnTutFinishBack'),
+
     modalTutorial: $('modalTutorial'),
     btnCloseTutorial: $('btnCloseTutorial'),
     tutorialStepBody: $('tutorialStepBody'),
-    tutorialDots: $('tutorialDots'),
-    btnTutPrev: $('btnTutPrev'),
-    btnTutNext: $('btnTutNext'),
+    btnStartLiveTut: $('btnStartLiveTut'),
+    btnCloseTutBottom: $('btnCloseTutBottom'),
 
     modalResult: $('modalResult'),
     resultTrophy: $('resultTrophy'),
@@ -185,6 +197,7 @@
       return `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4" fill="#ffffff" stroke="#8599b5" stroke-width="1.3"/>${dots}</svg>`;
     }
     if (catId === 'choice') {
+      // 어떤 눈이든 5개 합산 (자유 5개 주사위 점 묶음)
       return `<svg viewBox="0 0 20 20" aria-hidden="true">
         <rect x="1" y="1" width="18" height="18" rx="4" fill="#e6edf7" stroke="#64748b" stroke-width="1.2"/>
         <circle cx="5.5" cy="5.8" r="1.8" fill="#334155"/>
@@ -195,6 +208,7 @@
       </svg>`;
     }
     if (catId === 'fourKind') {
+      // 같은 눈 4개 (2x2 진한 주사위 4개)
       return `<svg viewBox="0 0 20 20" aria-hidden="true">
         <rect x="1.2" y="1.2" width="7.6" height="7.6" rx="1.8" fill="#1e293b"/>
         <rect x="11.2" y="1.2" width="7.6" height="7.6" rx="1.8" fill="#1e293b"/>
@@ -207,6 +221,7 @@
       </svg>`;
     }
     if (catId === 'fullHouse') {
+      // 진한 3개 + 밝은 2개 조합
       return `<svg viewBox="0 0 20 20" aria-hidden="true">
         <rect x="0.8" y="2" width="5.4" height="6.6" rx="1.4" fill="#1e293b"/>
         <rect x="7.3" y="2" width="5.4" height="6.6" rx="1.4" fill="#1e293b"/>
@@ -216,6 +231,7 @@
       </svg>`;
     }
     if (catId === 'sStraight') {
+      // 4연속 오름차순 계단
       return `<svg viewBox="0 0 20 20" aria-hidden="true">
         <rect x="1.2" y="13.2" width="3.8" height="5.4" rx="0.9" fill="#334155"/>
         <rect x="5.9" y="10" width="3.8" height="8.6" rx="0.9" fill="#334155"/>
@@ -224,6 +240,7 @@
       </svg>`;
     }
     if (catId === 'lStraight') {
+      // 5연속 오름차순 계단 (5번째 강조)
       return `<svg viewBox="0 0 20 20" aria-hidden="true">
         <rect x="0.8" y="14" width="3" height="4.8" rx="0.8" fill="#1e293b"/>
         <rect x="4.7" y="11.2" width="3" height="7.6" rx="0.8" fill="#1e293b"/>
@@ -232,6 +249,7 @@
         <rect x="16.4" y="2.6" width="3" height="16.2" rx="0.8" fill="#c82337"/>
       </svg>`;
     }
+    // yacht: 5개 동일 스타 배지
     return `<svg viewBox="0 0 20 20" aria-hidden="true">
       <rect x="1" y="1" width="18" height="18" rx="4.2" fill="#c82337"/>
       <polygon points="10,3.2 12.1,7.6 17,8.2 13.4,11.6 14.3,16.4 10,14 5.7,16.4 6.6,11.6 3,8.2 7.9,7.6" fill="#ffffff"/>
@@ -254,8 +272,14 @@
   let emoteCooldownUntil = 0;
   let toastTimer = null;
   let comboBannerTimer = null;
-  let tutorialStep = 0;
   let cupModeState = { shakeReady: true, canEnterShake: false, showUnloadBtn: false };
+
+  // 실전 체험형 스포트라이트 튜토리얼 상태 (B안 연출)
+  let tutorialActive = false;
+  let tutorialStage = 0; // 1: 1차 투척, 2: [6] 3개 HOLD, 3: 컵 주워담기, 4: 2차 투척, 5: 요트+50 기록, 6: 완주
+  let tutorialReturnScreen = 'entry';
+  let savedRealRoom = null;
+  let tutSpotlightRaf = null;
 
   const COMBO_LABELS = {
     yacht:     '🎉 YACHT!! 50점 대박!! 🎉',
@@ -265,38 +289,26 @@
     fourKind:  '🔥 포카드 달성!'
   };
 
-  const TUTORIAL_STEPS = [
-    {
-      badge: 'STEP 1 / 5 · 공중 컵 흔들기 & 손맛 투척',
-      title: '🥤 트레이 위의 컵을 흔든 뒤 휙! 던지세요',
-      desc: '새 턴(0/3)이 시작되면 <b>주사위 5개가 담긴 컵</b>이 트레이 위 공중에 떠 있습니다. 화면을 잡고 흔들면 컵 안에서 주사위가 데구르르 굴러다니며, <b>일정 세기 이상</b> 흔들어 놓으면 100% 공정한 3D 물리 충돌로 던져집니다.',
-      tip: '📱 스마트폰에서는 가로 모드로 잡고 상단 [📱] 버튼을 켜 폰을 흔들어 던질 수도 있어요!'
-    },
-    {
-      badge: 'STEP 2 / 5 · 선택 모드 ↔ 다시 굴리기 완전 분리',
-      title: '🎲 중앙 주사위 클릭으로 HOLD, 오른쪽 컵으로 재굴림!',
-      desc: '주사위가 멈추면 리롤할 주사위들이 <b>트레이 중앙에 큼직하게 일렬 정렬</b>됩니다. 원하는 주사위를 클릭해 위쪽 <b>HOLD 5칸</b>으로 올리거나 내리세요. 이 상태에서는 바닥을 실수로 드래그해도 절대 굴러가지 않습니다!',
-      tip: '🥤 다시 굴리려면 오른쪽 대기 컵(또는 [다시 굴리기 ▶] 버튼)을 누르세요! 고민되면 [↩️ HOLD 다시 고르기]로 언제든 돌아올 수 있습니다.'
-    },
-    {
-      badge: 'STEP 3 / 5 · 1클릭 점수 기입 & 63점 보너스',
-      title: '📝 왼쪽 깜빡이는 점수 칸을 한 번 눌러 즉시 기록!',
-      desc: '주사위를 1번 이상 굴리면 왼쪽 족보표의 기록 가능한 빈칸이 <b>예상 점수와 함께 깜빡</b>입니다. 칸에 마우스를 올리면 해당 족보 주사위가 <b>강조 표시</b>되며, 한 번만 클릭하면 즉시 기록됩니다!',
-      tip: '🏆 상단 6개(에이스~식스) 합계가 63점 이상이면 보너스 +35점이 자동 지급됩니다!'
-    },
-    {
-      badge: 'STEP 4 / 5 · 하단 고득점 족보 & 요트',
-      title: '👑 포카드 · 풀하우스 · 스트레이트 · 요트(50점)',
-      desc: '<b>초이스</b>(5개 총합), <b>포카드</b>(같은 눈 4개 이상, 총합), <b>풀하우스</b>(3+2 또는 5개 동일, 총합), <b>스몰 스트레이트</b>(4연속 15점), <b>라지 스트레이트</b>(5연속 30점), 그리고 5개 모두 같은 눈이면 <b>요트 50점</b>과 화려한 폭죽이 터집니다!',
-      tip: '🎨 상단의 [🎨 테마] 버튼으로 에메랄드 · 코발트 · 버건디 3가지 보드 색감을 언제든 바꿀 수 있어요!'
-    },
-    {
-      badge: 'STEP 5 / 5 · 1:1 대전 & 실시간 관전',
-      title: '🌐 방 코드 공유로 친구 대전 & 관전까지!',
-      desc: '대기실은 최대 2명이 입장해 1:1 온라인 대전, AI 봇 대전(초보·중급·고급), 한 기기 2인 대전을 즐길 수 있습니다. 경기 중 <b>4자리 방 코드</b>를 친구에게 알려주면 자동으로 <b>실시간 관전 모드</b>로 합류합니다!',
-      tip: '상대방이 공중에서 컵을 흔들며 간 보는 모습과 이모티콘 리액션까지 실시간으로 함께 볼 수 있습니다!'
-    }
-  ];
+  const QUICK_RULES_HTML = `
+    <div class="quick-rules-grid">
+      <div class="quick-rule-item">
+        <strong>1. 공중 컵 흔들어 투척</strong>
+        <span>한 턴에 최대 <b>3번(0/3 → 3/3)</b> 굴릴 수 있어요. 컵을 흔들어 휙! 던지세요.</span>
+      </div>
+      <div class="quick-rule-item">
+        <strong>2. 주사위 HOLD &amp; 재굴림</strong>
+        <span>중앙 주사위를 클릭해 위쪽 <b>HOLD 5칸</b>에 고정한 뒤, 오른쪽 <b>컵</b>을 눌러 나머지만 다시 굴리세요.</span>
+      </div>
+      <div class="quick-rule-item">
+        <strong>3. 상단 63점 보너스 (+35)</strong>
+        <span>에이스(1)~식스(6) 합계가 <b>63점 이상</b>이면 보너스 <b>+35점</b> 자동 지급!</span>
+      </div>
+      <div class="quick-rule-item">
+        <strong>4. 하단 고득점 족보</strong>
+        <span>포카드 · 풀하우스 · 스몰(15) · 라지(30) · 같은 눈 5개 <b>요트(50점)</b>!</span>
+      </div>
+    </div>
+  `;
 
   // =========================================================================
   // 폭죽 & 색종이 캔버스 파티클 엔진
@@ -447,6 +459,7 @@
   }
 
   function canLocalControlTurn(room) {
+    if (tutorialActive) return true;
     if (!room || !room.state || room.state.phase !== 'playing') return false;
     if (Net.role === 'spectator') return false;
     const mode = room.settings.mode;
@@ -458,6 +471,7 @@
   }
 
   function isBotTurnForHost(room) {
+    if (tutorialActive) return false;
     if (!room || !room.state || room.state.phase !== 'playing') return false;
     if (room.settings.mode !== 'ai') return false;
     if (!Net.isHost(room)) return false;
@@ -519,10 +533,18 @@
         clearBotTimer();
       },
       onRollSettled: async (payload) => {
+        if (tutorialActive) {
+          handleTutorialRollSettled(payload);
+          return;
+        }
         if (!currentRoom || currentRoom.state.phase !== 'playing') return;
         await Net.pushRollResult(currentRoom.state, payload);
       },
       onDieClick: async (dieIdx) => {
+        if (tutorialActive) {
+          handleTutorialDieClick(dieIdx);
+          return;
+        }
         if (!currentRoom || !canLocalControlTurn(currentRoom)) return;
         const st = currentRoom.state;
         if (st.rollsUsed < 1 || st.rollsUsed >= 3) return;
@@ -533,6 +555,7 @@
         await Net.pushHeldUpdate(nextHeld);
       },
       onCupPose: (pose) => {
+        if (tutorialActive) return;
         if (!currentRoom || currentRoom.state.phase !== 'playing') return;
         Net.sendCupPose(pose);
       },
@@ -546,6 +569,11 @@
       onCupModeChange: (state) => {
         cupModeState = state || { shakeReady: false, canEnterShake: false, showUnloadBtn: false };
         updateGuideAndCupButtons();
+        if (tutorialActive && tutorialStage === 3 && cupModeState.shakeReady) {
+          setTutorialStage(4);
+        } else if (tutorialActive && tutorialStage === 4 && !cupModeState.shakeReady && cupModeState.canEnterShake) {
+          setTutorialStage(3);
+        }
       },
       onDragVisual: (info) => {
         if (!info.active) {
@@ -678,11 +706,13 @@
     }
     el.spectatorModeTag.classList.toggle('hidden', Net.role !== 'spectator');
 
+    // 라운드 & n/3 굴림 표시
     el.hudRound.textContent = st.round;
     el.hudRollsText.textContent = `${st.rollsUsed}/3`;
     const dots = el.hudRollDots.querySelectorAll('.rdot');
     dots.forEach((d, idx) => d.classList.toggle('used', idx < st.rollsUsed));
 
+    // 턴 상태 배지
     el.sheetTurnBanner.textContent = `턴 ${st.round} / 12 · ${activePlayer.name} 차례`;
     el.turnStatusPill.classList.toggle('waiting', !myCtrl);
 
@@ -795,9 +825,18 @@
     const st = room.state;
     const myCtrl = canLocalControlTurn(room);
     const hasUnheld = st.held.some(h => !h);
+    let allowThrow = myCtrl && st.phase === 'playing' && st.rollsUsed < 3 && (st.rollsUsed === 0 || hasUnheld);
+    let allowClickDice = myCtrl && st.phase === 'playing' && st.rollsUsed >= 1 && st.rollsUsed < 3;
+
+    // 튜토리얼 각 단계별 오작동 원천 차단 (지금 조작할 대상만 정확히 활성화!)
+    if (tutorialActive) {
+      allowThrow = (tutorialStage === 1 || tutorialStage === 3 || tutorialStage === 4);
+      allowClickDice = (tutorialStage === 2);
+    }
+
     scene3d.syncDisplay({
-      canThrow: myCtrl && st.phase === 'playing' && st.rollsUsed < 3 && (st.rollsUsed === 0 || hasUnheld),
-      canClickDice: myCtrl && st.phase === 'playing' && st.rollsUsed >= 1 && st.rollsUsed < 3,
+      canThrow: allowThrow,
+      canClickDice: allowClickDice,
       held: st.held,
       faces: st.dice,
       rollsUsed: st.rollsUsed
@@ -828,6 +867,7 @@
     showScreen('game');
     ensure3DScene();
 
+    // 온라인 1:1 연결 끊김 감지 ("튕기면 그냥 끝")
     if (st.phase === 'playing' && room.settings.mode === 'online' && Net.role !== 'spectator') {
       const otherSlot = Net.role === 'p1' ? 'p2' : 'p1';
       const otherP = room.players[otherSlot];
@@ -838,6 +878,7 @@
       }
     }
 
+    // 원격 굴림 애니메이션 재생
     if (st.lastRoll && st.lastRoll.seq > lastSeenRollSeq) {
       const prevSeq = lastSeenRollSeq;
       lastSeenRollSeq = st.lastRoll.seq;
@@ -856,6 +897,7 @@
       }
     }
 
+    // 점수 기입 이펙트
     if (st.lastScore && st.lastScore.seq > lastSeenScoreSeq) {
       lastSeenScoreSeq = st.lastScore.seq;
       const ls = st.lastScore;
@@ -882,6 +924,7 @@
       applyDiceComboHighlight(null);
     }
 
+    // 턴 전환 알림음
     const turnKey = `${st.round}_${st.turnIndex}`;
     if (st.phase === 'playing' && turnKey !== lastTurnKey) {
       lastTurnKey = turnKey;
@@ -911,6 +954,10 @@
   // 점수 1클릭 즉시 확정
   // =========================================================================
   async function commitScore(catId) {
+    if (tutorialActive) {
+      handleTutorialScoreCommit(catId);
+      return;
+    }
     if (isCommitBusy || !currentRoom) return;
     const st = currentRoom.state;
     if (st.phase !== 'playing' || st.rollsUsed < 1) return;
@@ -1107,26 +1154,328 @@
   }
 
   // =========================================================================
-  // 5단계 인터랙티브 튜토리얼
+  // 5단계 실전 체험형 스포트라이트 튜토리얼 (B안: 6·6·6·2·4 → HOLD → 6·6 요트 50점!)
   // =========================================================================
-  function renderTutorialStep() {
-    const step = TUTORIAL_STEPS[tutorialStep];
-    el.tutorialStepBody.innerHTML = `
-      <span class="tut-step-badge">${step.badge}</span>
-      <h3 class="tut-step-title">${step.title}</h3>
-      <p class="tut-step-desc">${step.desc}</p>
-      <div class="tut-tip-box">${step.tip}</div>
-    `;
-    el.tutorialDots.innerHTML = TUTORIAL_STEPS.map((_, i) =>
-      `<span class="tut-dot ${i === tutorialStep ? 'active' : ''}"></span>`
-    ).join('');
-    el.btnTutPrev.disabled = tutorialStep === 0;
-    el.btnTutNext.textContent = tutorialStep === TUTORIAL_STEPS.length - 1 ? '🎮 바로 플레이!' : '다음 ▶';
+  function createTutorialSandboxRoom() {
+    const nick = (el.inputNickname && el.inputNickname.value.trim()) || 'zl존흥진';
+    return {
+      code: '연습',
+      settings: { mode: 'ai', botLevel: 'normal', timeLimit: 0, p2LocalName: '연습 봇' },
+      players: {
+        p1: { name: nick, online: true },
+        p2: { name: '연습 봇', isBot: true, online: true }
+      },
+      spectatorCount: 0,
+      state: {
+        phase: 'playing',
+        round: 1,
+        turnIndex: 0,
+        rollsUsed: 0,
+        dice: [1, 2, 3, 4, 5],
+        held: [false, false, false, false, false],
+        scores: [{}, {}],
+        turnStartedAt: Date.now(),
+        lastRoll: null,
+        lastScore: null
+      }
+    };
   }
 
-  function openTutorial() {
-    tutorialStep = 0;
-    renderTutorialStep();
+  function startInteractiveTutorial(fromScreen) {
+    AudioMgr.unlock();
+    clearBotTimer();
+    el.modalTutorial.classList.add('hidden');
+    el.modalResult.classList.add('hidden');
+    el.modalTutComplete.classList.add('hidden');
+
+    if (!tutorialActive) {
+      tutorialReturnScreen = fromScreen || 'entry';
+      savedRealRoom = currentRoom;
+    }
+
+    tutorialActive = true;
+    tutorialStage = 1;
+    const tutRoom = createTutorialSandboxRoom();
+    currentRoom = tutRoom;
+
+    showScreen('game');
+    ensure3DScene();
+    if (scene3d) {
+      // B안: 첫 굴림에서 [6, 6, 6, 2, 4]가 나오도록 연출 (HOLD 감각 체험 최적!)
+      scene3d.setTutorialForcedFaces([6, 6, 6, 2, 4]);
+      scene3d.setHighlightedIndices([]);
+    }
+
+    renderGame(tutRoom);
+    el.tutOverlay.classList.remove('hidden');
+    setTutorialStage(1);
+    startTutorialSpotlightLoop();
+  }
+
+  function setTutorialStage(stage) {
+    tutorialStage = stage;
+    el.tutStepProgress.textContent = `${Math.min(5, stage)} / 5`;
+
+    if (stage === 1) {
+      el.tutBubblePointer.textContent = '👆';
+      el.tutBubbleTitle.textContent = '이 컵을 잡고 흔든 뒤 휙! 던져보세요!';
+      el.tutBubbleSub.innerHTML = '화면의 <b>컵</b>을 드래그해 흔들다가 놓으면 주사위 5개가 굴러갑니다.';
+    } else if (stage === 2) {
+      const heldSix = currentRoom.state.held.filter((h, i) => h && currentRoom.state.dice[i] === 6).length;
+      el.tutBubblePointer.textContent = '👆';
+      el.tutBubbleTitle.textContent = `빛나는 [6] 주사위를 모두 눌러 고정하세요! (${heldSix}/3)`;
+      el.tutBubbleSub.innerHTML = '주사위를 클릭하면 위쪽 <b>HOLD 홈</b>으로 올라가 다음 굴림에도 유지됩니다.';
+    } else if (stage === 3) {
+      el.tutBubblePointer.textContent = '👉';
+      el.tutBubbleTitle.textContent = '오른쪽 컵(또는 다시 굴리기 ▶)을 눌러보세요!';
+      el.tutBubbleSub.innerHTML = '고정하지 않은 <b>2개 주사위</b>가 컵 속으로 주워담기며 공중으로 올라옵니다.';
+    } else if (stage === 4) {
+      el.tutBubblePointer.textContent = '👆';
+      el.tutBubbleTitle.textContent = '공중의 컵을 흔들어 한 번 더 던져보세요!';
+      el.tutBubbleSub.innerHTML = '<b>[6]</b>이 2개 더 나오면 최고 족보 <b>요트(50점)</b> 달성! 힘차게 던져보세요!';
+    } else if (stage === 5) {
+      el.tutBubblePointer.textContent = '👈';
+      el.tutBubbleTitle.textContent = '대박! 6이 5개, 요트 +50 칸을 눌러 기록하세요!';
+      el.tutBubbleSub.innerHTML = '왼쪽 깜빡이는 <b>요트 (+50)</b> 칸을 한 번만 누르면 즉시 점수가 기록됩니다!';
+    }
+
+    if (currentRoom) sync3DFromRoom(currentRoom);
+    updateTutorialSpotlightPosition();
+  }
+
+  function handleTutorialRollSettled(payload) {
+    if (!currentRoom) return;
+    const st = currentRoom.state;
+    st.dice = payload.faces.slice(0, 5);
+    st.rollsUsed = Math.min(3, st.rollsUsed + 1);
+
+    if (tutorialStage === 1) {
+      renderGame(currentRoom);
+      // [6]이 나온 주사위 3개에 3D 강조 링!
+      const sixIdx = [];
+      st.dice.forEach((v, i) => { if (v === 6) sixIdx.push(i); });
+      if (scene3d) scene3d.setHighlightedIndices(sixIdx);
+      setTutorialStage(2);
+    } else if (tutorialStage === 3 || tutorialStage === 4) {
+      renderGame(currentRoom);
+      if (scene3d) scene3d.setHighlightedIndices([0, 1, 2, 3, 4]);
+      setTutorialStage(5);
+    } else {
+      renderGame(currentRoom);
+    }
+  }
+
+  function handleTutorialDieClick(dieIdx) {
+    if (!currentRoom) return;
+    const st = currentRoom.state;
+    if (tutorialStage !== 2) {
+      if (tutorialStage === 3) {
+        showToast('👉 이제 오른쪽 컵(또는 [다시 굴리기 ▶])을 눌러 남은 2개를 굴려보세요!', 1900);
+      } else if (tutorialStage === 5) {
+        showToast('👈 왼쪽 점수표에서 깜빡이는 [요트 +50] 칸을 눌러 기록해 보세요!', 1900);
+      }
+      return;
+    }
+
+    if (st.dice[dieIdx] !== 6) {
+      showToast('💡 [6]이 3개나 나왔어요! 빛나는 [6] 주사위를 눌러 HOLD해 보세요!', 1800);
+      return;
+    }
+
+    if (!st.held[dieIdx]) {
+      st.held[dieIdx] = true;
+      AudioMgr.sfxHold(true);
+      renderGame(currentRoom);
+
+      const remainingSix = [];
+      st.dice.forEach((v, i) => {
+        if (v === 6 && !st.held[i]) remainingSix.push(i);
+      });
+
+      if (remainingSix.length === 0) {
+        if (scene3d) {
+          scene3d.setHighlightedIndices([]);
+          // B안 2차 투척 연출: 남은 2개가 [6, 6]으로 착지 → 5개 모두 6 (YACHT 50점!!)!
+          scene3d.setTutorialForcedFaces([6, 6, 6, 6, 6]);
+        }
+        setTutorialStage(3);
+      } else {
+        if (scene3d) scene3d.setHighlightedIndices(remainingSix);
+        setTutorialStage(2);
+      }
+    }
+  }
+
+  function handleTutorialScoreCommit(catId) {
+    if (!currentRoom) return;
+    if (tutorialStage < 5) {
+      showToast('💡 먼저 안내에 따라 컵을 던지고 [6] 주사위를 HOLD해 보세요!', 1800);
+      return;
+    }
+    const st = currentRoom.state;
+    const pts = Engine.scoreCategory(st.dice, catId);
+    st.scores[0][catId] = pts;
+    st.lastScore = { seq: 1, playerIdx: 0, catId, points: pts };
+
+    AudioMgr.sfxPencilWrite(pts);
+    if (catId === 'yacht' && pts === 50) {
+      AudioMgr.sfxYachtGrand();
+      showComboBanner('yacht');
+      launchYachtFireworks();
+    } else {
+      AudioMgr.sfxCombo('fourKind');
+      spawnConfettiBurst(80, window.innerWidth * 0.5, window.innerHeight * 0.4, false);
+    }
+
+    tutorialStage = 6;
+    stopTutorialSpotlightLoop();
+    el.tutOverlay.classList.add('hidden');
+    if (scene3d) scene3d.setHighlightedIndices([]);
+    renderGame(currentRoom);
+
+    setTimeout(() => {
+      if (tutorialActive) {
+        el.modalTutComplete.classList.remove('hidden');
+      }
+    }, 1550);
+  }
+
+  function computeTutorialTargetRect() {
+    if (!tutorialActive || tutorialStage < 1 || tutorialStage > 5) return null;
+    if (scene3d && scene3d.isBusy()) return null;
+
+    if (tutorialStage === 1 || tutorialStage === 4) {
+      return scene3d ? scene3d.getScreenRectOfTarget('cup') : null;
+    }
+    if (tutorialStage === 2) {
+      return scene3d ? scene3d.getScreenRectOfTarget('highlightedDice') : null;
+    }
+    if (tutorialStage === 3) {
+      const rCup = scene3d ? scene3d.getScreenRectOfTarget('parkedCup') : null;
+      const rBtn = (!el.btnEnterCupShake.classList.contains('hidden'))
+        ? el.btnEnterCupShake.getBoundingClientRect()
+        : null;
+      if (rCup && rBtn && rBtn.width > 0) {
+        const left = Math.min(rCup.left, rBtn.left - 8);
+        const top = Math.min(rCup.top, rBtn.top - 8);
+        const right = Math.max(rCup.left + rCup.width, rBtn.right + 8);
+        const bottom = Math.max(rCup.top + rCup.height, rBtn.bottom + 8);
+        return { left, top, width: right - left, height: bottom - top };
+      }
+      return rCup || (rBtn ? { left: rBtn.left - 10, top: rBtn.top - 10, width: rBtn.width + 20, height: rBtn.height + 20 } : null);
+    }
+    if (tutorialStage === 5) {
+      const yachtTd = el.scoreTableBody.querySelector('td[data-cat="yacht"]');
+      if (yachtTd) {
+        const tr = yachtTd.closest('tr');
+        const r = tr ? tr.getBoundingClientRect() : yachtTd.getBoundingClientRect();
+        return { left: r.left - 4, top: r.top - 4, width: r.width + 8, height: r.height + 8 };
+      }
+      const rSheet = el.scoreboardPanel.getBoundingClientRect();
+      return { left: rSheet.left, top: rSheet.top, width: rSheet.width, height: rSheet.height };
+    }
+    return null;
+  }
+
+  function updateTutorialSpotlightPosition() {
+    if (!tutorialActive || el.tutOverlay.classList.contains('hidden')) return;
+    const rect = computeTutorialTargetRect();
+    if (!rect) {
+      el.tutSpotHole.classList.add('dim-only');
+      return;
+    }
+    el.tutSpotHole.classList.remove('dim-only');
+    el.tutSpotHole.style.left = Math.round(rect.left) + 'px';
+    el.tutSpotHole.style.top = Math.round(rect.top) + 'px';
+    el.tutSpotHole.style.width = Math.round(rect.width) + 'px';
+    el.tutSpotHole.style.height = Math.round(rect.height) + 'px';
+
+    // 말풍선 자동 배치 (화면 밖으로 안 나가게 스포트라이트 좌/우/상/하 중 가장 넓은 쪽 배치!)
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const bw = Math.min(340, el.tutBubble.offsetWidth || 280);
+    const bh = el.tutBubble.offsetHeight || 76;
+    let bx = rect.left;
+    let by = rect.top - bh - 14;
+
+    if (tutorialStage === 5) {
+      // 점수표 오른쪽 옆에 깔끔히 배치!
+      bx = rect.left + rect.width + 16;
+      by = Math.min(vh - bh - 16, Math.max(54, rect.top - 18));
+    } else if (tutorialStage === 3) {
+      // 오른쪽 대기 컵 왼쪽 옆에 배치!
+      bx = rect.left - bw - 16;
+      by = Math.min(vh - bh - 18, Math.max(54, rect.top + (rect.height - bh) / 2));
+    } else {
+      // 위쪽 공간이 좁으면 아래쪽 배치
+      bx = rect.left + (rect.width - bw) / 2;
+      if (by < 54) {
+        by = rect.top + rect.height + 14;
+      }
+    }
+
+    bx = Math.max(10, Math.min(vw - bw - 10, bx));
+    by = Math.max(50, Math.min(vh - bh - 10, by));
+    el.tutBubble.style.left = Math.round(bx) + 'px';
+    el.tutBubble.style.top = Math.round(by) + 'px';
+  }
+
+  function startTutorialSpotlightLoop() {
+    stopTutorialSpotlightLoop();
+    const tick = () => {
+      if (!tutorialActive) return;
+      updateTutorialSpotlightPosition();
+      tutSpotlightRaf = requestAnimationFrame(tick);
+    };
+    tutSpotlightRaf = requestAnimationFrame(tick);
+  }
+
+  function stopTutorialSpotlightLoop() {
+    if (tutSpotlightRaf) {
+      cancelAnimationFrame(tutSpotlightRaf);
+      tutSpotlightRaf = null;
+    }
+  }
+
+  function exitInteractiveTutorial(createRoomRightAway) {
+    tutorialActive = false;
+    tutorialStage = 0;
+    stopTutorialSpotlightLoop();
+    el.tutOverlay.classList.add('hidden');
+    el.modalTutComplete.classList.add('hidden');
+    if (scene3d) {
+      scene3d.setTutorialForcedFaces(null);
+      scene3d.setHighlightedIndices([]);
+    }
+
+    if (createRoomRightAway) {
+      savedRealRoom = null;
+      resetToEntry();
+      el.btnCreateRoom.click();
+      return;
+    }
+
+    if (savedRealRoom) {
+      const restored = savedRealRoom;
+      savedRealRoom = null;
+      currentRoom = restored;
+      if (restored.state && restored.state.phase === 'lobby') {
+        showScreen('lobby');
+        renderLobby(restored);
+      } else {
+        showScreen('game');
+        renderGame(restored);
+      }
+    } else {
+      resetToEntry();
+    }
+  }
+
+  function openQuickRulesModal() {
+    el.tutorialStepBody.innerHTML = QUICK_RULES_HTML;
+    // 온라인 경기 진행 중에는 실전 체험 버튼 숨겨 실수 이탈 방지
+    const inOnlineMatch = currentRoom && currentRoom.state.phase === 'playing' && currentRoom.settings.mode === 'online';
+    el.btnStartLiveTut.classList.toggle('hidden', !!inOnlineMatch);
     el.modalTutorial.classList.remove('hidden');
   }
 
@@ -1238,6 +1587,10 @@
   });
 
   const handleLeave = async () => {
+    if (tutorialActive) {
+      exitInteractiveTutorial(false);
+      return;
+    }
     await Net.leaveRoom();
     resetToEntry();
   };
@@ -1345,22 +1698,19 @@
     updateGuideAndCupButtons();
   });
 
-  // 튜토리얼 모달
-  el.btnEntryTutorial.addEventListener('click', openTutorial);
-  el.btnLobbyTutorial.addEventListener('click', openTutorial);
-  el.btnGameTutorial.addEventListener('click', openTutorial);
+  // 튜토리얼 이벤트 (입장/대기실 → 바로 실전 스포트라이트 체험! 경기 중 → 빠른 규칙 요약)
+  el.btnEntryTutorial.addEventListener('click', () => startInteractiveTutorial('entry'));
+  el.btnLobbyTutorial.addEventListener('click', () => startInteractiveTutorial('lobby'));
+  el.btnGameTutorial.addEventListener('click', () => {
+    if (tutorialActive) return;
+    openQuickRulesModal();
+  });
+  el.btnExitTutorial.addEventListener('click', () => exitInteractiveTutorial(false));
+  el.btnTutPlayNow.addEventListener('click', () => exitInteractiveTutorial(true));
+  el.btnTutFinishBack.addEventListener('click', () => exitInteractiveTutorial(false));
+  el.btnStartLiveTut.addEventListener('click', () => startInteractiveTutorial('game'));
   el.btnCloseTutorial.addEventListener('click', () => el.modalTutorial.classList.add('hidden'));
-  el.btnTutPrev.addEventListener('click', () => {
-    if (tutorialStep > 0) { tutorialStep--; renderTutorialStep(); }
-  });
-  el.btnTutNext.addEventListener('click', () => {
-    if (tutorialStep < TUTORIAL_STEPS.length - 1) {
-      tutorialStep++;
-      renderTutorialStep();
-    } else {
-      el.modalTutorial.classList.add('hidden');
-    }
-  });
+  el.btnCloseTutBottom.addEventListener('click', () => el.modalTutorial.classList.add('hidden'));
 
   window.addEventListener('beforeunload', () => {
     if (Net.code) Net.leaveRoom();
