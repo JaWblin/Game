@@ -97,13 +97,11 @@
     turnStatusPill: $('turnStatusPill'),
     turnStatusText: $('turnStatusText'),
     emoteBar: $('emoteBar'),
-    holdDock: $('holdDock'),
-    holdDockSub: $('holdDockSub'),
-    holdSlots: $('holdSlots'),
     threeContainer: $('threeContainer'),
     dragPowerHud: $('dragPowerHud'),
     dragPowerFill: $('dragPowerFill'),
     dragPowerText: $('dragPowerText'),
+    btnUnloadCup: $('btnUnloadCup'),
     throwGuideBadge: $('throwGuideBadge'),
     throwGuideText: $('throwGuideText'),
     comboBanner: $('comboBanner'),
@@ -180,16 +178,16 @@
 
   const TUTORIAL_STEPS = [
     {
-      badge: 'STEP 1 / 5 · 손맛 투척',
+      badge: 'STEP 1 / 5 · 컵 속 굴림 & 손맛 투척',
       title: '🥤 가죽 컵을 잡고 흔든 뒤 휙! 던지세요',
-      desc: '흥트 다이스에는 원클릭 굴리기 버튼이 없습니다! 화면의 <b>가죽 컵(또는 트레이)</b>을 누른 채 왔다 갔다 흔들면 컵 속 주사위가 달그락거리고 진동이 전해집니다. 충분히 당겨서 놓으면 <b>100% 공정한 3D 물리 충돌</b>로 주사위가 굴러갑니다.',
-      tip: '📱 스마트폰에서는 상단 [📱] 버튼을 켜고 폰을 직접 흔들어 손목 스냅으로 던질 수도 있어요! (약하게 툭 놓는 꼼수는 통하지 않아요!)'
+      desc: '흥트 다이스에는 원클릭 굴리기 버튼이 없습니다! 처음부터 <b>가죽 컵 안에 주사위 5개</b>가 들어 있으며, 컵을 잡고 흔들면 안에서 진짜로 데구르르 굴러다닙니다. <b>일정 세기 이상</b> 흔들어 놓으면 100% 공정한 3D 물리 충돌로 던져집니다.',
+      tip: '📱 스마트폰에서는 상단 [📱] 버튼을 켜고 폰을 흔들어 손목 스냅으로 던질 수도 있어요!'
     },
     {
-      badge: 'STEP 2 / 5 · 3회 굴림 & HOLD',
-      title: '🎲 한 턴 최대 3/3 굴림 & HOLD 5칸 보관',
-      desc: '상단의 <b>굴림 1/3 → 2/3 → 3/3</b> 표시를 확인하세요. 주사위가 멈추면 오름차순으로 정렬됩니다. 마음에 드는 주사위를 클릭하면 위쪽 <b>HOLD 5칸</b>에 안전하게 고정되고, 나머지 주사위만 다시 굴릴 수 있어요.',
-      tip: '보관한 주사위를 다시 클릭하면 언제든 트레이로 내려 재도전할 수 있습니다. 3/3 굴림이 끝나면 자동으로 점수 기입 단계가 됩니다!'
+      badge: 'STEP 2 / 5 · 일체형 3D HOLD & 컵 주워담기',
+      title: '🎲 확정 주사위는 3D HOLD로, 나머지는 컵에 주워담기!',
+      desc: '상단의 <b>굴림 1/3 → 2/3 → 3/3</b> 표시를 확인하세요. 확정할 주사위를 클릭하면 트레이 상단 <b>3D HOLD 홈</b>으로 휙! 날아가 꽂힙니다. 그다음 컵을 잡으면 남은 주사위가 <b>톡·톡·톡 컵 속으로 주워담겨</b> 다시 흔들 수 있어요!',
+      tip: '↩️ 컵에 주워담은 뒤 고민되거나 약하게 놓았다면, 컵 옆에 뜨는 [↩️ 꺼내서 HOLD 수정] 버튼으로 언제든 다시 꺼낼 수 있습니다!'
     },
     {
       badge: 'STEP 3 / 5 · 1클릭 점수 기입 & 63점 보너스',
@@ -424,7 +422,17 @@
         Net.sendCupPose(pose);
       },
       onWeakThrow: () => {
-        showToast('💪 너무 약해요! 컵을 좀 더 힘차게 흔들어 던져주세요!', 1900);
+        if (currentRoom && currentRoom.state.rollsUsed >= 1 && scene3d && scene3d.isCupLoaded()) {
+          showToast('🥤 컵에 담겼어요! 힘차게 던지거나 [↩️ 꺼내서 HOLD 수정]을 누르세요!', 2200);
+        } else {
+          showToast('💪 조금 더 힘차게 흔들어 던져주세요!', 1800);
+        }
+      },
+      onCupLoadedChange: (showUnloadBtn) => {
+        el.btnUnloadCup.classList.toggle('hidden', !showUnloadBtn);
+        if (showUnloadBtn) {
+          el.throwGuideText.textContent = '🥤 컵에 담겼어요! 힘차게 흔들어 던지거나 [꺼내서 HOLD 수정]을 누르세요';
+        }
       },
       onDragVisual: (info) => {
         if (!info.active) {
@@ -613,63 +621,14 @@
       el.throwGuideText.textContent = `⏳ ${activePlayer.name}님의 차례입니다`;
     }
 
-    // HOLD 5칸 렌더링
-    renderHoldSlots(room, myCtrl);
-
     // 크림 종이 점수표 렌더링
     renderScoreTable(room, t0, t1, myCtrl);
 
-    // 3D 트레이 동기화
+    // 3D 트레이(상단 일체형 3D HOLD 5칸 포함) 동기화
     sync3DFromRoom(room);
 
     // 타이머 즉시 갱신
     updateTimerDisplay();
-  }
-
-  function buildMiniDieHtml(val) {
-    const pips = PIP_PATTERNS[val] || [];
-    let cells = '';
-    for (let i = 0; i < 9; i++) {
-      if (pips.includes(i)) {
-        cells += `<span class="mini-pip ${val === 1 ? 'red-one' : ''}"></span>`;
-      } else {
-        cells += '<span></span>';
-      }
-    }
-    return `<div class="mini-die" aria-label="주사위 눈 ${val}">${cells}</div>`;
-  }
-
-  function renderHoldSlots(room, myCtrl) {
-    const st = room.state;
-    const slots = el.holdSlots.querySelectorAll('.hold-slot');
-    // 보관된 주사위들을 눈 오름차순으로 정렬해 슬롯에 깔끔히 표시
-    const heldItems = [];
-    if (st.rollsUsed > 0) {
-      for (let i = 0; i < 5; i++) {
-        if (st.held[i]) heldItems.push({ dieIdx: i, val: st.dice[i] });
-      }
-      heldItems.sort((a, b) => a.val - b.val || a.dieIdx - b.dieIdx);
-    }
-
-    el.holdDockSub.textContent = st.rollsUsed === 0
-      ? '첫 굴림 후 고정 가능'
-      : (st.rollsUsed >= 3 ? '3/3 완료 · 점수 기입!' : '누르면 트레이로 복귀');
-
-    slots.forEach((btn, slotIdx) => {
-      const item = heldItems[slotIdx];
-      btn.classList.remove('combo-highlight');
-      if (item) {
-        btn.classList.add('occupied');
-        btn.dataset.dieIndex = String(item.dieIdx);
-        btn.innerHTML = buildMiniDieHtml(item.val);
-        btn.disabled = !(myCtrl && st.rollsUsed >= 1 && st.rollsUsed < 3);
-      } else {
-        btn.classList.remove('occupied');
-        delete btn.dataset.dieIndex;
-        btn.innerHTML = '<span class="slot-empty">HOLD</span>';
-        btn.disabled = true;
-      }
-    });
   }
 
   function renderScoreTable(room, t0, t1, myCtrl) {
@@ -752,16 +711,10 @@
 
   function applyDiceComboHighlight(catId) {
     if (!currentRoom || !catId) {
-      el.holdSlots.querySelectorAll('.hold-slot').forEach(s => s.classList.remove('combo-highlight'));
       if (scene3d) scene3d.setHighlightedIndices([]);
       return;
     }
     const indices = Engine.getMatchingIndices(currentRoom.state.dice, catId);
-    const set = new Set(indices);
-    el.holdSlots.querySelectorAll('.hold-slot').forEach(slot => {
-      const di = Number(slot.dataset.dieIndex);
-      slot.classList.toggle('combo-highlight', Number.isInteger(di) && set.has(di));
-    });
     if (scene3d) scene3d.setHighlightedIndices(indices);
   }
 
@@ -938,24 +891,20 @@
     const botLevel = (room.players.p2 && room.players.p2.botLevel) || room.settings.botLevel || 'normal';
 
     if (st.rollsUsed === 0) {
-      // 1번째 굴림: 컵 살짝 흔들고 공정 3D 물리 투척!
+      // 1번째 굴림: 컵 속 5개를 흔들고 공정 3D 물리 투척!
       botTimerHandle = setTimeout(() => {
         if (!currentRoom || !isBotTurnForHost(currentRoom)) return;
         if (!scene3d || scene3d.isBusy()) {
           scheduleBotStep(currentRoom);
           return;
         }
-        scene3d.playBotShakePreview(460);
-        botTimerHandle = setTimeout(() => {
-          if (!currentRoom || !isBotTurnForHost(currentRoom)) return;
-          scene3d.triggerPhysicsThrow(0.75);
-        }, 500);
+        scene3d.playBotGatherAndThrow(0.75);
       }, 650);
       return;
     }
 
     if (st.rollsUsed < 3) {
-      // 1~2회 굴린 뒤: AI 전략으로 HOLD 및 조기 확정 판단
+      // 1~2회 굴린 뒤: AI 전략으로 HOLD → 남은 주사위 톡·톡·톡 컵 주워담기 → 흔들고 투척!
       botTimerHandle = setTimeout(async () => {
         if (!currentRoom || !isBotTurnForHost(currentRoom)) return;
         const curSt = currentRoom.state;
@@ -969,13 +918,11 @@
         );
 
         if (decision.stopEarly || decision.keep.every(Boolean)) {
-          // 조기 점수 기입 확정!
           const catId = Engine.decideBotCategory(curSt.dice, curSt.scores[1], curSt.scores[0], botLevel);
           if (catId) await commitScore(catId);
           return;
         }
 
-        // HOLD 상태 반영 후 다음 3D 물리 투척!
         const keepChanged = decision.keep.some((v, i) => v !== curSt.held[i]);
         if (keepChanged) {
           AudioMgr.sfxHold(true);
@@ -985,13 +932,9 @@
         botTimerHandle = setTimeout(() => {
           if (!currentRoom || !isBotTurnForHost(currentRoom)) return;
           if (scene3d && !scene3d.isBusy()) {
-            scene3d.playBotShakePreview(420);
-            botTimerHandle = setTimeout(() => {
-              if (!currentRoom || !isBotTurnForHost(currentRoom)) return;
-              scene3d.triggerPhysicsThrow(0.78);
-            }, 460);
+            scene3d.playBotGatherAndThrow(0.78);
           }
-        }, 420);
+        }, 520);
       }, 920);
       return;
     }
@@ -1285,17 +1228,13 @@
     applyDiceComboHighlight(null);
   });
 
-  // HOLD 슬롯 클릭 → 트레이로 내려놓기
-  el.holdSlots.addEventListener('click', async (e) => {
-    const slot = e.target.closest('.hold-slot.occupied');
-    if (!slot || slot.disabled || !currentRoom || !canLocalControlTurn(currentRoom)) return;
-    const dieIdx = Number(slot.dataset.dieIndex);
-    if (!Number.isInteger(dieIdx)) return;
-    if (scene3d && scene3d.isBusy()) return;
-    const nextHeld = currentRoom.state.held.slice();
-    nextHeld[dieIdx] = false;
-    AudioMgr.sfxHold(false);
-    await Net.pushHeldUpdate(nextHeld);
+  // 컵에서 주사위 다시 꺼내기 ([↩️ 꺼내서 HOLD 수정])
+  el.btnUnloadCup.addEventListener('click', () => {
+    if (!scene3d || !currentRoom || !canLocalControlTurn(currentRoom)) return;
+    if (scene3d.unloadCupToTray()) {
+      el.btnUnloadCup.classList.add('hidden');
+      renderGame(currentRoom);
+    }
   });
 
   // 이모티콘 5종 (2.5초 쿨타임 도배 방지)
