@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./heungtdice.css?v=3" />
+  <link rel="stylesheet" href="./heungtdice.css?v=4" />
 
   <!-- Firebase RTDB (기존 플랫폼과 동일) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -293,19 +293,52 @@
   </section>
 
   <!-- ======================================================================
-       4. 5단계 인터랙티브 튜토리얼 모달
+       4. 실전 체험형 스포트라이트 코치마크 오버레이 (모바일 게임식 1턴 직접 체험)
        ====================================================================== -->
+  <div id="tutOverlay" class="tut-overlay hidden" aria-live="polite">
+    <!-- 어두운 배경 + 강조 구멍 (pointer-events: none 으로 실제 컵/주사위/점수판 바로 조작!) -->
+    <div id="tutSpotHole" class="tut-spot-hole"></div>
+
+    <!-- 상단 튜토리얼 진행 바 & 나가기 버튼 -->
+    <div class="tut-topbar">
+      <span class="tut-mode-pill">🎓 실전 튜토리얼 <b id="tutStepProgress">1 / 5</b></span>
+      <button id="btnExitTutorial" type="button" class="tut-exit-btn">튜토리얼 나가기 ✕</button>
+    </div>
+
+    <!-- 스포트라이트 옆 코치마크 말풍선 -->
+    <div id="tutBubble" class="tut-bubble">
+      <div class="tut-bubble-head">
+        <span id="tutBubblePointer" class="tut-pointer">👆</span>
+        <strong id="tutBubbleTitle">컵을 잡고 흔든 뒤 휙! 던져보세요</strong>
+      </div>
+      <p id="tutBubbleSub" class="tut-bubble-sub">트레이 위 컵을 드래그해 흔들다가 놓으면 주사위가 굴러갑니다.</p>
+    </div>
+  </div>
+
+  <!-- 튜토리얼 완주 축하 팝업 -->
+  <div id="modalTutComplete" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card result-card panel-frame">
+      <div class="result-trophy">🎉</div>
+      <h2 class="result-headline">튜토리얼 완주!</h2>
+      <p class="result-reason">컵 흔들기 → 주사위 HOLD → 다시 굴리기 → 1클릭 점수 기록까지 모두 마스터했습니다!<br />상단 6칸 합이 <b>63점 이상</b>이면 <b>보너스 +35점</b>도 노려보세요!</p>
+      <div class="modal-actions">
+        <button id="btnTutPlayNow" type="button" class="btn-primary-accent">🏰 방 만들고 바로 플레이</button>
+        <button id="btnTutFinishBack" type="button" class="btn-secondary-navy">🚪 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 경기 중 빠른 규칙 참고 모달 (온라인 경기 중 🎓 클릭 시 경기 유지용) -->
   <div id="modalTutorial" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
     <div class="modal-card panel-frame">
       <div class="modal-head">
-        <h2 id="tutTitle">🎓 흥트 다이스 튜토리얼</h2>
+        <h2 id="tutTitle">🎓 흥트 다이스 핵심 규칙</h2>
         <button id="btnCloseTutorial" type="button" class="btn-close-x">✕</button>
       </div>
       <div id="tutorialStepBody" class="tutorial-body"></div>
-      <div class="tutorial-dots" id="tutorialDots"></div>
       <div class="modal-actions">
-        <button id="btnTutPrev" type="button" class="btn-secondary-navy">◀ 이전</button>
-        <button id="btnTutNext" type="button" class="btn-primary-accent">다음 ▶</button>
+        <button id="btnStartLiveTut" type="button" class="btn-primary-accent">🎮 1턴 실전 체험하기</button>
+        <button id="btnCloseTutBottom" type="button" class="btn-secondary-navy">닫기</button>
       </div>
     </div>
   </div>
@@ -340,11 +373,11 @@
     </div>
   </div>
 
-  <!-- 스크립트 로드 (v3 캐시 갱신) -->
-  <script src="./heungtdice-engine.js?v=3"></script>
-  <script src="./heungtdice-audio.js?v=3"></script>
-  <script type="module" src="./heungtdice-3d.js?v=3"></script>
-  <script src="./heungtdice-net.js?v=3"></script>
-  <script src="./heungtdice-app.js?v=3"></script>
+  <!-- 스크립트 로드 (v4 캐시 갱신) -->
+  <script src="./heungtdice-engine.js?v=4"></script>
+  <script src="./heungtdice-audio.js?v=4"></script>
+  <script type="module" src="./heungtdice-3d.js?v=4"></script>
+  <script src="./heungtdice-net.js?v=4"></script>
+  <script src="./heungtdice-app.js?v=4"></script>
 </body>
 </html>
