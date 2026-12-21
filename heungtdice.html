@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./heungtdice.css?v=1" />
+  <link rel="stylesheet" href="./heungtdice.css?v=2" />
 
   <!-- Firebase RTDB (기존 플랫폼과 동일) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
@@ -258,22 +258,7 @@
           </div>
         </div>
 
-        <!-- HOLD 5칸 보관 홈 -->
-        <div class="hold-dock gold-frame-thin" id="holdDock">
-          <div class="hold-dock-label">
-            <span>HOLD 보관함</span>
-            <small id="holdDockSub">트레이 주사위를 눌러 고정</small>
-          </div>
-          <div class="hold-slots" id="holdSlots">
-            <button type="button" class="hold-slot" data-slot="0"><span class="slot-empty">HOLD</span></button>
-            <button type="button" class="hold-slot" data-slot="1"><span class="slot-empty">HOLD</span></button>
-            <button type="button" class="hold-slot" data-slot="2"><span class="slot-empty">HOLD</span></button>
-            <button type="button" class="hold-slot" data-slot="3"><span class="slot-empty">HOLD</span></button>
-            <button type="button" class="hold-slot" data-slot="4"><span class="slot-empty">HOLD</span></button>
-          </div>
-        </div>
-
-        <!-- 3D 물리 주사위 트레이 + 가죽 컵 캔버스 -->
+        <!-- 3D 물리 주사위 트레이 + 일체형 3D HOLD 5칸 + 가죽 컵 캔버스 -->
         <div class="tray-stage-wrap">
           <div id="threeContainer" class="three-container"></div>
 
@@ -282,6 +267,11 @@
             <div class="drag-power-bar"><div id="dragPowerFill" class="drag-power-fill"></div></div>
             <span id="dragPowerText">흔드는 중... 조금 더 당겨서 놓으세요!</span>
           </div>
+
+          <!-- 컵에 주사위를 담은 뒤 미투척(고민 중)일 때 컵 옆에 활성화되는 꺼내기 버튼 -->
+          <button id="btnUnloadCup" type="button" class="btn-unload-cup hidden">
+            ↩️ 꺼내서 HOLD 수정
+          </button>
 
           <!-- 하단 손맛 조작 안내 배지 (원클릭 ROLL 버튼 없음!) -->
           <div id="throwGuideBadge" class="throw-guide-badge">
@@ -350,10 +340,10 @@
   </div>
 
   <!-- 스크립트 로드 -->
-  <script src="./heungtdice-engine.js?v=1"></script>
-  <script src="./heungtdice-audio.js?v=1"></script>
-  <script type="module" src="./heungtdice-3d.js?v=1"></script>
-  <script src="./heungtdice-net.js?v=1"></script>
-  <script src="./heungtdice-app.js?v=1"></script>
+  <script src="./heungtdice-engine.js?v=2"></script>
+  <script src="./heungtdice-audio.js?v=2"></script>
+  <script type="module" src="./heungtdice-3d.js?v=2"></script>
+  <script src="./heungtdice-net.js?v=2"></script>
+  <script src="./heungtdice-app.js?v=2"></script>
 </body>
 </html>
