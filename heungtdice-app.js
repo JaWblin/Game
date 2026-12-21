@@ -1,9 +1,9 @@
 /* ==========================================================================
-   흥트 다이스 (Heungt Dice) - 메인 애플리케이션 컨트롤러
-   - PC 가로 2단 / 모바일 세로형 반응형 UI 동기화
-   - 원클릭 ROLL 버튼 없음 · CPU SKIP 버튼 없음 (100% 가죽 컵 손맛 투척)
-   - PC·모바일 모두 n/3 굴림 표시, 점멸 점수표 1클릭 기입, 족보 주사위 골드 강조
-   - 5단계 인터랙티브 튜토리얼, 이모티콘 5종, 요트 초대형 폭죽·색종이 캔버스 FX
+   흥트 다이스 (Heungt Dice) v3 - 메인 애플리케이션 컨트롤러
+   - PC · 모바일 가로모드 2단 레이아웃 통일 (세로 회전 안내 지원)
+   - 골드 ZERO · 3종 네이비 테마 실시간 전환 (에메랄드 / 로열 코발트 / 플럼 버건디)
+   - 12종 직관적 SVG 족보 아이콘 (에이스~식스, 초이스, 포카드, 풀하우스, 스트레이트, 요트)
+   - A안 선택/흔들기 완전 분리: 중앙 일렬 정렬 Keep 클릭 ↔ 오른쪽 컵 클릭/드래그 공중 흔들기
    ========================================================================== */
 (function () {
   'use strict';
@@ -27,6 +27,7 @@
     inputRoomCode: $('inputRoomCode'),
     btnCreateRoom: $('btnCreateRoom'),
     btnJoinRoom: $('btnJoinRoom'),
+    btnEntryTheme: $('btnEntryTheme'),
     btnEntryTutorial: $('btnEntryTutorial'),
     entryError: $('entryError'),
 
@@ -49,6 +50,7 @@
     local2pNameGroup: $('local2pNameGroup'),
     inputLocalP2Name: $('inputLocalP2Name'),
     timerSegGroup: $('timerSegGroup'),
+    themeSegGroup: $('themeSegGroup'),
     lobbyWaitNotice: $('lobbyWaitNotice'),
     btnStartGame: $('btnStartGame'),
 
@@ -62,29 +64,17 @@
     hudRollsText: $('hudRollsText'),
     hudRollDots: $('hudRollDots'),
     hudTimer: $('hudTimer'),
-    btnMobileScoreboard: $('btnMobileScoreboard'),
-    mobileMyTotal: $('mobileMyTotal'),
+    btnCycleTheme: $('btnCycleTheme'),
+    gameThemeLabel: $('gameThemeLabel'),
     btnToggleGyro: $('btnToggleGyro'),
     btnToggleBgm: $('btnToggleBgm'),
     btnToggleMute: $('btnToggleMute'),
     btnGameTutorial: $('btnGameTutorial'),
     btnLeaveGame: $('btnLeaveGame'),
 
-    // 모바일 대결 바
-    mobPlayer0: $('mobPlayer0'),
-    mobPlayer1: $('mobPlayer1'),
-    mobP0Name: $('mobP0Name'),
-    mobP1Name: $('mobP1Name'),
-    mobP0Score: $('mobP0Score'),
-    mobP1Score: $('mobP1Score'),
-    mobRound: $('mobRound'),
-    mobRollCount: $('mobRollCount'),
-    mobTimer: $('mobTimer'),
-
     // 점수표
     scoreboardPanel: $('scoreboardPanel'),
     sheetTurnBanner: $('sheetTurnBanner'),
-    btnCloseMobileScore: $('btnCloseMobileScore'),
     thPlayer0: $('thPlayer0'),
     thPlayer1: $('thPlayer1'),
     scoreP0Name: $('scoreP0Name'),
@@ -101,6 +91,7 @@
     dragPowerHud: $('dragPowerHud'),
     dragPowerFill: $('dragPowerFill'),
     dragPowerText: $('dragPowerText'),
+    btnEnterCupShake: $('btnEnterCupShake'),
     btnUnloadCup: $('btnUnloadCup'),
     throwGuideBadge: $('throwGuideBadge'),
     throwGuideText: $('throwGuideText'),
@@ -135,6 +126,119 @@
   };
 
   // =========================================================================
+  // 3종 네이비 테마 관리 (실시간 전환 + localStorage 자동 저장)
+  // =========================================================================
+  const THEME_ORDER = ['emerald', 'cobalt', 'burgundy'];
+  const THEME_LABELS = {
+    emerald: { short: '에메랄드', full: '미드나잇 에메랄드' },
+    cobalt:  { short: '코발트',   full: '로열 코발트' },
+    burgundy:{ short: '버건디',   full: '플럼 버건디' }
+  };
+  let currentThemeId = 'emerald';
+
+  function applyTheme(themeId, announce) {
+    if (!THEME_LABELS[themeId]) themeId = 'emerald';
+    currentThemeId = themeId;
+    document.documentElement.dataset.theme = themeId;
+    try { localStorage.setItem('heungtdice_theme', themeId); } catch (_) {}
+
+    const label = THEME_LABELS[themeId];
+    if (el.btnEntryTheme) el.btnEntryTheme.textContent = `🎨 ${label.short}`;
+    if (el.gameThemeLabel) el.gameThemeLabel.textContent = label.short;
+    if (el.themeSegGroup) {
+      el.themeSegGroup.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeChoice === themeId);
+      });
+    }
+    if (scene3d && scene3d.setTheme) {
+      scene3d.setTheme(themeId);
+    }
+    if (announce) {
+      showToast(`🎨 테마 변경: ${label.full}`, 1400);
+    }
+  }
+
+  function cycleTheme() {
+    const nextIdx = (THEME_ORDER.indexOf(currentThemeId) + 1) % THEME_ORDER.length;
+    applyTheme(THEME_ORDER[nextIdx], true);
+  }
+
+  // =========================================================================
+  // 12종 직관적 SVG 족보 픽토그램 (이모지 완전 제거!)
+  // =========================================================================
+  const SVG_PIPS = {
+    1: [[10, 10]],
+    2: [[5.5, 5.5], [14.5, 14.5]],
+    3: [[5.2, 5.2], [10, 10], [14.8, 14.8]],
+    4: [[5.5, 5.5], [14.5, 5.5], [5.5, 14.5], [14.5, 14.5]],
+    5: [[5.2, 5.2], [14.8, 5.2], [10, 10], [5.2, 14.8], [14.8, 14.8]],
+    6: [[5.5, 4.8], [14.5, 4.8], [5.5, 10], [14.5, 10], [5.5, 15.2], [14.5, 15.2]]
+  };
+
+  function renderCategoryIconSvg(catId) {
+    const faceMap = { aces: 1, deuces: 2, threes: 3, fours: 4, fives: 5, sixes: 6 };
+    if (faceMap[catId]) {
+      const n = faceMap[catId];
+      const fill = n === 1 ? '#c82337' : '#1e293b';
+      const r = n === 1 ? 2.8 : 1.9;
+      const dots = SVG_PIPS[n].map(([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`).join('');
+      return `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="4" fill="#ffffff" stroke="#8599b5" stroke-width="1.3"/>${dots}</svg>`;
+    }
+    if (catId === 'choice') {
+      return `<svg viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="1" y="1" width="18" height="18" rx="4" fill="#e6edf7" stroke="#64748b" stroke-width="1.2"/>
+        <circle cx="5.5" cy="5.8" r="1.8" fill="#334155"/>
+        <circle cx="14.5" cy="5.8" r="1.8" fill="#334155"/>
+        <circle cx="10" cy="10" r="2.0" fill="#c82337"/>
+        <circle cx="5.5" cy="14.2" r="1.8" fill="#334155"/>
+        <circle cx="14.5" cy="14.2" r="1.8" fill="#334155"/>
+      </svg>`;
+    }
+    if (catId === 'fourKind') {
+      return `<svg viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="1.2" y="1.2" width="7.6" height="7.6" rx="1.8" fill="#1e293b"/>
+        <rect x="11.2" y="1.2" width="7.6" height="7.6" rx="1.8" fill="#1e293b"/>
+        <rect x="1.2" y="11.2" width="7.6" height="7.6" rx="1.8" fill="#1e293b"/>
+        <rect x="11.2" y="11.2" width="7.6" height="7.6" rx="1.8" fill="#1e293b"/>
+        <circle cx="5" cy="5" r="1.2" fill="#fff"/>
+        <circle cx="15" cy="5" r="1.2" fill="#fff"/>
+        <circle cx="5" cy="15" r="1.2" fill="#fff"/>
+        <circle cx="15" cy="15" r="1.2" fill="#fff"/>
+      </svg>`;
+    }
+    if (catId === 'fullHouse') {
+      return `<svg viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="0.8" y="2" width="5.4" height="6.6" rx="1.4" fill="#1e293b"/>
+        <rect x="7.3" y="2" width="5.4" height="6.6" rx="1.4" fill="#1e293b"/>
+        <rect x="13.8" y="2" width="5.4" height="6.6" rx="1.4" fill="#1e293b"/>
+        <rect x="3.5" y="11.2" width="5.6" height="6.6" rx="1.4" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+        <rect x="10.9" y="11.2" width="5.6" height="6.6" rx="1.4" fill="#ffffff" stroke="#1e293b" stroke-width="1.4"/>
+      </svg>`;
+    }
+    if (catId === 'sStraight') {
+      return `<svg viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="1.2" y="13.2" width="3.8" height="5.4" rx="0.9" fill="#334155"/>
+        <rect x="5.9" y="10" width="3.8" height="8.6" rx="0.9" fill="#334155"/>
+        <rect x="10.6" y="6.8" width="3.8" height="11.8" rx="0.9" fill="#334155"/>
+        <rect x="15.3" y="3.6" width="3.8" height="15" rx="0.9" fill="#334155"/>
+      </svg>`;
+    }
+    if (catId === 'lStraight') {
+      return `<svg viewBox="0 0 20 20" aria-hidden="true">
+        <rect x="0.8" y="14" width="3" height="4.8" rx="0.8" fill="#1e293b"/>
+        <rect x="4.7" y="11.2" width="3" height="7.6" rx="0.8" fill="#1e293b"/>
+        <rect x="8.6" y="8.4" width="3" height="10.4" rx="0.8" fill="#1e293b"/>
+        <rect x="12.5" y="5.6" width="3" height="13.2" rx="0.8" fill="#1e293b"/>
+        <rect x="16.4" y="2.6" width="3" height="16.2" rx="0.8" fill="#c82337"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="1" y="1" width="18" height="18" rx="4.2" fill="#c82337"/>
+      <polygon points="10,3.2 12.1,7.6 17,8.2 13.4,11.6 14.3,16.4 10,14 5.7,16.4 6.6,11.6 3,8.2 7.9,7.6" fill="#ffffff"/>
+    </svg>`;
+  }
+
+  // =========================================================================
   // 앱 상태
   // =========================================================================
   let currentRoom = null;
@@ -151,17 +255,7 @@
   let toastTimer = null;
   let comboBannerTimer = null;
   let tutorialStep = 0;
-
-  const isMobileViewport = () => window.innerWidth <= 900;
-
-  const PIP_PATTERNS = {
-    1: [4],
-    2: [0, 8],
-    3: [0, 4, 8],
-    4: [0, 2, 6, 8],
-    5: [0, 2, 4, 6, 8],
-    6: [0, 2, 3, 5, 6, 8]
-  };
+  let cupModeState = { shakeReady: true, canEnterShake: false, showUnloadBtn: false };
 
   const COMBO_LABELS = {
     yacht:     '🎉 YACHT!! 50점 대박!! 🎉',
@@ -171,46 +265,41 @@
     fourKind:  '🔥 포카드 달성!'
   };
 
-  const CAT_ICONS = {
-    aces: '⚀', deuces: '⚁', threes: '⚂', fours: '⚃', fives: '⚄', sixes: '⚅',
-    choice: '➕', fourKind: '4️⃣', fullHouse: '🏠', sStraight: '📈', lStraight: '🚀', yacht: '👑'
-  };
-
   const TUTORIAL_STEPS = [
     {
-      badge: 'STEP 1 / 5 · 컵 속 굴림 & 손맛 투척',
-      title: '🥤 가죽 컵을 잡고 흔든 뒤 휙! 던지세요',
-      desc: '흥트 다이스에는 원클릭 굴리기 버튼이 없습니다! 처음부터 <b>가죽 컵 안에 주사위 5개</b>가 들어 있으며, 컵을 잡고 흔들면 안에서 진짜로 데구르르 굴러다닙니다. <b>일정 세기 이상</b> 흔들어 놓으면 100% 공정한 3D 물리 충돌로 던져집니다.',
-      tip: '📱 스마트폰에서는 상단 [📱] 버튼을 켜고 폰을 흔들어 손목 스냅으로 던질 수도 있어요!'
+      badge: 'STEP 1 / 5 · 공중 컵 흔들기 & 손맛 투척',
+      title: '🥤 트레이 위의 컵을 흔든 뒤 휙! 던지세요',
+      desc: '새 턴(0/3)이 시작되면 <b>주사위 5개가 담긴 컵</b>이 트레이 위 공중에 떠 있습니다. 화면을 잡고 흔들면 컵 안에서 주사위가 데구르르 굴러다니며, <b>일정 세기 이상</b> 흔들어 놓으면 100% 공정한 3D 물리 충돌로 던져집니다.',
+      tip: '📱 스마트폰에서는 가로 모드로 잡고 상단 [📱] 버튼을 켜 폰을 흔들어 던질 수도 있어요!'
     },
     {
-      badge: 'STEP 2 / 5 · 일체형 3D HOLD & 컵 주워담기',
-      title: '🎲 확정 주사위는 3D HOLD로, 나머지는 컵에 주워담기!',
-      desc: '상단의 <b>굴림 1/3 → 2/3 → 3/3</b> 표시를 확인하세요. 확정할 주사위를 클릭하면 트레이 상단 <b>3D HOLD 홈</b>으로 휙! 날아가 꽂힙니다. 그다음 컵을 잡으면 남은 주사위가 <b>톡·톡·톡 컵 속으로 주워담겨</b> 다시 흔들 수 있어요!',
-      tip: '↩️ 컵에 주워담은 뒤 고민되거나 약하게 놓았다면, 컵 옆에 뜨는 [↩️ 꺼내서 HOLD 수정] 버튼으로 언제든 다시 꺼낼 수 있습니다!'
+      badge: 'STEP 2 / 5 · 선택 모드 ↔ 다시 굴리기 완전 분리',
+      title: '🎲 중앙 주사위 클릭으로 HOLD, 오른쪽 컵으로 재굴림!',
+      desc: '주사위가 멈추면 리롤할 주사위들이 <b>트레이 중앙에 큼직하게 일렬 정렬</b>됩니다. 원하는 주사위를 클릭해 위쪽 <b>HOLD 5칸</b>으로 올리거나 내리세요. 이 상태에서는 바닥을 실수로 드래그해도 절대 굴러가지 않습니다!',
+      tip: '🥤 다시 굴리려면 오른쪽 대기 컵(또는 [다시 굴리기 ▶] 버튼)을 누르세요! 고민되면 [↩️ HOLD 다시 고르기]로 언제든 돌아올 수 있습니다.'
     },
     {
       badge: 'STEP 3 / 5 · 1클릭 점수 기입 & 63점 보너스',
-      title: '📝 깜빡이는 점수 칸을 한 번 눌러 즉시 기록!',
-      desc: '주사위를 1번 이상 굴리면 기록 가능한 모든 빈칸이 <b>예상 점수와 함께 깜빡</b>입니다. PC에서는 칸에 마우스를 올리면 해당 족보 주사위가 <b>황금 테두리</b>로 강조됩니다. 원하는 칸을 <b>한 번만 클릭</b>하면 즉시 기록됩니다!',
-      tip: '🏆 상단 6개(에이스~식스) 합계가 63점 이상이면 보너스 +35점이 자동 지급됩니다! (각 눈을 평균 3개씩 모으면 딱 63점!)'
+      title: '📝 왼쪽 깜빡이는 점수 칸을 한 번 눌러 즉시 기록!',
+      desc: '주사위를 1번 이상 굴리면 왼쪽 족보표의 기록 가능한 빈칸이 <b>예상 점수와 함께 깜빡</b>입니다. 칸에 마우스를 올리면 해당 족보 주사위가 <b>강조 표시</b>되며, 한 번만 클릭하면 즉시 기록됩니다!',
+      tip: '🏆 상단 6개(에이스~식스) 합계가 63점 이상이면 보너스 +35점이 자동 지급됩니다!'
     },
     {
       badge: 'STEP 4 / 5 · 하단 고득점 족보 & 요트',
       title: '👑 포카드 · 풀하우스 · 스트레이트 · 요트(50점)',
-      desc: '<b>초이스</b>(5개 총합), <b>포카드</b>(같은 눈 4개 이상, 총합), <b>풀하우스</b>(3+2 또는 5개 동일, 총합), <b>스몰 스트레이트</b>(4연속 15점), <b>라지 스트레이트</b>(5연속 30점), 그리고 5개 모두 같은 눈이 나오면 <b>요트 50점</b>과 함께 화려한 폭죽이 터집니다!',
-      tip: '마땅한 칸이 없으면 0점 칸을 눌러 이번 턴을 전략적으로 버릴 수도 있습니다.'
+      desc: '<b>초이스</b>(5개 총합), <b>포카드</b>(같은 눈 4개 이상, 총합), <b>풀하우스</b>(3+2 또는 5개 동일, 총합), <b>스몰 스트레이트</b>(4연속 15점), <b>라지 스트레이트</b>(5연속 30점), 그리고 5개 모두 같은 눈이면 <b>요트 50점</b>과 화려한 폭죽이 터집니다!',
+      tip: '🎨 상단의 [🎨 테마] 버튼으로 에메랄드 · 코발트 · 버건디 3가지 보드 색감을 언제든 바꿀 수 있어요!'
     },
     {
       badge: 'STEP 5 / 5 · 1:1 대전 & 실시간 관전',
       title: '🌐 방 코드 공유로 친구 대전 & 관전까지!',
-      desc: '대기실은 최대 2명이 입장해 1:1 온라인 대전, AI 봇 대전(초보·중급·고급), 한 기기 2인 대전을 즐길 수 있습니다. 경기 중 화면의 <b>4자리 방 코드</b>를 친구에게 알려주면, 들어오는 모든 친구는 자동으로 <b>실시간 관전 모드</b>로 합류합니다!',
-      tip: '상대방이 컵을 흔들며 간 보는 모습과 이모티콘 리액션까지 실시간으로 함께 즐길 수 있습니다!'
+      desc: '대기실은 최대 2명이 입장해 1:1 온라인 대전, AI 봇 대전(초보·중급·고급), 한 기기 2인 대전을 즐길 수 있습니다. 경기 중 <b>4자리 방 코드</b>를 친구에게 알려주면 자동으로 <b>실시간 관전 모드</b>로 합류합니다!',
+      tip: '상대방이 공중에서 컵을 흔들며 간 보는 모습과 이모티콘 리액션까지 실시간으로 함께 볼 수 있습니다!'
     }
   ];
 
   // =========================================================================
-  // 폭죽 & 색종이 캔버스 파티클 엔진 (요트 달성 시 초화려 연출!)
+  // 폭죽 & 색종이 캔버스 파티클 엔진
   // =========================================================================
   const fxParticles = [];
   let fxRaf = null;
@@ -224,7 +313,7 @@
   resizeFxCanvas();
 
   function spawnConfettiBurst(count, originX, originY, isFirework) {
-    const colors = ['#ffd559', '#ff4757', '#2ed573', '#1e90ff', '#ffa502', '#ffffff', '#ff6b81'];
+    const colors = ['#3fd3b8', '#63b3ff', '#ff4757', '#ffd559', '#a78bfa', '#ffffff', '#fb7185'];
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = isFirework ? (3.5 + Math.random() * 9.5) : (2.5 + Math.random() * 7.5);
@@ -248,20 +337,19 @@
   function launchYachtFireworks() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    // 화면 흔들림 + 6연발 초대형 불꽃놀이 + 색종이 폭우!
     el.screenGame.classList.remove('screen-shake');
     void el.screenGame.offsetWidth;
     el.screenGame.classList.add('screen-shake');
     setTimeout(() => el.screenGame.classList.remove('screen-shake'), 1200);
 
-    spawnConfettiBurst(110, w * 0.5, h * 0.45, false);
+    spawnConfettiBurst(110, w * 0.55, h * 0.45, false);
     const waves = [
-      [0,    w * 0.24, h * 0.30],
-      [260,  w * 0.76, h * 0.28],
-      [540,  w * 0.50, h * 0.22],
-      [840,  w * 0.30, h * 0.48],
-      [1120, w * 0.72, h * 0.46],
-      [1450, w * 0.50, h * 0.34]
+      [0,    w * 0.28, h * 0.30],
+      [260,  w * 0.78, h * 0.28],
+      [540,  w * 0.55, h * 0.22],
+      [840,  w * 0.34, h * 0.48],
+      [1120, w * 0.74, h * 0.46],
+      [1450, w * 0.55, h * 0.34]
     ];
     waves.forEach(([delay, x, y]) => {
       setTimeout(() => {
@@ -347,9 +435,8 @@
 
   function copyCodeText(code) {
     if (!code) return;
-    const text = code;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
+      navigator.clipboard.writeText(code).then(() => {
         showToast(`📋 방 코드 #${code} 복사 완료! 친구에게 공유하세요`);
       }).catch(() => {
         showToast(`방 코드: #${code}`);
@@ -359,26 +446,14 @@
     }
   }
 
-  function setMobileScoreboardOpen(open) {
-    el.scoreboardPanel.classList.toggle('mobile-open', !!open);
-  }
-
-  // 현재 클라이언트가 지금 턴의 주사위/점수표를 조작할 권한이 있는지 판정
   function canLocalControlTurn(room) {
     if (!room || !room.state || room.state.phase !== 'playing') return false;
     if (Net.role === 'spectator') return false;
     const mode = room.settings.mode;
     const turnIdx = room.state.turnIndex;
 
-    if (mode === 'local2p') {
-      // 한 기기 2인 대전: 방장이 1P·2P 차례를 번갈아 조작
-      return Net.role === 'p1';
-    }
-    if (mode === 'ai') {
-      // AI 대전: 1P(turnIndex === 0)만 사람 조작
-      return Net.role === 'p1' && turnIdx === 0;
-    }
-    // 온라인 1:1
+    if (mode === 'local2p') return Net.role === 'p1';
+    if (mode === 'ai') return Net.role === 'p1' && turnIdx === 0;
     return Net.getMyPlayerIndex() === turnIdx;
   }
 
@@ -390,6 +465,43 @@
     return room.state.turnIndex === 1 && !!(p2 && p2.isBot);
   }
 
+  function updateGuideAndCupButtons() {
+    el.btnEnterCupShake.classList.toggle('hidden', !cupModeState.canEnterShake);
+    el.btnUnloadCup.classList.toggle('hidden', !cupModeState.showUnloadBtn);
+
+    if (!currentRoom) return;
+    const st = currentRoom.state;
+    const p0 = currentRoom.players.p1 || { name: '1P' };
+    const p1 = currentRoom.players.p2 || { name: '2P' };
+    const activePlayer = st.turnIndex === 0 ? p0 : p1;
+    const myCtrl = canLocalControlTurn(currentRoom);
+
+    if (Net.role === 'spectator') {
+      el.throwGuideText.textContent = `👁️ ${activePlayer.name}님의 경기를 실시간 관전 중입니다`;
+      return;
+    }
+    if (!myCtrl) {
+      el.throwGuideText.textContent = `⏳ ${activePlayer.name}님의 차례입니다`;
+      return;
+    }
+
+    if (st.rollsUsed === 0) {
+      el.throwGuideText.textContent = gyroOn
+        ? '📱 폰을 흔들거나 화면을 드래그해 컵을 던지세요!'
+        : '🥤 트레이 위의 컵을 잡고 흔든 뒤 휙! 던지세요';
+    } else if (st.rollsUsed < 3) {
+      if (st.held.every(Boolean)) {
+        el.throwGuideText.textContent = '📝 5개 모두 고정 중! 왼쪽 점수표를 누르거나 주사위를 내려 다시 굴리세요';
+      } else if (cupModeState.shakeReady) {
+        el.throwGuideText.textContent = '🥤 컵이 공중에 준비됐어요! 흔들어 던지거나 [↩️ HOLD 다시 고르기]를 누르세요';
+      } else {
+        el.throwGuideText.textContent = '🎲 중앙 주사위를 눌러 HOLD 하거나, 오른쪽 컵(다시 굴리기 ▶)을 누르세요!';
+      }
+    } else {
+      el.throwGuideText.textContent = '📝 3/3 완료! 왼쪽 깜빡이는 점수표 칸을 한 번 눌러 기록하세요!';
+    }
+  }
+
   // =========================================================================
   // 3D 물리 트레이 초기화
   // =========================================================================
@@ -398,8 +510,11 @@
     scene3d = window.Heungtdice3D.createScene({
       container: el.threeContainer,
       audio: AudioMgr,
+      theme: currentThemeId,
       onRollStarted: () => {
         el.dragPowerHud.classList.add('hidden');
+        el.btnEnterCupShake.classList.add('hidden');
+        el.btnUnloadCup.classList.add('hidden');
         el.throwGuideText.textContent = '🎲 주사위가 힘차게 구르는 중...';
         clearBotTimer();
       },
@@ -422,17 +537,15 @@
         Net.sendCupPose(pose);
       },
       onWeakThrow: () => {
-        if (currentRoom && currentRoom.state.rollsUsed >= 1 && scene3d && scene3d.isCupLoaded()) {
-          showToast('🥤 컵에 담겼어요! 힘차게 던지거나 [↩️ 꺼내서 HOLD 수정]을 누르세요!', 2200);
+        if (currentRoom && currentRoom.state.rollsUsed >= 1 && scene3d && scene3d.isCupShakeReady()) {
+          showToast('💪 조금 더 힘차게 흔들어 던지거나 [↩️ HOLD 다시 고르기]를 누르세요!', 2000);
         } else {
-          showToast('💪 조금 더 힘차게 흔들어 던져주세요!', 1800);
+          showToast('💪 조금 더 힘차게 흔들어 던져주세요!', 1700);
         }
       },
-      onCupLoadedChange: (showUnloadBtn) => {
-        el.btnUnloadCup.classList.toggle('hidden', !showUnloadBtn);
-        if (showUnloadBtn) {
-          el.throwGuideText.textContent = '🥤 컵에 담겼어요! 힘차게 흔들어 던지거나 [꺼내서 HOLD 수정]을 누르세요';
-        }
+      onCupModeChange: (state) => {
+        cupModeState = state || { shakeReady: false, canEnterShake: false, showUnloadBtn: false };
+        updateGuideAndCupButtons();
       },
       onDragVisual: (info) => {
         if (!info.active) {
@@ -465,7 +578,6 @@
     const botLevel = room.settings.botLevel || 'normal';
     const timeLimit = room.settings.timeLimit;
 
-    // 관전자 배지
     if (room.spectatorCount > 0) {
       el.lobbySpectatorBadge.textContent = `👁️ ${room.spectatorCount}명 관전`;
       el.lobbySpectatorBadge.classList.remove('hidden');
@@ -473,12 +585,10 @@
       el.lobbySpectatorBadge.classList.add('hidden');
     }
 
-    // 1P 좌석
     const p1 = room.players.p1;
     el.seatP1Name.textContent = p1 ? p1.name : '대기 중';
     el.seatP1Status.textContent = p1 ? '준비 완료' : '빈 자리';
 
-    // 2P 좌석
     const botLabelMap = { easy: '초보 봇', normal: '중급 봇', hard: '고급 봇' };
     if (mode === 'ai') {
       el.seatP2Avatar.textContent = '🤖';
@@ -506,7 +616,6 @@
       }
     }
 
-    // 설정 버튼 활성 상태
     el.modeSegGroup.querySelectorAll('.seg-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mode === mode);
       btn.disabled = !isHost;
@@ -519,6 +628,9 @@
       btn.classList.toggle('active', Number(btn.dataset.timer) === timeLimit);
       btn.disabled = !isHost;
     });
+    el.themeSegGroup.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.themeChoice === currentThemeId);
+    });
 
     el.botLevelGroup.classList.toggle('hidden', mode !== 'ai');
     el.local2pNameGroup.classList.toggle('hidden', mode !== 'local2p');
@@ -527,7 +639,6 @@
     }
     el.inputLocalP2Name.disabled = !isHost;
 
-    // 시작 버튼 및 안내
     if (Net.role === 'spectator') {
       el.btnStartGame.classList.add('hidden');
       el.lobbyWaitNotice.textContent = '👁️ 관전자로 입장했습니다. 방장이 게임을 시작하면 바로 중계가 시작됩니다!';
@@ -558,7 +669,6 @@
     const myCtrl = canLocalControlTurn(room);
     const activePlayer = st.turnIndex === 0 ? p0 : p1;
 
-    // 상단 방 코드 & 관전자 수
     el.gameCodeText.textContent = room.code;
     if (room.spectatorCount > 0) {
       el.gameSpectatorCount.textContent = room.spectatorCount;
@@ -568,66 +678,32 @@
     }
     el.spectatorModeTag.classList.toggle('hidden', Net.role !== 'spectator');
 
-    // 라운드 & 핵심 n/3 굴림 표시 (PC & 모바일 동시 갱신!)
     el.hudRound.textContent = st.round;
     el.hudRollsText.textContent = `${st.rollsUsed}/3`;
     const dots = el.hudRollDots.querySelectorAll('.rdot');
     dots.forEach((d, idx) => d.classList.toggle('used', idx < st.rollsUsed));
 
-    el.mobRound.textContent = st.round;
-    el.mobRollCount.textContent = `굴림 ${st.rollsUsed}/3`;
-
-    // 모바일 점수표 버튼 총점 표시 + 3/3 시 시각 유도
-    const myDisplayIdx = Net.role === 'p2' ? 1 : (room.settings.mode === 'local2p' ? st.turnIndex : 0);
-    el.mobileMyTotal.textContent = myDisplayIdx === 0 ? t0.total : t1.total;
-    el.btnMobileScoreboard.classList.toggle('pulse-open', myCtrl && st.rollsUsed >= 1);
-
-    // 모바일 상단 대결 바
-    el.mobP0Name.textContent = p0.name;
-    el.mobP1Name.textContent = p1.name;
-    el.mobP0Score.textContent = t0.total;
-    el.mobP1Score.textContent = t1.total;
-    el.mobPlayer0.classList.toggle('active', st.turnIndex === 0);
-    el.mobPlayer1.classList.toggle('active', st.turnIndex === 1);
-
-    // 턴 상태 배지 & 하단 손맛 조작 가이드
     el.sheetTurnBanner.textContent = `턴 ${st.round} / 12 · ${activePlayer.name} 차례`;
     el.turnStatusPill.classList.toggle('waiting', !myCtrl);
 
     if (Net.role === 'spectator') {
       el.turnStatusText.textContent = `👁️ 관전 중 · ${activePlayer.name}님 차례 (${st.rollsUsed}/3)`;
-      el.throwGuideText.textContent = `👁️ ${activePlayer.name}님의 투척을 실시간 관전 중입니다`;
     } else if (myCtrl) {
       const turnLabel = room.settings.mode === 'local2p' ? `${activePlayer.name}님 차례!` : '내 차례!';
       if (st.rollsUsed === 0) {
-        el.turnStatusText.textContent = `${turnLabel} 가죽 컵을 던지세요 (0/3)`;
-        el.throwGuideText.textContent = gyroOn
-          ? '📱 폰을 흔들거나 컵을 드래그해 휙! 던지세요'
-          : '🥤 가죽 컵을 잡고 흔든 뒤 휙! 던지세요';
+        el.turnStatusText.textContent = `${turnLabel} 컵을 흔들어 던지세요 (0/3)`;
       } else if (st.rollsUsed < 3) {
-        const allHeld = st.held.every(Boolean);
-        el.turnStatusText.textContent = `${turnLabel} HOLD 후 재굴림 또는 점수 기입 (${st.rollsUsed}/3)`;
-        el.throwGuideText.textContent = allHeld
-          ? '📝 5개 모두 보관 중! 점수표를 클릭하거나 주사위를 내려 다시 굴리세요'
-          : '🎲 주사위를 눌러 HOLD 하거나, 컵을 흔들어 다시 던지세요!';
+        el.turnStatusText.textContent = `${turnLabel} HOLD 선택 후 재굴림 또는 점수 기입 (${st.rollsUsed}/3)`;
       } else {
         el.turnStatusText.textContent = `${turnLabel} 3/3 완료! 점수표를 선택하세요`;
-        el.throwGuideText.textContent = isMobileViewport()
-          ? '📝 상단 [📊 점수표] 에서 깜빡이는 칸을 선택하세요!'
-          : '📝 왼쪽 깜빡이는 점수표 칸을 한 번 눌러 기록하세요!';
       }
     } else {
       el.turnStatusText.textContent = `${activePlayer.name}님 고민 중... (${st.rollsUsed}/3)`;
-      el.throwGuideText.textContent = `⏳ ${activePlayer.name}님의 차례입니다`;
     }
 
-    // 크림 종이 점수표 렌더링
     renderScoreTable(room, t0, t1, myCtrl);
-
-    // 3D 트레이(상단 일체형 3D HOLD 5칸 포함) 동기화
     sync3DFromRoom(room);
-
-    // 타이머 즉시 갱신
+    updateGuideAndCupButtons();
     updateTimerDisplay();
   }
 
@@ -647,8 +723,7 @@
     let html = '';
 
     const makeRow = (cat) => {
-      const icon = CAT_ICONS[cat.id] || '🎲';
-      const isOne = cat.id === 'aces';
+      const iconSvg = renderCategoryIconSvg(cat.id);
       let cols = '';
       for (let pIdx = 0; pIdx < 2; pIdx++) {
         const val = st.scores[pIdx][cat.id];
@@ -668,36 +743,32 @@
         }
       }
       return `<tr>
-        <td><div class="cat-cell"><span class="cat-pip-badge ${isOne ? 'is-one' : ''}">${icon}</span><span class="cat-label-text">${cat.name}</span></div></td>
+        <td><div class="cat-cell"><span class="cat-svg-icon">${iconSvg}</span><span class="cat-label-text">${cat.name}</span></div></td>
         ${cols}
       </tr>`;
     };
 
-    // 상단 6개
     Engine.ALL_CATEGORIES.filter(c => c.group === 'upper').forEach(cat => {
       html += makeRow(cat);
     });
 
-    // 상단 소계 & 63점 보너스(+35)
     html += `<tr class="row-summary">
-      <td><div class="cat-cell">📊 상단 소계 (63점 목표)</div></td>
-      <td class="score-cell">${t0.upperSum} / 63</td>
-      <td class="score-cell">${t1.upperSum} / 63</td>
+      <td><div class="cat-cell">상단 소계 (63점 목표)</div></td>
+      <td class="score-cell">${t0.upperSum}/63</td>
+      <td class="score-cell">${t1.upperSum}/63</td>
     </tr>`;
     html += `<tr class="row-bonus">
-      <td><div class="cat-cell">🎁 보너스 (+35)</div></td>
+      <td><div class="cat-cell">보너스 (+35)</div></td>
       <td class="score-cell ${t0.bonus > 0 ? 'bonus-achieved' : ''}">${t0.bonus > 0 ? '+35 ✓' : '0'}</td>
       <td class="score-cell ${t1.bonus > 0 ? 'bonus-achieved' : ''}">${t1.bonus > 0 ? '+35 ✓' : '0'}</td>
     </tr>`;
 
-    // 하단 6개
     Engine.ALL_CATEGORIES.filter(c => c.group === 'lower').forEach(cat => {
       html += makeRow(cat);
     });
 
-    // 총점
     html += `<tr class="row-total">
-      <td><div class="cat-cell" style="color:#ffe9ad;">🏆 총점 (TOTAL)</div></td>
+      <td><div class="cat-cell" style="color:#f8fafc;">총점 (TOTAL)</div></td>
       <td class="score-cell">${t0.total}</td>
       <td class="score-cell">${t1.total}</td>
     </tr>`;
@@ -706,7 +777,7 @@
 
     el.sheetHintFooter.textContent = canSelectNow
       ? '✨ 깜빡이는 칸을 한 번 누르면 즉시 점수가 기록됩니다!'
-      : (st.rollsUsed === 0 ? '🥤 먼저 가죽 컵을 흔들어 주사위를 던지세요!' : '⏳ 상대방 차례를 지켜보는 중입니다...');
+      : (st.rollsUsed === 0 ? '🥤 먼저 컵을 흔들어 주사위를 던지세요!' : '⏳ 상대방 차례를 지켜보는 중입니다...');
   }
 
   function applyDiceComboHighlight(catId) {
@@ -734,7 +805,7 @@
   }
 
   // =========================================================================
-  // 방 상태 업데이트 핸들러 (핵심 이벤트 리액션 · AI 봇 구동 · 튕김 감지)
+  // 방 상태 업데이트 핸들러
   // =========================================================================
   function handleRoomUpdate(room) {
     if (!room) {
@@ -746,21 +817,17 @@
     currentRoom = room;
     const st = room.state;
 
-    // 1) 대기실 화면
     if (st.phase === 'lobby') {
       clearBotTimer();
       el.modalResult.classList.add('hidden');
-      setMobileScoreboardOpen(false);
       showScreen('lobby');
       renderLobby(room);
       return;
     }
 
-    // 2) 게임 진행 / 종료 화면
     showScreen('game');
     ensure3DScene();
 
-    // 2-a) 온라인 1:1 연결 끊김 감지 ("튕기면 그냥 끝")
     if (st.phase === 'playing' && room.settings.mode === 'online' && Net.role !== 'spectator') {
       const otherSlot = Net.role === 'p1' ? 'p2' : 'p1';
       const otherP = room.players[otherSlot];
@@ -771,27 +838,15 @@
       }
     }
 
-    // 2-b) 원격 굴림 애니메이션 재생 (상대방 또는 관전자)
     if (st.lastRoll && st.lastRoll.seq > lastSeenRollSeq) {
       const prevSeq = lastSeenRollSeq;
       lastSeenRollSeq = st.lastRoll.seq;
 
       const isMineJustRolled = canLocalControlTurn(room) && !isBotTurnForHost(room);
-      // 내가 방금 로컬에서 굴린 게 아니면 원격 물리 궤적 재생!
       if (!isMineJustRolled && !isBotTurnForHost(room) && prevSeq >= 0 && scene3d && st.rollsUsed > 0) {
         scene3d.playRemoteRoll(st.lastRoll);
       }
 
-      // 3번째 굴림(3/3) 완료 시: 모바일에서는 자동으로 점수표 오버레이 오픈!
-      if (st.rollsUsed >= 3 && canLocalControlTurn(room) && isMobileViewport() && st.phase === 'playing') {
-        setTimeout(() => {
-          if (currentRoom && currentRoom.state.rollsUsed >= 3 && canLocalControlTurn(currentRoom)) {
-            setMobileScoreboardOpen(true);
-          }
-        }, 520);
-      }
-
-      // 타임아웃으로 자동 굴림이 끝난 직후라면 최고점 빈칸 자동 기입
       if (timeoutRollPending && st.rollsUsed >= 1) {
         timeoutRollPending = false;
         const bestCat = Engine.chooseBestAutoCategory(st.dice, st.scores[st.turnIndex]);
@@ -801,7 +856,6 @@
       }
     }
 
-    // 2-c) 점수 기입 이펙트 (연필음, 상단 보너스, 족보 배너, 요트 초대형 폭죽!)
     if (st.lastScore && st.lastScore.seq > lastSeenScoreSeq) {
       lastSeenScoreSeq = st.lastScore.seq;
       const ls = st.lastScore;
@@ -814,7 +868,7 @@
       } else if (ls.comboId) {
         AudioMgr.sfxCombo(ls.comboId);
         showComboBanner(ls.comboId);
-        spawnConfettiBurst(55, window.innerWidth * 0.5, window.innerHeight * 0.4, false);
+        spawnConfettiBurst(55, window.innerWidth * 0.55, window.innerHeight * 0.4, false);
       }
 
       if (ls.bonusJustHit) {
@@ -825,12 +879,9 @@
         }, 380);
       }
 
-      // 점수 기록 후 모바일 오버레이 닫고 트레이로 복귀
-      setMobileScoreboardOpen(false);
       applyDiceComboHighlight(null);
     }
 
-    // 2-d) 턴 전환 알림음
     const turnKey = `${st.round}_${st.turnIndex}`;
     if (st.phase === 'playing' && turnKey !== lastTurnKey) {
       lastTurnKey = turnKey;
@@ -841,7 +892,6 @@
 
     renderGame(room);
 
-    // 2-e) 경기 종료 모달
     if (st.phase === 'finished') {
       clearBotTimer();
       showResultModal(room);
@@ -850,7 +900,6 @@
       el.modalResult.classList.add('hidden');
     }
 
-    // 2-f) AI 봇 차례 자동 진행 (방장 기기에서 공정 3D 물리 엔진으로 실행, SKIP 버튼 없음!)
     if (isBotTurnForHost(room)) {
       scheduleBotStep(room);
     } else {
@@ -876,7 +925,7 @@
   }
 
   // =========================================================================
-  // 공정 AI 봇 드라이버 (플레이어와 동일한 3D 물리 주사위 사용!)
+  // 공정 AI 봇 드라이버
   // =========================================================================
   function clearBotTimer() {
     if (botTimerHandle) {
@@ -891,7 +940,6 @@
     const botLevel = (room.players.p2 && room.players.p2.botLevel) || room.settings.botLevel || 'normal';
 
     if (st.rollsUsed === 0) {
-      // 1번째 굴림: 컵 속 5개를 흔들고 공정 3D 물리 투척!
       botTimerHandle = setTimeout(() => {
         if (!currentRoom || !isBotTurnForHost(currentRoom)) return;
         if (!scene3d || scene3d.isBusy()) {
@@ -904,7 +952,6 @@
     }
 
     if (st.rollsUsed < 3) {
-      // 1~2회 굴린 뒤: AI 전략으로 HOLD → 남은 주사위 톡·톡·톡 컵 주워담기 → 흔들고 투척!
       botTimerHandle = setTimeout(async () => {
         if (!currentRoom || !isBotTurnForHost(currentRoom)) return;
         const curSt = currentRoom.state;
@@ -939,7 +986,6 @@
       return;
     }
 
-    // 3/3 완료 → 최적 점수 칸 선택!
     botTimerHandle = setTimeout(async () => {
       if (!currentRoom || !isBotTurnForHost(currentRoom)) return;
       const curSt = currentRoom.state;
@@ -957,8 +1003,6 @@
     if (!limit || limit <= 0) {
       el.hudTimer.textContent = '♾️ 무제한';
       el.hudTimer.classList.remove('urgent');
-      el.mobTimer.textContent = '무제한';
-      el.mobTimer.classList.remove('urgent');
       return;
     }
 
@@ -966,18 +1010,14 @@
     const left = Math.max(0, limit - elapsed);
 
     el.hudTimer.textContent = `⏱️ ${left}s`;
-    el.mobTimer.textContent = `${left}s`;
-
     const isUrgent = left <= 10 && left > 0;
     el.hudTimer.classList.toggle('urgent', isUrgent);
-    el.mobTimer.classList.toggle('urgent', isUrgent);
 
     if (isUrgent && left !== lastUrgentBeepSec) {
       lastUrgentBeepSec = left;
       AudioMgr.sfxTickUrgent(left);
     }
 
-    // 시간 초과 처리 (내 조작 권한일 때만 실행)
     if (left === 0 && canLocalControlTurn(currentRoom) && !isCommitBusy && !timeoutRollPending) {
       const st = currentRoom.state;
       if (st.rollsUsed === 0) {
@@ -998,7 +1038,7 @@
   setInterval(updateTimerDisplay, 300);
 
   // =========================================================================
-  // 결과 모달 렌더링
+  // 결과 모달
   // =========================================================================
   function showResultModal(room) {
     const st = room.state;
@@ -1040,14 +1080,13 @@
       }
     }
 
-    // 방장만 [다시 대결] 버튼 활성화 (온라인 상대 이탈 시에는 나가기만 표시)
     const canRematch = Net.isHost(room) && !st.abortedReason;
     el.btnRematch.classList.toggle('hidden', !canRematch);
     el.modalResult.classList.remove('hidden');
   }
 
   // =========================================================================
-  // 이모티콘 표시
+  // 이모티콘
   // =========================================================================
   function showFloatingEmote(payload) {
     if (!payload || !payload.emoteId) return;
@@ -1068,7 +1107,7 @@
   }
 
   // =========================================================================
-  // 5단계 인터랙티브 튜토리얼 모달
+  // 5단계 인터랙티브 튜토리얼
   // =========================================================================
   function renderTutorialStep() {
     const step = TUTORIAL_STEPS[tutorialStep];
@@ -1098,19 +1137,16 @@
     lastSeenScoreSeq = 0;
     lastTurnKey = '';
     el.modalResult.classList.add('hidden');
-    setMobileScoreboardOpen(false);
     showScreen('entry');
   }
 
   // =========================================================================
   // 이벤트 바인딩
   // =========================================================================
-  // 첫 제스처 시 Web Audio 자동 잠금 해제
   ['pointerdown', 'keydown'].forEach(evt => {
     window.addEventListener(evt, () => AudioMgr.unlock(), { once: true, passive: true });
   });
 
-  // 네트워크 콜백 연결
   Net.onRoomUpdate = handleRoomUpdate;
   Net.onCupPose = (pose) => {
     if (scene3d) scene3d.setRemoteCupPose(pose);
@@ -1118,6 +1154,21 @@
   Net.onEmote = (payload) => {
     showFloatingEmote(payload);
   };
+
+  // 테마 선택/전환 이벤트
+  el.btnEntryTheme.addEventListener('click', () => {
+    AudioMgr.unlock();
+    cycleTheme();
+  });
+  el.btnCycleTheme.addEventListener('click', () => {
+    AudioMgr.unlock();
+    cycleTheme();
+  });
+  el.themeSegGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn || !btn.dataset.themeChoice) return;
+    applyTheme(btn.dataset.themeChoice, false);
+  });
 
   // 입장 화면
   el.btnCreateRoom.addEventListener('click', async () => {
@@ -1203,14 +1254,7 @@
     await Net.startMatch(currentRoom);
   });
 
-  // 모바일 점수표 버튼 (최상단 안전 버튼 전용, 스와이프 열기 배제!)
-  el.btnMobileScoreboard.addEventListener('click', () => {
-    const isOpen = el.scoreboardPanel.classList.contains('mobile-open');
-    setMobileScoreboardOpen(!isOpen);
-  });
-  el.btnCloseMobileScore.addEventListener('click', () => setMobileScoreboardOpen(false));
-
-  // 점수표 1클릭 즉시 기입 & PC 호버 시 주사위 골드 강조
+  // 점수표 1클릭 즉시 기입 & 호버 시 주사위 강조
   el.scoreTableBody.addEventListener('click', (e) => {
     const td = e.target.closest('.score-cell.selectable');
     if (!td || !currentRoom || !canLocalControlTurn(currentRoom)) return;
@@ -1228,16 +1272,21 @@
     applyDiceComboHighlight(null);
   });
 
-  // 컵에서 주사위 다시 꺼내기 ([↩️ 꺼내서 HOLD 수정])
+  // A안 선택 모드 → [🥤 다시 굴리기 ▶] 클릭 시 주워담기 + 공중 흔들기 진입
+  el.btnEnterCupShake.addEventListener('click', () => {
+    if (!scene3d || !currentRoom || !canLocalControlTurn(currentRoom)) return;
+    scene3d.enterCupShakeMode();
+  });
+
+  // A안 공중 흔들기 모드 → [↩️ HOLD 다시 고르기] 클릭 시 선택 화면 복귀
   el.btnUnloadCup.addEventListener('click', () => {
     if (!scene3d || !currentRoom || !canLocalControlTurn(currentRoom)) return;
     if (scene3d.unloadCupToTray()) {
-      el.btnUnloadCup.classList.add('hidden');
       renderGame(currentRoom);
     }
   });
 
-  // 이모티콘 5종 (2.5초 쿨타임 도배 방지)
+  // 이모티콘 5종 (2.5초 쿨타임)
   el.emoteBar.addEventListener('click', (e) => {
     const btn = e.target.closest('.emote-btn');
     if (!btn || !currentRoom) return;
@@ -1292,8 +1341,8 @@
     }
     gyroOn = res.enabled;
     el.btnToggleGyro.classList.toggle('active-toggle', gyroOn);
-    showToast(gyroOn ? '📱 흔들기 센서 ON! 폰을 흔들어 던져보세요!' : '📱 흔들기 센서 OFF (터치 드래그)', 2000);
-    if (currentRoom) renderGame(currentRoom);
+    showToast(gyroOn ? '📱 흔들기 센서 ON! 컵이 공중에 떴을 때 폰을 흔들어 던지세요!' : '📱 흔들기 센서 OFF (터치 드래그)', 2000);
+    updateGuideAndCupButtons();
   });
 
   // 튜토리얼 모달
@@ -1313,12 +1362,17 @@
     }
   });
 
-  // 페이지 종료 시 깔끔하게 온라인 상태 정리
   window.addEventListener('beforeunload', () => {
     if (Net.code) Net.leaveRoom();
   });
 
-  // 초기화: 저장된 닉네임 및 URL ?code= 자동 입력
+  // 초기화: 저장된 테마·닉네임·URL 코드 복원
+  try {
+    const savedTheme = localStorage.getItem('heungtdice_theme');
+    applyTheme(savedTheme || 'emerald', false);
+  } catch (_) {
+    applyTheme('emerald', false);
+  }
   try {
     const savedNick = localStorage.getItem('heungtdice_nick');
     if (savedNick) el.inputNickname.value = savedNick;
