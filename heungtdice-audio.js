@@ -1,9 +1,9 @@
 /* ==========================================================================
-   흥트 다이스 (Heungt Dice) - Web Audio API 사운드 & 모바일 햅틱 엔진
-   - 라운지 재즈풍 BGM (볼륨/음소거 지원)
-   - 컵 흔들기(달그락) + 투척 + 주사위↔주사위/펠트/테두리 실시간 충돌음
-   - 이모티콘 5종 캐릭터 리액션 사운드, 턴 알림, 연필 기입음, 10초 경고음
-   - 족보 팡파레 + 요트(YACHT 50점) 초화려 브라스·드럼롤·폭죽 사운드 + 진동
+   흥트 다이스 (Heungt Dice) v2 - 리마스터 Web Audio API 사운드 & 햅틱 엔진
+   - 선명하고 경쾌한 스위치 라운지풍 보사노바/재즈 BGM (일렉트릭 피아노 멜로디 + 코드 + 베이스 + 브러시)
+   - 사인파 배제! 다중 밴드패스 아크릴/아이보리 임펄스 + 두꺼운 가죽 통 저음 공명 기반 리얼 컵 달그락음
+   - 주사위 컵 주워담기(톡·톡·톡), 꺼내기, HOLD 홈 안착음, 실시간 충돌음(주사위/벨벳/벽)
+   - 5종 캐릭터 이모티콘 효과음 + 요트(50점) 초화려 드럼롤·브라스·폭죽 팡파레
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -23,7 +23,6 @@
       this.bgmStep = 0;
       this.unlocked = false;
 
-      // 충돌·흔들기 사운드 과밀 방지 쓰로틀 타임스탬프
       this._lastRattle = 0;
       this._lastDiceHit = 0;
       this._lastFeltHit = 0;
@@ -43,15 +42,15 @@
       try {
         this.ctx = new AC();
         this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = this.muted ? 0 : 0.85;
+        this.masterGain.gain.value = this.muted ? 0 : 0.92;
         this.masterGain.connect(this.ctx.destination);
 
         this.sfxGain = this.ctx.createGain();
-        this.sfxGain.gain.value = 1.0;
+        this.sfxGain.gain.value = 1.05;
         this.sfxGain.connect(this.masterGain);
 
         this.bgmGain = this.ctx.createGain();
-        this.bgmGain.gain.value = this.bgmEnabled ? 0.22 : 0;
+        this.bgmGain.gain.value = this.bgmEnabled ? 0.42 : 0;
         this.bgmGain.connect(this.masterGain);
 
         this._buildNoiseBuffer();
@@ -73,7 +72,7 @@
     _buildNoiseBuffer() {
       if (!this.ctx) return;
       const sr = this.ctx.sampleRate;
-      const len = Math.floor(sr * 1.5);
+      const len = Math.floor(sr * 1.6);
       const buf = this.ctx.createBuffer(1, len, sr);
       const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) {
@@ -97,7 +96,7 @@
     setMuted(m) {
       this.muted = !!m;
       if (this.masterGain && this.ctx) {
-        this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.85, this.ctx.currentTime, 0.03);
+        this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.92, this.ctx.currentTime, 0.03);
       }
       if (this.muted) this.stopBgm();
       else if (this.bgmEnabled && this.ctx) this.startBgm();
@@ -111,7 +110,7 @@
     setBgmEnabled(on) {
       this.bgmEnabled = !!on;
       if (this.bgmGain && this.ctx) {
-        this.bgmGain.gain.setTargetAtTime(this.bgmEnabled ? 0.22 : 0, this.ctx.currentTime, 0.08);
+        this.bgmGain.gain.setTargetAtTime(this.bgmEnabled ? 0.42 : 0, this.ctx.currentTime, 0.08);
       }
       if (this.bgmEnabled && !this.muted && this.ctx) this.startBgm();
       else this.stopBgm();
@@ -123,23 +122,67 @@
     }
 
     // =========================================================================
-    // 라운지 재즈풍 배경음 (BGM) — 부드러운 워킹 베이스 + 로즈 코드 + 브러시
+    // 스위치 라운지풍 보사노바/재즈 BGM (8마디 = 32스텝, 선명하고 기분 좋은 리듬!)
     // =========================================================================
+    _playRhodesNote(freq, startTime, dur, gainPeak) {
+      if (!this.ctx || this.muted) return;
+      // 따뜻한 일렉트릭 피아노 = 기본 사인 + 부드러운 2배음 타인(Tine) 어택
+      const o1 = this.ctx.createOscillator();
+      const o2 = this.ctx.createOscillator();
+      const g1 = this.ctx.createGain();
+      const g2 = this.ctx.createGain();
+      o1.type = 'sine';
+      o2.type = 'triangle';
+      o1.frequency.setValueAtTime(freq, startTime);
+      o2.frequency.setValueAtTime(freq * 2, startTime);
+
+      g1.gain.setValueAtTime(0.0008, startTime);
+      g1.gain.linearRampToValueAtTime(gainPeak, startTime + 0.015);
+      g1.gain.exponentialRampToValueAtTime(0.0008, startTime + dur);
+
+      g2.gain.setValueAtTime(0.0008, startTime);
+      g2.gain.linearRampToValueAtTime(gainPeak * 0.28, startTime + 0.008);
+      g2.gain.exponentialRampToValueAtTime(0.0008, startTime + Math.min(0.14, dur * 0.4));
+
+      o1.connect(g1); g1.connect(this.bgmGain);
+      o2.connect(g2); g2.connect(this.bgmGain);
+      o1.start(startTime); o1.stop(startTime + dur + 0.03);
+      o2.start(startTime); o2.stop(startTime + Math.min(0.18, dur * 0.5) + 0.03);
+    }
+
     startBgm() {
       if (this.bgmTimer || !this.ctx || this.muted || !this.bgmEnabled) return;
-      // 4마디(16스텝) 스윙 재즈 루프 (Dm9 - G13 - Cmaj9 - A7b9)
-      const bassNotes = [
-        146.83, 174.61, 220.00, 196.00,
-        196.00, 246.94, 293.66, 220.00,
-        130.81, 164.81, 196.00, 246.94,
-        220.00, 196.00, 164.81, 155.56
-      ];
-      const chords = {
-        0: [293.66, 349.23, 440.00, 523.25],
-        4: [246.94, 329.63, 349.23, 440.00],
-        8: [261.63, 329.63, 392.00, 493.88],
-        12: [220.00, 277.18, 329.63, 392.00]
+
+      // 8마디(32 8분음표 스텝): Fmaj7 - Em7 - Dm9 - G13 - Cmaj9 - A7 - Dm9 - G9
+      const bassPattern = {
+        0: 174.61, 3: 130.81, 4: 164.81, 7: 123.47,
+        8: 146.83, 11: 110.00, 12: 196.00, 15: 146.83,
+        16: 130.81, 19: 196.00, 20: 110.00, 23: 164.81,
+        24: 146.83, 27: 174.61, 28: 196.00, 31: 146.83
       };
+      const chordPattern = {
+        0:  [349.23, 440.00, 523.25, 659.25], // Fmaj7
+        4:  [329.63, 392.00, 493.88, 587.33], // Em7
+        8:  [293.66, 349.23, 440.00, 523.25], // Dm7
+        12: [246.94, 329.63, 349.23, 440.00], // G13
+        16: [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        20: [277.18, 329.63, 392.00, 440.00], // A7
+        24: [293.66, 349.23, 440.00, 523.25], // Dm7
+        28: [246.94, 293.66, 349.23, 440.00]  // G9
+      };
+      // 경쾌하고 포근한 스위치 보드게임 라운지 멜로디
+      const melodyPattern = {
+        0:  [659.25, 0.36], 2:  [698.46, 0.28], 3:  [783.99, 0.42],
+        5:  [659.25, 0.30], 7:  [587.33, 0.44],
+        8:  [523.25, 0.35], 10: [587.33, 0.28], 11: [659.25, 0.40],
+        13: [587.33, 0.32], 14: [523.25, 0.32],
+        16: [659.25, 0.44], 18: [783.99, 0.30], 19: [880.00, 0.42],
+        21: [783.99, 0.28], 22: [659.25, 0.34],
+        24: [587.33, 0.36], 26: [659.25, 0.28], 27: [698.46, 0.36],
+        29: [659.25, 0.28], 30: [587.33, 0.44]
+      };
+      // 보사노바 림클릭 클라베 패턴 (0, 3, 6, 10, 12)
+      const claveSteps = new Set([0, 3, 6, 10, 12, 16, 19, 22, 26, 28]);
 
       const tick = () => {
         if (!this.ctx || this.muted || !this.bgmEnabled) {
@@ -148,64 +191,72 @@
         }
         if (this.ctx.state !== 'running') return;
         const now = this.ctx.currentTime;
-        const step = this.bgmStep % 16;
+        const step = this.bgmStep % 32;
         this.bgmStep++;
 
-        // 1) 워킹 베이스 (어쿠스틱 우드베이스 느낌)
-        const f = bassNotes[step];
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        const lp = this.ctx.createBiquadFilter();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(f, now);
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(420, now);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.24, now + 0.025);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
-        osc.connect(lp);
-        lp.connect(g);
-        g.connect(this.bgmGain);
-        osc.start(now);
-        osc.stop(now + 0.46);
+        // 1) 어쿠스틱 우드 베이스
+        if (bassPattern[step]) {
+          const osc = this.ctx.createOscillator();
+          const lp = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(bassPattern[step], now);
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(480, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.28, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+          osc.connect(lp); lp.connect(g); g.connect(this.bgmGain);
+          osc.start(now); osc.stop(now + 0.48);
+        }
 
-        // 2) 부드러운 로즈 일렉트릭 피아노 코드 (4박마다)
-        if (chords[step]) {
-          chords[step].forEach((cf, idx) => {
-            const cOsc = this.ctx.createOscillator();
-            const cGain = this.ctx.createGain();
-            cOsc.type = 'sine';
-            cOsc.frequency.setValueAtTime(cf, now + idx * 0.015);
-            cGain.gain.setValueAtTime(0.001, now + idx * 0.015);
-            cGain.gain.linearRampToValueAtTime(0.075, now + idx * 0.015 + 0.04);
-            cGain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
-            cOsc.connect(cGain);
-            cGain.connect(this.bgmGain);
-            cOsc.start(now + idx * 0.015);
-            cOsc.stop(now + 1.6);
+        // 2) 일렉트릭 피아노 보사노바 코드 컴핑
+        const chordIdx = step % 4 === 0 ? step : (step % 4 === 2 ? step - 2 : -1);
+        if (chordIdx >= 0 && chordPattern[chordIdx]) {
+          const amp = step % 4 === 0 ? 0.085 : 0.055;
+          const dur = step % 4 === 0 ? 0.65 : 0.32;
+          chordPattern[chordIdx].forEach((cf, idx) => {
+            this._playRhodesNote(cf, now + idx * 0.012, dur, amp);
           });
         }
 
-        // 3) 브러시 하이햇 (스윙 느낌)
-        if (this.noiseBuffer && (step % 2 === 0 || step % 4 === 3)) {
+        // 3) 메인 라운지 멜로디 (따뜻하고 선명하게!)
+        if (melodyPattern[step]) {
+          const [mf, mdur] = melodyPattern[step];
+          this._playRhodesNote(mf, now, mdur, 0.16);
+        }
+
+        // 4) 부드러운 셰이커 하이햇 + 보사노바 림클릭
+        if (this.noiseBuffer) {
           const src = this.ctx.createBufferSource();
           src.buffer = this.noiseBuffer;
           const hp = this.ctx.createBiquadFilter();
           hp.type = 'highpass';
-          hp.frequency.value = 6500;
+          hp.frequency.value = 6800;
           const hg = this.ctx.createGain();
-          const amp = step % 2 === 0 ? 0.045 : 0.025;
-          hg.gain.setValueAtTime(amp, now);
-          hg.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
-          src.connect(hp);
-          hp.connect(hg);
-          hg.connect(this.bgmGain);
-          src.start(now);
-          src.stop(now + 0.1);
+          const hAmp = step % 2 === 0 ? 0.048 : 0.024;
+          hg.gain.setValueAtTime(hAmp, now);
+          hg.gain.exponentialRampToValueAtTime(0.0008, now + 0.06);
+          src.connect(hp); hp.connect(hg); hg.connect(this.bgmGain);
+          src.start(now); src.stop(now + 0.07);
+
+          if (claveSteps.has(step)) {
+            const cSrc = this.ctx.createBufferSource();
+            cSrc.buffer = this.noiseBuffer;
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 1750;
+            bp.Q.value = 6.5;
+            const cg = this.ctx.createGain();
+            cg.gain.setValueAtTime(0.065, now);
+            cg.gain.exponentialRampToValueAtTime(0.0008, now + 0.028);
+            cSrc.connect(bp); bp.connect(cg); cg.connect(this.bgmGain);
+            cSrc.start(now); cSrc.stop(now + 0.032);
+          }
         }
       };
 
-      this.bgmTimer = setInterval(tick, 480);
+      this.bgmTimer = setInterval(tick, 240);
     }
 
     stopBgm() {
@@ -216,7 +267,7 @@
     }
 
     // =========================================================================
-    // 핵심 물리/손맛 사운드 + 햅틱
+    // 기본 음향 프리미티브 + 리얼 아이보리/레진 임펄스 생성기
     // =========================================================================
     _playTone(freq, type, startTime, duration, peakGain, endFreq, dest) {
       if (!this.ctx || this.muted) return;
@@ -228,7 +279,7 @@
         osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
       }
       g.gain.setValueAtTime(0.0008, startTime);
-      g.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.012, duration * 0.25));
+      g.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.01, duration * 0.22));
       g.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
       osc.connect(g);
       g.connect(dest || this.sfxGain);
@@ -249,133 +300,172 @@
       flt.Q.value = q || 1.2;
       const g = this.ctx.createGain();
       g.gain.setValueAtTime(0.0008, startTime);
-      g.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.008, duration * 0.2));
+      g.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.003, duration * 0.18));
       g.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
       src.connect(flt);
       flt.connect(g);
       g.connect(this.sfxGain);
       src.start(startTime);
-      src.stop(startTime + duration + 0.02);
+      src.stop(startTime + duration + 0.015);
     }
 
-    /** 가죽 컵 안에서 주사위가 달그락거리는 소리 + 약한 햅틱 진동 */
-    sfxCupRattle(intensity) {
+    /** 실제 아크릴/아이보리 주사위가 딱딱하게 부딪히는 리얼 클릭 임펄스 (사인파 배제!) */
+    _playIvoryClack(startTime, gain, muffledInCup) {
+      if (!this.ctx || this.muted || !this.noiseBuffer) return;
+      const jitter = 0.88 + Math.random() * 0.24;
+      if (muffledInCup) {
+        // 가죽 통 안에서 울리는 약간 묵직하고 포근한 달그락 클릭
+        this._playNoise(startTime, 0.015, 'bandpass', 920 * jitter, 4.2, gain * 0.95);
+        this._playNoise(startTime, 0.011, 'bandpass', 1880 * jitter, 5.2, gain * 0.72);
+        this._playNoise(startTime, 0.024, 'bandpass', 270 * jitter, 2.4, gain * 0.65);
+      } else {
+        // 트레이 위에서 직접 부딪히는 맑고 경쾌한 아이보리 딸깍!
+        this._playNoise(startTime, 0.012, 'bandpass', 1350 * jitter, 4.8, gain * 0.95);
+        this._playNoise(startTime, 0.009, 'bandpass', 2780 * jitter, 5.8, gain * 0.85);
+        this._playNoise(startTime, 0.007, 'highpass', 4200, 1.5, gain * 0.45);
+      }
+    }
+
+    /** 리얼 가죽 컵 흔들기 (다중 불규칙 주사위 굴림 클러스터 + 가죽 통 내부 공명 + 진동) */
+    sfxCupRattle(intensity, diceCount) {
       const nowMs = performance.now();
-      if (nowMs - this._lastRattle < 62) return;
+      if (nowMs - this._lastRattle < 68) return;
       this._lastRattle = nowMs;
 
-      const power = Math.max(0.18, Math.min(1.0, intensity || 0.5));
-      this.vibrate(Math.round(8 + power * 11), 60);
+      const power = Math.max(0.22, Math.min(1.0, intensity || 0.55));
+      const nDice = Math.max(1, Math.min(5, diceCount || 5));
+      this.vibrate(Math.round(9 + power * 12), 64);
 
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
-      const count = power > 0.65 ? 3 : 2;
-      for (let i = 0; i < count; i++) {
-        const dt = i * (0.018 + Math.random() * 0.022);
-        // 가죽 컵 내부 공명음
-        const leatherF = 240 + Math.random() * 140;
-        this._playTone(leatherF, 'triangle', t + dt, 0.048, 0.14 * power, leatherF * 0.62);
-        // 컵 안쪽 아이보리 주사위 달그락 클릭
-        const clackF = 1650 + Math.random() * 950;
-        this._playTone(clackF, 'sine', t + dt + 0.003, 0.024, 0.11 * power, clackF * 0.78);
-        this._playNoise(t + dt, 0.028, 'bandpass', 1200 + Math.random() * 700, 2.2, 0.12 * power);
+
+      // 1) 두꺼운 가죽 통 내부 묵직한 벽면 마찰/공명음
+      this._playNoise(t, 0.055, 'bandpass', 220 + Math.random() * 90, 2.2, 0.34 * power, 145);
+
+      // 2) 주사위 개수에 비례한 불규칙 텀블링 달그락 클러스터 (2~5회 미세 시간차)
+      const hits = Math.min(5, Math.max(2, Math.round(1 + nDice * (0.55 + power * 0.35))));
+      let cursor = 0;
+      for (let i = 0; i < hits; i++) {
+        cursor += (i === 0 ? 0 : (0.011 + Math.random() * 0.022));
+        const hGain = (0.28 + Math.random() * 0.22) * power;
+        this._playIvoryClack(t + cursor, hGain, true);
+      }
+    }
+
+    /** 트레이의 주사위가 컵 입구로 톡·톡·톡 주워담겨 떨어지는 소리 */
+    sfxCupGather(stepIdx) {
+      this.vibrate(11, 25);
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const pitchShift = 1 + (stepIdx || 0) * 0.07;
+      // 가죽 컵 바닥에 톡! 떨어져 담기는 묵직한 착지 + 아이보리 클릭
+      this._playNoise(t, 0.036, 'bandpass', 240 * pitchShift, 2.8, 0.38, 160);
+      this._playIvoryClack(t + 0.005, 0.42, true);
+      this._playTone(320 * pitchShift, 'triangle', t, 0.045, 0.12, 180 * pitchShift);
+    }
+
+    /** 컵에서 주사위를 다시 트레이로 꺼내 놓을 때 (HOLD 수정용) */
+    sfxCupUnload() {
+      this.vibrate([12, 22, 12], 0);
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      this._playNoise(t, 0.09, 'bandpass', 480, 1.5, 0.22, 260);
+      for (let i = 0; i < 3; i++) {
+        this._playNoise(t + 0.04 + i * 0.045, 0.035, 'lowpass', 580, 1.0, 0.24);
+        this._playIvoryClack(t + 0.045 + i * 0.045, 0.22, false);
       }
     }
 
     /** 컵에서 주사위를 던질 때의 묵직한 투척음 + 강한 햅틱 진동 */
     sfxCupThrow(power) {
-      const p = Math.max(0.3, Math.min(1.0, power || 0.7));
-      this.vibrate([24, 18, Math.round(30 + p * 26)], 0);
+      const p = Math.max(0.35, Math.min(1.0, power || 0.75));
+      this.vibrate([26, 16, Math.round(32 + p * 26)], 0);
 
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
-      // 1) 손목 스냅 바람 가르는 스우시
-      this._playNoise(t, 0.16, 'bandpass', 420 + p * 380, 1.4, 0.28 * p, 1450);
-      // 2) 가죽 컵 묵직한 튕김음
-      this._playTone(175 + p * 45, 'triangle', t + 0.01, 0.11, 0.26 * p, 72);
-      // 3) 주사위들이 컵 입구를 빠져나가며 스치는 연속 클릭
+      // 1) 가죽 컵 휙! 스냅 바람 + 묵직한 가죽 바디음
+      this._playNoise(t, 0.14, 'bandpass', 380 + p * 320, 1.3, 0.32 * p, 1200);
+      this._playNoise(t + 0.01, 0.08, 'lowpass', 320, 1.2, 0.34 * p);
+      // 2) 주사위들이 컵 입구를 쏟아져 나오며 스치는 연속 리얼 클릭
       for (let i = 0; i < 4; i++) {
-        const dt = 0.025 + i * 0.024 + Math.random() * 0.01;
-        this._playTone(1900 + Math.random() * 1100, 'sine', t + dt, 0.022, 0.09 * p, 1200);
+        const dt = 0.018 + i * 0.02 + Math.random() * 0.012;
+        this._playIvoryClack(t + dt, 0.3 * p, true);
       }
     }
 
-    /** 주사위 ↔ 주사위 충돌음 (아이보리 특유의 경쾌한 딸깍!) */
+    /** 주사위 ↔ 주사위 충돌음 (리얼 아이보리 딸깍!) */
     sfxDiceHitDice(speed) {
       const nowMs = performance.now();
-      if (nowMs - this._lastDiceHit < 26) return;
-      const norm = Math.max(0, Math.min(1, (speed - 0.5) / 9.5));
+      if (nowMs - this._lastDiceHit < 24) return;
+      const norm = Math.max(0, Math.min(1, (speed - 0.45) / 8.5));
       if (norm < 0.05) return;
       this._lastDiceHit = nowMs;
 
-      if (norm > 0.25) {
-        this.vibrate(Math.max(8, Math.round(norm * 20)), 34);
+      if (norm > 0.22) {
+        this.vibrate(Math.max(8, Math.round(norm * 20)), 32);
       }
       if (!this.ctx || this.muted) return;
-      const t = this.ctx.currentTime;
-      const f1 = 2150 + Math.random() * 480;
-      const f2 = 3650 + Math.random() * 750;
-      this._playTone(f1, 'sine', t, 0.032, 0.26 * norm, f1 * 0.85);
-      this._playTone(f2, 'triangle', t, 0.02, 0.18 * norm, f2 * 0.72);
-      this._playNoise(t, 0.014, 'highpass', 2400, 1.8, 0.15 * norm);
+      this._playIvoryClack(this.ctx.currentTime, 0.56 * norm, false);
     }
 
-    /** 주사위 ↔ 레드 벨벳 펠트 바닥 충돌음 (부드럽고 고급스러운 툭) */
+    /** 주사위 ↔ 와인 레드 벨벳 바닥 충돌음 (고급 펠트 쿠션 툭!) */
     sfxDiceHitFelt(speed) {
       const nowMs = performance.now();
-      if (nowMs - this._lastFeltHit < 30) return;
-      const norm = Math.max(0, Math.min(1, (speed - 0.45) / 10.5));
+      if (nowMs - this._lastFeltHit < 28) return;
+      const norm = Math.max(0, Math.min(1, (speed - 0.4) / 9.5));
       if (norm < 0.05) return;
       this._lastFeltHit = nowMs;
 
-      if (norm > 0.22) {
-        this.vibrate(Math.max(6, Math.round(norm * 16)), 38);
+      if (norm > 0.2) {
+        this.vibrate(Math.max(6, Math.round(norm * 15)), 36);
       }
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
-      const baseF = 165 + Math.random() * 45;
-      this._playTone(baseF, 'triangle', t, 0.065, 0.28 * norm, 68);
-      this._playNoise(t, 0.042, 'lowpass', 720 + norm * 450, 0.9, 0.22 * norm);
+      const baseF = 140 + Math.random() * 38;
+      this._playTone(baseF, 'triangle', t, 0.055, 0.32 * norm, 58);
+      this._playNoise(t, 0.036, 'lowpass', 580 + norm * 320, 0.9, 0.34 * norm);
+      this._playNoise(t, 0.012, 'bandpass', 1450, 3.2, 0.14 * norm);
     }
 
-    /** 주사위 ↔ 트레이 벽(골드 프레임 + 쿠션) 충돌음 */
+    /** 주사위 ↔ 깊은 가죽 트레이 벽 충돌음 (묵직한 가죽+우드 톡!) */
     sfxDiceHitWall(speed) {
       const nowMs = performance.now();
-      if (nowMs - this._lastWallHit < 30) return;
-      const norm = Math.max(0, Math.min(1, (speed - 0.5) / 9.5));
+      if (nowMs - this._lastWallHit < 28) return;
+      const norm = Math.max(0, Math.min(1, (speed - 0.45) / 8.8));
       if (norm < 0.05) return;
       this._lastWallHit = nowMs;
 
       if (norm > 0.2) {
-        this.vibrate(Math.max(9, Math.round(norm * 22)), 36);
+        this.vibrate(Math.max(9, Math.round(norm * 22)), 34);
       }
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
-      const wallF = 440 + Math.random() * 110;
-      this._playTone(wallF, 'triangle', t, 0.058, 0.25 * norm, 180);
-      this._playTone(wallF * 2.1, 'sine', t, 0.025, 0.09 * norm, wallF * 1.4);
-      this._playNoise(t, 0.026, 'bandpass', 950, 1.5, 0.16 * norm);
+      const wallF = 340 + Math.random() * 80;
+      this._playNoise(t, 0.032, 'bandpass', wallF, 2.8, 0.44 * norm, wallF * 0.65);
+      this._playIvoryClack(t, 0.32 * norm, true);
     }
 
-    /** 약한 던지기(꼼수 방지) 되돌림음 */
+    /** 약한 던지기(고민 중/미투척) 부드러운 컵 착지음 */
     sfxWeakThrow() {
-      this.vibrate([18, 25, 18], 0);
+      this.vibrate(14, 0);
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
-      this._playTone(230, 'triangle', t, 0.11, 0.2, 140);
-      this._playTone(170, 'triangle', t + 0.09, 0.12, 0.16, 115);
+      this._playNoise(t, 0.055, 'lowpass', 360, 1.2, 0.26);
+      this._playIvoryClack(t + 0.015, 0.22, true);
     }
 
-    /** 주사위 HOLD 올리기/내리기 */
+    /** 주사위 3D HOLD 홈에 팍! 꽂히는 소리 / 내려놓는 소리 */
     sfxHold(isHolding) {
-      this.vibrate(10, 20);
+      this.vibrate(12, 18);
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
       if (isHolding) {
-        this._playTone(540, 'sine', t, 0.07, 0.18, 860);
-        this._playTone(880, 'triangle', t + 0.03, 0.06, 0.12, 1080);
+        this._playIvoryClack(t + 0.02, 0.34, false);
+        this._playTone(587.33, 'sine', t, 0.08, 0.16, 880);
+        this._playTone(1046.5, 'triangle', t + 0.035, 0.075, 0.12);
       } else {
-        this._playTone(680, 'sine', t, 0.065, 0.15, 420);
+        this._playNoise(t + 0.02, 0.032, 'lowpass', 540, 1.0, 0.24);
+        this._playTone(620, 'sine', t, 0.065, 0.13, 380);
       }
     }
 
@@ -384,12 +474,11 @@
       this.vibrate(score > 0 ? [15, 20, 22] : 16, 0);
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
-      // 사각사각 연필 소리 2획
-      this._playNoise(t, 0.055, 'bandpass', 2400, 2.5, 0.14, 3400);
-      this._playNoise(t + 0.065, 0.075, 'bandpass', 2700, 2.2, 0.16, 2100);
+      this._playNoise(t, 0.055, 'bandpass', 2400, 2.5, 0.15, 3400);
+      this._playNoise(t + 0.065, 0.075, 'bandpass', 2700, 2.2, 0.17, 2100);
       if (score > 0) {
-        this._playTone(523.25, 'triangle', t + 0.11, 0.14, 0.18);
-        this._playTone(659.25, 'triangle', t + 0.17, 0.18, 0.20);
+        this._playTone(523.25, 'triangle', t + 0.11, 0.14, 0.2);
+        this._playTone(659.25, 'triangle', t + 0.17, 0.18, 0.22);
       } else {
         this._playTone(310, 'triangle', t + 0.11, 0.14, 0.14, 240);
       }
@@ -414,9 +503,7 @@
       const t = this.ctx.currentTime;
       const f = secLeft <= 3 ? 1120 : 880;
       this._playTone(f, 'square', t, 0.045, 0.12);
-      if (secLeft <= 3) {
-        this.vibrate(14, 200);
-      }
+      if (secLeft <= 3) this.vibrate(14, 200);
     }
 
     /** 5종 캐릭터/이모티콘 리액션 사운드 */
@@ -425,26 +512,26 @@
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
       switch (emoteId) {
-        case 'taunt': // 😏 약올리기 능청 슬라이드
+        case 'taunt':
           this._playTone(392, 'triangle', t, 0.09, 0.22, 466);
           this._playTone(523, 'triangle', t + 0.09, 0.11, 0.24, 349);
           this._playTone(440, 'sine', t + 0.2, 0.14, 0.2, 587);
           break;
-        case 'sweat': // 😅 당황 땀 삐질
+        case 'sweat':
           this._playTone(620, 'sine', t, 0.1, 0.18, 520);
           this._playTone(540, 'sine', t + 0.1, 0.1, 0.18, 430);
           this._playTone(460, 'sine', t + 0.2, 0.16, 0.16, 330);
           break;
-        case 'clap': // 👏 박수 3연타
+        case 'clap':
           for (let i = 0; i < 3; i++) {
-            this._playNoise(t + i * 0.11, 0.055, 'bandpass', 1550 + i * 160, 1.5, 0.3);
+            this._playNoise(t + i * 0.11, 0.055, 'bandpass', 1550 + i * 160, 1.5, 0.32);
           }
           break;
-        case 'gasp': // 😱 헉! 쇼크
+        case 'gasp':
           this._playTone(740, 'sawtooth', t, 0.12, 0.15, 290);
           this._playTone(523, 'sawtooth', t + 0.05, 0.18, 0.14, 185);
           break;
-        case 'cheer': // 🥳 환호 파티 나팔
+        case 'cheer':
           [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
             this._playTone(freq, 'triangle', t + i * 0.065, 0.18, 0.22);
           });
@@ -490,23 +577,22 @@
 
     /** 🎉 YACHT(50점) 초화려 요란법적 대형 팡파레 + 드럼롤 + 심벌 + 폭죽! */
     sfxYachtGrand() {
-      // 길고 화려한 축하 햅틱 패턴
       this.vibrate([60, 35, 80, 35, 110, 45, 150, 50, 220, 60, 260], 0);
       if (!this.ctx || this.muted) return;
       const t = this.ctx.currentTime;
 
-      // 1) 0.0s ~ 0.45s: 스네어 드럼 롤 크레센도!
+      // 1) 스네어 드럼 롤 크레센도
       for (let i = 0; i < 12; i++) {
         const dt = i * 0.036;
-        const amp = 0.08 + (i / 12) * 0.26;
+        const amp = 0.08 + (i / 12) * 0.28;
         this._playNoise(t + dt, 0.032, 'bandpass', 1800 + i * 90, 1.3, amp);
         this._playTone(170 + i * 5, 'triangle', t + dt, 0.03, amp * 0.45, 110);
       }
 
-      // 2) 0.44s: 초대형 심벌 크래시!
-      this._playNoise(t + 0.44, 1.25, 'highpass', 3800, 0.7, 0.38);
+      // 2) 초대형 심벌 크래시
+      this._playNoise(t + 0.44, 1.25, 'highpass', 3800, 0.7, 0.42);
 
-      // 3) 0.44s ~ 2.1s: 장엄하고 요란한 브라스 팡파레 (다성부 금관)
+      // 3) 장엄한 브라스 팡파레
       const fanfare = [
         { dt: 0.44, dur: 0.16, notes: [523.25, 659.25, 783.99] },
         { dt: 0.60, dur: 0.16, notes: [523.25, 659.25, 783.99] },
@@ -517,7 +603,6 @@
       ];
       fanfare.forEach(chord => {
         chord.notes.forEach(freq => {
-          // 디튠 듀얼 톱니파 브라스 + 로우패스 스윕
           [-4, 4].forEach(detune => {
             const osc = this.ctx.createOscillator();
             const lp = this.ctx.createBiquadFilter();
@@ -527,36 +612,31 @@
             osc.detune.value = detune;
             lp.type = 'lowpass';
             lp.frequency.setValueAtTime(900, t + chord.dt);
-            lp.frequency.exponentialRampToValueAtTime(3400, t + chord.dt + 0.08);
-            lp.frequency.exponentialRampToValueAtTime(1600, t + chord.dt + chord.dur);
+            lp.frequency.exponentialRampToValueAtTime(3600, t + chord.dt + 0.08);
+            lp.frequency.exponentialRampToValueAtTime(1650, t + chord.dt + chord.dur);
             g.gain.setValueAtTime(0.001, t + chord.dt);
-            g.gain.linearRampToValueAtTime(0.11, t + chord.dt + 0.025);
-            g.gain.setValueAtTime(0.095, t + chord.dt + chord.dur * 0.75);
+            g.gain.linearRampToValueAtTime(0.12, t + chord.dt + 0.025);
+            g.gain.setValueAtTime(0.10, t + chord.dt + chord.dur * 0.75);
             g.gain.exponentialRampToValueAtTime(0.001, t + chord.dt + chord.dur);
-            osc.connect(lp);
-            lp.connect(g);
-            g.connect(this.sfxGain);
-            osc.start(t + chord.dt);
-            osc.stop(t + chord.dt + chord.dur + 0.03);
+            osc.connect(lp); lp.connect(g); g.connect(this.sfxGain);
+            osc.start(t + chord.dt); osc.stop(t + chord.dt + chord.dur + 0.03);
           });
         });
       });
 
-      // 4) 0.55s ~ 2.5s: 팡! 팡! 폭죽 터지는 소리 + 파직파직 불꽃놀이 5연발
+      // 4) 폭죽 5연발 붐 + 파직파직 크래클
       [0.52, 0.96, 1.38, 1.72, 2.08].forEach((dt, idx) => {
-        // 폭죽 발사 훅~ 붐!
-        this._playTone(135 - idx * 8, 'sine', t + dt, 0.24, 0.34, 42);
-        this._playNoise(t + dt, 0.22, 'lowpass', 950, 0.8, 0.34);
-        // 불꽃 파직파직 크래클
+        this._playTone(135 - idx * 8, 'sine', t + dt, 0.24, 0.36, 42);
+        this._playNoise(t + dt, 0.22, 'lowpass', 950, 0.8, 0.36);
         for (let k = 0; k < 6; k++) {
           const ct = t + dt + 0.05 + k * 0.035 + Math.random() * 0.03;
-          this._playNoise(ct, 0.025, 'highpass', 3200 + Math.random() * 2200, 1.8, 0.18);
+          this._playNoise(ct, 0.025, 'highpass', 3200 + Math.random() * 2200, 1.8, 0.2);
         }
       });
 
-      // 5) 1.65s ~ 2.5s: 반짝반짝 글로켄슈필/벨 글리산도
+      // 5) 반짝이는 글로켄슈필 글리산도
       [1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093].forEach((f, i) => {
-        this._playTone(f, 'sine', t + 1.65 + i * 0.075, 0.45, 0.16);
+        this._playTone(f, 'sine', t + 1.65 + i * 0.075, 0.45, 0.17);
       });
     }
 
