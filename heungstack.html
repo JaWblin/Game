@@ -1524,8 +1524,8 @@
       <h2 class="modal-title">🧱 흥스택 조작 &amp; 규칙</h2>
       <ul class="rule-list">
         <li><strong>⌨️ PC &amp; 블루투스 키보드 (한/영 무관)</strong><br />• 이동: <strong>← →</strong> / 소프트드롭: <strong>↓</strong> / 하드드롭: <strong>Space</strong><br />• 정회전: <strong>↑ 또는 X</strong> / 역회전: <strong>Z 또는 Ctrl</strong> / 홀드: <strong>Shift 또는 C</strong><br />• 아이템 발사: <strong>숫자 1~6</strong> / 채팅: <strong>Enter</strong> / 방 시작: <strong>F2</strong> / 전체화면: <strong>F</strong></li>
-        <li><strong>🗺️ 아이템전 맵별 컨셉 고정 아이템</strong><br />전략 맵마다 고유 컨셉에 맞는 핵심 아이템(1~2종)이 다량 고정 배치되어 있습니다.<br />• <strong>일자 폭격관:</strong> 최상단 2줄을 깨면 우측 1자 통로로 4줄 폭격 + 폭탄 대량 수급!<br />• <strong>흥스핀 성전:</strong> 좌우 회전 슬롯에 흥스핀을 끼워 넣어야 보물 아이템 획득!</li>
-        <li><strong>🔵 파랑(긍정) vs 🔴 빨강(부정) 아이템</strong><br />최대 <strong>12개</strong>까지 모았다가 <strong>맨 왼쪽부터</strong> 연속 발사!<br />• <strong style="color:#38bdf8;">🔵 파랑:</strong> 🛡️ 방패 · 👼 천사 · ➖ -2줄 / <strong style="color:#f43f5e;">🔴 빨강:</strong> ➕ +2줄 · ⚡ 가속 · 💧 수중전 · 🌫️ 안개 · 🔀 반전 · 🔄 맵교환</li>
+        <li><strong>🗺️ 아이템전 맵별 컨셉 고정 아이템</strong><br />전략 맵마다 고유 컨셉에 맞는 핵심 아이템이 다량 고정 배치되어 있습니다.<br />• <strong>일자 폭격관 (16줄):</strong> 홈 위치가 다른 상단 2줄 뚜껑을 격파하면 우측 14줄 1자 통로 초고속 폭격!<br />• <strong>흥스핀 성전 (16줄):</strong> 초반 <strong>T블록 6개 공정 고정</strong>! 5연속 T-스핀 더블 → 하단 T-스핀 트리플 피니시 후 표준 7-Bag 진행!<br />• <strong>사이드 우물 (16줄):</strong> 초고속 우측 2칸 연속 콤보 폭격!</li>
+        <li><strong>🔵 파랑(긍정) vs 🔴 빨강(부정) 아이템</strong><br />최대 <strong>12개</strong>까지 모았다가 <strong>맨 왼쪽부터</strong> 연속 발사!<br />• <strong style="color:#38bdf8;">🔵 파랑:</strong> 🛡️ 방패 · 👼 천사 · ➖ -2줄 · 🌟 올클리어(희귀·맵 전체 정화) / <strong style="color:#f43f5e;">🔴 빨강:</strong> ➕ +2줄 · ⚡ 가속 · 💧 수중전 · 🌫️ 안개 · 🔀 반전 · 🔄 맵교환</li>
       </ul>
       <button type="button" class="primary-btn" id="btn-close-rules">확인했어요!</button>
     </div>
@@ -1723,26 +1723,32 @@
 
       /* ================= 아이템 9종 ================= */
       const ITEMS = {
-        shield:     { icon: '🛡️', name: '방패',   good: true,  desc: '파랑 · 다음 공격·아이템 1회 완벽 차단' },
-        angel:      { icon: '👼', name: '천사',   good: true,  desc: '파랑 · 디버프 해제 + 바닥 2줄 정화' },
-        minus2:     { icon: '➖', name: '-2줄',   good: true,  desc: '파랑 · 바닥 2줄 즉시 삭제' },
-        plus2:      { icon: '➕', name: '+2줄',   good: false, desc: '빨강 · 상대 바닥에 방해줄 2줄 공격' },
-        speed:      { icon: '⚡', name: '가속',   good: false, desc: '빨강 · 6초간 상대 블록 낙하 급가속' },
-        underwater: { icon: '💧', name: '수중전', good: false, desc: '빨강 · 6초간 물속처럼 상대 블록 지연' },
-        fog:        { icon: '🌫️', name: '안개',   good: false, desc: '빨강 · 6초간 상대 시야 안개 차단' },
-        reverse:    { icon: '🔀', name: '반전',   good: false, desc: '빨강 · 6초간 상대 좌우 방향 반전' },
-        swap:       { icon: '🔄', name: '맵교환', good: false, desc: '빨강 · 내 보드와 상대 보드 통째로 맞교환' }
+        shield:     { icon: '🛡️', name: '방패',     good: true,  desc: '파랑 · 다음 공격·아이템 1회 완벽 차단' },
+        angel:      { icon: '👼', name: '천사',     good: true,  desc: '파랑 · 디버프 해제 + 바닥 2줄 정화' },
+        minus2:     { icon: '➖', name: '-2줄',     good: true,  desc: '파랑 · 바닥 2줄 즉시 삭제' },
+        clearall:   { icon: '🌟', name: '올클리어', good: true,  rare: true, desc: '파랑(희귀) · 내 보드 블록 전체 삭제 + 디버프 해제' },
+        plus2:      { icon: '➕', name: '+2줄',     good: false, desc: '빨강 · 상대 바닥에 방해줄 2줄 공격' },
+        speed:      { icon: '⚡', name: '가속',     good: false, desc: '빨강 · 6초간 상대 블록 낙하 급가속' },
+        underwater: { icon: '💧', name: '수중전',   good: false, desc: '빨강 · 6초간 물속처럼 상대 블록 지연' },
+        fog:        { icon: '🌫️', name: '안개',     good: false, desc: '빨강 · 6초간 상대 시야 안개 차단' },
+        reverse:    { icon: '🔀', name: '반전',     good: false, desc: '빨강 · 6초간 상대 좌우 방향 반전' },
+        swap:       { icon: '🔄', name: '맵교환',   good: false, desc: '빨강 · 내 보드와 상대 보드 통째로 맞교환' }
       };
       const ITEM_KEYS = Object.keys(ITEMS);
+      const COMMON_ITEM_KEYS = ITEM_KEYS.filter(k => !ITEMS[k].rare);
+      function pickRandomItemKey() {
+        if (Math.random() < 0.045) return 'clearall';
+        return COMMON_ITEM_KEYS[Math.floor(Math.random() * COMMON_ITEM_KEYS.length)];
+      }
 
       /* ================= 컨셉별 전략 맵 10종 + 랜덤 (적은 종류로 고정 아이템 대량 배치!) ================= */
       const MAP_ORDER = ['flat','straight_burst','spin_palace','well','treasure','hourglass','checker','pyramid','twin','tunnel','random'];
       const PLAYABLE_MAPS = MAP_ORDER.filter(k => k !== 'random');
       const MAP_META = {
         flat:           { name: '클래식 평지',   concept: '기본 빈 보드 · 4블록마다 랜덤 아이템' },
-        straight_burst: { name: '일자 폭격관',   concept: '상단 2줄 깨면 1자 연타! [➕폭탄 · 🔄교환]' },
-        spin_palace:    { name: '흥스핀 성전',   concept: '회전 슬롯 끼워넣기! [➕폭탄 · ⚡가속]' },
-        well:           { name: '사이드 우물',   concept: '우측 2줄 연쇄 콤보! [➕폭탄 · ➖정화]' },
+        straight_burst: { name: '일자 폭격관',   concept: '16줄 초고속! 2줄 뚜껑 깨면 14줄 1자 폭격 [➕폭탄 · 🌟올클]' },
+        spin_palace:    { name: '흥스핀 성전',   concept: '초반 T×6 고정! 5연속 TSD→TST 피니시 [➕폭탄 · 🌟올클]' },
+        well:           { name: '사이드 우물',   concept: '16줄 초고속! 우측 2칸 연쇄 콤보 폭격 [➕폭탄 · 🌟올클]' },
         treasure:       { name: '보물 기둥',     concept: '중앙 파먹기 & 역전! [🔄맵교환 · ➕폭탄]' },
         hourglass:      { name: '수중 모래시계', concept: '중앙 병목 돌파! [💧수중전 · 🌫️안개]' },
         checker:        { name: '방패 체크무늬', concept: '철벽 방어 & 정화! [🛡️방패 · 👼천사]' },
@@ -1769,54 +1775,73 @@
         };
 
         if (actual === 'straight_burst') {
-          // 최상단 2줄(visRow 8, 9)을 깨면 우측 9번 열 1자 통로가 열려 1자 블록으로 팍팍 터지는 맵!
-          // 컨셉 아이템: +2줄 폭탄(대량) + 맵교환
+          // 16줄 초고속 폭격관: 서로 홈 위치가 다른 상단 2줄 뚜껑(visRow 4: c=3 / visRow 5: c=6) 격파 시
+          // 우측 9번 열 14줄 1자 통로가 열려 I블록 연타로 즉시 폭격!
           for (let c = 0; c < COLS; c++) {
-            if (c !== 4) put(8, c, 8, (c === 1 || c === 7 || c === 9) ? 'plus2' : null);
-            if (c !== 5) put(9, c, 8, (c === 2 || c === 8 || c === 9) ? 'plus2' : null);
+            if (c !== 3) put(4, c, 8, (c === 1 || c === 7 || c === 9) ? 'plus2' : null);
+            if (c !== 6) put(5, c, 8, (c === 2 || c === 8 || c === 9) ? 'plus2' : null);
           }
-          for (let vr = 10; vr <= 19; vr++) {
+          for (let vr = 6; vr <= 19; vr++) {
             for (let c = 0; c < 9; c++) {
-              const item = (c === 8) ? (vr % 3 === 0 ? 'swap' : 'plus2') : null;
+              let item = null;
+              if (c === 8) item = (vr === 19) ? 'clearall' : (vr % 4 === 0 ? 'swap' : 'plus2');
               put(vr, c, 8, item);
             }
           }
         } else if (actual === 'spin_palace') {
-          // 좌우에 T-스핀 오버행 홈이 계단식으로 배치된 맵! T-스핀으로 뚫어야 내부 폭탄·가속 아이템 대량 획득!
-          for (let vr = 11; vr <= 19; vr++) {
-            for (let c = 0; c < COLS; c++) put(vr, c, 8);
+          // 흥스핀 성전 (B안 · 16줄 높이): 초반 T×6 고정 오프닝으로 5연속 TSD → 하단 3줄 TST 피니시!
+          // 1) 자동 하강 지붕 오버행 (visRow 4, c=0..3): 각 층 TSD 2줄 클리어마다 자동으로 2줄씩 내려와 다음 층 지붕 역할!
+          for (let c = 0; c <= 3; c++) put(4, c, 8);
+          // 2) 상단 5연속 TSD 타워 (visRow 5~14)
+          for (let layer = 0; layer < 5; layer++) {
+            const rTop = 5 + layer * 2;
+            const rBot = rTop + 1;
+            for (let c = 0; c < COLS; c++) {
+              if (c !== 3 && c !== 4 && c !== 5) {
+                const it = (c === 2 && layer % 2 === 0) ? 'plus2' : null;
+                put(rTop, c, 8, it);
+              }
+            }
+            for (let c = 0; c < COLS; c++) {
+              if (c !== 4) {
+                const it = (c === 3) ? 'plus2' : ((c === 5 && layer % 2 === 1) ? 'speed' : null);
+                put(rBot, c, 8, it);
+              }
+            }
           }
-          // 왼쪽 T-스핀 슬롯 & 오른쪽 T-스핀 슬롯
-          put(11, 1, 0); put(11, 2, 0); put(11, 3, 0);
-          put(12, 2, 0); // T-스핀 1층 홈
-          put(12, 1, 8, 'plus2'); put(12, 3, 8, 'plus2');
-
-          put(13, 6, 0); put(13, 7, 0); put(13, 8, 0);
-          put(14, 7, 0); // T-스핀 2층 홈
-          put(14, 6, 8, 'speed'); put(14, 8, 8, 'plus2');
-
-          put(15, 1, 0); put(15, 2, 0); put(15, 3, 0);
-          put(16, 2, 0); // T-스핀 3층 홈
-          put(16, 1, 8, 'plus2'); put(16, 3, 8, 'speed');
-
-          put(17, 6, 0); put(17, 7, 0); put(17, 8, 0);
-          put(18, 7, 0); // T-스핀 4층 홈
-          put(18, 6, 8, 'plus2'); put(18, 8, 8, 'plus2');
-          put(19, 2, 8, 'plus2'); put(19, 7, 8, 'plus2');
+          // 3) 하단 3줄 TST 피니시 진입부 (visRow 15~16) + 3줄 TST 슬롯 (visRow 17~19)
+          // 5층 TSD 후 6번째 T(rot 0)를 우측 c=5,6,7 통로로 내려 ← 1칸 밀고 시계 회전(0→1) 시 [-1,+2] SRS 킥으로 3줄 TST 폭발!
+          for (let c = 0; c < COLS; c++) {
+            if (c !== 5 && c !== 6 && c !== 7) put(15, c, 8);
+          }
+          for (let c = 0; c < COLS; c++) {
+            if (c !== 4 && c !== 5 && c !== 6 && c !== 7) put(16, c, 8);
+          }
+          for (let c = 0; c < COLS; c++) {
+            if (c !== 4) put(17, c, 8, c === 5 ? 'plus2' : null);
+          }
+          for (let c = 0; c < COLS; c++) {
+            if (c !== 4 && c !== 5) put(18, c, 8, c === 3 ? 'swap' : null);
+          }
+          for (let c = 0; c < COLS; c++) {
+            if (c !== 4) put(19, c, 8, c === 5 ? 'clearall' : null);
+          }
         } else if (actual === 'well') {
-          // 우측 2칸 우물 + 폭탄·정화 대량 배치
-          for (let vr = 11; vr <= 19; vr++) {
+          // 16줄 초고속 사이드 우물: 우측 2칸(c=8,9) 우물 유지 + 16줄 높이 연속 콤보!
+          for (let vr = 4; vr <= 19; vr++) {
             for (let c = 0; c < 8; c++) {
-              const it = (c === 7) ? (vr % 2 === 0 ? 'plus2' : 'minus2') : (c === 6 && vr % 3 === 0 ? 'plus2' : null);
+              let it = null;
+              if (c === 7) it = (vr === 19) ? 'clearall' : (vr % 2 === 0 ? 'plus2' : 'minus2');
+              else if (c === 6 && vr % 3 === 0) it = 'plus2';
               put(vr, c, 8, it);
             }
           }
         } else if (actual === 'treasure') {
-          // 중앙 보물 기둥: 맵교환 + 폭탄 집중 배치
+          // 중앙 보물 기둥: 맵교환 + 폭탄 집중 배치 + 최하단 희귀 올클리어
           for (let vr = 10; vr <= 19; vr++) {
             for (let c = 3; c <= 6; c++) {
               if ((vr + c) % 2 === 0 || vr >= 15) {
-                const it = (c === 4) ? 'swap' : (c === 5 ? 'plus2' : null);
+                const it = (vr === 19 && c === 4) ? 'clearall' : (c === 4 ? 'swap' : (c === 5 ? 'plus2' : null));
                 put(vr, c, 8, it);
               }
             }
@@ -2032,7 +2057,12 @@
           this.actualMap = built.actualMap;
           this.bag = [];
           this.queue = [];
-          for (let i = 0; i < 6; i++) this.queue.push(this.drawFromBag());
+          if (this.actualMap === 'spin_palace') {
+            // 흥스핀 성전 전용 공정 오프닝: 5연속 TSD + 하단 TST 피니시용 T블록 6개 동일 고정 후 표준 7-Bag 진행!
+            this.queue = [3, 3, 3, 3, 3, 3];
+          } else {
+            for (let i = 0; i < 6; i++) this.queue.push(this.drawFromBag());
+          }
           this.hold = 0; this.holdUsed = false; this.cur = null;
           this.score = 0; this.lines = 0; this.level = 1;
           this.combo = 0; this.b2b = false;
@@ -2170,7 +2200,7 @@
             const nx = this.cur.x + cx, ny = this.cur.y + cy;
             if (ny >= 0 && ny < TOTAL_ROWS && nx >= 0 && nx < COLS) {
               this.board[ny][nx] = this.cur.type;
-              if (idx === spawnItemCell) this.itemGrid[ny][nx] = ITEM_KEYS[Math.floor(Math.random() * ITEM_KEYS.length)];
+              if (idx === spawnItemCell) this.itemGrid[ny][nx] = pickRandomItemKey();
             }
           });
 
@@ -2254,7 +2284,7 @@
             const iRow = new Array(COLS).fill(null);
             if (this.itemMode && Math.random() < 0.28) {
               const ic = (hole + 1 + Math.floor(Math.random() * (COLS - 1))) % COLS;
-              iRow[ic] = ITEM_KEYS[Math.floor(Math.random() * ITEM_KEYS.length)];
+              iRow[ic] = pickRandomItemKey();
             }
             this.itemGrid.push(iRow);
           }
@@ -2265,6 +2295,14 @@
             this.board.pop(); this.board.unshift(new Array(COLS).fill(0));
             this.itemGrid.pop(); this.itemGrid.unshift(new Array(COLS).fill(null));
           }
+        }
+
+        clearAllBoard() {
+          for (let r = 0; r < TOTAL_ROWS; r++) {
+            this.board[r].fill(0);
+            this.itemGrid[r].fill(null);
+          }
+          this.pendingGarbage = 0;
         }
 
         getStackHeight() {
@@ -3831,6 +3869,12 @@
           return;
         }
         if (key === 'minus2') { toEng.deleteBottomRows(2); if (toEng === myEngine) showSimpleCallout('➖ 바닥 2줄 삭제!'); return; }
+        if (key === 'clearall') {
+          toEng.debuffs = { speedUntil: 0, waterUntil: 0, fogUntil: 0, reverseUntil: 0 };
+          toEng.clearAllBoard();
+          if (toEng === myEngine) { sfxClear(4, 10, true, true); showSimpleCallout('🌟 맵 전체 클리어!', 1200); }
+          return;
+        }
         if (toEng.shield) { toEng.shield = false; if (toEng === myEngine) { sfxShield(); showSimpleCallout(`🛡️ ${def.name} 방어!`); } return; }
         const now = Date.now();
         if (key === 'plus2') { toEng.pendingGarbage = Math.min(14, toEng.pendingGarbage + 2); if (toEng === myEngine) { sfxGarbage(); showSimpleCallout('➕ 방해줄 +2!'); } }
