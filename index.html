@@ -162,6 +162,40 @@
       background: rgba(255, 255, 255, 0.24);
     }
 
+    .nick-pill-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .nick-pill-btn:hover { border-color: #4f46e5; background: #eef2ff; }
+    .nick-pill-btn:active { transform: scale(0.96); }
+    .nick-pill-btn.has-nick { border-color: #818cf8; background: #eef2ff; color: #312e81; }
+    .nick-input {
+      width: 100%;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      font-family: inherit;
+      text-align: center;
+      color: #0f172a;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .nick-input:focus { border-color: #4f46e5; }
+
     .install-wrap {
       display: inline-flex;
       justify-content: center;
@@ -746,6 +780,9 @@
       <header class="hub-header">
         <div class="header-top-line">
           <span class="hub-badge">🧮 수학 사고력 · 학년별 연산 포털</span>
+          <button type="button" class="nick-pill-btn" id="btn-global-nick" title="전 게임 공용 닉네임 설정">
+            <span id="global-nick-label">👤 닉네임 설정</span>
+          </button>
           <span class="install-wrap" id="install-wrap">
             <button type="button" class="install-btn" id="btn-install-app">
               <span>📲 앱 설치</span>
@@ -771,7 +808,7 @@
       <!-- ================= 탭 1: 흥수학 놀이터 ================= -->
       <section class="tab-panel" id="panel-playground" aria-label="흥수학 놀이터 게임 목록">
         <div class="games-grid">
-          <!-- 1. 싸과게임 -->
+          <!-- 1. 흥과게임 -->
           <a href="./apple.html" class="game-card apple">
             <div class="card-thumb">
               <svg viewBox="0 0 240 130" aria-hidden="true">
@@ -798,9 +835,9 @@
                 <span class="tag">120초 스피드전</span>
                 <span class="tag">썩싸 퍼즐</span>
               </div>
-              <h2 class="card-name">🍎 싸과게임</h2>
+              <h2 class="card-name">🍎 흥과게임</h2>
               <p class="card-desc">사과를 드래그해 10의 배수를 만드는 쾌감! 기본·하드·썩싸 4가지 모드.</p>
-              <div class="play-cta">▶️ 싸과게임 시작</div>
+              <div class="play-cta">▶️ 흥과게임 시작</div>
             </div>
           </a>
 
@@ -834,7 +871,7 @@
             </div>
           </a>
 
-          <!-- 3. 렌조쿠 -->
+          <!-- 3. 흥조쿠 -->
           <a href="./renzoku.html" class="game-card renzoku">
             <div class="card-thumb">
               <svg viewBox="0 0 240 130" aria-hidden="true">
@@ -863,9 +900,9 @@
                 <span class="tag">5종 난이도</span>
                 <span class="tag">최단시간 랭킹</span>
               </div>
-              <h2 class="card-name">🔢 렌조쿠</h2>
+              <h2 class="card-name">🔢 흥조쿠</h2>
               <p class="card-desc">점(●)은 1 차이, 빈틈은 2 이상 차이! 4×4~7×7 무한 랜덤 퍼즐.</p>
-              <div class="play-cta">▶️ 렌조쿠 시작</div>
+              <div class="play-cta">▶️ 흥조쿠 시작</div>
             </div>
           </a>
 
@@ -1517,8 +1554,22 @@
     </div>
   </div>
 
+  <!-- 공용 닉네임 설정 모달 -->
+  <div id="nick-modal" class="guide-backdrop hidden">
+    <div class="guide-card">
+      <h2 class="guide-title">👤 전 게임 공용 닉네임</h2>
+      <p class="guide-text">한 번 설정해 두면 <strong>흥수학 놀이터 &amp; 교실</strong> 모든 게임에 자동으로 입력됩니다.</p>
+      <input type="text" id="input-global-nick" class="nick-input" maxlength="12" placeholder="예) zl존흥진" />
+      <div class="guide-actions">
+        <button type="button" class="guide-btn guide-btn-primary" id="btn-nick-save">저장하기</button>
+        <button type="button" class="guide-btn guide-btn-sub" id="btn-nick-close">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-msg" class="hidden"></div>
 
+  <script src="./heung-common.js"></script>
   <script>
     (() => {
       'use strict';
@@ -1710,6 +1761,46 @@
           guideModal.classList.add('hidden');
         }
       });
+
+      /* ================= 공용 닉네임 설정 모달 ================= */
+      const btnGlobalNick = document.getElementById('btn-global-nick');
+      const globalNickLabel = document.getElementById('global-nick-label');
+      const nickModal = document.getElementById('nick-modal');
+      const inputGlobalNick = document.getElementById('input-global-nick');
+      const btnNickSave = document.getElementById('btn-nick-save');
+      const btnNickClose = document.getElementById('btn-nick-close');
+
+      function refreshNickPill() {
+        const nick = window.HeungCommon ? window.HeungCommon.getNick('') : '';
+        if (nick) {
+          globalNickLabel.textContent = '👤 ' + nick + ' ✏️';
+          btnGlobalNick.classList.add('has-nick');
+        } else {
+          globalNickLabel.textContent = '👤 닉네임 설정';
+          btnGlobalNick.classList.remove('has-nick');
+        }
+      }
+      refreshNickPill();
+      if (window.HeungCommon) window.HeungCommon.onNickChange(refreshNickPill);
+
+      btnGlobalNick.addEventListener('click', () => {
+        inputGlobalNick.value = window.HeungCommon ? window.HeungCommon.getNick('') : '';
+        nickModal.classList.remove('hidden');
+        setTimeout(() => inputGlobalNick.focus(), 40);
+      });
+
+      function saveGlobalNick() {
+        const val = inputGlobalNick.value.trim();
+        if (window.HeungCommon) window.HeungCommon.setNick(val);
+        refreshNickPill();
+        nickModal.classList.add('hidden');
+        showToast(val ? ('공용 닉네임이 "' + val + '"(으)로 저장되었습니다!') : '공용 닉네임을 비웠습니다.');
+      }
+
+      btnNickSave.addEventListener('click', saveGlobalNick);
+      inputGlobalNick.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveGlobalNick(); });
+      btnNickClose.addEventListener('click', () => nickModal.classList.add('hidden'));
+      nickModal.addEventListener('click', (e) => { if (e.target === nickModal) nickModal.classList.add('hidden'); });
     })();
   </script>
 </body>
