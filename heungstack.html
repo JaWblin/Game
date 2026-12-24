@@ -914,29 +914,30 @@
       grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 3px;
     }
     .b99-cell {
-      position: relative; background: var(--board-bg);
-      border: 1px solid rgba(96, 165, 250, 0.28); border-radius: 4px;
-      overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+      position: relative; background: #050c1d;
+      border: 1px solid rgba(96, 165, 250, 0.3); border-radius: 4px;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
-    .b99-cell.human { border-color: rgba(250, 204, 21, 0.75); }
-    .b99-cell.targeted { border-color: #fde047; box-shadow: 0 0 6px #fde047; }
-    .b99-cell.attacker { border-color: #f43f5e; box-shadow: 0 0 6px #f43f5e; }
-    .b99-cell.ko { opacity: 0.26; background: #0f172a; border-color: rgba(100,116,139,0.25); }
-    .b99-fill {
-      width: 100%; height: 0%; background: linear-gradient(180deg, #38bdf8, #2563eb);
-      transition: height 0.22s linear;
+    .b99-cell.human { border-color: rgba(250, 204, 21, 0.85); box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.35); }
+    .b99-cell.warn { border-color: rgba(250, 204, 21, 0.9); box-shadow: inset 0 0 6px rgba(245, 158, 11, 0.45); }
+    .b99-cell.crit { border-color: #fb7185; box-shadow: inset 0 0 8px rgba(244, 63, 94, 0.65); }
+    .b99-cell.targeted { border-color: #fde047; box-shadow: 0 0 7px #fde047; z-index: 2; }
+    .b99-cell.attacker { border-color: #f43f5e; box-shadow: 0 0 7px #f43f5e; z-index: 2; }
+    .b99-cell.ko { opacity: 0.3; background: #0f172a; border-color: rgba(100,116,139,0.25); box-shadow: none; }
+    .b99-mini-cv {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; image-rendering: pixelated;
     }
-    .b99-cell.warn .b99-fill { background: linear-gradient(180deg, #facc15, #ea580c); }
-    .b99-cell.crit .b99-fill { background: linear-gradient(180deg, #fb7185, #dc2626); }
     .b99-tag {
-      position: absolute; top: 1px; left: 1px; right: 1px;
-      font-size: 0.44rem; font-weight: 900; color: #f8fafc;
+      position: absolute; top: 1px; left: 1px; right: 1px; z-index: 2;
+      font-size: 0.42rem; font-weight: 900; color: #f8fafc;
+      background: rgba(5, 12, 29, 0.68); border-radius: 2px; padding: 0 1px;
       text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       text-shadow: 0 1px 2px #000; pointer-events: none;
     }
     .b99-ko-x {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: 0.72rem; font-weight: 900; color: #f43f5e; pointer-events: none;
+      position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 900; color: #f43f5e; text-shadow: 0 1px 4px #000; pointer-events: none;
     }
 
     .b99-hud-bar {
@@ -987,50 +988,54 @@
     }
     .b99-spec-humans-grid {
       flex: 1 1 0; min-height: 0; overflow-y: auto;
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      grid-auto-rows: 78px; gap: 6px; align-content: start;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      grid-auto-rows: 112px; gap: 7px; align-content: start;
     }
     .b99-spec-hcard {
-      position: relative; background: var(--board-bg);
-      border: 2px solid rgba(250, 204, 21, 0.75); border-radius: 9px;
-      overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
-      padding: 4px 5px;
+      position: relative; background: #0a1428;
+      border: 2px solid rgba(250, 204, 21, 0.78); border-radius: 10px;
+      overflow: hidden; display: flex; align-items: stretch; gap: 6px;
+      padding: 5px;
     }
-    .b99-spec-hcard.ko { opacity: 0.42; border-color: #64748b; }
-    .b99-spec-hcard.win { border-color: #fde047; box-shadow: 0 0 14px rgba(253, 224, 71, 0.8); }
-    .b99-spec-hcard .h-fill {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.55), rgba(37, 99, 235, 0.78));
-      transition: height 0.22s linear; pointer-events: none;
+    .b99-spec-hcard.warn { border-color: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.45); }
+    .b99-spec-hcard.crit { border-color: #fb7185; box-shadow: 0 0 10px rgba(244, 63, 94, 0.65); }
+    .b99-spec-hcard.ko { opacity: 0.44; border-color: #64748b; box-shadow: none; }
+    .b99-spec-hcard.win { border-color: #fde047; box-shadow: 0 0 14px rgba(253, 224, 71, 0.85); }
+    .b99-spec-hcard .h-board-wrap {
+      position: relative; width: 50px; height: 100px; flex-shrink: 0;
+      background: #040a18; border: 1px solid rgba(96, 165, 250, 0.35); border-radius: 5px; overflow: hidden;
     }
-    .b99-spec-hcard.warn .h-fill { background: linear-gradient(180deg, rgba(250, 204, 21, 0.62), rgba(234, 88, 12, 0.82)); }
-    .b99-spec-hcard.crit .h-fill { background: linear-gradient(180deg, rgba(251, 113, 133, 0.7), rgba(220, 38, 38, 0.88)); }
+    .b99-spec-hcard .h-mini-cv {
+      width: 100%; height: 100%; display: block; image-rendering: pixelated;
+    }
+    .b99-spec-hcard .h-info {
+      flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;
+    }
     .b99-spec-hcard .h-top {
-      position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 3px;
-      margin-bottom: auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
     }
     .b99-spec-hcard .h-num {
-      background: #fde047; color: #0f172a; font-size: 0.64rem; font-weight: 900;
-      padding: 0 5px; border-radius: 4px; flex-shrink: 0;
+      background: #fde047; color: #0f172a; font-size: 0.62rem; font-weight: 900;
+      padding: 1px 5px; border-radius: 4px; flex-shrink: 0;
     }
     .b99-spec-hcard .h-ko-tag {
-      font-size: 0.62rem; font-weight: 900; color: #fda4af;
-      background: rgba(15, 23, 42, 0.85); padding: 0 4px; border-radius: 4px;
+      font-size: 0.6rem; font-weight: 900; color: #fda4af;
+      background: rgba(15, 23, 42, 0.9); padding: 1px 4px; border-radius: 4px;
     }
     .b99-spec-hcard .h-name {
-      position: relative; z-index: 2; font-size: 0.78rem; font-weight: 900; color: #ffffff;
-      text-shadow: 0 1px 4px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 0.78rem; font-weight: 900; color: #ffffff;
+      text-shadow: 0 1px 3px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .b99-spec-hcard .h-sub {
-      position: relative; z-index: 2; font-size: 0.6rem; font-weight: 800; color: #bae6fd;
-      display: flex; align-items: center; justify-content: space-between; gap: 3px;
-      text-shadow: 0 1px 3px #000;
+      font-size: 0.6rem; font-weight: 800; color: #bae6fd;
+      display: flex; flex-direction: column; gap: 2px;
+      text-shadow: 0 1px 2px #000;
     }
 
     .b99-spec-bots-grid {
       flex: 1 1 0; min-height: 0; overflow-y: auto;
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-      grid-auto-rows: 34px; gap: 3px; align-content: start;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      grid-auto-rows: 52px; gap: 3px; align-content: start;
     }
     .b99-spec-sidebar {
       width: 270px; flex: 0 0 auto; min-height: 0;
@@ -2524,6 +2529,22 @@
         for (let r = BUF; r < TOTAL_ROWS; r++) for (let c = 0; c < COLS; c++) s += String(eng.board[r][c] || 0);
         return s;
       }
+      function compressBoard20WithCur(eng) {
+        if (!eng) return '';
+        const grid = [];
+        for (let r = BUF; r < TOTAL_ROWS; r++) grid.push(eng.board[r].slice());
+        if (eng.cur && eng.alive) {
+          const cells = SHAPES[eng.cur.type][eng.cur.rot];
+          for (let i = 0; i < cells.length; i++) {
+            const x = eng.cur.x + cells[i][0];
+            const y = eng.cur.y + cells[i][1] - BUF;
+            if (y >= 0 && y < ROWS && x >= 0 && x < COLS) grid[y][x] = eng.cur.type;
+          }
+        }
+        let s = '';
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) s += String(grid[r][c] || 0);
+        return s;
+      }
       function decompressBoard20(str) {
         const out = [];
         for (let r = 0; r < ROWS; r++) {
@@ -2532,6 +2553,50 @@
           out.push(row);
         }
         return out;
+      }
+      function renderB99MiniCanvas(canvas, board20, falling, isKo) {
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const cw = W / COLS, ch = H / ROWS;
+        ctx.fillStyle = '#040a18';
+        ctx.fillRect(0, 0, W, H);
+        // 은은한 세로 격자 가이드 (큰 관전 보드에서만)
+        if (W >= 44) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+          ctx.lineWidth = 0.5;
+          for (let c = 1; c < COLS; c++) {
+            ctx.beginPath(); ctx.moveTo(c * cw, 0); ctx.lineTo(c * cw, H); ctx.stroke();
+          }
+        }
+        const gap = W >= 44 ? 0.6 : 0.25;
+        if (board20) {
+          for (let r = 0; r < ROWS; r++) {
+            const row = board20[r];
+            if (!row) continue;
+            for (let c = 0; c < COLS; c++) {
+              const v = row[c];
+              if (!v) continue;
+              ctx.fillStyle = isKo ? '#475569' : (COLORS[v] || '#94a3b8');
+              ctx.fillRect(c * cw + gap, r * ch + gap, Math.max(1, cw - gap * 2), Math.max(1, ch - gap * 2));
+              if (!isKo && W >= 44) {
+                ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                ctx.fillRect(c * cw + gap, r * ch + gap, Math.max(1, cw - gap * 2), Math.max(0.8, (ch - gap * 2) * 0.28));
+              }
+            }
+          }
+        }
+        if (falling && !isKo) {
+          ctx.fillStyle = COLORS[falling.type] || '#38bdf8';
+          const cells = SHAPES[falling.type][falling.rot];
+          for (let i = 0; i < cells.length; i++) {
+            const fx = falling.x + cells[i][0];
+            const fy = falling.y + cells[i][1];
+            if (fy >= 0 && fy < ROWS && fx >= 0 && fx < COLS) {
+              ctx.fillRect(fx * cw + gap, fy * ch + gap, Math.max(1, cw - gap * 2), Math.max(1, ch - gap * 2));
+            }
+          }
+        }
       }
 
       /* ================= 날아가는 투사체 FX & 채팅/로그 ================= */
@@ -4363,7 +4428,9 @@
           slotNum: idx + 1,
           id: h.id, name: h.name || '유저', rp: h.rp, isGuest: !!h.isGuest,
           isBot: false, h: Number(h.h) || 0, alive: h.alive !== false,
-          kos: Number(h.kos) || 0, koRank: Number(h.koRank) || 0, targetId: h.targetId || ''
+          kos: Number(h.kos) || 0, koRank: Number(h.koRank) || 0, targetId: h.targetId || '',
+          boardStr: h.board || '', miniBoard: h.board ? decompressBoard20(h.board) : createEmptyMiniBoard(),
+          falling: null, dirty: true
         }));
 
         // 부족한 인원은 꼴등 방지 비율(아이언40% / 브론즈·실버35% / 골드·플래20% / 다이아·마스터5%)로 자동 채우기!
@@ -4386,7 +4453,8 @@
             slotNum: 0,
             id: `b99_bot_${i}`, name: `${spec.icon}${spec.label.replace(' 봇','')}`,
             rp: spec.rp, isGuest: false, isBot: true, botKey: bKey,
-            h: 0, alive: true, kos: 0, koRank: 0, targetId: '', accMs: rand() * 800
+            h: 0, alive: true, kos: 0, koRank: 0, targetId: '', accMs: rand() * 700,
+            miniBoard: createEmptyMiniBoard(), falling: null, dirty: true
           });
         }
 
@@ -4402,6 +4470,133 @@
         else renderB99GridSkeleton();
       }
 
+      function createEmptyMiniBoard() {
+        return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
+      }
+
+      function getMiniBoardHeight(board20) {
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (board20[r][c]) return ROWS - r;
+          }
+        }
+        return 0;
+      }
+
+      function miniCanPlace(board20, type, rot, x, y) {
+        const cells = SHAPES[type][rot];
+        for (let i = 0; i < cells.length; i++) {
+          const cx = x + cells[i][0];
+          const cy = y + cells[i][1];
+          if (cx < 0 || cx >= COLS || cy >= ROWS) return false;
+          if (cy >= 0 && board20[cy][cx]) return false;
+        }
+        return true;
+      }
+
+      function pushB99BotGarbage(o, lines) {
+        if (!o || !o.miniBoard || lines <= 0) return;
+        const hole = Math.floor(Math.random() * COLS);
+        for (let n = 0; n < lines; n++) {
+          o.miniBoard.shift();
+          const row = new Array(COLS).fill(8);
+          row[hole] = 0;
+          o.miniBoard.push(row);
+        }
+        o.h = getMiniBoardHeight(o.miniBoard);
+        o.dirty = true;
+      }
+
+      function stepB99BotMiniBoard(o, spec, phasePressure, elapsedSec) {
+        const b = o.miniBoard;
+        // 1) 이전 낙하 블록이 있으면 착지 처리, 아니면 새 블록 선택
+        const type = 1 + Math.floor(Math.random() * 7);
+        const isMistake = Math.random() < (spec.mistakeP * 0.92);
+
+        let best = null;
+        let bestScore = -1e9;
+        const tries = isMistake ? 2 : 7;
+        for (let t = 0; t < tries; t++) {
+          const rot = Math.floor(Math.random() * 4);
+          const x = Math.floor(Math.random() * (COLS + 2)) - 1;
+          if (!miniCanPlace(b, type, rot, x, -1)) continue;
+          let y = -1;
+          while (miniCanPlace(b, type, rot, x, y + 1)) y++;
+          // 간단한 휴리스틱: 낮게 착지 + 구멍 최소화 + 줄 완성 보너스
+          const cells = SHAPES[type][rot];
+          let holes = 0, touch = 0, topY = ROWS;
+          for (let i = 0; i < cells.length; i++) {
+            const cx = x + cells[i][0];
+            const cy = y + cells[i][1];
+            if (cy < topY) topY = cy;
+            if (cy + 1 >= ROWS || (cy + 1 >= 0 && b[cy + 1][cx])) touch++;
+            else if (cy + 1 < ROWS && cy >= 0 && !b[cy + 1][cx]) holes++;
+          }
+          const score = y * 3.2 + touch * 2.1 - holes * (isMistake ? 0.2 : 5.5) + (Math.random() * 1.2);
+          if (score > bestScore) {
+            bestScore = score;
+            best = { type, rot, x, y };
+          }
+        }
+
+        if (!best) {
+          o.h = 20;
+          o.dirty = true;
+          return;
+        }
+
+        // 착지 적용
+        const cells = SHAPES[best.type][best.rot];
+        let toppedOut = false;
+        for (let i = 0; i < cells.length; i++) {
+          const cx = best.x + cells[i][0];
+          const cy = best.y + cells[i][1];
+          if (cy < 0) { toppedOut = true; continue; }
+          if (cy < ROWS && cx >= 0 && cx < COLS) b[cy][cx] = best.type;
+        }
+
+        // 완성된 줄 클리어
+        let cleared = 0;
+        for (let r = ROWS - 1; r >= 0; r--) {
+          if (b[r].every(v => v !== 0)) {
+            b.splice(r, 1);
+            b.unshift(new Array(COLS).fill(0));
+            cleared++;
+            r++;
+          }
+        }
+        // 고수 봇은 8칸 이상 찬 줄도 가끔 깔끔하게 정리
+        if (cleared === 0 && !isMistake && Math.random() < (0.35 - spec.mistakeP * 0.28)) {
+          for (let r = ROWS - 1; r >= 4; r--) {
+            let filled = 0;
+            for (let c = 0; c < COLS; c++) if (b[r][c]) filled++;
+            if (filled >= 8) {
+              b.splice(r, 1);
+              b.unshift(new Array(COLS).fill(0));
+              break;
+            }
+          }
+        }
+
+        // 페이즈 압박(TOP 50 / TOP 10 / 장기전)에 따라 자연스러운 방해줄 유입
+        const atkChance = (0.045 + spec.mistakeP * 0.085) * phasePressure + (elapsedSec > 90 ? 0.04 : 0);
+        if (Math.random() < atkChance) {
+          pushB99BotGarbage(o, phasePressure > 1.5 && Math.random() < 0.45 ? 2 : 1);
+        }
+
+        // 다음 낙하 중인 블록을 상단에 미리 표시해 살아 움직이는 느낌 부여
+        const nextType = 1 + Math.floor(Math.random() * 7);
+        const nextRot = Math.floor(Math.random() * 4);
+        const nextX = 2 + Math.floor(Math.random() * 5);
+        const nextY = 1 + Math.floor(Math.random() * 3);
+        o.falling = miniCanPlace(b, nextType, nextRot, nextX, nextY)
+          ? { type: nextType, rot: nextRot, x: nextX, y: nextY }
+          : null;
+
+        o.h = toppedOut ? 20 : getMiniBoardHeight(b);
+        o.dirty = true;
+      }
+
       function renderB99GridSkeleton() {
         b99CellEls = {};
         el.b99GridLeft.innerHTML = '';
@@ -4410,13 +4605,16 @@
           const cell = document.createElement('div');
           cell.className = 'b99-cell' + (o.isBot ? '' : ' human');
           const lbl = o.isBot ? o.name : `${o.slotNum}.${o.name}`;
-          cell.innerHTML = `<div class="b99-fill"></div><div class="b99-tag">${lbl}</div><div class="b99-ko-x hidden">✕</div>`;
+          cell.innerHTML = `<canvas class="b99-mini-cv" width="30" height="60"></canvas><div class="b99-tag">${lbl}</div><div class="b99-ko-x hidden">✕</div>`;
           (idx < 49 ? el.b99GridLeft : el.b99GridRight).appendChild(cell);
+          const cv = cell.querySelector('.b99-mini-cv');
           b99CellEls[o.id] = {
             el: cell,
-            fill: cell.querySelector('.b99-fill'),
+            canvas: cv,
             koX: cell.querySelector('.b99-ko-x')
           };
+          renderB99MiniCanvas(cv, o.miniBoard, o.falling, !o.alive);
+          o.dirty = false;
         });
       }
 
@@ -4438,34 +4636,47 @@
             const card = document.createElement('div');
             card.className = 'b99-spec-hcard';
             card.innerHTML = `
-              <div class="h-fill"></div>
-              <div class="h-top">
-                <span class="h-num">${h.slotNum}번</span>
-                <span class="h-ko-tag">생존</span>
+              <div class="h-board-wrap">
+                <canvas class="h-mini-cv" width="50" height="100"></canvas>
               </div>
-              <div class="h-name">${h.name}</div>
-              <div class="h-sub"><span>${tierTxt}</span><span class="h-kos">💀0</span></div>
+              <div class="h-info">
+                <div class="h-top">
+                  <span class="h-num">${h.slotNum}번</span>
+                  <span class="h-ko-tag">생존</span>
+                </div>
+                <div class="h-name">${h.name}</div>
+                <div class="h-sub">
+                  <span>${tierTxt}</span>
+                  <span class="h-kos">💀0 · 0줄높이</span>
+                </div>
+              </div>
             `;
             el.b99SpecHumansGrid.appendChild(card);
+            const cv = card.querySelector('.h-mini-cv');
             b99SpecHumanEls[h.id] = {
               el: card,
-              fill: card.querySelector('.h-fill'),
+              canvas: cv,
               statusTag: card.querySelector('.h-ko-tag'),
               kosEl: card.querySelector('.h-kos')
             };
+            renderB99MiniCanvas(cv, h.miniBoard, null, !h.alive);
+            h.dirty = false;
           });
         }
 
         bots.forEach(b => {
           const cell = document.createElement('div');
           cell.className = 'b99-cell';
-          cell.innerHTML = `<div class="b99-fill"></div><div class="b99-tag">${b.slotNum}.${b.name}</div><div class="b99-ko-x hidden">✕</div>`;
+          cell.innerHTML = `<canvas class="b99-mini-cv" width="30" height="60"></canvas><div class="b99-tag">${b.slotNum}.${b.name}</div><div class="b99-ko-x hidden">✕</div>`;
           el.b99SpecBotsGrid.appendChild(cell);
+          const cv = cell.querySelector('.b99-mini-cv');
           b99SpecBotEls[b.id] = {
             el: cell,
-            fill: cell.querySelector('.b99-fill'),
+            canvas: cv,
             koX: cell.querySelector('.b99-ko-x')
           };
+          renderB99MiniCanvas(cv, b.miniBoard, b.falling, !b.alive);
+          b.dirty = false;
         });
         updateB99SpecVisuals();
       }
@@ -4491,18 +4702,26 @@
           return;
         }
 
-        // 진행 중 사람 플레이어 높이·생존·탈락 등수 실시간 동기화
+        // 진행 중 사람 플레이어 실시간 미니 보드·높이·생존·탈락 등수 동기화
         if (data.players) {
           b99Opponents.forEach(o => {
             if (o.isBot) return;
             const live = data.players[o.id];
-            if (!live) { o.alive = false; return; }
+            if (!live) { o.alive = false; o.dirty = true; return; }
             const wasAlive = o.alive;
             o.h = Number(live.h) || 0;
             o.alive = live.alive !== false;
             o.kos = Number(live.kos) || 0;
             o.koRank = Number(live.koRank) || o.koRank || 0;
             o.targetId = live.targetId || '';
+            const nextBoardStr = live.board || '';
+            if (nextBoardStr && nextBoardStr !== o.boardStr) {
+              o.boardStr = nextBoardStr;
+              o.miniBoard = decompressBoard20(nextBoardStr);
+              o.dirty = true;
+            } else if (wasAlive !== o.alive) {
+              o.dirty = true;
+            }
             if (isSpec && wasAlive && !o.alive) {
               const rTxt = o.koRank ? `${o.koRank}위` : `${getB99AliveCount() + 1}위`;
               addB99SpecLog(`💀 [${o.slotNum}번] ${o.name} · ${rTxt} 탈락!`, 'bad');
@@ -4567,7 +4786,7 @@
         const meta = getMyAccountMeta();
         myEngine = new StackEngine({ id: myId, name: meta.name, isPractice: false, itemMode: false, mapKey: 'flat' });
         if (db) {
-          db.ref(`${B99_PATH}/players/${myId}`).update({ h: 0, alive: true, kos: 0, koRank: 0, targetId: '' }).catch(() => {});
+          db.ref(`${B99_PATH}/players/${myId}`).update({ h: 0, board: '', alive: true, kos: 0, koRank: 0, targetId: '' }).catch(() => {});
         }
         renderRoomPanels();
         runCountdown();
@@ -4602,9 +4821,11 @@
               from: myId, fromName: getMyNickname(), lines, ts: nowServer()
             }).catch(() => {});
           } else if (t.isBot && t.alive) {
-            t.h = Math.min(20, t.h + lines * 1.15);
+            pushB99BotGarbage(t, Math.max(1, Math.round(lines)));
             if (t.h >= 20) {
               t.alive = false;
+              t.falling = null;
+              t.dirty = true;
               b99MyKOs++;
               sfxKO();
               showSimpleCallout(`💀 K.O.! (${b99MyKOs}킬)`, 800);
@@ -4630,12 +4851,11 @@
           if (!o.isBot || !o.alive) return;
           const spec = getBotSpec(o.botKey);
           o.accMs = (o.accMs || 0) + dt;
-          if (o.accMs < 650) return;
+          const botStepMs = Math.max(420, Math.min(900, 760 - (spec.rp || 400) * 0.12));
+          if (o.accMs < botStepMs) return;
           o.accMs = 0;
 
-          const climb = (spec.mistakeP * 2.1 + 0.35) * phasePressure + (elapsedSec > 90 ? 0.45 : 0);
-          const clear = (1.15 - spec.mistakeP * 0.95) * (0.9 + Math.random() * 0.7);
-          o.h = Math.max(0, Math.min(20, o.h + climb - clear));
+          stepB99BotMiniBoard(o, spec, phasePressure, elapsedSec);
 
           if (!isSpec) {
             if (o.targetId === '' && Math.random() < 0.04) {
@@ -4650,17 +4870,20 @@
           }
           if (o.h >= 20) {
             o.alive = false;
+            o.falling = null;
+            o.dirty = true;
             o.koRank = getB99AliveCount() + 1;
             o.targetId = '';
           }
         });
 
-        // 일반 플레이어만 900ms마다 내 상태 초경량 동기화
-        if (!isSpec && db && Date.now() - b99LastSyncAt > 900 && myEngine) {
+        // 일반 플레이어만 750ms마다 내 실제 10x20 보드 포함 초경량 동기화
+        if (!isSpec && db && Date.now() - b99LastSyncAt > 750 && myEngine) {
           b99LastSyncAt = Date.now();
           const curTarget = pickB99Targets()[0];
           db.ref(`${B99_PATH}/players/${myId}`).update({
             h: myEngine.getStackHeight(),
+            board: compressBoard20WithCur(myEngine),
             alive: myEngine.alive,
             kos: b99MyKOs,
             targetId: curTarget ? curTarget.id : '',
@@ -4708,9 +4931,12 @@
           ui.el.classList.toggle('win', isWin);
           ui.el.classList.toggle('warn', h.alive && h.h >= 11 && h.h < 15);
           ui.el.classList.toggle('crit', h.alive && h.h >= 15);
-          ui.fill.style.height = h.alive ? `${Math.min(100, Math.round((h.h / 20) * 100))}%` : '0%';
+          if (h.dirty !== false) {
+            renderB99MiniCanvas(ui.canvas, h.miniBoard, null, !h.alive);
+            h.dirty = false;
+          }
           ui.statusTag.textContent = isWin ? '👑 1위' : (h.alive ? '생존' : (h.koRank ? `${h.koRank}위` : '탈락'));
-          ui.kosEl.textContent = `💀${h.kos || 0}`;
+          ui.kosEl.textContent = `💀${h.kos || 0} · ${Math.round(h.h || 0)}단`;
         });
 
         bots.forEach(b => {
@@ -4719,7 +4945,10 @@
           ui.el.classList.toggle('ko', !b.alive);
           ui.el.classList.toggle('warn', b.alive && b.h >= 11 && b.h < 15);
           ui.el.classList.toggle('crit', b.alive && b.h >= 15);
-          ui.fill.style.height = b.alive ? `${Math.min(100, Math.round((b.h / 20) * 100))}%` : '0%';
+          if (b.dirty !== false) {
+            renderB99MiniCanvas(ui.canvas, b.miniBoard, b.falling, !b.alive);
+            b.dirty = false;
+          }
           ui.koX.classList.toggle('hidden', b.alive);
         });
 
@@ -4756,7 +4985,10 @@
           ui.el.classList.toggle('attacker', o.alive && o.targetId === myId);
           ui.el.classList.toggle('warn', o.alive && o.h >= 11 && o.h < 15);
           ui.el.classList.toggle('crit', o.alive && o.h >= 15);
-          ui.fill.style.height = o.alive ? `${Math.min(100, Math.round((o.h / 20) * 100))}%` : '0%';
+          if (o.dirty !== false) {
+            renderB99MiniCanvas(ui.canvas, o.miniBoard, o.falling, !o.alive);
+            o.dirty = false;
+          }
           ui.koX.classList.toggle('hidden', o.alive);
         });
       }
